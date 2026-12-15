@@ -3687,10 +3687,10 @@ async function openPeer(fresh) {
     loadOffices();   // saved: the window is NOT redrawn, so the next click lands where you click (also on the second linked app)
   }; }); });
 }
-$('#btnInvite').onclick = () => window.open('/invito', '_blank');
+$('#btnInvite').onclick = () => { if (!REBEL.has('team-invite')) return openPro('team-invite'); window.open('/api/plugin/pro-team-invite/page', '_blank'); };
 $('#btnPeer').onclick = () => { if (!REBEL.has('linked-apps')) return openPro('linked-apps'); openPeer(); };
 window.addEventListener('load', () => { if (REBEL.ready && !REBEL.has('rooms')) $('#btnNewRoom').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); });
-window.addEventListener('load', () => { if (REBEL.ready && !REBEL.has('linked-apps')) $('#btnPeer').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); });
+window.addEventListener('load', () => { if (REBEL.ready && !REBEL.has('linked-apps')) $('#btnPeer').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); if (REBEL.ready && !REBEL.has('team-invite')) $('#btnInvite').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); });
 
 // attachments: the file goes into the office folder (allegati-chat) and the message carries the path
 const ATT_OK = /\.(pdf|png|jpe?g|gif|webp|docx?|xlsx?|csv|txt|json)$/i;
@@ -3924,7 +3924,7 @@ const MD = { items: [], pkg: null, info: null, busy: false, lic: null };
 async function mdLoad() { try { MD.items = (await fetch('/api/modules').then((r) => r.json())).items || []; } catch { MD.items = []; } try { MD.lic = await fetch('/api/license').then((r) => r.json()); } catch { MD.lic = null; } }
 // a quiet line in an empty place: tells what a Pro feature is for (only when it is not unlocked), a click opens its explanation
 const proHint = (feature, text) => (REBEL.ready && REBEL.catalog[feature] && !REBEL.has(feature) ? `<button type="button" class="prohint" data-pro="${feature}"><i class="ph-bold ph-lock-simple"></i>${esc(_t(text))}</button>` : '');
-const PRO_ICON = { 'linked-apps': 'ph-plugs-connected', 'project-quality': 'ph-seal-check', scheduled: 'ph-clock', share: 'ph-share-network', rooms: 'ph-users-three', 'forge-skill': 'ph-magic-wand', 'night-shift': 'ph-moon-stars', 'activity-report': 'ph-chart-line-up' };
+const PRO_ICON = { 'linked-apps': 'ph-plugs-connected', 'project-quality': 'ph-seal-check', scheduled: 'ph-clock', share: 'ph-share-network', rooms: 'ph-users-three', 'forge-skill': 'ph-magic-wand', 'night-shift': 'ph-moon-stars', 'activity-report': 'ph-chart-line-up', 'team-invite': 'ph-user-plus' };
 function openProTour() {
   const keys = Object.keys(REBEL.catalog || {});
   const rows = keys.map((f) => { const c = REBEL.catalog[f], on = REBEL.has(f);
@@ -3957,7 +3957,7 @@ function drawMods() {
   const proCat = REBEL.ready ? Object.keys(REBEL.catalog || {}) : [];
   const modFor = (f) => MD.items.find((x) => (x.provides || []).includes(f));
   const proOn = proCat.filter((f) => { const m = modFor(f); return m && m.active; }).length;
-  const proIcon = { 'linked-apps': 'ph-plugs-connected', 'project-quality': 'ph-seal-check', scheduled: 'ph-clock', share: 'ph-share-network', rooms: 'ph-users-three', 'forge-skill': 'ph-magic-wand', 'night-shift': 'ph-moon-stars', 'activity-report': 'ph-chart-line-up' };
+  const proIcon = { 'linked-apps': 'ph-plugs-connected', 'project-quality': 'ph-seal-check', scheduled: 'ph-clock', share: 'ph-share-network', rooms: 'ph-users-three', 'forge-skill': 'ph-magic-wand', 'night-shift': 'ph-moon-stars', 'activity-report': 'ph-chart-line-up', 'team-invite': 'ph-user-plus' };
   // an active Pro feature has no Remove button: it comes with the subscription. Only a broken one can be removed (to load it again).
   const proRows = proCat.map((f) => { const c = REBEL.catalog[f], m = modFor(f), on = m && m.active;
     const pill = on ? `<span class="mdpill ok"><i class="ph-bold ph-check-circle"></i> ${_t('feature active')}</span>` : m ? `<span class="mdpill bad"><i class="ph-bold ph-warning"></i> ${_t('feature not active')}</span>` : `<span class="mdpill"><i class="ph-bold ph-lock-simple"></i> ${_t('Not installed')}</span>`;

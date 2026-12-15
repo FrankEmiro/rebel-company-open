@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.86.0
+
+- «Invite a team member» is now a Pro module (Team access from the browser). It adds a simple view for the guest (no settings, Vault, hiring or updates), the agents each person can talk to, a daily message limit, several people at once, a record of what they do, and pause or disconnect at any time. Their messages reach the agents marked as not coming from the owner.
+
 ## 0.85.0
 
 - Invite a team member: new button in the sidebar. You get a link to send on WhatsApp; the person opens it in the phone or browser, sends back a reply code, and you paste it. They get a direct connection to your computer, nothing to install and no server in between. They can chat and see the office, but not the Vault, settings, files, commands or updates.

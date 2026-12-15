@@ -46,5 +46,11 @@
     "name": "Activity and weekly report",
     "text": "A saved record of what your employees did (work sessions, tasks, approvals) and a report in numbers every week, in your chat: tasks closed, approvals, work sessions and an approximate usage, compared with the week before.",
     "example": "Every Monday at 8 you find in the chat: 12 tasks closed, 5 approvals, about 18% of the weekly limit used (approximate). You see what the team is worth without opening a single window."
+  },
+  "team-invite": {
+    "module": "pro-team-invite",
+    "name": "Team access from the browser",
+    "text": "Invite a team member with a link: they use Rebel Company from their phone or browser, with nothing to install and no server in between. You choose which agents they can talk to and a daily message limit, you see what they do, and you can pause or disconnect them at any time.",
+    "example": "You send a link on WhatsApp to your assistant: from their phone they can write to the Sales agent only, up to 30 messages a day, without seeing the Vault or the settings."
   }
 }

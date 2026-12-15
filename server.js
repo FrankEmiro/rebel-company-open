@@ -3666,7 +3666,6 @@ const requestHandler = async (req, res) => {
       const inject = `<script>window.__LANG=${JSON.stringify(LANG)};window.__OS=${JSON.stringify(process.platform)};window.__COMPANY=${JSON.stringify(companyId())};window.__CNAME=${JSON.stringify(String(readJson(path.join(DATA, 'config.json'), {}).company_name || '')).replace(/</g, '\\u003c')};${LANG === 'it' ? `window.__IT=${JSON.stringify(IT).replace(/</g, '\\u003c')};` : ''}</script>`;
       return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('<head>', () => '<head>' + inject), 'text/html');
     }
-    if (m === 'GET' && (p === '/invito' || p === '/invito.html')) return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', 'invito.html'), 'utf8'), 'text/html');   // invite a team member: direct browser link, no server in between
     if (m === 'GET' && p === '/api/stream') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
