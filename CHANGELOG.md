@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.85.0
+
+- Invite a team member: new button in the sidebar. You get a link to send on WhatsApp; the person opens it in the phone or browser, sends back a reply code, and you paste it. They get a direct connection to your computer, nothing to install and no server in between. They can chat and see the office, but not the Vault, settings, files, commands or updates.
+
 ## 0.84.0
 
 - Chatting is quicker: after answering you, an employee stays on for 5 minutes, so your next message starts right away. No tokens are used while waiting.

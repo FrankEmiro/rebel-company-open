@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d12">
+<title>Rebel Company · Invito</title>
+<style>
+:root{--bg:#0b0d12;--card:#141821;--line:#232a38;--tx:#eef1f6;--mu:#8b95a7;--ac:#4f7cff;--ok:#2fc77a;--no:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:460px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 18px 40px}
+.brand{display:flex;align-items:center;gap:10px;margin:6px 0 22px;font-weight:650;letter-spacing:.2px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#4f7cff,#8b5cf6);display:grid;place-items:center;font-size:16px}
+h1{font-size:24px;line-height:1.2;margin:0 0 8px;font-weight:700}
+p{margin:0 0 14px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--ac)}.steps i.done{background:var(--ok)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin:0 0 10px;font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px 16px;font-weight:600;font-size:16px;font-family:inherit;line-height:1.2;color:#fff;background:var(--ac);text-decoration:none;cursor:pointer;margin:0 0 10px}
+.btn:active{transform:scale(.99)}
+.btn.wa{background:#1fa855}.btn.g{background:#1d2330;color:var(--tx);border:1px solid var(--line)}
+.state{display:flex;align-items:center;gap:12px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mu);flex:none}
+.dot.spin{border:2px solid var(--line);border-top-color:var(--ac);background:none;width:18px;height:18px;animation:r 1s linear infinite}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 5px #2fc77a22}.dot.no{background:var(--no)}
+@keyframes r{to{transform:rotate(360deg)}}
+.note{font-size:13px;color:var(--mu);margin:6px 0 0}
+.warn{background:#2a2110;border:1px solid #4a3a14;color:#f1d28a;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0 0}
+textarea{width:100%;height:76px;background:#0f131b;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,Menlo,monospace;resize:none;margin:0 0 10px}
+details{margin-top:22px;color:var(--mu);font-size:12px}
+summary{cursor:pointer}
+#log{white-space:pre-wrap;font:11px ui-monospace,Menlo,monospace;max-height:180px;overflow:auto;padding-top:8px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div class="brand"><span class="logo">R</span><span>Rebel Company</span></div>
+
+<section id="H0" hidden>
+ <h1 data-t="h0t"></h1><p data-t="h0p"></p>
+ <div class="card"><button class="btn" onclick="host()" data-t="h0b"></button>
+ <div class="note" data-t="h0n"></div></div>
+</section>
+
+<section id="H1" hidden>
+ <div class="steps"><i class="on"></i><i></i><i></i></div>
+ <h1 data-t="h0t"></h1>
+ <div class="card"><div class="lbl" data-t="h1l"></div>
+  <a id="wa" class="btn wa" target="_blank" rel="noopener" data-t="wa"></a>
+  <button class="btn g" onclick="copia('out',this)" data-t="cpl"></button>
+  <textarea id="out" readonly hidden></textarea>
+  <div class="note" data-t="h1n"></div></div>
+ <div class="card"><div class="lbl" data-t="h2l"></div>
+  <button class="btn" onclick="incollaCollega()" data-t="h2b"></button>
+  <textarea id="inp" data-t-ph="h2ph" oninput="if(this.value.length>200)avanti()"></textarea>
+  <div class="warn" data-t="h2w"></div></div>
+</section>
+
+<section id="G0" hidden>
+ <div class="steps"><i class="on"></i><i></i></div>
+ <h1 data-t="g0t"></h1><p data-t="g0p"></p>
+ <div class="card" id="G0a"><div class="state"><span class="dot spin"></span><b data-t="g0w"></b></div></div>
+ <div class="card" id="G0b" hidden><div class="lbl" data-t="g0l"></div>
+  <a id="wa2" class="btn wa" target="_blank" rel="noopener" data-t="wa2"></a>
+  <button class="btn g" onclick="copia('out2',this)" data-t="cpr"></button>
+  <textarea id="out2" readonly hidden></textarea>
+  <div class="warn" data-t="g0w2"></div></div>
+</section>
+
+<div class="card" id="ST" hidden><div class="state"><span class="dot" id="stdot"></span><div><b id="sttx"></b><div class="note" id="stsub" style="margin:2px 0 0"></div></div></div>
+ <div id="stbtn" style="margin-top:14px" hidden></div></div>
+
+<details><summary data-t="det"></summary><div id="log"></div></details>
+
+<script>
+const $=id=>document.getElementById(id);
+const LANG=(navigator.language||'it').startsWith('it')?'it':'en';
+const S={it:{
+ h0t:'Invita un collaboratore',h0p:'Dai accesso a Rebel Company dal telefono o dal browser, senza installare nulla e senza server di mezzo.',
+ h0b:'Crea invito',h0n:'Il collegamento è diretto tra il tuo computer e il suo telefono. Tieni Rebel Company aperto e questa pagina aperta.',
+ h1l:'1 · Manda il link',wa:'Manda su WhatsApp',cpl:'Copia link',h1n:'Il collaboratore lo apre dal telefono, senza installare nulla.',
+ h2l:'2 · Collega',h2b:'Incolla la risposta e collega',h2ph:'Oppure incolla qui il codice di risposta',
+ h2w:'Appena il collaboratore ti manda la risposta, incollala subito: scade dopo circa 30 secondi.',
+ g0t:'Sei stato invitato',g0p:'Il tuo datore di lavoro ti dà accesso a Rebel Company. Non serve installare nulla.',
+ g0w:'Preparo il collegamento…',g0l:'Manda la risposta',wa2:'Manda la risposta su WhatsApp',cpr:'Copia risposta',
+ g0w2:'Dopo averla mandata, torna su questa pagina e lasciala aperta: ti collega il tuo datore.',
+ det:'Dettagli tecnici',
+ s_conn:'Collegamento in corso…',s_conn2:'Ancora qualche secondo',
+ s_wait:'In attesa del datore di lavoro',s_wait2:'Appena incolla la tua risposta, si apre tutto da solo.',
+ s_ok:'Collegato',s_ok_h:'Collaboratore collegato',s_ok_h2:'Tieni questa pagina e Rebel Company aperti.',s_ok_g2:'Apro Rebel Company…',
+ s_fail:'Non si è collegato',s_fail_h2:'Di solito la risposta è stata incollata troppo tardi. Riprova con un nuovo invito.',s_fail_g2:'Chiedi al tuo datore di mandarti un nuovo invito.',
+ s_lost:'Collegamento perso',s_lost2:'Il telefono è andato in pausa o la rete è cambiata.',
+ retry:'Nuovo invito',copied:'Copiato ✓',bad:'Link o codice non valido, oppure scaduto. Chiedi un nuovo invito.',
+ nopaste:'Non riesco a leggere gli appunti: incolla il codice nella casella qui sotto.',req:'richieste'},
+en:{
+ h0t:'Invite a team member',h0p:'Give access to Rebel Company from a phone or browser, with nothing to install and no server in between.',
+ h0b:'Create invite',h0n:'The link is direct between your computer and their phone. Keep Rebel Company and this page open.',
+ h1l:'1 · Send the link',wa:'Send on WhatsApp',cpl:'Copy link',h1n:'They open it on their phone, nothing to install.',
+ h2l:'2 · Connect',h2b:'Paste the reply and connect',h2ph:'Or paste the reply code here',
+ h2w:'As soon as they send the reply, paste it right away: it expires after about 30 seconds.',
+ g0t:'You have been invited',g0p:'Your employer is giving you access to Rebel Company. Nothing to install.',
+ g0w:'Preparing the connection…',g0l:'Send the reply',wa2:'Send the reply on WhatsApp',cpr:'Copy reply',
+ g0w2:'After sending it, come back to this page and keep it open: your employer will connect you.',
+ det:'Technical details',
+ s_conn:'Connecting…',s_conn2:'A few more seconds',
+ s_wait:'Waiting for your employer',s_wait2:'As soon as they paste your reply, everything opens by itself.',
+ s_ok:'Connected',s_ok_h:'Team member connected',s_ok_h2:'Keep this page and Rebel Company open.',s_ok_g2:'Opening Rebel Company…',
+ s_fail:'Could not connect',s_fail_h2:'Usually the reply was pasted too late. Try again with a new invite.',s_fail_g2:'Ask your employer for a new invite.',
+ s_lost:'Connection lost',s_lost2:'The phone went to sleep or the network changed.',
+ retry:'New invite',copied:'Copied ✓',bad:'Invalid or expired link or code. Ask for a new invite.',
+ nopaste:'Cannot read the clipboard: paste the code in the box below.',req:'requests'}}[LANG];
+document.documentElement.lang=LANG;
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=S[e.dataset.t]);
+document.querySelectorAll('[data-t-ph]').forEach(e=>e.placeholder=S[e.dataset.tPh]);
+const L=t=>{$('log').textContent+=new Date().toLocaleTimeString()+'  '+t+'\n';$('log').scrollTop=1e9};
+let pc,dc,role,ok=false,tm;
+const cfg={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};  // nessun TURN: niente intermediari
+function show(...ids){['H0','H1','G0'].forEach(i=>$(i).hidden=!ids.includes(i))}
+function stato(kind,tx,sub,btn){const s=$('ST');s.hidden=false;$('stdot').className='dot '+kind;$('sttx').textContent=tx;$('stsub').textContent=sub||'';
+ const b=$('stbtn');b.innerHTML='';b.hidden=!btn;if(btn){const e=document.createElement('button');e.className='btn';e.textContent=btn.t;e.onclick=btn.f;b.appendChild(e)}}
+function steps(root,n){root.querySelectorAll('.steps i').forEach((e,i)=>e.className=i<n?'done':i===n?'on':'')}
+
+async function pack(o){const s=JSON.stringify(o);
+ const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate'));
+ const b=new Uint8Array(await new Response(cs).arrayBuffer());
+ let x='';b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)}
+async function unpack(t){const b=Uint8Array.from(atob(t.trim().replace(/\s+/g,'')),c=>c.charCodeAt(0));
+ const ds=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'));
+ return JSON.parse(await new Response(ds).text())}
+const u64=t=>t.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const d64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return t};
+function gathered(){return new Promise(r=>{
+ if(pc.iceGatheringState==='complete')return r();
+ pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')r()});
+ setTimeout(r,6000)})}
+function mk(){const P=pc=new RTCPeerConnection(cfg);ok=false;
+ pc.oniceconnectionstatechange=()=>{if(P===pc)L('ICE: '+pc.iceConnectionState)};
+ pc.onconnectionstatechange=()=>{if(P!==pc)return;const c=pc.connectionState;L('Connessione: '+c);
+  if(c==='connected'){ok=true;clearTimeout(tm);mostra();connesso()}
+  else if(c==='failed'||c==='disconnected'){
+   if(ok)stato('no',S.s_lost,S.s_lost2,role==='host'?{t:S.retry,f:ripr}:null);
+   else if(role==='host'&&c==='failed')fallito()}};  // sul telefono in attesa non si mostra mai «failed»: il datore può ancora collegare
+ pc.onicecandidate=e=>{if(e.candidate)L('candidato '+(e.candidate.type||'')+' '+(e.candidate.protocol||''))}}
+function fallito(){clearTimeout(tm);stato('no',S.s_fail,role==='host'?S.s_fail_h2:S.s_fail_g2,role==='host'?{t:S.retry,f:ripr}:null)}
+function connesso(){
+ if(role==='host'){steps($('H1'),3);stato('ok',S.s_ok_h,S.s_ok_h2);$('H1').querySelectorAll('.card').forEach(c=>c.hidden=true);
+  setInterval(()=>{if(window.stat&&ok)$('stsub').textContent=S.s_ok_h2+' · '+window.stat.nreq+' '+S.req},3000)}
+ else{stato('ok',S.s_ok,S.s_ok_g2);setTimeout(apriApp,400)}}
+function canale(c){dc=c;
+ c.onopen=()=>L('Canale aperto');c.onclose=()=>L('Canale chiuso');
+ c.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.k==='req')serve(m);
+  if(m.k==='res'||m.k==='sse')ricevi(m)}}
+function wa(el,txt){$(el).href='https://wa.me/?text='+encodeURIComponent(txt)}
+function copia(id,b){const t=$(id);t.hidden=false;t.select();document.execCommand('copy');t.hidden=true;const o=b.textContent;b.textContent=S.copied;setTimeout(()=>b.textContent=o,1500)}
+function ripr(){try{pc.close()}catch(e){}ok=false;clearTimeout(tm);$('log').textContent='';$('ST').hidden=true;$('inp').value='';
+ $('H1').querySelectorAll('.card').forEach(c=>c.hidden=false);host()}
+async function host(){role='host';show('H1');steps($('H1'),0);mk();
+ canale(pc.createDataChannel('rc'));
+ await pc.setLocalDescription(await pc.createOffer());await gathered();
+ const link=INVITE_BASE+'#o='+u64(await pack(pc.localDescription));
+ $('out').value=link;wa('wa',(LANG==='it'?'Apri questo link dal telefono per collegarti a Rebel Company: ':'Open this link on your phone to join Rebel Company: ')+link);
+ L('Invito pronto ('+link.length+' caratteri)')}
+async function guest(o){role='guest';show('G0');mk();
+ pc.ondatachannel=e=>canale(e.channel);
+ try{await pc.setRemoteDescription(await unpack(d64(o)));
+  await pc.setLocalDescription(await pc.createAnswer());await gathered();
+  const r=u64(await pack(pc.localDescription));$('out2').value=r;wa('wa2',(LANG==='it'?'Codice di risposta Rebel Company: ':'Rebel Company reply code: ')+r);
+  $('G0a').hidden=true;$('G0b').hidden=false;steps($('G0'),1);
+  stato('spin',S.s_wait,S.s_wait2);L('Risposta pronta ('+r.length+' caratteri)')}
+ catch(e){$('G0a').hidden=true;stato('no',S.bad,e.message)}}
+async function incollaCollega(){
+ try{$('inp').value=await navigator.clipboard.readText()}catch(e){stato('no',S.nopaste);$('inp').focus();return}
+ avanti()}
+async function avanti(){
+ try{let t=$('inp').value.trim();if(t.indexOf(' ')>=0)t=t.slice(t.lastIndexOf(' ')+1);
+  await pc.setRemoteDescription(await unpack(d64(t)));L('Risposta ricevuta, collego…');steps($('H1'),2);
+  stato('spin',S.s_conn,S.s_conn2);clearTimeout(tm);tm=setTimeout(()=>{if(!ok)fallito()},20000)}
+ catch(e){L('Errore: '+e.message);stato('no',S.bad,'',{t:S.retry,f:ripr})}}
+async function mostra(){
+ try{const st=await pc.getStats();let sel;
+ st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)sel=st.get(r.selectedCandidatePairId)});
+ if(!sel)st.forEach(r=>{if(r.type==='candidate-pair'&&r.state==='succeeded'&&r.nominated)sel=r});
+ if(!sel)return;const l=st.get(sel.localCandidateId),r=st.get(sel.remoteCandidateId);
+ L('Percorso: '+l.candidateType+' / '+r.candidateType+((l.candidateType==='relay'||r.candidateType==='relay')?' (relay)':' (diretto)'))}catch(e){}}
+// ---- ponte HTTP ----
+async function gz(buf){const cs=new Blob([buf]).stream().pipeThrough(new CompressionStream('gzip'));return new Uint8Array(await new Response(cs).arrayBuffer())}
+async function ungz(b){const ds=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(ds).arrayBuffer())}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+8000));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function snd(o){while(dc.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,10));dc.send(JSON.stringify(o))}
+// lato computer
+// The guest page lives on a public site; this page (served by the app) only creates invitations and answers requests.
+const INVITE_BASE='https://cyberrebellion.site/invito.html';
+// What a guest may NOT reach: secrets, settings, files, commands, updates, modules, agent-only routes.
+const DENY=/^\/(api\/(vault|settings|run-command|run-input|open-file|read-file|pick-folder|folder|directory|update|modules|license|openrouter|opencode|setup|h|peer|direct-links|plugin|upload|local-model|local-view|keeper|skills|themes|agents|loadouts|tools|transcribe|mail|sessions|employees\/from-session|projects\/import)(\/|$|\?))/;
+async function serve(m){
+ try{
+ if(DENY.test(m.path)||m.path.includes('..'))throw new Error('not allowed');
+ const h={};if(m.ct)h['content-type']=m.ct;
+ const r=await fetch(m.path,{method:m.method||'GET',body:m.body,headers:h});
+ const ct=r.headers.get('content-type')||'';
+ if(ct.includes('event-stream')){await snd({k:'res',id:m.id,st:r.status,ct,sse:1});
+  const rd=r.body.getReader();for(;;){const x=await rd.read();if(x.done)break;await snd({k:'sse',id:m.id,d:b64(x.value)})}
+  await snd({k:'sse',id:m.id,end:1});return}
+ const raw=new Uint8Array(await r.arrayBuffer());const s=b64(await gz(raw));
+ const n=Math.ceil(s.length/16000)||1;
+ for(let i=0;i<n;i++)await snd({k:'res',id:m.id,st:r.status,ct,i,n,d:s.slice(i*16000,(i+1)*16000)});
+ }catch(e){await snd({k:'res',id:m.id,st:502,ct:'text/plain',i:0,n:1,d:b64(await gz(new TextEncoder().encode('errore: '+e.message)))})}
+}
+// lato telefono
+const W={};let rid=0,nreq=0,bytes=0;
+function ricevi(m){const w=W[m.id];if(!w)return;
+ if(m.k==='sse'){if(m.end){w.port.postMessage({t:'end'});delete W[m.id];return}
+  w.port.postMessage({t:'chunk',b:unb64(m.d)});return}
+ if(m.sse){w.port.postMessage({t:'head',st:m.st,ct:m.ct,stream:1});return}
+ w.parts[m.i]=m.d;w.got=(w.got||0)+1;
+ if(w.got===m.n){(async()=>{const raw=await ungz(unb64(w.parts.join('')));bytes+=raw.length;
+   w.port.postMessage({t:'head',st:m.st,ct:m.ct,body:raw});delete W[m.id];window.stat={nreq,bytes}})()}}
+async function avviaFacciata(){
+ const reg=await navigator.serviceWorker.register('/sw-invito.js');await navigator.serviceWorker.ready;(reg.active||navigator.serviceWorker.controller).postMessage({t:'hi'});
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d.t!=='req')return;
+  const id=++rid;nreq++;W[id]={parts:[],port:e.ports[0]};
+  dc.send(JSON.stringify({k:'req',id,path:d.path,method:d.method,body:d.body,ct:d.ct}))});
+}
+async function apriApp(){await avviaFacciata();
+ for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,100));
+ document.body.innerHTML='<iframe id=app src="/app-invito/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>';
+}
+if(location.hash.startsWith("#o="))guest(location.hash.slice(3));else show('H0');
+document.addEventListener('visibilitychange',async()=>{ // il datore torna sulla pagina: prova a leggere subito la risposta dagli appunti
+ if(document.visibilityState!=='visible'||role!=='host'||ok||$('H1').hidden||pc.remoteDescription)return;
+ try{const t=await navigator.clipboard.readText();if(t&&t.length>200){$('inp').value=t;avanti()}}catch(e){}});
+</script></main></body></html>

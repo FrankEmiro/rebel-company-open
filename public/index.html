@@ -1442,7 +1442,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
   <div class="sidebar-agents"><button class="btn btn-secondary btn-sm" id="btnAgents" title="Export, import and exchange employees with linked companies"><i class="ph-bold ph-users-three"></i> <span>Employees</span><span class="nav-badge" id="agBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnProjHub" title="Your projects: export, import and exchange them with linked companies"><i class="ph-bold ph-flow-arrow"></i> <span>Projects</span><span class="nav-badge" id="pjBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnMods" title="Modules: ready-made skills, employees and projects, signed by their publisher"><i class="ph-bold ph-puzzle-piece"></i> <span>Modules</span></button><button class="btn btn-secondary btn-sm" id="btnVault" title="Credentials in one encrypted place"><i class="ph-bold ph-vault"></i> <span>Vault</span></button></div>
   <div class="sidebar-user">
     <button class="btn btn-secondary btn-sm" id="btnSettings" style="flex:1" title="Settings"><i class="ph-bold ph-sliders-horizontal"></i> Settings</button>
-    <button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i></button>
+    <button class="btn btn-secondary btn-sm" id="btnInvite" title="Invite a team member"><i class="ph-bold ph-user-plus"></i></button><button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i></button>
     <button class="btn btn-secondary btn-sm" id="btnTheme" title="Light/dark theme"><i class="ph-bold ph-sun-dim"></i></button>
   </div>
   <button class="btn btn-primary btn-sm" id="btnSetup" style="margin:2px 12px 6px;justify-content:center" hidden><i class="ph-bold ph-rocket-launch"></i> <span>Finish setup</span></button>
@@ -3687,6 +3687,7 @@ async function openPeer(fresh) {
     loadOffices();   // saved: the window is NOT redrawn, so the next click lands where you click (also on the second linked app)
   }; }); });
 }
+$('#btnInvite').onclick = () => window.open('/invito', '_blank');
 $('#btnPeer').onclick = () => { if (!REBEL.has('linked-apps')) return openPro('linked-apps'); openPeer(); };
 window.addEventListener('load', () => { if (REBEL.ready && !REBEL.has('rooms')) $('#btnNewRoom').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); });
 window.addEventListener('load', () => { if (REBEL.ready && !REBEL.has('linked-apps')) $('#btnPeer').insertAdjacentHTML('beforeend', ' <i class="ph-bold ph-lock-simple"></i>'); });
