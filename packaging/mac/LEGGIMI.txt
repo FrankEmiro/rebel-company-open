@@ -1,0 +1,12 @@
+REBEL COMPANY - come si apre la prima volta (Mac)
+
+1) Trascina "Rebel Company" nella cartella Applicazioni.
+2) Aprila. La prima volta il Mac avvisa che lo sviluppatore non e' verificato, perche' il programma non e' firmato con un account Apple a pagamento. Non e' un virus.
+   - macOS 15 o piu' nuovo: chiudi l'avviso, vai in Impostazioni di Sistema > Privacy e sicurezza, scorri in fondo e clicca "Apri comunque".
+   - macOS 14 o piu' vecchio: clic destro (o Ctrl+clic) sull'app > "Apri", poi conferma "Apri".
+Lo fai una volta sola.
+
+3) Si apre il browser con la guida: scegli il programma (Claude Code, consigliato, oppure OpenCode con altri modelli), segui i passi e scrivi al Direttore. Il motore di Claude richiede macOS 13 o successivo.
+
+Per spegnere tutto: "Ferma Rebel Company".
+Assistenza: info@cyberrebellion.site - https://cyberrebellion.site

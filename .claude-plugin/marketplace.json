@@ -1,0 +1,11 @@
+{
+  "name": "rebel-company",
+  "owner": { "name": "Cyber Rebellion" },
+  "plugins": [
+    {
+      "name": "rebel",
+      "source": "./integrations/claude-code-rebel",
+      "description": "Your Rebel Company team inside Claude Code: see what is waiting, approve and delegate without leaving the terminal. Command: /rebel"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "night-shift": {
+    "module": "pro-night-shift",
+    "name": "Night shift",
+    "text": "Write the jobs that can wait: at night your employees do them one at a time, using the subscription usage you would otherwise lose. You choose the hours and how much of the week to keep for yourself.",
+    "example": "Before bed you write: “Check the new orders and prepare the replies”. At night it does the job with the usage you would lose, and in the morning you find the report."
+  },
+  "rooms": {
+    "module": "pro-rooms",
+    "name": "Temporary offices",
+    "text": "Put employees of different offices together without any Director: they write to each other directly towards a goal, with a message budget, until you close the office.",
+    "example": "A copywriter, a designer and a developer from different offices work together on a landing page, writing to each other until it is ready."
+  },
+  "scheduled": {
+    "module": "pro-scheduled",
+    "name": "Scheduled tasks",
+    "text": "An employee wakes up by itself at the time you choose (every day, on some weekdays, every few hours or once) and does the job you wrote, as if you had written to them. Employees can also schedule their own.",
+    "example": "Every morning at 8 your analyst reads the numbers and leaves you a summary, without you asking."
+  },
+  "forge-skill": {
+    "module": "pro-forge-skill",
+    "name": "Turn into a skill",
+    "text": "The employee turns what they have learned into a focused skill: it proposes its competences, you choose one, it writes it, tests it and offers it for your approval.",
+    "example": "After weeks of work on invoices, the employee turns what they learned into a skill that you can reuse."
+  },
+  "share": {
+    "module": "pro-share",
+    "name": "Share employees and projects",
+    "text": "Export an employee or a project as a signed file (secrets are removed first), import it on another computer, or send it straight to a linked company.",
+    "example": "Send your best employee, already trained, to your partner's computer as a signed file."
+  },
+  "linked-apps": {
+    "module": "pro-linked-apps",
+    "name": "Linked apps",
+    "text": "Connect your company to other Rebel Company apps (another computer, a partner, a client): share offices, write to their colleagues, ask for files, and send them employees and projects.",
+    "example": "Your office asks a colleague on another computer for a file, or shares an office with a client."
+  },
+  "project-quality": {
+    "module": "pro-project-quality",
+    "name": "Project quality",
+    "text": "Test a single step on its own, tell the Director what to improve (it rewrites only that point of the protocol), keep notes for the project and stop the work in progress to save tokens.",
+    "example": "A step of your project keeps going wrong: test just that step and tell the Director what to fix, without rerunning everything."
+  },
+  "activity-report": {
+    "module": "pro-activity",
+    "name": "Activity and weekly report",
+    "text": "A saved record of what your employees did (work sessions, tasks, approvals) and a report in numbers every week, in your chat: tasks closed, approvals, work sessions and an approximate usage, compared with the week before.",
+    "example": "Every Monday at 8 you find in the chat: 12 tasks closed, 5 approvals, about 18% of the weekly limit used (approximate). You see what the team is worth without opening a single window."
+  }
+}

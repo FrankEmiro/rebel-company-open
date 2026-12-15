@@ -1,0 +1,295 @@
+<p align="center"><a href="https://cyberrebellion.site"><img src="docs/cyber-rebellion-logo.png" alt="Cyber Rebellion" width="120"></a></p>
+
+<h1 align="center">Rebel Company</h1>
+
+<p align="center">
+  <b>Gestisci la tua azienda con agenti AI — comodamente e senza lock-in.</b><br>
+  Assumi dipendenti AI che ricordano il loro lavoro, si parlano tra loro, chiedono prima di agire — e non costano nulla mentre aspettano. I dati restano sul tuo computer e il modello lo scegli tu.
+</p>
+
+<p align="center">
+  <a href="NOTICE.md"><img alt="Licenza PolyForm Shield 1.0.0" src="https://img.shields.io/badge/licenza-PolyForm%20Shield%201.0.0-6366f1"></a>
+  <img alt="Node 22.5+" src="https://img.shields.io/badge/node-%E2%89%A5%2022.5-10b981">
+  <img alt="Nessuna dipendenza npm" src="https://img.shields.io/badge/dipendenze%20npm-0-f59e0b">
+  <img alt="Usa il tuo abbonamento Claude Code" src="https://img.shields.io/badge/usa-il%20tuo%20abbonamento%20Claude%20Code-ec4899">
+  <img alt="Anche qualsiasi modello tramite OpenRouter" src="https://img.shields.io/badge/anche-qualsiasi%20modello%20%C2%B7%20OpenRouter-8b5cf6">
+  <img alt="Inglese e italiano" src="https://img.shields.io/badge/UI-English%20%C2%B7%20Italiano-3b82f6">
+  <a href="https://cyberrebellion.site"><img alt="Realizzato da Cyber Rebellion" src="https://img.shields.io/badge/realizzato%20da-Cyber%20Rebellion-ef4444"></a>
+</p>
+
+<p align="center"><a href="README.md">🇬🇧 English</a> · 🇮🇹 Italiano</p>
+
+> 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende.** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home di Rebel Company: l'azienda come un edificio, ogni ufficio è una stanza con i suoi dipendenti alla scrivania, più utilizzo dell'abbonamento e lavagna dei compiti (interfaccia mostrata in inglese)" width="100%">
+</p>
+
+<p align="center"><b>⭐ Se Rebel Company ti fa risparmiare tempo, <a href="https://github.com/FrankEmiro/rebel-company-open">lascia una stella su GitHub</a>.</b> Ci vogliono due secondi ed è il modo migliore per aiutare altri a trovarlo.</p>
+
+## Il problema
+
+Se usi Claude Code per lavoro vero, probabilmente hai **dieci terminali e dieci chat aperti**. Ognuno dimentica quello che sanno gli altri. Nessuno sa chi sta facendo cosa. Sei tu il centralino: copi e incolli il contesto da una sessione all'altra, rispieghi ogni mattina le stesse cose. E il giorno in cui lasci un agente libero con tutti i permessi, trattieni il fiato.
+
+## Cosa fa Rebel Company
+
+Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
+
+## ✨ I punti di forza
+
+| | |
+|---|---|
+| 🧑‍💼 **Dipendenti che ricordano** | Ogni dipendente è una vera sessione persistente con un ruolo, istruzioni scritte e **una memoria propria**: appunti che tiene da solo più **appunti fissi** che non vengono mai tagliati. Si sveglia quando arriva un messaggio, riparte da dove era rimasto, riferisce, e torna a dormire. **Nessun processo e nessun costo mentre aspetta.** |
+| 🏙️ **La tua azienda come un edificio** | La home mostra l'azienda come un edificio: ogni ufficio è una stanza con le finestre accese se è aperto, i dipendenti alla scrivania, lo schermo che si illumina per chi sta lavorando. Un clic su una stanza e sei dentro. |
+| 🏢 **Uffici con un Direttore** | Raggruppa i dipendenti in uffici. Dì al Direttore cosa vuoi a parole («assumi un ricercatore che può solo leggere») e lui **propone**. Tu approvi con un clic. I messaggi tra uffici passano dai Direttori, a meno che tu non colleghi direttamente due dipendenti (Impostazioni ufficio → Collegamenti diretti). |
+| 🛡️ **Sicuro per impostazione predefinita** | Nessuno cambia i propri permessi. Assunzioni, nuovi strumenti e cancellazione di file passano dalla **tua approvazione**, con i dettagli e un avviso di rischio. Il comando `rm` non esiste: cancellare vuol dire chiedere a te, e il file finisce in un cestino recuperabile. Gli sviluppatori possono essere chiusi nella loro **copia git e nel loro ramo, con il push bloccato**. Le azioni delicate (firme, licenze) usano una passphrase che vede solo il server. |
+| 📈 **Pensato per un abbonamento, non per una bolletta a consumo** | Indicatori in tempo reale del limite di 5 ore e della settimana, divisi per ufficio. Freni su parallelismo e risvegli all'ora. Un **kit leggero** per dipendente (solo gli strumenti che gli servono), **livello di impegno per dipendente** e **compattazione intelligente**: le conversazioni lunghe vengono riassunte subito dopo un lavoro o durante una pausa, con la cache ancora calda, dopo che il dipendente ha salvato negli appunti ciò che conta. Un pannello mostra quanto pesa ogni conversazione e l'uso della cache di ogni risveglio, così vedi dove vanno i token. |
+| 🔀 **Qualsiasi modello, non solo Claude** | Un dipendente può girare su **qualsiasi modello OpenRouter** tramite [OpenCode](https://opencode.ai), con la tua chiave e **fuori dal tuo abbonamento Claude**: i lavori semplici vanno a IA più economiche o diverse. Stesso ufficio, stessi appunti, stessa lavagna, stessi permessi. |
+| 🗣️ **Parli con loro come con dei colleghi** | Chat, dettatura con la voce, PDF, immagini, Word, Excel, CSV, JSON e file di testo da trascinare dentro, o **note vocali** (trascritte sul tuo computer, gratis e senza internet). Rispondono con tabelle, link e file che apri con un clic, ogni messaggio ha il **pulsante copia** e si può **leggere ad alta voce**, e i blocchi di codice hanno **▶ Esegui**. Scrivi `/` per i comandi di Claude Code. Si scrivono tra loro, delegano, e ti mandano un unico rapporto pulito. |
+| 🔐 **Una Cassaforte per le chiavi** | Chiavi API, password e token in **un solo posto cifrato** (Portachiavi di macOS / DPAPI di Windows). Scegli quale ufficio o dipendente può usare ognuna; la ricevono come variabile d'ambiente e non la vedono mai in chat. Un dipendente a cui serve una chiave **la chiede** con una scheda in chat, e tu la scrivi in una finestra a parte. |
+| 📋 **Progetti a passi** | Un progetto è un obiettivo diviso in **passi**, ognuno con un assegnatario, un breve protocollo (pochi punti da spuntare) e un traguardo. Il dipendente lavora i passi, chiude ognuno con **COMPLETO** o **PARZIALE x di y** e scrive **appunti di progetto** che il passo dopo può leggere. I lavori ripetuti diventano un piccolo script nella cartella `strumenti` del progetto, invece di consumare token. Puoi mettere in pausa, fermare o riavviare un progetto quando vuoi. |
+| 🧩 **Skill e collegamenti su richiesta** | Cerca nuove **skill** per parola chiave su GitHub (ordinate per stelle, con anteprima prima di installare; restano separate dalle tue). **Nuovo collegamento** dà al Direttore il link alla documentazione di un MCP: il Direttore spiega cosa verrà eseguito, aspetta il tuo sì, lo installa e chiede le chiavi con la Cassaforte. |
+| 📁 **Le cartelle accanto alla lavagna** | Vedi dove ogni dipendente ha davvero creato o modificato file, e scendi fino al singolo file: lo apri, oppure lo mostri nel Finder |
+| 🗂️ **Una lavagna che sembra una lavagna** | Una lavagna di ardesia (tema scuro) o bianca (tema chiaro) con **post-it**: colorati per stato, una barra di avanzamento e filtri per stato o persona, da trascinare per riordinarli o su un altro gruppo per cambiarne lo stato, file allegati a un clic. I dipendenti creano e aggiornano i compiti da soli. |
+| 📱 **Raggiungili dal telefono** | Un pulsante apre un dipendente con Claude Remote Control, in sottofondo e senza finestre, così continui a parlargli dall'app Claude o da claude.ai/code anche lontano dalla scrivania. I messaggi dei colleghi gli arrivano anche mentre è al telefono. |
+| 🧭 **Porta con te la tua storia** | Trasforma in dipendente qualsiasi chat di Claude Code che hai già, con un clic e **senza scrivere istruzioni**: continua com'è e ora può parlare con tutti. Oppure lascia che la Direzione generale legga le tue chat e ti proponga un'organizzazione (uffici, dipendenti) da approvare. |
+| 🎨 **Tutto a modo tuo** | Sette look per ufficio (Classico, Carta, Minimal, Militare, Cyberpunk, Terminale, Oceano) più un colore di accento, oppure **descrivi un look e lo disegna Claude**, dai soli colori a una scena animata, e lo condividi come file; volti da modificare dettaglio per dettaglio o da sostituire con un'immagine; file Markdown in anteprima nell'app, nei tuoi colori. |
+| ⚡ **Veloce da usare** | Un solo pulsante rotondo apre tutti gli strumenti del dipendente, e gli stessi strumenti compaiono passando sopra un dipendente nella lista; il pannello a sinistra ha sezioni (dipendenti, convocati, progetti, uffici) che chiudi con un clic e resta fermo mentre trascini; **Ctrl/Cmd+K** porta a qualsiasi ufficio o dipendente; la scheda è divisa in sezioni con interruttori per i permessi che si leggono. |
+| 🌍 **Inglese e italiano** | Cambi lingua dalle Impostazioni: interfaccia e dipendenti si adeguano. Aggiungi il nome e il logo della tua azienda. |
+| 🔓 **Nessun lock-in** | La tua azienda vive in file semplici e un file SQLite per ufficio, sul tuo computer, con codice sorgente che puoi leggere: lo salvi, lo sposti o lo modifichi per le tue esigenze. I dipendenti usano il tuo abbonamento Claude Code oppure **qualsiasi modello OpenRouter**, così non sei legato a un solo fornitore né a un solo listino. |
+| 🪶 **Zero dipendenze, prima di tutto in locale** | Solo Node.js, **nessuna dipendenza npm**, un file SQLite per ufficio, i dati restano sul tuo computer. |
+
+## 💼 Gratis e Pro
+
+Tutto quello che c'è qui sopra è nella **versione gratuita**, per uso personale e dentro la tua azienda.
+
+**Rebel Company Pro** è l'abbonamento mensile per aziende e professionisti. Aggiunge otto funzioni in più (nell'app gratuita si vedono con il lucchetto):
+
+| Funzione Pro | Cosa fa |
+|---|---|
+| 🌙 **Turno di notte** | Scrivi i lavori che possono aspettare: di notte i dipendenti li fanno con i consumi dell'abbonamento che andrebbero persi, senza toccare la tua mattina né la parte di settimana che tieni per te. |
+| ⏰ **Compiti programmati** | Un dipendente si sveglia da solo ogni giorno, in giorni scelti, ogni poche ore o una volta, e fa il lavoro che hai scritto. |
+| 🔗 **App collegate** | Ti colleghi alla Rebel Company di un collega, partner o cliente con un codice monouso: condividete uffici, scrivi ai suoi dipendenti, chiedi file. |
+| 🔁 **Condividi dipendenti e progetti** | Li esporti come file firmati (senza segreti), li importi su un altro computer o li invii a un'azienda collegata. |
+| 👥 **Uffici temporanei** | Metti insieme dipendenti di uffici diversi: si scrivono direttamente verso un obiettivo, con un numero massimo di messaggi. Hanno una lavagna e una cartella comune tutte loro. |
+| ✅ **Qualità dei progetti** | Provi un singolo passo, dici al Direttore cosa migliorare, aggiungi note al progetto, fermi il lavoro in corso per risparmiare token. |
+| 📊 **Attività e rapporto settimanale** | Un registro salvato di ciò che hanno fatto i dipendenti e, ogni settimana, nella chat un rapporto in numeri: compiti chiusi, approvazioni, sessioni di lavoro e consumo approssimato. |
+| 🎓 **Trasforma in skill** | Un dipendente trasforma quello che ha imparato in una skill, la prova e te la propone. |
+
+**Prezzo di lancio: 22 € al mese, bloccato per i primi 100 clienti.**
+
+**[Scopri Rebel Company Pro](https://cyberrebellion.site/rebel-company/#pro)** · domande: **info@cyberrebellion.site**
+
+## Guarda come funziona
+
+### Approvi tu ciò che conta
+Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano come una scheda con tutti i dettagli.
+<p align="center"><img src="docs/screenshots/proposal.png" alt="Il Direttore propone di assumere un social media manager, con ruolo, istruzioni, modello, permessi, cartella e il pulsante Approva" width="100%"></p>
+
+### Parla con un dipendente
+<p align="center"><img src="docs/screenshots/chat.png" alt="Chat con un dipendente: una tabella con il piano di lancio, un file da aprire e la lavagna con i post-it" width="100%"></p>
+
+### I lavori grandi diventano progetti a passi
+Ogni passo ha un responsabile, una lista di punti e un risultato chiaro: completo o parziale.
+<p align="center"><img src="docs/screenshots/projects.png" alt="Un progetto in corso con quattro passi, ognuno assegnato a un dipendente, due finiti e uno in lavorazione" width="100%"></p>
+
+### Vedi quanto consuma
+<p align="center"><img src="docs/screenshots/usage.png" alt="Utilizzo dell’abbonamento: limite di cinque ore e settimanale, diviso per ufficio" width="100%"></p>
+
+### Permessi che si leggono
+<p align="center"><img src="docs/screenshots/permissions.png" alt="Scheda Permessi: interruttori per lettura, modifica, terminale e web, e i comandi vietati" width="100%"></p>
+
+### Le chiavi stanno in una Cassaforte
+<p align="center"><img src="docs/screenshots/vault.png" alt="La Cassaforte con quattro credenziali, ognuna concessa solo ad alcuni dipendenti" width="100%"></p>
+
+### Skill e collegamenti, solo quelli che servono
+<p align="center"><img src="docs/screenshots/skills.png" alt="Scheda Strumenti: kit leggero o completo, collegamenti come Chrome, Gmail e Drive, e le skill" width="100%"></p>
+
+### Parlaci dal telefono
+<p align="center"><img src="docs/screenshots/phone.png" alt="La finestra Telefono: apre un dipendente con Claude Remote Control" width="100%"></p>
+
+### A modo tuo
+<p align="center"><img src="docs/screenshots/looks.png" alt="L’azienda come un edificio con il look Cyberpunk" width="100%"></p>
+
+### Dipendenti su un modello del tuo computer
+Collega Ollama o LM Studio con un clic: niente da pagare a ogni uso. Poi scegli il motore OpenCode e un modello `local/…` nel profilo del dipendente. Usa un modello forte: quelli piccoli spesso non riescono a fare il lavoro.
+<p align="center"><img src="docs/screenshots/local-model.png" alt="Impostazioni dell’ufficio con la sezione Modello locale: pulsanti Ollama e LM Studio, l’indirizzo e i modelli trovati" width="100%"></p>
+
+### Porta una chat che hai già
+Qualsiasi chat di Claude Code diventa un dipendente con un clic, senza scrivere istruzioni.
+<p align="center"><img src="docs/screenshots/hire-from-session.png" alt="Assumi da una sessione di Claude Code: l’elenco delle tue chat, ognuna con Copia come nuovo dipendente e Adotta" width="100%"></p>
+
+### Cerca skill su GitHub
+<p align="center"><img src="docs/screenshots/skills-github.png" alt="Scheda Strumenti: ricerca di skill su GitHub con stelle, licenza e anteprima prima di installare" width="100%"></p>
+
+### Dai a ogni dipendente un volto e una voce
+Il volto nasce dal nome finché non lo modifichi: capelli, occhiali, occhi, bocca, vestiti e colori, oppure carichi una foto. Ogni dipendente può avere anche la sua voce di lettura e la sua velocità.
+<p align="center"><img src="docs/screenshots/identity.png" alt="Scheda Identità: nome, ruolo, volto, voce di lettura con velocità, colore e stato" width="100%"></p>
+<p align="center"><img src="docs/screenshots/avatar.png" alt="L’editor del volto: capelli, barba, occhiali, occhi, sopracciglia, bocca, vestiti e colori, oppure carica una foto" width="100%"></p>
+
+### Rebel Company Pro, schermata per schermata
+Nell’app gratuita le funzioni Pro si vedono con il lucchetto; con Pro sono così.
+
+**Turno di notte**
+<p align="center"><img src="docs/screenshots/pro-night-shift.png" alt="Turno di notte: orari di inizio e di ripresa, quota della settimana da tenere e lavori che possono aspettare" width="100%"></p>
+
+**Compiti programmati**
+<p align="center"><img src="docs/screenshots/pro-scheduled.png" alt="Compiti programmati: un dipendente si sveglia da solo ogni giorno, in certi giorni o ogni poche ore" width="100%"></p>
+
+**App collegate**
+<p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="App collegate: ti colleghi alla Rebel Company di un collega con un codice monouso" width="100%"></p>
+
+**Condividi dipendenti e progetti**
+<p align="center"><img src="docs/screenshots/pro-share.png" alt="Condivisione di un dipendente o di un progetto come file firmato, senza segreti" width="100%"></p>
+
+**Uffici temporanei**
+<p align="center"><img src="docs/screenshots/pro-temporary-office.png" alt="Un ufficio temporaneo con dipendenti di uffici diversi e un budget di messaggi" width="100%"></p>
+
+**Qualità dei progetti**
+<p align="center"><img src="docs/screenshots/pro-project-quality.png" alt="Qualità dei progetti: prova un solo passo e dì al Direttore cosa migliorare" width="100%"></p>
+
+**Attività e rapporto settimanale**
+<p align="center"><img src="docs/screenshots/pro-activity-report.png" alt="Attività e rapporto settimanale: compiti chiusi, approvazioni, sessioni di lavoro e consumo indicativo, confrontati con la settimana prima" width="100%"></p>
+
+**Trasforma in skill**
+<p align="center"><img src="docs/screenshots/pro-turn-into-skill.png" alt="Trasforma in skill: un dipendente trasforma ciò che ha imparato in una skill e la propone per l’approvazione" width="100%"></p>
+
+*Tutte le schermate usano un'azienda inventata (“Northwind”), con l'interfaccia in inglese; nessun dato reale.*
+
+## Come funziona
+
+1. **Dì al Direttore cosa ti serve.** «Prepara un ufficio marketing con uno scrittore e un analista SEO.» Il Direttore prepara dipendenti, istruzioni e permessi come proposte.
+2. **Approvi tu.** Un clic per proposta, o per passo di un piano più grande. Niente parte senza di te.
+3. **Dai loro lavoro.** Scrivi in chat o metti un compito sulla lavagna. Il dipendente giusto si sveglia, lavora e riferisce. I messaggi tra uffici passano dai Direttori, a meno che tu non colleghi direttamente due dipendenti (Impostazioni ufficio → Collegamenti diretti).
+4. **Resta al comando.** Apri o chiudi un ufficio, ferma chiunque in qualsiasi momento, richiama sulla home le persone con cui parli di più, e tieni d'occhio gli indicatori di consumo.
+
+## Avvio rapido
+
+Servono **Node ≥ 22.5** e la **CLI di Claude Code** (`claude`) già collegata con il tuo abbonamento. Non c'è niente da installare: nessuna dipendenza npm.
+
+```bash
+git clone https://github.com/FrankEmiro/rebel-company-open.git
+cd rebel-company-open
+npm start            # oppure doppio clic su avvia.command su macOS
+```
+
+Apri **http://localhost:4377**. La prima volta apri le *Impostazioni* per scegliere lingua, nome e logo dell'azienda, poi parla con la Direzione generale (in alto a sinistra) e dille di quali uffici hai bisogno.
+
+### Avvio con un clic (Mac, Windows, Linux)
+
+Per chi non usa il terminale basta un file da cliccare. Serve solo che sul computer ci siano **Node.js 22.5 o più recente** (nodejs.org, versione LTS) e **Claude Code** (claude.com/claude-code, apri una volta e accedi con il tuo abbonamento). Se manca qualcosa, il file te lo dice con un messaggio e ti porta alla pagina per installarlo.
+
+1. Scarica il programma: su GitHub, *Code → Download ZIP*, poi decomprimilo dove vuoi.
+2. Fai doppio clic sul file giusto per il tuo computer:
+   - **Windows:** `avvia.bat`
+   - **Mac:** `avvia.command`
+   - **Linux:** `avvia.sh`
+3. Dopo qualche secondo il browser si apre da solo su **http://localhost:4377**. Per spegnere tutto, chiudi la finestra che si è aperta.
+
+**Un'icona sul desktop:** Windows → clic destro su `avvia.bat` → *Invia a* → *Desktop (crea collegamento)*. Mac → clic destro su `avvia.command` → *Crea alias*, poi trascina l'alias sul desktop. Linux → crea un collegamento a `avvia.sh`.
+
+Se il sistema dice che non hai il permesso di eseguire il file (può succedere dopo aver decompresso lo zip su Mac o Linux), esegui una volta `chmod +x avvia.command avvia.sh`. Su Mac la prima volta può comparire "sviluppatore non identificato": clic destro sul file → *Apri* → *Apri*.
+
+Alla prima accensione i dati stanno nella cartella `data/` accanto al programma e la cartella di lavoro dei dipendenti viene creata in `Documenti/Rebel Company` (se ne ricorda per le volte dopo). Chi ha già una cartella `data/` mantiene le sue impostazioni di prima. Se l'app è già accesa, un nuovo clic riapre solo la pagina.
+
+> Nota: `avvia.bat` (Windows) è nuovo e non è ancora stato provato su un Windows vero; `avvia.sh` e `avvia.command` sono stati provati su Mac.
+
+### Con un'icona sul desktop (macOS)
+
+Per chi non usa il terminale c'è una vera **app per Mac** con l'icona, **con Node già dentro**: niente da installare tranne la CLI di Claude Code.
+
+1. Installa **Claude Code** (claude.com/claude-code), aprilo una volta e accedi con il tuo abbonamento.
+2. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica l'immagine disco (`.dmg`) o lo zip giusto per il tuo Mac: `RebelCompany-mac-arm64` (chip Apple) oppure `RebelCompany-mac-x64` (Mac Intel). Non sai quale? Menu Apple → *Informazioni su questo Mac*.
+3. Decomprimilo e **trascina `Rebel Company.app` sul desktop** (o in *Applicazioni*). Si può spostare dove vuoi: i tuoi dati non stanno dentro l'app.
+4. Fai doppio clic. La prima volta macOS può dire "sviluppatore non identificato": clic destro sull'app → *Apri* → *Apri* (oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*).
+5. Dopo qualche secondo il browser si apre da solo su **http://localhost:4377**. Non compare nessuna finestra del Terminale: il programma resta acceso in background. Un nuovo doppio clic riapre solo la pagina.
+6. Per spegnerlo, doppio clic su **Ferma Rebel Company** (nello stesso zip).
+
+Se Claude Code manca, l'app te lo dice con un messaggio e ti porta alla pagina di installazione. I dati stanno in `~/Library/Application Support/RebelCompany`, la cartella di lavoro dei dipendenti in `~/Documents/Rebel Company` e il registro in `~/Library/Logs/RebelCompany.log`: puoi aggiornare o spostare l'app senza perdere nulla.
+
+**Costruire i pacchetti da soli:** `packaging/build-mac.sh arm64` (oppure `x64`) scarica Node e crea `dist/RebelCompany-mac-<arch>-<versione>.dmg` e `.zip` con l'app (icona dal logo, firma "ad hoc", nessun account Apple necessario). `packaging/build-win.sh` crea il pacchetto Windows (qui sotto).
+
+### Con un installatore (Windows)
+
+Come l'app per Mac, con **Node già dentro**: non devi installare nulla tranne Claude Code.
+
+1. Installa **Claude Code** (claude.com/claude-code), aprilo una volta e accedi con il tuo abbonamento.
+2. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica `RebelCompany-win-x64-<versione>.zip` e **decomprimilo** (clic destro → *Estrai tutto*).
+3. Fai doppio clic su **`Installa.bat`**. Si installa solo per il tuo utente (senza diritti di amministratore), crea *Rebel Company* sul desktop e nel menu Start e la avvia.
+4. Il pacchetto **non è firmato** con un certificato a pagamento: la prima volta Windows mostra una finestra blu «Windows ha protetto il PC». Clicca *Ulteriori informazioni* → *Esegui comunque*. Si fa una volta sola (lo spiega anche `LEGGIMI.txt` nello zip).
+5. Il browser si apre su **http://localhost:4377**, senza finestre nere. Per spegnere usa *Ferma Rebel Company* nel menu Start. I dati stanno in `%APPDATA%\RebelCompany` e la cartella di lavoro dei dipendenti in `Documenti\Rebel Company`: togliere o reinstallare il programma non li tocca.
+
+> Il pacchetto Windows è costruito da un Mac e non è ancora stato provato su un vero Windows.
+
+> ⚠️ **Leggi prima di usarlo.** Rebel Company fa eseguire comandi ai dipendenti sul tuo computer, con i tuoi permessi sui file. L'app in sé ascolta solo su `localhost` e **non ha login**: **non esporla mai a internet** né a una rete che non controlli. La funzione facoltativa *App collegate* (Pro, spenta di base) apre una seconda porta, separata, per le app collegate. Il collegamento è cifrato dall'app e richiede un codice monouso, ma quella cifratura è codice nostro e non è stata rivista: usala dentro una rete privata come Tailscale e non aprire una porta del router verso internet. Usalo a tuo rischio, senza garanzie (vedi `LICENSE`). Usa il tuo abbonamento Claude Code e ne consuma i limiti.
+
+### Facoltativo: dipendenti su altri modelli
+
+1. Crea una chiave API su [openrouter.ai](https://openrouter.ai) e aggiungi credito.
+2. *Impostazioni → Altri modelli*: incolla la chiave (resta sul tuo computer e non viene più mostrata), premi **Prova**, poi **Installa OpenCode** (finisce nella cartella dell'app, niente di globale).
+3. Nel *Profilo* di un dipendente scegli **Motore → OpenCode** e scrivi l'id del modello (i suggerimenti arrivano dall'elenco pubblico di OpenRouter).
+
+Questi dipendenti sono pagati a consumo da OpenRouter, fuori dal tuo abbonamento Claude. **Tutto ciò che leggono o scrivono viene inviato a OpenRouter e al fornitore del modello**: non usarli per dati riservati.
+
+**Oppure un modello sul tuo computer.** In *Impostazioni → Modello locale* premi **Ollama** o **LM Studio** (o scrivi l'indirizzo di un server compatibile OpenAI), poi dai al dipendente un modello che inizia con `local/`. Nessuna chiave e niente da pagare a consumo. Usa un modello potente con un contesto di almeno 32.000: quelli piccoli spesso non riescono a fare il lavoro.
+
+### Facoltativo: vedere Rebel Company da Claude Code
+
+Se lavori già in Claude Code, il mod gratuito `/rebel` porta lì la tua squadra: riga di stato, avvisi, pannello, e da lì approvi le richieste e dai i compiti senza cambiare finestra (chiede sempre conferma). Con Pro lasci lavori per la notte e programmi compiti dal terminale. Vedi [integrations/claude-code-rebel](integrations/claude-code-rebel/README.md).
+
+<p align="center"><img src="docs/screenshots/claude-code-mod.png" alt="Il pannello /rebel dentro Claude Code: chi lavora, cosa approvare e cosa rivedere" width="100%"></p>
+
+## Sicurezza e riservatezza in breve
+
+| | |
+|---|---|
+| **Resta sul tuo computer** | Conversazioni, appunti, compiti e file (SQLite in `data/`, escluso da git). La tua chiave OpenRouter (`data/config.json`, permessi solo del proprietario, mai rimandata alla pagina). Le note vocali vengono trascritte in locale. |
+| **Cassaforte** | Credenziali cifrate in `data/vault.enc` (AES-256-GCM, chiave nel Portachiavi di macOS o con DPAPI di Windows). Ognuna solo per gli uffici o i dipendenti che scegli, come variabili d'ambiente; i valori sono nascosti nelle chat e non partono mai con i dipendenti esportati o inviati. Un dipendente che esegue comandi può leggere i valori che riceve. |
+| **Esce dal tuo computer** | Ciò che la tua CLI `claude` invia ad Anthropic, e ciò che scegli di condividere con un'app collegata (un ufficio, i file che approvi). Per i dipendenti su OpenCode: ciò che leggono o scrivono va a OpenRouter e al fornitore del modello. Il browser carica inoltre i volti dei dipendenti da `api.dicebear.com` (riceve il nome del dipendente) e le icone da `unpkg.com`. |
+| **Permessi** | Per dipendente: strumenti permessi e vietati, cartella di lavoro, cartelle extra. Assunzioni, nuovi permessi e cancellazioni passano dalla tua approvazione. Push, `sudo` e `rm` sono bloccati per impostazione predefinita. |
+| **Azioni protette** | Firme e azioni simili richiedono una passphrase scritta in un campo protetto della pagina; non passa mai dall'IA. |
+| **App collegate** (Pro) | Spente di base. Quando sono attive, una porta separata serve solo le app collegate: codici monouso (24 ore), un collegamento cifrato (codice nostro e non rivisto: meglio Tailscale o una VPN e mai una porta del router aperta), condivisione per ufficio con diritti (lettura / scrittura / file), ogni file approvato dal suo proprietario, attività in `data/peer.log`. Un collegamento non approva mai proposte, non cambia impostazioni e non apre i file ricevuti. |
+| **Nessun login** | Strumento locale per un solo utente: non esporlo mai a una rete che non controlli. |
+
+## Da sapere
+
+- **Costo:** ogni risveglio è una sessione Claude Code sul tuo abbonamento (nessun costo a consumo). L'app mostra i token e la percentuale di limite per ufficio. I dipendenti su OpenCode sono invece pagati a OpenRouter.
+- **Piattaforme:** costruito e usato ogni giorno su macOS. Su Windows il nucleo, il pulsante Telefono, i pulsanti ▶ Esegui (Git Bash o PowerShell) e l'aggiornamento automatico funzionano e sono stati corretti dall'uso reale; alcune parti non sono ancora provate lì (vedi [Limiti noti](docs/FUNZIONALITA.md#limiti-noti)). Linux dovrebbe far girare il nucleo.
+- **Stato del motore OpenCode:** provato con agenti veri tramite OpenRouter su macOS; i modelli locali con un vero Ollama su macOS (quelli piccoli spesso non riescono a usare gli strumenti), non ancora con LM Studio né su Windows. Il primo risveglio con un fornitore può scaricare il suo pacchetto da npm.
+- **Team:** è uno strumento per un solo proprietario, ma con Pro due app si possono collegare (condividere uffici, file e messaggi, senza server): vedi [la guida al collegamento](docs/COLLEGARE-DUE-APP.md). Provato finora solo tra due copie sullo stesso computer.
+
+## Documentazione
+
+- 📖 [Riferimento completo delle funzioni](docs/FUNZIONALITA.md): ogni funzione, impostazione, regola di permesso e limite, per argomento
+- 💸 [Memoria e risparmio di token](docs/FUNZIONALITA.md#memoria-e-risparmio-di-token): come cache, compattazione e appunti tengono bassi i consumi
+- 📝 [Changelog](CHANGELOG.md): cosa è cambiato in ogni versione (in inglese)
+- 🔗 [Collegare due app](docs/COLLEGARE-DUE-APP.md) · [Tailscale per computer in posti diversi](docs/COLLEGARE-APP-CON-TAILSCALE.md)
+- 🇬🇧 [README in inglese](README.md)
+
+## ⭐ Ti piace? Lascia una stella
+
+Se Rebel Company ti è utile, **[metti una stella al repository su GitHub](https://github.com/FrankEmiro/rebel-company-open)** (in alto a destra, il pulsante ⭐). È gratis, ci vogliono due secondi e fa capire ad altri che vale la pena provarlo. Segnalazioni di errori e idee sono benvenute, nelle [issues](https://github.com/FrankEmiro/rebel-company-open/issues).
+
+## Chi siamo: Cyber Rebellion
+
+[Cyber Rebellion](https://cyberrebellion.site) è una rete di liberi professionisti in Italia, fondata da Francesco Emiro, che porta gli agenti AI nelle aziende. Rebel Company è il centro di quello che facciamo; intorno offriamo:
+
+- **Rebel Company per la tua azienda:** installazione e configurazione, con uffici, dipendenti AI, permessi e approvazioni costruiti sul tuo settore e sui tuoi processi.
+- **Agenti e strumenti MCP su misura:** agenti per un compito preciso, collegati a qualsiasi sistema che usi (gestionali, CRM, documenti, strumenti interni). Se il collegamento non esiste, lo costruiamo.
+- **[Rebel CRM](https://cyberrebellion.site/rebel-crm/):** il nostro strumento per le campagne al telefono e su WhatsApp, in entrata e in uscita, gestibile anche dai dipendenti AI tramite MCP.
+- **Automazioni e accompagnamento:** flussi con n8n, formazione del team e supporto mentre la tua azienda passa ai nuovi strumenti.
+
+Un'analisi gratuita di 30 minuti per capire il tuo caso: **[cyberrebellion.site](https://cyberrebellion.site)** · **info@cyberrebellion.site**
+
+## Licenza
+
+Rebel Company è **codice disponibile con licenza [PolyForm Shield 1.0.0](LICENSE)** ([NOTICE.md](NOTICE.md)). In breve:
+
+- **Puoi** usarla gratis, per te e dentro la tua azienda. Puoi leggerla e modificarla per le tue esigenze.
+- **Puoi** installarla e configurarla per un cliente che la userà nella sua azienda, facendoti pagare il tuo tempo e il tuo lavoro, ma non il software in sé.
+- **Non puoi** venderla, offrirla ad altri come servizio, o farne un prodotto concorrente di Rebel Company o di Rebel Company Pro, nemmeno gratuito.
+- **La firma resta:** ogni copia e ogni versione basata su Rebel Company deve mantenere, nell'interfaccia e nel README, la dicitura **"Based on Rebel Company by Cyber Rebellion"** (in italiano "Basato su Rebel Company di Cyber Rebellion") con il link a [cyberrebellion.site](https://cyberrebellion.site).
+
+Non è una licenza open source in senso OSI. Vuoi contribuire? Vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Questo è un riassunto: fanno fede i testi della licenza.

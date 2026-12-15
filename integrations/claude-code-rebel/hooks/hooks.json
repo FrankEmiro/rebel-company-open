@@ -1,0 +1,4 @@
+{
+  "description": "Rebel Company inside Claude Code: status line, notifications, panel and /rebel commands",
+  "modules": ["./register.js"]
+}

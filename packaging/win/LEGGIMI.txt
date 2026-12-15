@@ -1,0 +1,14 @@
+REBEL COMPANY - come si installa (Windows 10 o 11)
+
+1) Tasto destro sul file zip > "Estrai tutto". Non aprire i file da dentro lo zip.
+2) Nella cartella estratta fai doppio clic su "Installa.bat". Non serve l'amministratore.
+3) Si apre il browser con la guida: scegli il programma (Claude Code, consigliato, oppure OpenCode con
+   altri modelli), segui i passi e scrivi al Direttore. Per Claude Code serve un abbonamento Claude.
+
+Windows mostra un avviso perche' il programma non e' firmato con un certificato a pagamento. Non e' un virus.
+Nella finestra blu "Windows ha protetto il PC" clicca "Ulteriori informazioni" e poi "Esegui comunque".
+
+Se Windows Defender blocca il file: Sicurezza di Windows > Protezione da virus e minacce > Cronologia protezione > Consenti il file.
+
+Per riaprirlo: icona "Rebel Company" sul desktop. Per spegnere tutto: menu Start > "Ferma Rebel Company".
+Assistenza: info@cyberrebellion.site - https://cyberrebellion.site

@@ -1,0 +1,14 @@
+{
+  "name": "rebel-company",
+  "version": "0.84.0",
+  "description": "Rebel Company: run your company with AI agents, comfortably and with no lock-in. Persistent AI employees, offices, approvals and a task board; Claude Code or any OpenRouter model.",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Cyber Rebellion",
+  "homepage": "https://cyberrebellion.site",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js",
+    "dev": "node --watch --experimental-sqlite server.js"
+  },
+  "engines": { "node": ">=22.5" }
+}
