@@ -591,6 +591,13 @@ input[type="color"] { height: 40px; padding: 3px; }
   .board.open { display: flex; }
 }
 @media (max-width: 760px) { .sidebar { display: none; } }
+/* phone: the left list (employees, offices, projects) opens as a drawer from the menu button instead of disappearing */
+#btnNav { display: none; flex-shrink: 0; } #navBack { display: none; }
+@media (max-width: 760px) {
+  #btnNav { display: inline-flex; }
+  body.nav-open .sidebar { display: flex; position: fixed; top: 0; left: 0; bottom: 0; width: min(320px, 86vw); z-index: 80; box-shadow: 12px 0 32px rgba(0,0,0,.45); }
+  body.nav-open #navBack { display: block; position: fixed; inset: 0; z-index: 75; background: rgba(0,0,0,.5); }
+}
 
 /* chat: calmer reading */
 .bubble { max-width: 72ch; line-height: 1.55; }
@@ -1448,11 +1455,13 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
   <button class="btn btn-primary btn-sm" id="btnSetup" style="margin:2px 12px 6px;justify-content:center" hidden><i class="ph-bold ph-rocket-launch"></i> <span>Finish setup</span></button>
   <button class="btn btn-ghost btn-sm" id="btnVer" style="margin:2px 12px 12px;justify-content:center;font-size:12px"></button>
 </aside>
+<div id="navBack"></div>
 
 <div class="main">
   <div class="topbar">
     <div class="topbar-title" id="chead"></div>
     <div class="topbar-side">
+    <button class="btn btn-ghost btn-sm" id="btnNav" type="button" title="Menu"><i class="ph-bold ph-list"></i></button>
     <div class="gauges" id="gauges"></div>
     <span class="stat" id="stats"></span>
     <div class="topbar-actions">
@@ -3021,6 +3030,11 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 $('#btnHub').onclick = () => { location.hash = '#/'; };
+{ const navT = (on) => document.body.classList.toggle('nav-open', on);   // phone: left list as a drawer
+  $('#btnNav').onclick = () => navT(!document.body.classList.contains('nav-open'));
+  $('#navBack').onclick = () => navT(false);
+  document.querySelector('.sidebar').addEventListener('click', (ev) => { if (ev.target.closest('.nav-item, #btnHub, #btnSettings, .sidebar-agents .btn')) setTimeout(() => navT(false), 150); });
+  window.addEventListener('hashchange', () => navT(false)); }
 const inboundTxt = { assistant: _t('outside mail: Director only'), all: _t('outside mail: open to everyone'), closed: _t('outside mail: closed') };
 const UCOL = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6', '#a855f7', '#ef4444'];
 const pct = (x) => `${(x * 100).toFixed(x > 0 && x < 0.1 ? 1 : 0)}%`;

@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.87.0
+
+- Phone: the left list (employees, offices, projects) was hidden on small screens, so on a phone you could not pick who to talk to. There is now a menu button at the top that opens it as a drawer. It makes the whole app usable from a phone, not only for invited team members.
+
 ## 0.86.0
 
 - «Invite a team member» is now a Pro module (Team access from the browser). It adds a simple view for the guest (no settings, Vault, hiring or updates), the agents each person can talk to, a daily message limit, several people at once, a record of what they do, and pause or disconnect at any time. Their messages reach the agents marked as not coming from the owner.
