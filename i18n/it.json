@@ -2487,5 +2487,9 @@
   "Department (optional)": "Reparto (facoltativo)",
   "e.g. Sales, Production…": "es. Vendite, Produzione…",
   "A department groups several offices: you see it in the list and in the building. Leave it empty for none.": "Un reparto raggruppa più uffici: lo vedi nell'elenco e nell'edificio. Lascialo vuoto se non serve.",
-  "No department": "Senza reparto"
+  "No department": "Senza reparto",
+  "Move to a department": "Sposta in un reparto",
+  "New department…": "Nuovo reparto…",
+  "Department color": "Colore del reparto",
+  "Move here": "Sposta qui"
 }

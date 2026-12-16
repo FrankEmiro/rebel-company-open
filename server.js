@@ -3327,7 +3327,7 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', deptColor: meta.deptColor || '', company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
       team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
@@ -3595,7 +3595,7 @@ const dbPathOf = (o) => (o.legacy ? path.join(DATA, 'office.db') : path.join(DAT
 const offices = new Map();
 function openOffice(o, template, company) {
   fs.mkdirSync(path.dirname(dbPathOf(o)), { recursive: true });
-  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
+  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, deptColor: o.deptColor, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
   try { PLG.officeReady(offices.get(o.id)); } catch {}   // at start PLG does not exist yet: PLG.loadAll() then covers the offices already open
 }
 function createOffice(name, root, template) {
@@ -3873,7 +3873,13 @@ const requestHandler = async (req, res) => {
         if (typeof b.accent === 'string') { const v = /^#[0-9a-fA-F]{6}$/.test(b.accent) ? b.accent.toLowerCase() : ''; e.accent = v; o.meta.accent = v; }   // own accent color ('' = the style's)
         if (typeof b.building === 'string') { const v = ['tower', 'loft', 'house', 'campus'].includes(b.building) ? b.building : ''; e.building = v; o.meta.building = v; }   // shape of the company building ('' = the look's)
         if (typeof b.roof === 'string') { const v = /^#[0-9a-fA-F]{6}$/.test(b.roof) ? b.roof.toLowerCase() : ''; e.roof = v; o.meta.roof = v; }
-        if (typeof b.dept === 'string') { const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40); if (v) e.dept = v; else delete e.dept; o.meta.dept = v; }   // department: optional, groups several offices
+        if (typeof b.dept === 'string') { const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40); if (v) e.dept = v; else delete e.dept; o.meta.dept = v; }
+        {   // department color: the same for every office of the department (it follows an office that moves in)
+          const setC = (v) => { for (const x of reg) if (x.dept === e.dept) { if (v) x.deptColor = v; else delete x.deptColor; const oo = offices.get(x.id); if (oo) oo.meta.deptColor = v; } };
+          if (!e.dept) { delete e.deptColor; o.meta.deptColor = ''; }
+          else if (typeof b.deptColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.deptColor)) setC(b.deptColor.toLowerCase());
+          else if (typeof b.dept === 'string') { const f = reg.find((x) => x !== e && x.dept === e.dept && x.deptColor); if (f) { e.deptColor = f.deptColor; o.meta.deptColor = f.deptColor; } else { delete e.deptColor; o.meta.deptColor = ''; } }
+        }   // department: optional, groups several offices
         saveRegistry(reg); gemit('offices', {});
         return send(res, 200, o.summary());
       }
