@@ -2758,6 +2758,14 @@ const taskCreate = (b, by) => {
         const listed = all('SELECT files FROM tasks').some((t) => { try { return JSON.parse(t.files || '[]').includes(want); } catch { return false; } });
         if (listed) found = resolveInProject(want, [path.dirname(want)]);
       }
+      if (!found) {   // a file linked to a board task may be written relative to its owner's folder, or live in a colleague's: look in every employee's folders (only for paths really listed on a task)
+        const base = (x) => String(x).replace(/^\.\//, '');
+        const listed = all('SELECT files FROM tasks').some((t) => { try { return JSON.parse(t.files || '[]').some((x) => x === want || base(x) === base(want)); } catch { return false; } });
+        if (listed) {
+          const every = [...new Set(all('SELECT cwd, add_dirs FROM employees').flatMap((e) => [e.cwd, ...parseList(e.add_dirs)]).concat(officeDirs()).filter(Boolean))];
+          found = resolveInProject(want, every);
+        }
+      }
       if (!found && body.tree && path.isAbsolute(want)) {   // the "where they worked" view: their folders and the ones right inside
         let f = null; try { f = fs.realpathSync(want); } catch {}
         if (f && !WK.noise(f, meta.root)) {

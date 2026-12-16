@@ -2744,10 +2744,10 @@ function csvTable() {
   $('#csvT').querySelectorAll('[data-csvs]').forEach((h) => { h.onclick = () => { const c = Number(h.dataset.csvs); if (DOCV.csv.sortCol === c) { if (DOCV.csv.sortDir > 0) DOCV.csv.sortDir = -1; else DOCV.csv.sortCol = -1; } else { DOCV.csv.sortCol = c; DOCV.csv.sortDir = 1; } csvTable(); }; });
 }
 let DOCV = null;
-async function openDoc(rawPath, tree) {
-  let j; try { j = await api('/api/read-file', 'POST', { path: rawPath, emp: sel, tree, room: (roomCtx() || {}).id }); } catch { return false; }
+async function openDoc(rawPath, tree, off) {
+  let j; try { j = off ? await apiOff(off, '/api/read-file', 'POST', { path: rawPath }) : await api('/api/read-file', 'POST', { path: rawPath, emp: sel, tree, room: (roomCtx() || {}).id }); } catch { return false; }
   if (!j || j.error) return false;
-  DOCV = { path: rawPath, tree, text: j.text, raw: false, c: mdcLoad() };
+  DOCV = { path: rawPath, tree, off, text: j.text, raw: false, c: mdcLoad() };
   if (/\.(csv|tsv)$/i.test(j.name)) DOCV.csv = { ...csvParse(j.text, /\.tsv$/i.test(j.name)), filter: '', sortCol: -1, sortDir: 1 };
   const draw = () => {
     $('#cDoc').innerHTML = `<div class="modal-header"><h3 style="min-width:0;overflow-wrap:anywhere" title="${esc(j.path)}"><i class="ph-bold ${DOCV.csv ? 'ph-table' : 'ph-file-text'}"></i> ${esc(j.name)}</h3><button class="modal-close" data-close>×</button></div>
@@ -2769,7 +2769,7 @@ async function openDoc(rawPath, tree) {
     $('#cDoc').querySelectorAll('[data-mdp]').forEach((b) => { b.onclick = () => { const [bg, fg] = MDC_PRESETS[Number(b.dataset.mdp)]; setC({ bg, fg }); }; });
     $('#mdAuto').onclick = () => setC({ bg: '', fg: '' });
     $('#docCopy').onclick = async () => { try { await navigator.clipboard.writeText(j.text); toast(_t('Copied.'), 'ok'); } catch {} };
-    $('#docExt').onclick = async () => { try { await api('/api/open-file', 'POST', { path: rawPath, emp: sel, tree, room: (roomCtx() || {}).id }); toast(_t('File opened.'), 'ok'); } catch {} };
+    $('#docExt').onclick = async () => { try { await (off ? apiOff(off, '/api/open-file', 'POST', { path: rawPath }) : api('/api/open-file', 'POST', { path: rawPath, emp: sel, tree, room: (roomCtx() || {}).id })); toast(_t('File opened.'), 'ok'); } catch {} };
   };
   draw(); $('#mDoc').classList.add('open'); return true;
 }
@@ -2878,6 +2878,12 @@ document.addEventListener('click', async (ev) => {
   const a = ev.target.closest('a.fref'); if (!a) return;
   ev.preventDefault();
   const rawP = a.dataset.p.replace(/&amp;/g, '&');
+  const tOff = (a.closest('.task[data-off]') || {}).dataset?.off;   // a file on a task of another office (board of a temporary office): ask that office, where the file is listed
+  if (tOff) {
+    if (/\.(md|markdown|txt|csv|tsv)$/i.test(rawP) && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) && await openDoc(rawP, false, tOff)) return;
+    try { const j = await apiOff(tOff, '/api/open-file', 'POST', { path: rawP }); toast(j.directory ? (WIN ? _t('Folder opened in Explorer.') : _t('Folder opened in the Finder.')) : _t('File opened.'), 'ok'); } catch {}
+    return;
+  }
   if (/\.(md|markdown|txt|csv|tsv)$/i.test(rawP) && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) && await openDoc(rawP)) return;   // Markdown/text/CSV: preview in the app (with a modifier key: the editor, as before)
   try { const j = await api('/api/open-file', 'POST', { path: a.dataset.p.replace(/&amp;/g, '&'), emp: sel }); toast(j.directory ? (WIN ? _t('Folder opened in Explorer.') : _t('Folder opened in the Finder.')) : _t('File opened.'), 'ok'); } catch {}
 });
