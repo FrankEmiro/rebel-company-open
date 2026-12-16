@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.89.1
+
+- Fix: the notification bell panel opened black (it used colours that do not exist in the theme); it now follows the dark and light themes.
+
 ## 0.89.0
 
 - Departments: an office can optionally belong to a department (field in the office window and when creating one). The list on the left and the company building group the offices by department, with its name on a band; offices without one stay in their own group.
