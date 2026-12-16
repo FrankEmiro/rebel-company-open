@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.92.0
+
+- New `POST /api/file-bytes`: sends the bytes of a file (images, PDF, documents, video, audio; safe types only, up to 25 MB), with the same lookup as opening a file. The Team access module uses it so a collaborator can view the files the owner allows.
+
 ## 0.91.2
 
 - Board: a file linked to a task now opens also when the task belongs to another office (board of a temporary office), and a path written relative to a colleague's folder is found too.

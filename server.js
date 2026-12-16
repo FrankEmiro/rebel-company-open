@@ -2875,6 +2875,17 @@ const taskCreate = (b, by) => {
       }
       return send(res, 200, { ok: true, path: found, directory: st.isDirectory() });
     }
+    if (m === 'POST' && p === '/api/file-bytes') {   // the bytes of a file (for the Team access module: a collaborator views images, PDFs, video…): same lookup as open-file, safe types only, 25 MB at most; "head" answers with the resolved path and size only
+      const SAFE = /\.(docx?|pdf|md|txt|csv|tsv|xlsx?|pptx?|png|jpe?g|gif|webp|heic|tiff?|svg|json|rtf|pages|numbers|key|mp4|m4v|mov|webm|mkv|avi|mp3|m4a|wav|aac|ogg|flac)$/i;
+      const L = locateFile(); if (L.error) return send(res, L.code, { error: L.error });
+      if (L.st.isDirectory() || !SAFE.test(L.found)) return send(res, 403, { error: _t('this type of file cannot be opened from the app (for safety)') });
+      if (L.st.size > 25 * 1048576) return send(res, 413, { error: _t('file too big (maximum 25 MB)'), size: L.st.size });
+      if (body.head) return send(res, 200, { ok: true, path: L.found, name: path.basename(L.found), size: L.st.size });
+      const MT = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', aac: 'audio/aac', ogg: 'audio/ogg', flac: 'audio/flac', md: 'text/plain; charset=utf-8', txt: 'text/plain; charset=utf-8', csv: 'text/plain; charset=utf-8', tsv: 'text/plain; charset=utf-8', json: 'text/plain; charset=utf-8' };
+      let buf; try { buf = fs.readFileSync(L.found); } catch { return send(res, 404, { error: _t('not found') }); }
+      res.writeHead(200, { 'content-type': MT[path.extname(L.found).slice(1).toLowerCase()] || 'application/octet-stream', 'content-length': buf.length, 'x-file-path': encodeURIComponent(L.found), 'x-content-type-options': 'nosniff' });
+      return res.end(buf);
+    }
     if (m === 'GET' && p === '/api/avatar-options') return send(res, 200, { enums: AV_ENUM, colors: AV_COLORS });
     if (m === 'GET' && (mm = p.match(/^\/api\/avatar\/(\d+)$/))) {   // the uploaded picture of an employee
       for (const [ext, type] of Object.entries(AV_TYPES)) {
