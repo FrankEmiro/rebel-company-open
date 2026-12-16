@@ -2483,5 +2483,9 @@
   "Turn on alerts on this computer": "Attiva gli avvisi su questo computer",
   "The browser did not allow alerts: change it in the site settings.": "Il browser non ha permesso gli avvisi: cambialo nelle impostazioni del sito.",
   "Notifications": "Notifiche",
-  "The link with {name} was lost": "Il collegamento con {name} si è interrotto"
+  "The link with {name} was lost": "Il collegamento con {name} si è interrotto",
+  "Department (optional)": "Reparto (facoltativo)",
+  "e.g. Sales, Production…": "es. Vendite, Produzione…",
+  "A department groups several offices: you see it in the list and in the building. Leave it empty for none.": "Un reparto raggruppa più uffici: lo vedi nell'elenco e nell'edificio. Lascialo vuoto se non serve.",
+  "No department": "Senza reparto"
 }

@@ -490,6 +490,7 @@ body.pdrag .pdrop { display: block; }
 .b2-roof .b2-stat { font-size: 12.5px; opacity: .9; display: inline-flex; gap: 6px; align-items: center; }
 .b2-body { background: var(--facade); border-radius: 0 0 4px 4px; box-shadow: var(--sh-2), 0 0 0 1px var(--slab); position: relative; }
 .b2-floor { display: grid; grid-template-columns: 34px 1fr; border-bottom: 3px solid var(--slab); }
+.b2-dept { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 54px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--accent) 8%, var(--surface2)); border-top: 1px solid var(--slab); border-bottom: 1px solid var(--slab); }
 .b2-fn { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface2); border-right: 1px solid var(--slab); font-variant-numeric: tabular-nums; }
 .b2-rooms { display: grid; grid-template-columns: repeat(var(--per, 3), minmax(0, 1fr)); gap: 1px; background: var(--slab); }
 .b2-ph .b2-rooms { grid-template-columns: 1fr; }
@@ -2071,7 +2072,7 @@ function applyTab() {
   swapDraft();
   const ov = tab === 'overview';
   $('#overview').style.display = ov ? '' : 'none'; $('#body').style.display = ov ? 'none' : '';
-  if (ov) $('#comp').style.display = 'none';
+  $('#comp').style.display = tab === 'chat' ? '' : 'none';   // here and not only at the end of renderFeed: that one is skipped while text is selected or the page is held, and the box stayed hidden
 }
 function briefAuto() { try { return localStorage.getItem('brief-auto') === '1'; } catch { return false; } }
 function syncTabs() { document.querySelectorAll('.stab').forEach((t) => t.classList.toggle('active', t.dataset.t === tab)); requestAnimationFrame(moveTabInd); drawRoomStrip(); }
@@ -2233,6 +2234,7 @@ $('#pinList').addEventListener('dblclick', (ev) => {
   const gid = nm.closest('[data-ghead]').dataset.ghead; const g = PINITEMS.find((x) => x.t === 'group' && x.gid === gid); if (!g) return;
   const n = prompt(_t('Group name'), g.name); if (n && n.trim()) { g.name = n.trim().slice(0, 40); renderPinList(); savePinLayout(); }
 });
+const depts = () => [...new Set(OFFS.filter((o) => !o.company && !o.remote && o.dept).map((o) => o.dept))];
 function renderOffList() {
   const item = (o) => {
     const fresh = o.last_report && o.last_report > (seenAt(o.id) || '');
@@ -2240,7 +2242,8 @@ function renderOffList() {
   };
   const own = OFFS.filter((o) => !o.company && !o.remote), rem = OFFS.filter((o) => !o.company && o.remote);
   const apps = [...new Set(rem.map((o) => o.remote_app || ''))];
-  setList($('#offList'), (own.map(item).join('') || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
+  const ds = depts(), grp = (list) => (ds.length ? [...ds.map((d) => [d, list.filter((o) => o.dept === d)]), ['', list.filter((o) => !o.dept)]].filter(([, l]) => l.length).map(([d, l]) => `${d ? `<div class="nav-group-h"><i class="ph-bold ph-stack"></i> ${esc(d)}</div>` : (ds.length ? `<div class="nav-group-h"><i class="ph-bold ph-dots-three"></i> ${esc(_t('No department'))}</div>` : '')}${l.map(item).join('')}`).join('') : list.map(item).join(''));
+  setList($('#offList'), (grp(own) || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
     + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map(item).join('')}`).join(''));
 }
 $('#offList').addEventListener('click', (ev) => { const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
@@ -3092,10 +3095,11 @@ async function renderOverview() {
   };
   const W = $('#overview') ? $('#overview').clientWidth - 60 : 900, PER = W >= 880 ? 3 : W >= 480 ? 2 : 1, floors = [];   // offices per floor follow the free width
   const B = bld(), COLS = Math.min(PER, Math.max(1, offices.length));
-  for (let k = 0; k < offices.length; k += COLS) floors.push(offices.slice(k, k + COLS));
+  const dl = depts(), groups = dl.length ? [...dl.map((d) => [d, offices.filter((o) => o.dept === d)]), ['', offices.filter((o) => !o.dept)]].filter(([, l]) => l.length) : [['', offices]];   // a department keeps its offices on consecutive floors, with its name on a band
+  for (const [d, l] of groups) for (let k = 0; k < l.length; k += COLS) { const f = l.slice(k, k + COLS); f.dept = d; f.first = k === 0; floors.push(f); }
   if (!floors.length) floors.push([]);
   const free = (n) => Array.from({ length: n }, () => `<div class="b2-free" data-new="1"><i class="ph-bold ph-plus-circle"></i>${_t('Free space')}<small>${_t('New office')}</small></div>`).join('');
-  const floorHtml = floors.map((f, k) => `<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
+  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept"><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> ${esc(f.dept || _t('No department'))}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
   const ph = co ? `<div class="b2-floor b2-ph"><div class="b2-fn" title="${_t('Penthouse')}">${ic('crown-simple')}</div><div class="b2-rooms"><div class="b2-room ${co.open ? 'open' : 'closed'}" data-ph="1" style="--rc:var(--accent)">
       <div class="b2-rhead">${ic('briefcase')}<h2>${esc(_t('Management'))} <span class="note" style="font-weight:500">· ${_t('penthouse')}</span></h2><span class="chip ${co.open ? 'on' : ''}" data-tg="${esc(co.id)}">${co.open ? _t('● open') : _t('○ closed')}</span></div>
       <div class="b2-desks">${co.team.map(seatOf).join('')}</div>${metaOf(co)}</div></div></div>` : '';
@@ -3162,6 +3166,7 @@ function openNewOffice() {
   $('#cOff').innerHTML = `<div class="modal-header"><h3>${_t('New office')}</h3><button class="modal-close" data-close>×</button></div><div class="modal-body">
     <p class="note" style="margin-bottom:12px">${_t('Each office has its own employees, tasks, permissions and Director, separate from the others. Between offices they write with addresses like')} <code>${_t('Name@office')}</code>.</p>
     <div class="form-group"><label>${_t('Name')}</label><input id="oName" placeholder="${_t('e.g. Marketing, Sales…')}"></div>
+    <div class="form-group"><label>${_t('Department (optional)')}</label><input id="oDept" list="oDeptL" maxlength="40" placeholder="${esc(_t('e.g. Sales, Production…'))}"><datalist id="oDeptL">${depts().map((d) => `<option value="${esc(d)}">`).join('')}</datalist></div>
     <div class="form-group"><label>${_t('Starting team')}</label><select id="oTpl"><option value="solo">${_t('Director only (they hire, you approve)')}</option><option value="base">${_t('Basic team (lead, developer, sales, reviewer)')}</option></select></div>
     <div class="form-group"><label>${_t('Base folder (where they work by default)')}</label><div style="display:flex;gap:8px"><input id="oRoot" value="${esc((OFFS[0] || {}).root || '')}"><button class="btn btn-secondary" id="oPick" type="button"><i class="ph-bold ph-folder-open"></i> ${_t('Browse…')}</button></div></div></div>
     <div class="modal-footer"><button class="btn btn-secondary" data-close>${_t('Cancel')}</button><button class="btn btn-primary" id="oCreate">${_t('Create and enter')}</button></div>`;
@@ -3170,6 +3175,7 @@ function openNewOffice() {
   $('#oPick').onclick = () => pickFolder('#oRoot', '#oPick');
   $('#oCreate').onclick = async () => {
     const o = await api('/api/offices', 'POST', { name: $('#oName').value, root: $('#oRoot').value, template: $('#oTpl').value });
+    const dp = ($('#oDept') || {}).value; if (dp && dp.trim()) await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: dp }) });
     closeModals(); await loadOffices(); toast(_t('Office “{name}” created.', { name: o.name }), 'ok'); enterOffice(o.id);
   };
 }
@@ -3178,6 +3184,7 @@ $('#btnOffEdit').onclick = () => {
   const co = !!o.company;   // the company: only its look can be changed here (no rename, color, folder or delete)
   $('#cOff').innerHTML = `<div class="modal-header"><h3>${co ? _t('Look of the company') : `${_t('Office')} “${esc(o.name)}”`}</h3><button class="modal-close" data-close>×</button></div><div class="modal-body">
     ${co ? '' : `<div class="form-group"><label>${_t('Name')}</label><input id="oName" value="${esc(o.name)}"></div>`}
+    ${co ? '' : `<div class="form-group"><label>${_t('Department (optional)')}</label><input id="oDept" list="oDeptL" maxlength="40" placeholder="${esc(_t('e.g. Sales, Production…'))}" value="${esc(o.dept || '')}"><datalist id="oDeptL">${depts().map((d) => `<option value="${esc(d)}">`).join('')}</datalist><p class="note">${_t('A department groups several offices: you see it in the list and in the building. Leave it empty for none.')}</p></div>`}
     ${co ? '' : `<div class="form-group"><label>${_t('Office color (icon, bars and usage circles)')}</label><div id="oColors" style="display:flex;gap:8px;flex-wrap:wrap">${['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6', '#a855f7', '#ef4444', '#84cc16', '#06b6d4'].map((c) => `<button type="button" class="swatch" data-color="${c}" style="background:${c};${(o.color || '').toLowerCase() === c ? 'outline:3px solid var(--text);outline-offset:2px' : ''}" title="${c}"></button>`).join('')}</div></div>`}
     <div class="form-group"><label>${_t('Look of this office')}</label><div id="oLooks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px">${Object.entries(LOOKS).map(([id, l]) => `<button type="button" class="card" data-look="${id}" title="${esc(l.custom ? `${l.name} — ${_t('made with AI')}${l.prompt ? `: ${l.prompt}` : ''}` : l.name)}" style="padding:8px;cursor:pointer;text-align:left;border:2px solid ${(o.look || '') === id ? 'var(--accent)' : 'var(--border)'};background:${l.sw[0]};color:${l.sw[3]}"><span style="display:flex;gap:4px;margin-bottom:6px"><i style="width:16px;height:16px;border-radius:50%;background:${l.sw[2]}"></i><i style="width:16px;height:16px;border-radius:50%;background:${l.sw[1]};border:1px solid ${l.sw[3]}55"></i>${l.custom ? `<i class="ph-bold ${l.fx >= 2 ? 'ph-film-strip' : l.fx === 1 ? 'ph-paint-brush' : 'ph-sparkle'}" style="margin-left:auto;opacity:.8" title="${esc(FXL()[l.fx || 0][0])}"></i>` : ''}</span><b style="font-size:12.5px">${esc(l.name)}</b></button>`).join('')}<button type="button" class="card" id="oLookAi" title="${_t('Describe the look you want: Claude designs it')}" style="padding:8px;cursor:pointer;text-align:left;border:2px dashed var(--accent);background:var(--accent-light);color:var(--text)"><span style="display:flex;gap:4px;margin-bottom:6px;color:var(--accent)"><i class="ph-bold ph-magic-wand" style="font-size:16px"></i></span><b style="font-size:12.5px">${_t('Create with AI')}</b></button><button type="button" class="card" id="oLookImp" title="${_t('Load a look file someone shared with you (.json)')}" style="padding:8px;cursor:pointer;text-align:left;border:2px dashed var(--border);background:transparent;color:var(--text)"><span style="display:flex;gap:4px;margin-bottom:6px;color:var(--muted)"><i class="ph-bold ph-download-simple" style="font-size:16px"></i></span><b style="font-size:12.5px">${_t('Import look')}</b></button><input type="file" id="oLookFile" accept=".json,application/json" hidden></div>
       ${isCustomLook(o.look) && LOOKS[o.look] ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span class="note" style="flex:1;min-width:160px"><i class="ph-bold ph-sparkle"></i> ${(LOOKS[o.look].imported ? _t('“{name}” was imported from a file. Every office of this app can use it.') : _t('“{name}” was made with AI. Every office of this app can use it.')).replace('{name}', esc(LOOKS[o.look].name))}</span>${LOOKS[o.look].fx >= 2 ? `<button type="button" class="btn btn-ghost btn-sm" id="oMotion" title="${_t('Only on this computer: useful if it feels slow')}"><i class="ph-bold ph-${motionOff() ? 'play' : 'pause'}"></i> ${motionOff() ? _t('Play animations') : _t('Stop animations')}</button>` : ''}<button type="button" class="btn btn-secondary btn-sm" id="oLookEdit"><i class="ph-bold ph-magic-wand"></i> ${_t('Change with AI')}</button><a class="btn btn-ghost btn-sm" style="text-decoration:none" href="/api/themes/${o.look}/export" download title="${_t('Save the look as a file to share it: whoever imports it gets the same look')}"><i class="ph-bold ph-share-network"></i> ${_t('Export')}</a><button type="button" class="btn btn-ghost btn-sm" id="oLookRen">${_t('Rename')}</button><button type="button" class="btn btn-ghost btn-sm" id="oLookDel" style="color:var(--error)">${_t('Delete look')}</button></div>` : ''}</div>
@@ -3218,7 +3225,7 @@ $('#btnOffEdit').onclick = () => {
     await api(`/api/themes/${o.look}`, 'DELETE', {}); await loadThemes(); await loadOffices(); $('#btnOffEdit').click();
   };
   $('#oAccents').onclick = (ev) => { const b = ev.target.closest('[data-accent]'); if (b && !b.disabled) putLook({ accent: b.dataset.accent }); };
-  if ($('#oSave')) $('#oSave').onclick = async () => { await fetch(`/api/offices/${officeId}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('#oName').value }) }); closeModals(); await loadOffices(); loadState(); };
+  if ($('#oSave')) $('#oSave').onclick = async () => { await fetch(`/api/offices/${officeId}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('#oName').value, dept: $('#oDept') ? $('#oDept').value : undefined }) }); closeModals(); await loadOffices(); loadState(); };
   if ($('#oDel')) $('#oDel').onclick = async () => {
     if (!confirm(_t('Delete the office “{name}”? The data stays on disk in a renamed folder, but it disappears from the list.', { name: o.name }))) return;
     const r = await fetch(`/api/offices/${officeId}`, { method: 'DELETE', headers: { 'content-type': 'application/json' } }); const j = await r.json();
