@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.91.1
+
+- Departments: removed the dropdown (offices move by drag and drop); fixed the color swatch, which showed as a tall oval instead of a small circle.
+
 ## 0.91.0
 
 - Departments: drag an office onto a department band (in the list or in the building) to move it there; dropping it among the offices of another department does the same. Drag onto "No department" to take it out.

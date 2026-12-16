@@ -493,9 +493,8 @@ body.pdrag .pdrop { display: block; }
 .b2-floor { display: grid; grid-template-columns: 34px 1fr; border-bottom: 3px solid var(--slab); }
 .b2-dept[style*="--dc"] { color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, var(--surface2)); box-shadow: inset 4px 0 0 var(--dc); }
 .b2-room[style*="--dc"] { box-shadow: inset 0 3px 0 var(--dc); }
-.dcol { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; flex-shrink: 0; } .dcol::-webkit-color-swatch-wrapper { padding: 0; } .dcol::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
+input.dcol[type="color"] { width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 50%; align-self: center; background: none; cursor: pointer; flex-shrink: 0; } .dcol::-webkit-color-swatch-wrapper { padding: 0; } .dcol::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
 .nav-group-h.dh { color: var(--dc); border-top-color: var(--dc); }
-.dmove { max-width: 26px; width: 26px; padding: 0; font-size: 11px; opacity: 0; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; flex-shrink: 0; } .nav-item:hover .dmove, .b2-room:hover .dmove, .dmove:focus { opacity: .9; max-width: 120px; width: auto; }
 .b2-dept { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 54px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--accent) 8%, var(--surface2)); border-top: 1px solid var(--slab); border-bottom: 1px solid var(--slab); }
 .b2-fn { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface2); border-right: 1px solid var(--slab); font-variant-numeric: tabular-nums; }
 .b2-rooms { display: grid; grid-template-columns: repeat(var(--per, 3), minmax(0, 1fr)); gap: 1px; background: var(--slab); }
@@ -2242,12 +2241,11 @@ $('#pinList').addEventListener('dblclick', (ev) => {
 });
 const depts = () => [...new Set(OFFS.filter((o) => !o.company && !o.remote && o.dept).map((o) => o.dept))];
 const deptCol = (d) => ((OFFS.find((o) => o.dept === d && o.deptColor) || {}).deptColor) || '#6366f1';
-const deptSel = (o) => `<select class="dmove" data-dm="${esc(o.id)}" title="${esc(_t('Move to a department'))}"><option value=""${o.dept ? '' : ' selected'}>${esc(_t('No department'))}</option>${depts().map((d) => `<option value="${esc(d)}"${o.dept === d ? ' selected' : ''}>${esc(d)}</option>`).join('')}<option value="__new">${esc(_t('New department…'))}</option></select>`;
 const deptCsw = (d) => `<input type="color" class="dcol" data-dcol="${esc(d)}" value="${esc(deptCol(d))}" title="${esc(_t('Department color'))}">`;
 function renderOffList() {
   const item = (o) => {
     const fresh = o.last_report && o.last_report > (seenAt(o.id) || '');
-    return `<div class="nav-item${o.remote ? ' remote' : ''}${o.offline ? ' offline' : ''}" data-off="${esc(o.id)}"${o.remote ? '' : ' draggable="true"'} title="${o.remote ? esc(_t('Office of another company: {app}', { app: o.remote_app || '' })) : _t('Enter the office')}">${officeIcon(o, 40)}<div style="min-width:0"><span class="nm">${esc(o.name)}${o.remote ? ` <i class="ph-bold ph-link" title="${esc(_t('Lent by {app}', { app: o.remote_app }))}"></i>` : ''}</span><small>${o.open ? _t('open') : _t('closed')} · ${_t('{n} emp.', { n: o.employees })} · ${o.tasks_open} ${_t('tasks')}</small><small>${o.working ? ic('gear-six') + ' ' + _t('{working} working', { working: o.working }) : _t('waiting')}${o.proposals ? ` · ${ic('note-pencil')} ${o.proposals}` : ''}</small></div>${o.remote ? '' : deptSel(o)}${fresh ? _t('<span class="badge badge-warn" title="There are messages or reports you have not seen yet"><i class="ph-bold ph-file-text ic"></i> new</span>') : o.pending ? `<span class="nav-badge">${o.pending}</span>` : ''}</div>`;
+    return `<div class="nav-item${o.remote ? ' remote' : ''}${o.offline ? ' offline' : ''}" data-off="${esc(o.id)}"${o.remote ? '' : ' draggable="true"'} title="${o.remote ? esc(_t('Office of another company: {app}', { app: o.remote_app || '' })) : _t('Enter the office')}">${officeIcon(o, 40)}<div style="min-width:0"><span class="nm">${esc(o.name)}${o.remote ? ` <i class="ph-bold ph-link" title="${esc(_t('Lent by {app}', { app: o.remote_app }))}"></i>` : ''}</span><small>${o.open ? _t('open') : _t('closed')} · ${_t('{n} emp.', { n: o.employees })} · ${o.tasks_open} ${_t('tasks')}</small><small>${o.working ? ic('gear-six') + ' ' + _t('{working} working', { working: o.working }) : _t('waiting')}${o.proposals ? ` · ${ic('note-pencil')} ${o.proposals}` : ''}</small></div>${fresh ? _t('<span class="badge badge-warn" title="There are messages or reports you have not seen yet"><i class="ph-bold ph-file-text ic"></i> new</span>') : o.pending ? `<span class="nav-badge">${o.pending}</span>` : ''}</div>`;
   };
   const own = OFFS.filter((o) => !o.company && !o.remote), rem = OFFS.filter((o) => !o.company && o.remote);
   const apps = [...new Set(rem.map((o) => o.remote_app || ''))];
@@ -2255,7 +2253,7 @@ function renderOffList() {
   setList($('#offList'), (grp(own) || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
     + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map(item).join('')}`).join(''));
 }
-$('#offList').addEventListener('click', (ev) => { if (ev.target.closest('.dmove, .dcol')) return; const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
+$('#offList').addEventListener('click', (ev) => { if (ev.target.closest('.dcol')) return; const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
 function renderAll() { drawRoomStrip(); renderProps(); renderHead(); renderOffList(); renderEmps(); renderChead(); renderTasks(); renderFeed(); renderHint(); renderProjList(); renderProjScreen(); }
 
 function renderHead() {
@@ -3099,7 +3097,7 @@ async function renderOverview() {
     const seats = o.team.slice(0, 7).map(seatOf).join('') + (o.team.length > 7 ? `<div class="b2-more">+${o.team.length - 7}</div>` : '');
     return `<div class="b2-room ${o.open ? 'open' : 'closed'} ${o.working ? 'busy' : ''} ${cls}" data-id="${esc(o.id)}"${o.remote ? '' : ' draggable="true" data-own="1"'} style="--rc:${esc(col)}${o.dept ? `;--dc:${esc(deptCol(o.dept))}` : ''}" title="${esc(o.root || '')}">
       <div class="b2-wins"><i class="b2-win"></i><i class="b2-win"></i><i class="b2-win"></i></div>
-      <div class="b2-rhead">${officeIcon(o, 32)}<h2>${esc(o.name)}</h2>${o.remote ? '' : deptSel(o)}<span class="chip ${o.open ? 'on' : ''}" data-tg="${esc(o.id)}" title="${_t('Open or close the office')}">${o.open ? _t('● open') : _t('○ closed')}</span></div>
+      <div class="b2-rhead">${officeIcon(o, 32)}<h2>${esc(o.name)}</h2><span class="chip ${o.open ? 'on' : ''}" data-tg="${esc(o.id)}" title="${_t('Open or close the office')}">${o.open ? _t('● open') : _t('○ closed')}</span></div>
       <div class="b2-desks">${seats || `<span class="note">${_t('No employees')}</span>`}</div>${metaOf(o)}</div>`;
   };
   const W = $('#overview') ? $('#overview').clientWidth - 60 : 900, PER = W >= 880 ? 3 : W >= 480 ? 2 : 1, floors = [];   // offices per floor follow the free width
@@ -3131,7 +3129,7 @@ async function renderOverview() {
   }).join('') || _t('<div class="empty">No messages between offices. They are written with addresses like <code>Director@office-name</code>: normally they go through each office\'s Director.</div>') + proHint('linked-apps', 'Pro: connect to other Rebel Company apps, to write to their colleagues and share offices.'));
 }
 $('#offGrid').addEventListener('click', async (ev) => {
-  if (ev.target.closest('.dmove, .dcol')) { ev.stopPropagation(); return; }
+  if (ev.target.closest('.dcol')) { ev.stopPropagation(); return; }
   const tg = ev.target.closest('[data-tg]');
   if (tg) {
     ev.stopPropagation();
@@ -3178,17 +3176,10 @@ function officeDnD(box, sel, key, horizontal) {
   });
 }
 
-// departments: move an office with the dropdown, change a department's color
-function deptNew(id) {
-  $('#cOff').innerHTML = `<div class="modal-header"><h3>${esc(_t('New department…'))}</h3><button class="modal-close" data-close>×</button></div><div class="modal-body"><div class="form-group"><label>${esc(_t('Department (optional)'))}</label><input id="dnName" maxlength="40" placeholder="${esc(_t('e.g. Sales, Production…'))}"></div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>${esc(_t('Cancel'))}</button><button class="btn btn-primary" id="dnOk">${esc(_t('Move here'))}</button></div>`;
-  $('#mOff').classList.add('open'); $('#dnName').focus();
-  const go = async () => { const v = $('#dnName').value.trim(); if (!v) return; await fetch(`/api/offices/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: v }) }); closeModals(); await loadOffices(); };
-  $('#dnOk').onclick = go; $('#dnName').onkeydown = (e) => { if (e.key === 'Enter') go(); };
-}
+// departments: change a department's color
 document.addEventListener('change', async (ev) => {
-  const m = ev.target.closest && ev.target.closest('.dmove'), c = ev.target.closest && ev.target.closest('.dcol');
-  if (m) { const id = m.dataset.dm; if (m.value === '__new') { deptNew(id); return; } await fetch(`/api/offices/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: m.value }) }); await loadOffices(); }
-  else if (c) { const o = OFFS.find((x) => x.dept === c.dataset.dcol); if (o) { await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: o.dept, deptColor: c.value }) }); await loadOffices(); } }
+  const c = ev.target.closest && ev.target.closest('.dcol');
+  if (c) { const o = OFFS.find((x) => x.dept === c.dataset.dcol); if (o) { await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: o.dept, deptColor: c.value }) }); await loadOffices(); } }
 });
 officeDnD($('#offList'), '[data-off]', 'off', false);
 officeDnD($('#offGrid'), '.b2-room[data-own]', 'id', true);
