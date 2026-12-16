@@ -5593,6 +5593,7 @@ async function ntLoad() { try { NT.items = (await fetch('/api/notifications').th
 const ntMark = (body) => fetch('/api/notifications/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 function ntGo(x) {
   $('#bellPanel').hidden = true; NT.open = false;
+  if (typeof x.url === 'string' && /^\/api\/plugin\/[\w-]+\//.test(x.url)) { window.open(x.url, '_blank', 'noopener'); return; }   // a module's own page
   if (x.type === 'peer') { const b = $('#btnPeer'); if (b) b.click(); return; }
   if (x.emp && x.office) { tab = 'chat'; const h = `#/summoned/${x.office}/${x.emp}`; if (location.hash === h) { sel = x.emp; syncTabs(); renderAll(); loadTab(); } else location.hash = h; return; }
   if (x.office) location.hash = `#/office/${x.office}`;

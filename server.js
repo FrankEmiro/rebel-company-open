@@ -4201,7 +4201,7 @@ const server = http.createServer(requestHandler);
 const APK = require('./lib/agentpack');
 const MOD = require('./lib/modules');
 const LIC = require('./lib/license')({ DATA, MOD, installPkg: (pkg) => { const r = MOD.install(pkg, { DATA, agentReceive, projectReceive, trusted: PLG.trusted() }); if (r.code) PLG.load(String(pkg.meta.id)); skillCache.at = 0; return r; } });
-const PLG = require('./lib/plugins').create({ DATA, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
+const PLG = require('./lib/plugins').create({ DATA, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, notifRead, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();

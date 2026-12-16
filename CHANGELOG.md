@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.88.1
+
+- Bell: a Pro module can now add entries whose click opens the module's own page, and can mark its entries as read (used by Team access for file requests from collaborators).
+
 ## 0.88.0
 
 - Notification bell (top right, next to the Keeper): one list with what needs you (a linked app asking for or sending a file, a linked app asking to share an office, a proposal from the Director) and what is new (an employee finished a job that took a minute or more, a file arrived). Clicking an entry takes you there: an employee's finished job opens that office with that employee selected. The count also shows in the tab title.
