@@ -846,6 +846,16 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 @media (max-width: 560px) { .tkit { grid-template-columns: 1fr; } }
 /* Vault */
 .sidebar-agents { display: flex; flex-direction: column; gap: 6px; }
+#btnBell { position: relative; } #btnBell .nav-badge { margin-left: 6px; } #btnBell.ring i { animation: bellring .8s ease 1; }
+@keyframes bellring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+#bellPanel { position: fixed; top: 54px; right: 14px; width: min(380px, calc(100vw - 20px)); max-height: min(560px, calc(100vh - 80px)); overflow: auto; z-index: 60; background: var(--bg-elevated, var(--bg-card, #14161c)); border: 1px solid var(--border, #2a2d36); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.45); padding: 6px 0 4px; }
+#bellPanel[hidden] { display: none; }
+#bellPanel h4 { margin: 10px 14px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; font-weight: 600; }
+#bellPanel .bn { display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; cursor: pointer; border-left: 2px solid transparent; }
+#bellPanel .bn:hover { background: rgba(127,127,127,.12); } #bellPanel .bn.new { border-left-color: var(--accent); }
+#bellPanel .bn i { font-size: 17px; margin-top: 2px; opacity: .85; } #bellPanel .bn .bt { font-size: 13px; font-weight: 600; } #bellPanel .bn .bb { font-size: 12px; opacity: .7; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #bellPanel .bn small { opacity: .5; font-size: 11px; white-space: nowrap; }
+#bellPanel .bfoot { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 6px; border-top: 1px solid var(--border, #2a2d36); margin-top: 4px; }
+#bellPanel .bempty { padding: 22px 14px; text-align: center; opacity: .6; font-size: 13px; }
 #btnKeeper .nav-badge { margin-left: 6px; }
 .kpcard { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
 .kpcard h4 { margin: 0 0 4px; font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
@@ -1466,6 +1476,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
     <span class="stat" id="stats"></span>
     <div class="topbar-actions">
       <span id="headActs"></span>
+      <button class="btn btn-ghost btn-sm" id="btnBell" title="Notifications"><i class="ph-bold ph-bell"></i><span class="nav-badge" id="bellBadge" hidden></span></button>
       <button class="btn btn-ghost btn-sm" id="btnKeeper" title="The Keeper: what is worth fixing on this computer and in your offices"><i class="ph-bold ph-broom"></i> <span>Keeper</span><span class="nav-badge" id="kpBadge" hidden></span></button>
       <button class="btn office-btn" id="toggle"><span class="dot"></span><i class="ph-bold ph-power"></i><span id="toggleTxt">Office closed</span></button>
     </div>
@@ -1529,6 +1540,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 <div class="modal-overlay" id="mTheme"><div class="modal" id="cTheme" style="width:520px"></div></div>
 <div class="modal-overlay" id="mCmd"><div class="modal" id="cCmd" style="width:720px"></div></div>
 <div class="modal-overlay" id="mSess"><div class="modal" id="cSess" style="width:760px"></div></div>
+<div id="bellPanel" hidden></div>
 <div class="toast-container" id="toasts"></div>
 
 <script>
@@ -5557,6 +5569,58 @@ $('#btnNewRoom').onclick = () => openRoomNew();
 let roomDeb = 0, roomDeb2 = 0;
 document.querySelectorAll('.modal-overlay').forEach((m) => m.addEventListener('mousedown', (ev) => { if (ev.target === m) closeModals(); }));
 
+// ── notification centre (bell) ──
+const NT = { items: [], open: false };
+const ntIcon = { agent: 'check-circle', peer: 'link', proposal: 'seal-question', info: 'info' };
+const ntDnd = () => { try { return localStorage.getItem('notif-dnd') === '1'; } catch { return false; } };
+const ntDesk = () => { try { return localStorage.getItem('notif-desk') === '1' && window.Notification && Notification.permission === 'granted'; } catch { return false; } };
+const ntBase = document.title;
+function ntBadge() {
+  const n = NT.items.filter((x) => !x.read).length, b = $('#bellBadge');
+  if (b) { b.hidden = !n; b.textContent = n; }
+  const dec = NT.items.some((x) => !x.read && x.kind === 'decide'); const bb = $('#btnBell'); if (bb) bb.style.color = dec ? 'var(--accent)' : '';
+  document.title = n ? `(${n}) ${ntBase}` : ntBase;
+}
+function ntAgo(ts) { const m = Math.round((Date.now() - new Date(ts)) / 60000); return m < 1 ? _t('now') : m < 60 ? _t('{m} min ago', { m }) : m < 1440 ? _t('{h} h ago', { h: Math.round(m / 60) }) : new Date(ts).toLocaleDateString(LOCALE); }
+function ntDraw() {
+  const p = $('#bellPanel'); if (!p) return;
+  const row = (x) => `<div class="bn${x.read ? '' : ' new'}" data-nid="${x.id}"><i class="ph-bold ph-${ntIcon[x.type] || 'info'}"></i><div style="flex:1;min-width:0"><div class="bt">${esc(x.title)}</div>${x.body ? `<div class="bb">${esc(x.body)}</div>` : ''}</div><small>${esc(ntAgo(x.ts))}</small></div>`;
+  const dec = NT.items.filter((x) => x.kind === 'decide' && !x.read), rest = NT.items.filter((x) => !(x.kind === 'decide' && !x.read)).slice(0, 25);
+  p.innerHTML = (dec.length ? `<h4>${_t('To decide')}</h4>${dec.map(row).join('')}` : '') + (rest.length ? `<h4>${_t('News')}</h4>${rest.map(row).join('')}` : '') + (!dec.length && !rest.length ? `<div class="bempty">${_t('Nothing new.')}</div>` : '')
+    + `<div class="bfoot"><button class="btn btn-ghost btn-sm" id="ntAll">${_t('Mark all as read')}</button><button class="btn btn-ghost btn-sm" id="ntDnd">${ntDnd() ? _t('Do not disturb: on') : _t('Do not disturb: off')}</button>${window.Notification ? `<button class="btn btn-ghost btn-sm" id="ntDesk">${ntDesk() ? _t('Computer alerts: on') : _t('Turn on alerts on this computer')}</button>` : ''}</div>`;
+}
+async function ntLoad() { try { NT.items = (await fetch('/api/notifications').then((r) => r.json())).items || []; } catch {} ntBadge(); if (NT.open) ntDraw(); }
+const ntMark = (body) => fetch('/api/notifications/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+function ntGo(x) {
+  $('#bellPanel').hidden = true; NT.open = false;
+  if (x.type === 'peer') { const b = $('#btnPeer'); if (b) b.click(); return; }
+  if (x.emp && x.office) { tab = 'chat'; const h = `#/summoned/${x.office}/${x.emp}`; if (location.hash === h) { sel = x.emp; syncTabs(); renderAll(); loadTab(); } else location.hash = h; return; }
+  if (x.office) location.hash = `#/office/${x.office}`;
+}
+document.addEventListener('click', (ev) => {
+  const bell = ev.target.closest('#btnBell'), panel = ev.target.closest('#bellPanel');
+  if (bell) { NT.open = !NT.open; $('#bellPanel').hidden = !NT.open; if (NT.open) { ntDraw(); ntLoad(); } return; }
+  if (!panel) { if (NT.open) { NT.open = false; $('#bellPanel').hidden = true; } return; }
+  const row = ev.target.closest('.bn');
+  if (row) { const x = NT.items.find((y) => y.id === Number(row.dataset.nid)); if (x) { if (!x.read) { x.read = true; ntMark({ id: x.id }); ntBadge(); } ntGo(x); } return; }
+  if (ev.target.closest('#ntAll')) { NT.items.forEach((x) => { x.read = true; }); ntMark({ all: true }); ntBadge(); ntDraw(); return; }
+  if (ev.target.closest('#ntDnd')) { try { localStorage.setItem('notif-dnd', ntDnd() ? '0' : '1'); } catch {} ntDraw(); return; }
+  if (ev.target.closest('#ntDesk')) {
+    if (ntDesk()) { try { localStorage.setItem('notif-desk', '0'); } catch {} ntDraw(); return; }
+    Notification.requestPermission().then((r) => { try { localStorage.setItem('notif-desk', r === 'granted' ? '1' : '0'); } catch {} if (r !== 'granted') toast(_t('The browser did not allow alerts: change it in the site settings.'), 'error'); ntDraw(); });
+  }
+});
+function ntIncoming(x) {   // a new entry arrives live
+  if (x.type === 'agent' && !document.hidden && x.office === officeId && x.emp === sel && tab === 'chat') { x.read = true; ntMark({ id: x.id }); }   // you are looking at that chat: no alert
+  NT.items = [x, ...NT.items.filter((y) => y.id !== x.id && (!x.key || y.key !== x.key || y.read))];
+  ntBadge(); if (NT.open) ntDraw();
+  if (x.read || ntDnd()) return;
+  const bb = $('#btnBell'); if (bb) { bb.classList.remove('ring'); void bb.offsetWidth; bb.classList.add('ring'); }
+  if (document.hidden && ntDesk() && (x.kind === 'decide' || x.type === 'agent')) {
+    try { const n = new Notification(x.title, { body: x.body || '', tag: 'rc-' + (x.key || x.id) }); n.onclick = () => { window.focus(); ntMark({ id: x.id }); x.read = true; ntBadge(); ntGo(x); n.close(); }; } catch {}
+  }
+}
+ntLoad();
 // ── tempo reale ──
 let debounce, offDebounce;
 let lastPing = Date.now(), esConn = null;
@@ -5564,11 +5628,13 @@ function connect() {
   if (esConn) { try { esConn.close(); } catch {} }
   const es = esConn = new EventSource('/api/stream');
   lastPing = Date.now();
-  es.onopen = () => { loadState().then(loadTab).catch(() => {}); };   // after a reconnection it recovers what was missed
+  es.onopen = () => { loadState().then(loadTab).catch(() => {}); ntLoad(); };   // after a reconnection it recovers what was missed
   es.onmessage = (ev) => {
     lastPing = Date.now();
     const d = JSON.parse(ev.data);
     if (d.type === 'ping') return;
+    if (d.type === 'notify') { ntIncoming(d.n); return; }
+    if (d.type === 'notify-state') { ntLoad(); return; }
     if (d.type === 'usage') refreshUsage(false); if (d.type === 'logo') loadLogo();
     if (d.type === 'peer-request') { toast(_t('{who} asks for the file {name}: open Linked apps to answer.', { who: d.request.link, name: d.request.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }
     if (d.type === 'peer-incoming') { toast(_t('{who} wants to send you the file {name}: open Linked apps to answer.', { who: d.incoming.from, name: d.incoming.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }

@@ -377,8 +377,29 @@ function mergeList(cur, set, add, remove, resolve) {
   const drop = parseList(Array.isArray(remove) ? remove.join(',') : remove).map(plain);
   return l.filter((id) => !drop.some((d) => d === plain(id) || d === plain(id.split(':').pop()) || d === plain(id.replace(/^mcp__(claude_ai_)?/, ''))));
 }
+// ---------- notification centre: what needs the owner ('decide') and what is new ('news'); kept on disk, shown by the bell ----------
+const NOTIF_F = path.join(DATA, 'notifications.json');
+let NOTIFS = []; try { NOTIFS = JSON.parse(fs.readFileSync(NOTIF_F, 'utf8')).filter((x) => x && x.id); } catch {}
+const notifSave = () => { try { fs.writeFileSync(NOTIF_F, JSON.stringify(NOTIFS)); } catch {} };
+function notify(n) {   // {kind:'decide'|'news', type, title, body, office, emp, key}: a new entry with the same key replaces the unread one
+  if (!n || !n.title) return null;
+  if (n.key) NOTIFS = NOTIFS.filter((x) => x.key !== n.key || x.read);
+  const o = { kind: 'news', type: 'info', body: '', ...n, id: Math.max(0, ...NOTIFS.map((x) => x.id)) + 1, ts: new Date().toISOString(), read: false };
+  o.title = String(o.title).slice(0, 160); o.body = vault.redact(String(o.body || '')).slice(0, 220);
+  NOTIFS = [...NOTIFS, o].slice(-150); notifSave(); gemit('notify', { n: o }); return o;
+}
+function notifRead(f) { let ch = false; for (const x of NOTIFS) if (!x.read && f(x)) { x.read = true; ch = true; } if (ch) { notifSave(); gemit('notify-state', {}); } }
+function notifFromEvent(type, d) {   // events of the linked apps (they come from the module) become entries of the bell
+  const r = d.request || d.incoming || d.transfer || {};
+  if (type === 'peer-request') notify({ kind: 'decide', type: 'peer', key: `peer:req:${r.id || r.name}`, title: _t('{who} asks for the file {name}', { who: r.link, name: r.name }) });
+  else if (type === 'peer-incoming') notify({ kind: 'decide', type: 'peer', key: `peer:in:${r.id || r.name}`, title: _t('{who} wants to send you the file {name}', { who: r.from, name: r.name }) });
+  else if (type === 'peer-ask') notify({ kind: 'decide', type: 'peer', title: _t('{who} asks you to share an office', { who: d.from }) });
+  else if (type === 'peer-transfer' && r.status === 'done') notify({ kind: 'news', type: 'peer', title: _t('File received: {name}', { name: r.name }) });
+  else if (type === 'proposal' && d.id) notify({ kind: 'decide', type: 'proposal', key: `prop:${d.office}:${d.id}`, office: d.office, title: _t('The Director has a proposal for you') });
+}
 let peerHook = null;   // live events also go to the linked apps (filtered by what each link may see)
 function gemit(type, data = {}) {
+  if (/^(peer-request|peer-incoming|peer-ask|peer-transfer|proposal)$/.test(type)) { try { notifFromEvent(type, data); } catch {} }
   const line = `data: ${JSON.stringify({ type, ...data })}\n\n`;
   for (const r of clients) { try { r.write(line); } catch { clients.delete(r); } }
   if (peerHook) { try { peerHook(type, data, line); } catch {} }
@@ -1497,6 +1518,7 @@ function spawnOc(emp, msgs, ids, hops, fromUser, requeued, bin, model, list) {
     } else {
       addEvent(emp.name, 'done', _t('Finished in {secs}s{v}', { secs, v: tok ? _t(' · {n} tokens', { n: tok.toLocaleString(LANG === 'it' ? 'it-IT' : 'en-US') }) : '' }));
       if (text) { addMessage({ from: emp.name, to: 'utente', text, kind: fromUser ? 'chat' : 'report', room: info.room }); if (!fromUser) autoReport(emp, msgs, text, info); }
+      if (!info.stopped && secs >= 60) notify({ kind: 'news', type: 'agent', key: `agent:${OID}:${emp.id}`, office: OID, emp: emp.id, title: _t('{name} has finished a job', { name: emp.name }), body: text.replace(/\s+/g, ' ') });
     }
     setStatus(emp, 'idle');
   });
@@ -1655,6 +1677,7 @@ function startRun(emp, requeued = false) {
     } else {
       addEvent(emp.name, 'done', _t('Finished in {secs}s{v}', { secs, v: tok ? _t(' · {n} tokens', { n: tok.toLocaleString(LANG === 'it' ? 'it-IT' : 'en-US') }) : '' }));
       if (text) { addMessage({ from: emp.name, to: 'utente', text, kind: fromUser ? 'chat' : 'report', room: info.room }); if (!fromUser) autoReport(emp, msgs, text, info); }
+      if (!info.stopped && secs >= 60) notify({ kind: 'news', type: 'agent', key: `agent:${OID}:${emp.id}`, office: OID, emp: emp.id, title: _t('{name} has finished a job', { name: emp.name }), body: text.replace(/\s+/g, ' ') });
     }
     setStatus(emp, 'idle');
     if (!failed && !info.stopped && info.ctx) maybeCompact(emp.id, info.ctx);
@@ -1918,7 +1941,7 @@ function buildProposal(kind, who, b) {
     for (const old of all("SELECT id, payload FROM proposals WHERE kind='plan' AND status='pending'")) {   // “corrected version”: the old plan must no longer be approved
       let oldSteps = []; try { oldSteps = JSON.parse(old.payload).steps || []; } catch {}
       if (oldSteps.some((x) => x.type === 'office' && mine.has(slug(x.name)))) {
-        run("UPDATE proposals SET status='superseded', decided_at=? WHERE id=?", now(), old.id);
+        run("UPDATE proposals SET status='superseded', decided_at=? WHERE id=?", now(), old.id); notifRead((x) => x.key === `prop:${OID}:${old.id}`);
         addMessage({ from: 'sistema', to: 'utente', text: _t('Plan #{id} has been replaced by a newer version: approve only the latest.', { id: old.id }), kind: 'system' });
       }
     }
@@ -3118,7 +3141,7 @@ const taskCreate = (b, by) => {
         secrets.passphrase = '';
         const prot = pr.kind === 'plan' ? results.find((r) => r.protected) : null;
         if (prot && !prot.ok) return send(res, 409, { error: _t('Failed: {v}. The request stays pending: you can try again.', { v: prot.error || _t('error') }) });
-        run("UPDATE proposals SET status='approved', decided_at=? WHERE id=?", now(), pr.id);
+        run("UPDATE proposals SET status='approved', decided_at=? WHERE id=?", now(), pr.id); notifRead((x) => x.key === `prop:${OID}:${pr.id}`);
         if (prot) {   // result for the owner and for whoever asked (without secrets)
           const step = JSON.parse(pr.payload).steps[0];
           addMessage({ from: 'sistema', to: 'utente', text: _t('Protected action executed: {summary}', { summary: step.summary }), kind: 'system' });
@@ -3129,7 +3152,7 @@ const taskCreate = (b, by) => {
           addMessage({ from: 'sistema', to: 'utente', text: _t('Plan applied: {ok} steps succeeded{v}{v2}.', { ok, v: skip ? _t(', {skip} skipped', { skip }) : '', v2: bad.length ? _t(', {length} with errors: {join}', { length: bad.length, join: bad.map((r) => _t('step {v}: {error}', { v: r.i + 1, error: r.error })).join('; ') }) : '' }), kind: 'system' });
         } else addMessage({ from: 'sistema', to: 'utente', text: _t('Approved: {kind} · {target}', { kind: pr.kind, target: pr.target }), kind: 'system' });
       } else {
-        run("UPDATE proposals SET status='rejected', decided_at=? WHERE id=?", now(), pr.id);
+        run("UPDATE proposals SET status='rejected', decided_at=? WHERE id=?", now(), pr.id); notifRead((x) => x.key === `prop:${OID}:${pr.id}`);
         addMessage({ from: 'sistema', to: 'utente', text: _t('Rejected: {kind} · {target}', { kind: pr.kind, target: pr.target }), kind: 'system' });
       }
       emit('proposal', {});
@@ -3666,6 +3689,8 @@ const requestHandler = async (req, res) => {
       const inject = `<script>window.__LANG=${JSON.stringify(LANG)};window.__OS=${JSON.stringify(process.platform)};window.__COMPANY=${JSON.stringify(companyId())};window.__CNAME=${JSON.stringify(String(readJson(path.join(DATA, 'config.json'), {}).company_name || '')).replace(/</g, '\\u003c')};${LANG === 'it' ? `window.__IT=${JSON.stringify(IT).replace(/</g, '\\u003c')};` : ''}</script>`;
       return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('<head>', () => '<head>' + inject), 'text/html');
     }
+    if (m === 'GET' && p === '/api/notifications') return send(res, 200, { items: NOTIFS.slice(-100).reverse() });
+    if (m === 'POST' && p === '/api/notifications/read') { const b = await readBody(req); const id = Number(b.id); notifRead((x) => b.all || x.id === id); return send(res, 200, { ok: true }); }
     if (m === 'GET' && p === '/api/stream') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
@@ -4176,7 +4201,7 @@ const server = http.createServer(requestHandler);
 const APK = require('./lib/agentpack');
 const MOD = require('./lib/modules');
 const LIC = require('./lib/license')({ DATA, MOD, installPkg: (pkg) => { const r = MOD.install(pkg, { DATA, agentReceive, projectReceive, trusted: PLG.trusted() }); if (r.code) PLG.load(String(pkg.meta.id)); skillCache.at = 0; return r; } });
-const PLG = require('./lib/plugins').create({ DATA, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
+const PLG = require('./lib/plugins').create({ DATA, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();

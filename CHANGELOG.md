@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.88.0
+
+- Notification bell (top right, next to the Keeper): one list with what needs you (a linked app asking for or sending a file, a linked app asking to share an office, a proposal from the Director) and what is new (an employee finished a job that took a minute or more, a file arrived). Clicking an entry takes you there: an employee's finished job opens that office with that employee selected. The count also shows in the tab title.
+- No alert for a job when you are already looking at that employee's chat. «Do not disturb» mutes the alerts; «Turn on alerts on this computer» (a button, never automatic) shows a system notification when the page is hidden.
+- The list is kept on disk, so it survives a restart. Pro modules can add their own entries (core.notify).
+
 ## 0.87.0
 
 - Phone: the left list (employees, offices, projects) was hidden on small screens, so on a phone you could not pick who to talk to. There is now a menu button at the top that opens it as a drawer. It makes the whole app usable from a phone, not only for invited team members.
