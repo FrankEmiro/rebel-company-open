@@ -474,6 +474,7 @@ body.pdrag .pdrop { display: block; }
 
 /* dragging offices (list and building) */
 .odrag { opacity: .45; }
+#offList .odrop-h, .b2-dept.odrop-h { outline: 2px dashed var(--accent); outline-offset: -2px; }
 #offList .odrop-b { box-shadow: inset 0 3px 0 var(--accent); } #offList .odrop-a { box-shadow: inset 0 -3px 0 var(--accent); }
 .b2-room.odrop-b { box-shadow: inset 4px 0 0 var(--accent); } .b2-room.odrop-a { box-shadow: inset -4px 0 0 var(--accent); }
 .b2-room[draggable="true"], #offList [draggable="true"] { cursor: grab; }
@@ -2250,7 +2251,7 @@ function renderOffList() {
   };
   const own = OFFS.filter((o) => !o.company && !o.remote), rem = OFFS.filter((o) => !o.company && o.remote);
   const apps = [...new Set(rem.map((o) => o.remote_app || ''))];
-  const ds = depts(), grp = (list) => (ds.length ? [...ds.map((d) => [d, list.filter((o) => o.dept === d)]), ['', list.filter((o) => !o.dept)]].filter(([, l]) => l.length).map(([d, l]) => `${d ? `<div class="nav-group-h dh" style="--dc:${esc(deptCol(d))}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(d)}</span>${deptCsw(d)}</div>` : (ds.length ? `<div class="nav-group-h"><i class="ph-bold ph-dots-three"></i> ${esc(_t('No department'))}</div>` : '')}${l.map(item).join('')}`).join('') : list.map(item).join(''));
+  const ds = depts(), grp = (list) => (ds.length ? [...ds.map((d) => [d, list.filter((o) => o.dept === d)]), ['', list.filter((o) => !o.dept)]].filter(([, l]) => l.length).map(([d, l]) => `${d ? `<div class="nav-group-h dh" data-dh="${esc(d)}" style="--dc:${esc(deptCol(d))}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(d)}</span>${deptCsw(d)}</div>` : (ds.length ? `<div class="nav-group-h" data-dh=""><i class="ph-bold ph-dots-three"></i> ${esc(_t('No department'))}</div>` : '')}${l.map(item).join('')}`).join('') : list.map(item).join(''));
   setList($('#offList'), (grp(own) || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
     + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map(item).join('')}`).join(''));
 }
@@ -3107,7 +3108,7 @@ async function renderOverview() {
   for (const [d, l] of groups) for (let k = 0; k < l.length; k += COLS) { const f = l.slice(k, k + COLS); f.dept = d; f.first = k === 0; floors.push(f); }
   if (!floors.length) floors.push([]);
   const free = (n) => Array.from({ length: n }, () => `<div class="b2-free" data-new="1"><i class="ph-bold ph-plus-circle"></i>${_t('Free space')}<small>${_t('New office')}</small></div>`).join('');
-  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept"${f.dept ? ` style="--dc:${esc(deptCol(f.dept))}"` : ''}><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> <span style="flex:1">${esc(f.dept || _t('No department'))}</span>${f.dept ? deptCsw(f.dept) : ''}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
+  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept" data-dh="${esc(f.dept || '')}"${f.dept ? ` style="--dc:${esc(deptCol(f.dept))}"` : ''}><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> <span style="flex:1">${esc(f.dept || _t('No department'))}</span>${f.dept ? deptCsw(f.dept) : ''}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
   const ph = co ? `<div class="b2-floor b2-ph"><div class="b2-fn" title="${_t('Penthouse')}">${ic('crown-simple')}</div><div class="b2-rooms"><div class="b2-room ${co.open ? 'open' : 'closed'}" data-ph="1" style="--rc:var(--accent)">
       <div class="b2-rhead">${ic('briefcase')}<h2>${esc(_t('Management'))} <span class="note" style="font-weight:500">· ${_t('penthouse')}</span></h2><span class="chip ${co.open ? 'on' : ''}" data-tg="${esc(co.id)}">${co.open ? _t('● open') : _t('○ closed')}</span></div>
       <div class="b2-desks">${co.team.map(seatOf).join('')}</div>${metaOf(co)}</div></div></div>` : '';
@@ -3148,18 +3149,26 @@ $('#btnNewOffice').onclick = openNewOffice;
 // ── reorder offices by dragging, in the list on the left or in the building: one order, saved on the server ──
 function officeDnD(box, sel, key, horizontal) {
   let dragId = null;
-  const clear = () => box.querySelectorAll('.odrag,.odrop-b,.odrop-a').forEach((x) => x.classList.remove('odrag', 'odrop-b', 'odrop-a'));
+  const clear = () => box.querySelectorAll('.odrag,.odrop-b,.odrop-a,.odrop-h').forEach((x) => x.classList.remove('odrag', 'odrop-b', 'odrop-a', 'odrop-h'));
+  const setDept = (id, d) => fetch(`/api/offices/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: d }) });
   box.addEventListener('dragstart', (ev) => { const it = ev.target.closest && ev.target.closest(sel); if (!it || it.getAttribute('draggable') !== 'true') return; dragId = it.dataset[key]; ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', dragId); } catch {} it.classList.add('odrag'); });
   box.addEventListener('dragend', () => { clear(); dragId = null; });
   box.addEventListener('dragover', (ev) => {
-    if (!dragId) return; const it = ev.target.closest && ev.target.closest(sel); if (!it || it.getAttribute('draggable') !== 'true' || it.dataset[key] === dragId) return;
+    if (!dragId) return;
+    const hd = ev.target.closest && ev.target.closest('[data-dh]');
+    if (hd) { ev.preventDefault(); box.querySelectorAll('.odrop-b,.odrop-a,.odrop-h').forEach((x) => { if (x !== hd) x.classList.remove('odrop-b', 'odrop-a', 'odrop-h'); }); hd.classList.add('odrop-h'); return; }
+    const it = ev.target.closest && ev.target.closest(sel); if (!it || it.getAttribute('draggable') !== 'true' || it.dataset[key] === dragId) return;
     ev.preventDefault(); const r = it.getBoundingClientRect(), before = horizontal ? ev.clientX < r.left + r.width / 2 : ev.clientY < r.top + r.height / 2;
     box.querySelectorAll('.odrop-b,.odrop-a').forEach((x) => { if (x !== it) x.classList.remove('odrop-b', 'odrop-a'); });
     it.classList.toggle('odrop-b', before); it.classList.toggle('odrop-a', !before);
   });
   box.addEventListener('drop', async (ev) => {
+    const hd = ev.target.closest && ev.target.closest('[data-dh]');
+    if (dragId && hd) { ev.preventDefault(); const moved = dragId, d = hd.dataset.dh; clear(); dragId = null; const o = OFFS.find((x) => x.id === moved); if (o && (o.dept || '') !== d) { try { await setDept(moved, d); } catch {} await loadOffices(); } return; }
     const it = ev.target.closest && ev.target.closest(sel); if (!dragId || !it) return; ev.preventDefault();
     const before = it.classList.contains('odrop-b'), target = it.dataset[key], moved = dragId; clear(); dragId = null;
+    const mo = OFFS.find((x) => x.id === moved), to = OFFS.find((x) => x.id === target);
+    if (mo && to && (mo.dept || '') !== (to.dept || '')) { try { await setDept(moved, to.dept || ''); } catch {} }   // dropped among another department's offices: it joins that department
     const ids = OFFS.filter((o) => !o.company && !o.remote).map((o) => o.id).filter((id) => id !== moved);
     let i = ids.indexOf(target); if (i < 0) return; if (!before) i++; ids.splice(i, 0, moved);
     const at = (o) => { const n = ids.indexOf(o.id); return n < 0 ? ids.length : n; };
