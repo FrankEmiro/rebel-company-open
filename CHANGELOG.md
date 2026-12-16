@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.88.2
+
+- Linked apps can now put entries in the bell: a link that was up for a while and drops shows up in News (and is marked read when it comes back).
+
 ## 0.88.1
 
 - Bell: a Pro module can now add entries whose click opens the module's own page, and can mark its entries as read (used by Team access for file requests from collaborators).

@@ -2482,5 +2482,6 @@
   "Computer alerts: on": "Avvisi sul computer: attivi",
   "Turn on alerts on this computer": "Attiva gli avvisi su questo computer",
   "The browser did not allow alerts: change it in the site settings.": "Il browser non ha permesso gli avvisi: cambialo nelle impostazioni del sito.",
-  "Notifications": "Notifiche"
+  "Notifications": "Notifiche",
+  "The link with {name} was lost": "Il collegamento con {name} si è interrotto"
 }

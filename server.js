@@ -3673,7 +3673,7 @@ const NOPEER = {
 let peer = NOPEER;
 let peerBooted = false, peerPending = null;
 function peerStart(initFn) {
-  const impl = initFn({ DATA, PORT, offices, send, readBody, gemit, _t, usageForLink, agentReceive, projectReceive, companyName: () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') });
+  const impl = initFn({ DATA, PORT, offices, send, readBody, gemit, _t, notify, notifRead, usageForLink, agentReceive, projectReceive, companyName: () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') });
   if (peer !== NOPEER) { try { peer.stop(); } catch {} }
   peer = impl; return impl;
 }
