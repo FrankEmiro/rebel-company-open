@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.108.0
+- Computer control (Freefall): in the employee's Tools tab, a new "Computer control" panel. It checks that the Mac can run Freefall (Apple silicon, macOS 14 or later), asks the Director to connect it with safety rules (dry run, your OK in the chat before any real action, one employee at a time), lists who can use it and has a "Turn off for everyone" button. Freefall itself is not part of the app and has not been tested by us.
+
 ## 0.107.0
 - Sidebar: Collaborators and Linked apps are now in the same box as Employees, Projects, Modules and Vault (they were small icons next to Settings).
 

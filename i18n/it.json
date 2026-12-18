@@ -2631,5 +2631,20 @@
   "Use for the whole company": "Usa per tutta l'azienda",
   "Use this account for every office and every employee? Their own choices are replaced.": "Usare questo account per tutti gli uffici e tutti i dipendenti? Le scelte fatte per i singoli vengono sostituite.",
   "Done: the whole company uses this account": "Fatto: tutta l'azienda usa questo account",
-  "Collaborators": "Collaboratori"
+  "Collaborators": "Collaboratori",
+  "Computer control": "Controllo del computer",
+  "Computer control (Freefall)": "Controllo del computer (Freefall)",
+  "This Mac has an Intel chip: Freefall needs Apple silicon.": "Questo Mac ha un chip Intel: Freefall richiede un chip Apple.",
+  "This Mac has macOS {v}: Freefall needs macOS 14 or later.": "Questo Mac ha macOS {v}: Freefall richiede macOS 14 o più recente.",
+  "Freefall runs only on a Mac with Apple silicon and macOS 14 or later.": "Freefall funziona solo su un Mac con chip Apple e macOS 14 o più recente.",
+  "Freefall is a separate program that sees the screen and moves mouse and keyboard, by voice or when an employee asks. It is not part of Rebel Company: you install it yourself, it is not signed by Apple and it has not been tested by us.": "Freefall è un programma a parte che vede lo schermo e muove mouse e tastiera, a voce o quando lo chiede un dipendente. Non fa parte di Rebel Company: lo installi tu, non è firmato da Apple e noi non l'abbiamo ancora provato.",
+  "Connected on this computer.": "Collegato su questo computer.",
+  "Not connected yet.": "Non ancora collegato.",
+  "Employees who can use it: {list}": "Dipendenti che possono usarlo: {list}",
+  "No employee has it ticked.": "Nessun dipendente lo ha attivo.",
+  "Safety: the Director sets it to dry run (it says what it would do and touches nothing), asks you in the chat before any real action, and one employee at a time.": "Sicurezza: il Direttore lo mette in prova a secco (dice cosa farebbe e non tocca niente), ti chiede nella chat prima di ogni azione vera, e un dipendente alla volta.",
+  "Turn off for everyone": "Spegni per tutti",
+  "Ask the Director to connect it": "Chiedi al Direttore di collegarlo",
+  "Untick Freefall for every employee of every office? Employees with the full kit keep it: untick the full kit for them.": "Togliere Freefall a tutti i dipendenti di tutti gli uffici? Chi ha il kit completo lo mantiene: togli il kit completo a loro.",
+  "Done: {n} employees no longer have it.": "Fatto: {n} dipendenti non lo hanno più."
 }

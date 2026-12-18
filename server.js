@@ -2871,6 +2871,14 @@ const taskCreate = (b, by) => {
       emit('office', {});
       return send(res, 200, stateOf().office);
     }
+    if (p === '/api/computer-control' || p === '/api/computer-control/off') {   // Freefall (voice and screen agent, Mac with Apple silicon): compatibility, who uses it, and the stop for everyone
+      const rx = /freefall/i, mac = Number(String(os.release()).split('.')[0]) - 9;   // Darwin 23 = macOS 14
+      if (m === 'POST' && p === '/api/computer-control/off') { let n = 0; for (const o of offices.values()) { try { n += o.connDrop(rx); } catch {} } return send(res, 200, { ok: true, employees: n }); }
+      const supported = process.platform === 'darwin' && process.arch === 'arm64' && mac >= 14;
+      const reason = supported ? '' : process.platform !== 'darwin' ? 'os' : process.arch !== 'arm64' ? 'intel' : 'macos';
+      const users = []; for (const [id, o] of offices.entries()) { try { for (const n of o.connUsers(rx)) users.push({ office: id, ...n }); } catch {} }
+      return send(res, 200, { supported, reason, macos: process.platform === 'darwin' ? mac : 0, installed: FULL_MCP.some((c) => rx.test(c)), users });
+    }
     if (p === '/api/claude-accounts' || p.startsWith('/api/claude-accounts/')) {
       if (m === 'POST' && p === '/api/claude-accounts/use-all') {   // one account for every office and every employee of the company
         const a = String(body.account || '') === 'main' ? '' : String(body.account || '');
@@ -3550,6 +3558,9 @@ const taskCreate = (b, by) => {
     roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
     managerOff, managerHeld, accOf: () => accIdOf(null), accPrep: (id) => accPrepare(id),
     // the same Claude account for the whole office: the office's choice and every employee's own choice
+    // employees that have a connection matching rx ticked (computer control); connDrop unticks it for all of them
+    connUsers(rx) { return all('SELECT name, connections, full_kit FROM employees WHERE active=1').filter((e) => e.full_kit || parseList(e.connections).some((c) => rx.test(c))).map((e) => ({ name: e.name, kit: !!e.full_kit })); },
+    connDrop(rx) { let n = 0; for (const e of all('SELECT id, connections FROM employees')) { const l = parseList(e.connections), k = l.filter((c) => !rx.test(c)); if (k.length !== l.length) { run('UPDATE employees SET connections=?, ctx_hash=\'\' WHERE id=?', k.join(','), e.id); n++; } } if (n) emit('office', {}); return n; },
     useAccount(id) { setSetting('claude_account', id); run("UPDATE employees SET account=''"); emit('office', {}); },
     // Switching the Manager off keeps everything of his (role, instructions, skills, notes, history): only his wake-ups stop and his work goes to the superior
     setManager(on) {
