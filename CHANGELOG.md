@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.106.0
+- Claude accounts: new button "Use for the whole company" on every account (Settings > Manage accounts). It sets that account for every office and clears the choices made for single employees, so the whole company really changes account together (before, only the office you were in changed, and offices or employees with their own choice kept the old account).
+
 ## 0.105.0
 - Usage gauges follow the Claude account: each account has its own readings (5 hours and week), read with that account's own login, and the gauges and the usage page show the account of the office you are in. Before, they always showed the main account, even after switching.
 

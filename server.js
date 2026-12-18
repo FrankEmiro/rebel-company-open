@@ -2872,6 +2872,13 @@ const taskCreate = (b, by) => {
       return send(res, 200, stateOf().office);
     }
     if (p === '/api/claude-accounts' || p.startsWith('/api/claude-accounts/')) {
+      if (m === 'POST' && p === '/api/claude-accounts/use-all') {   // one account for every office and every employee of the company
+        const a = String(body.account || '') === 'main' ? '' : String(body.account || '');
+        if (!accKnown(a)) return send(res, 400, { error: _t('unknown Claude account') });
+        for (const o of offices.values()) { try { o.useAccount(a); } catch {} }
+        try { pollAll(); } catch {}
+        return send(res, 200, { ok: true, offices: offices.size });
+      }
       const am = p.match(/^\/api\/claude-accounts(?:\/([a-z0-9]+))?(?:\/(login|check))?$/);
       if (!am) return send(res, 404, { error: 'unknown' });
       const [, aid, act] = am;
@@ -3542,6 +3549,8 @@ const taskCreate = (b, by) => {
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
     roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
     managerOff, managerHeld, accOf: () => accIdOf(null), accPrep: (id) => accPrepare(id),
+    // the same Claude account for the whole office: the office's choice and every employee's own choice
+    useAccount(id) { setSetting('claude_account', id); run("UPDATE employees SET account=''"); emit('office', {}); },
     // Switching the Manager off keeps everything of his (role, instructions, skills, notes, history): only his wake-ups stop and his work goes to the superior
     setManager(on) {
       const adm = one('SELECT * FROM employees WHERE admin=1');

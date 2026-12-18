@@ -2627,5 +2627,8 @@
   "Organisation: operatives per Manager before a warning": "Organizzazione: operativi per Manager prima di un avviso",
   "Organisation: active Managers per Director before a warning": "Organizzazione: Manager attivi per Direttore prima di un avviso",
   "back to the Manager, who is on again": "tornato al Manager, di nuovo acceso",
-  "returned to the Manager": "restituito al Manager"
+  "returned to the Manager": "restituito al Manager",
+  "Use for the whole company": "Usa per tutta l'azienda",
+  "Use this account for every office and every employee? Their own choices are replaced.": "Usare questo account per tutti gli uffici e tutti i dipendenti? Le scelte fatte per i singoli vengono sostituite.",
+  "Done: the whole company uses this account": "Fatto: tutta l'azienda usa questo account"
 }
