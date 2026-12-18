@@ -19,7 +19,7 @@
 
 <p align="center">🇬🇧 English · <a href="README.it.md">🇮🇹 Italiano</a></p>
 
-> 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies.** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
+> 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies and is opening gradually (request form).** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Rebel Company home: the company as a building, every office a room with its employees at their desks, plus subscription usage and the task board" width="100%">
@@ -41,8 +41,10 @@ It turns Claude Code sessions (and, if you want, any other model) into **employe
 |---|---|
 | 🧑‍💼 **Employees that remember** | Every employee is a real, persistent session with a role, written instructions and **their own memory**: notes they keep themselves plus **fixed notes** that are never trimmed. They wake up when a message arrives, pick up where they left off, report back, and go to sleep. **No process and no cost while they wait.** |
 | 🏙️ **Your company as a building** | The home page shows the company as a building: every office is a room with lit windows when open, employees at their desks, a glowing screen for whoever is working. One click on a room and you are inside. |
+| 🏗️ **Offices inside offices** | Departments and divisions: an office can contain other offices (up to three levels), shown as folders in the list and as nested rooms in the building. Each level can have its own Director, and a Manager you can switch off. Move an employee to another office in one click. |
 | 🏢 **Offices with a Director** | Group employees into offices. Tell the Director what you want in plain words (“hire a researcher who can only read”) and they **propose** it. You approve with one click. Messages between offices go through the Directors, unless you link two employees directly (Office settings → Direct links). |
 | 🛡️ **Safe by default** | Nobody changes their own permissions. Hiring, new tools and file deletion go through **your approval**, with the details and a risk warning. There is no `rm`: deleting means asking you, and the file goes to a recoverable bin. Developers can be confined to their own **git worktree and branch with push blocked**. Sensitive actions (signing, licences) use a passphrase that only the server ever sees. |
+| 👤 **Several Claude accounts** | Add more than one Claude account, choose which one an office or an employee uses, or switch the whole company with one button. Usage gauges follow each account. |
 | 📈 **Built for a subscription, not an API bill** | Live gauges for your 5-hour and weekly limit, split by office. Brakes on parallelism and wake-ups per hour. A **light kit** per employee (only the tools they need), **effort level per employee**, and **smart compaction**: long conversations are summarised right after a job or during a pause, while the cache is still warm, after the employee has saved what matters in their notes. A panel shows each conversation's size and every wake-up's cache use, so you see where tokens go. |
 | 🔀 **Any model, not only Claude** | An employee can run on **any OpenRouter model** through [OpenCode](https://opencode.ai), with your own key and **outside your Claude subscription**: send simple jobs to cheaper or different AIs. Same office, same notes, same board, same permissions. |
 | 🗣️ **Talk to them like colleagues** | Chat, dictate with your voice, drop in PDFs, images, Word, Excel, CSV, JSON and text files, or **voice notes** (transcribed on your computer, free and offline). They answer with tables, links and files you open with a click, every message has a **copy button** and can be **read aloud**, and code blocks have **▶ Run**. Type `/` for Claude Code's own commands. They message each other, delegate, and send you one clean report. |
@@ -63,7 +65,7 @@ It turns Claude Code sessions (and, if you want, any other model) into **employe
 
 Everything above is in the **free version**, for personal use and inside your company.
 
-**Rebel Company Pro** is the monthly subscription for companies and professionals. It adds eight more features (in the free app they show with a lock):
+**Rebel Company Pro** is the subscription for companies and professionals. It adds eight more features (in the free app they show with a lock). **Pro is being released gradually**, a few people at a time: you ask for a place with the request form and we write to you when it is your turn.
 
 | Pro feature | What it does |
 |---|---|
@@ -76,9 +78,9 @@ Everything above is in the **free version**, for personal use and inside your co
 | 📊 **Activity and weekly report** | A saved record of what your employees did, and every week in your chat a report in numbers: tasks closed, approvals, work sessions and an approximate usage. |
 | 🎓 **Turn into a skill** | An employee turns what it has learned into a skill, tests it and offers it for your approval. |
 
-**Launch price: €22 a month, locked in for the first 100 customers.**
+**Want Pro? [Request early access](https://cyberrebellion.site/en/rebel-company/#pro)** (short form on our site). The first testers get Pro free while we release it step by step; the price will be announced before anyone is charged.
 
-**[See Rebel Company Pro](https://cyberrebellion.site/en/rebel-company/#pro)** · questions: **info@cyberrebellion.site**
+Questions: **info@cyberrebellion.site**
 
 ## See it in action
 

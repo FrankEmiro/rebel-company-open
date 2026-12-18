@@ -19,7 +19,7 @@
 
 <p align="center"><a href="README.md">🇬🇧 English</a> · 🇮🇹 Italiano</p>
 
-> 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende.** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
+> 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende e si apre piano piano (modulo di richiesta).** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Home di Rebel Company: l'azienda come un edificio, ogni ufficio è una stanza con i suoi dipendenti alla scrivania, più utilizzo dell'abbonamento e lavagna dei compiti (interfaccia mostrata in inglese)" width="100%">
@@ -41,8 +41,10 @@ Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **
 |---|---|
 | 🧑‍💼 **Dipendenti che ricordano** | Ogni dipendente è una vera sessione persistente con un ruolo, istruzioni scritte e **una memoria propria**: appunti che tiene da solo più **appunti fissi** che non vengono mai tagliati. Si sveglia quando arriva un messaggio, riparte da dove era rimasto, riferisce, e torna a dormire. **Nessun processo e nessun costo mentre aspetta.** |
 | 🏙️ **La tua azienda come un edificio** | La home mostra l'azienda come un edificio: ogni ufficio è una stanza con le finestre accese se è aperto, i dipendenti alla scrivania, lo schermo che si illumina per chi sta lavorando. Un clic su una stanza e sei dentro. |
+| 🏗️ **Uffici dentro uffici** | Reparti e divisioni: un ufficio può contenere altri uffici (fino a tre livelli), mostrati come cartelle nell'elenco e come stanze annidate nell'edificio. Ogni livello può avere il suo Direttore e un Manager che puoi spegnere. Sposti un dipendente in un altro ufficio con un clic. |
 | 🏢 **Uffici con un Direttore** | Raggruppa i dipendenti in uffici. Dì al Direttore cosa vuoi a parole («assumi un ricercatore che può solo leggere») e lui **propone**. Tu approvi con un clic. I messaggi tra uffici passano dai Direttori, a meno che tu non colleghi direttamente due dipendenti (Impostazioni ufficio → Collegamenti diretti). |
 | 🛡️ **Sicuro per impostazione predefinita** | Nessuno cambia i propri permessi. Assunzioni, nuovi strumenti e cancellazione di file passano dalla **tua approvazione**, con i dettagli e un avviso di rischio. Il comando `rm` non esiste: cancellare vuol dire chiedere a te, e il file finisce in un cestino recuperabile. Gli sviluppatori possono essere chiusi nella loro **copia git e nel loro ramo, con il push bloccato**. Le azioni delicate (firme, licenze) usano una passphrase che vede solo il server. |
+| 👤 **Più account Claude** | Aggiungi più di un account Claude, scegli quale usa un ufficio o un dipendente, o cambi tutta l'azienda con un pulsante. Gli indicatori di consumo seguono ogni account. |
 | 📈 **Pensato per un abbonamento, non per una bolletta a consumo** | Indicatori in tempo reale del limite di 5 ore e della settimana, divisi per ufficio. Freni su parallelismo e risvegli all'ora. Un **kit leggero** per dipendente (solo gli strumenti che gli servono), **livello di impegno per dipendente** e **compattazione intelligente**: le conversazioni lunghe vengono riassunte subito dopo un lavoro o durante una pausa, con la cache ancora calda, dopo che il dipendente ha salvato negli appunti ciò che conta. Un pannello mostra quanto pesa ogni conversazione e l'uso della cache di ogni risveglio, così vedi dove vanno i token. |
 | 🔀 **Qualsiasi modello, non solo Claude** | Un dipendente può girare su **qualsiasi modello OpenRouter** tramite [OpenCode](https://opencode.ai), con la tua chiave e **fuori dal tuo abbonamento Claude**: i lavori semplici vanno a IA più economiche o diverse. Stesso ufficio, stessi appunti, stessa lavagna, stessi permessi. |
 | 🗣️ **Parli con loro come con dei colleghi** | Chat, dettatura con la voce, PDF, immagini, Word, Excel, CSV, JSON e file di testo da trascinare dentro, o **note vocali** (trascritte sul tuo computer, gratis e senza internet). Rispondono con tabelle, link e file che apri con un clic, ogni messaggio ha il **pulsante copia** e si può **leggere ad alta voce**, e i blocchi di codice hanno **▶ Esegui**. Scrivi `/` per i comandi di Claude Code. Si scrivono tra loro, delegano, e ti mandano un unico rapporto pulito. |
@@ -63,7 +65,7 @@ Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **
 
 Tutto quello che c'è qui sopra è nella **versione gratuita**, per uso personale e dentro la tua azienda.
 
-**Rebel Company Pro** è l'abbonamento mensile per aziende e professionisti. Aggiunge otto funzioni in più (nell'app gratuita si vedono con il lucchetto):
+**Rebel Company Pro** è l'abbonamento per aziende e professionisti. Aggiunge otto funzioni in più (nell'app gratuita si vedono con il lucchetto). **Pro viene rilasciato piano piano**, a poche persone alla volta: chiedi un posto con il modulo di richiesta e ti scriviamo quando tocca a te.
 
 | Funzione Pro | Cosa fa |
 |---|---|
@@ -76,9 +78,9 @@ Tutto quello che c'è qui sopra è nella **versione gratuita**, per uso personal
 | 📊 **Attività e rapporto settimanale** | Un registro salvato di ciò che hanno fatto i dipendenti e, ogni settimana, nella chat un rapporto in numeri: compiti chiusi, approvazioni, sessioni di lavoro e consumo approssimato. |
 | 🎓 **Trasforma in skill** | Un dipendente trasforma quello che ha imparato in una skill, la prova e te la propone. |
 
-**Prezzo di lancio: 22 € al mese, bloccato per i primi 100 clienti.**
+**Vuoi Pro? [Chiedi l'accesso anticipato](https://cyberrebellion.site/rebel-company/#pro)** (breve modulo sul nostro sito). I primi tester hanno Pro gratis mentre lo rilasciamo a passi; il prezzo sarà comunicato prima di addebitare qualcuno.
 
-**[Scopri Rebel Company Pro](https://cyberrebellion.site/rebel-company/#pro)** · domande: **info@cyberrebellion.site**
+Domande: **info@cyberrebellion.site**
 
 ## Guarda come funziona
 
