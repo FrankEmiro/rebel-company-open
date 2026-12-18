@@ -431,21 +431,26 @@ const hostOk = (h) => [`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(String
 const RL_FILE = path.join(DATA, 'rate_limit.json');
 let RL = {};
 try { RL = JSON.parse(fs.readFileSync(RL_FILE, 'utf8')); } catch {}
+// one reading per Claude account: RL is the main account (id ''), RLX the others (rate_limit_<id>.json)
+const RLX = new Map();
+const rlOf = (acc) => { if (!acc) return RL; if (!RLX.has(acc)) { let v = {}; try { v = JSON.parse(fs.readFileSync(path.join(DATA, `rate_limit_${acc}.json`), 'utf8')); } catch {} RLX.set(acc, v); } return RLX.get(acc); };
+const rlSave = (acc) => { try { fs.writeFileSync(acc ? path.join(DATA, `rate_limit_${acc}.json`) : RL_FILE, JSON.stringify(rlOf(acc))); } catch {} };
 const activeRuns = new Set();
 // Every increase in the usage percentage is attributed to the employees working at that moment (split equally);
 // if nobody is working the increase counts as “other” (terminal, other sessions of the same account).
-function applyUtil(k, cur) {
+function applyUtil(k, cur, acc = '') {
   if (!cur || typeof cur.utilization !== 'number') return;
-  const prev = RL[k];
+  const R = rlOf(acc), prev = R[k];
   const inc = !prev ? 0 : prev.resetsAt !== cur.resetsAt ? cur.utilization : cur.utilization - prev.utilization;
-  if (inc > 0 && activeRuns.size) for (const r of activeRuns) r[k === 'five_hour' ? 'd5' : 'd7'] += inc / activeRuns.size;
-  RL[k] = { utilization: cur.utilization, resetsAt: cur.resetsAt };
+  const mine = [...activeRuns].filter((r) => (r.acc || '') === acc);
+  if (inc > 0 && mine.length) for (const r of mine) r[k === 'five_hour' ? 'd5' : 'd7'] += inc / mine.length;
+  R[k] = { utilization: cur.utilization, resetsAt: cur.resetsAt };
 }
-function onRate(rli) {
+function onRate(rli, acc = '') {
   const w = (rli && rli.unifiedWindows) || {};
-  applyUtil('five_hour', w.five_hour); applyUtil('seven_day', w.seven_day);
-  RL.status = rli.status; RL.at = new Date().toISOString();
-  try { fs.writeFileSync(RL_FILE, JSON.stringify(RL)); } catch {}
+  applyUtil('five_hour', w.five_hour, acc); applyUtil('seven_day', w.seven_day, acc);
+  const R = rlOf(acc); R.status = rli.status; R.at = new Date().toISOString();
+  rlSave(acc);
 }
 
 // ---------- aggiornamento automatico dell'utilizzo ----------
@@ -469,37 +474,44 @@ function parseReset(txt, tz) {   // "Oct 13, 10:40pm" | "Oct 16, 5pm" | "10:40pm
   if (t < now.getTime() - 36 * 3600e3) t = mk(Number(lp.year) + 1);
   return Math.round(t / 1000);
 }
-function parseUsage(out) {
+function parseUsage(out, acc = '') {
   const tz = (out.match(/\(([A-Za-z_]+\/[A-Za-z_]+)\)/) || [])[1] || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const win = (re) => { const m = out.match(re); return m ? { utilization: Number(m[1]) / 100, resetsAt: parseReset(m[2], tz) } : null; };
   let five = win(/Current session:\s*(\d+)%\s*used[^\n]*?resets\s+([^(\n]+?)\s*\(/);
   if (!five) { const m0 = out.match(/Current session:\s*(\d+)%\s*used/); if (m0) five = { utilization: Number(m0[1]) / 100, resetsAt: null }; }   // no active window: 0%, there is no reset time
   const week = win(/Current week \(all models\):\s*(\d+)%\s*used[^\n]*?resets\s+([^(\n]+?)\s*\(/);
   if (!five && !week) return false;
-  if (five) applyUtil('five_hour', five);
-  if (week && week.resetsAt) applyUtil('seven_day', week); else if (week && RL.seven_day) applyUtil('seven_day', { ...week, resetsAt: RL.seven_day.resetsAt });
-  RL.at = new Date().toISOString(); RL.source = 'usage';
-  try { fs.writeFileSync(RL_FILE, JSON.stringify(RL)); } catch {}
+  const R = rlOf(acc);
+  if (five) applyUtil('five_hour', five, acc);
+  if (week && week.resetsAt) applyUtil('seven_day', week, acc); else if (week && R.seven_day) applyUtil('seven_day', { ...week, resetsAt: R.seven_day.resetsAt }, acc);
+  R.at = new Date().toISOString(); R.source = 'usage';
+  rlSave(acc);
   return true;
 }
-let pollBusy = false, lastPollAt = 0, pollPromise = Promise.resolve();
-function pollUsage() {
-  if (pollBusy) return pollPromise;
-  pollBusy = true; lastPollAt = Date.now();
-  pollPromise = new Promise((resolveP) => {
+const pollState = new Map();   // account id -> { busy, promise }
+let lastPollAt = 0;
+function pollUsage(acc = '') {
+  const st = pollState.get(acc) || { busy: false, promise: Promise.resolve() }; pollState.set(acc, st);
+  if (st.busy) return st.promise;
+  st.busy = true; lastPollAt = Date.now();
+  st.promise = new Promise((resolveP) => {
   let out = '', done = false;
-  const finish = () => { if (done) return; done = true; pollBusy = false; try { if (parseUsage(out)) gemit('usage', {}); } catch (err) { console.error('utilizzo:', err.message); } resolveP(); };
-  const child = spawn(CLAUDE_PATH, ['-p', '/usage', '--no-session-persistence'], { cwd: DATA, stdio: ['ignore', 'pipe', 'ignore'] });
+  const finish = () => { if (done) return; done = true; st.busy = false; try { if (parseUsage(out, acc)) gemit('usage', {}); } catch (err) { console.error('utilizzo:', err.message); } resolveP(); };
+  const env = { ...process.env }; if (acc) { try { env.CLAUDE_CONFIG_DIR = [...offices.values()][0].accPrep(acc); } catch {} }
+  const child = spawn(CLAUDE_PATH, ['-p', '/usage', '--no-session-persistence'], { cwd: DATA, stdio: ['ignore', 'pipe', 'ignore'], env });
   const to = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 30e3);
   child.stdout.on('data', (d) => { out += d; });
   child.on('error', () => { clearTimeout(to); finish(); });
   child.on('close', () => { clearTimeout(to); finish(); });
   });
-  return pollPromise;
+  return st.promise;
 }
+// every account that an office or a running job uses (the main one always)
+const accsInUse = () => { const set = new Set(['']); for (const o of offices.values()) { try { set.add(o.accOf()); } catch {} } for (const r of activeRuns) set.add(r.acc || ''); return [...set]; };
+const pollAll = () => Promise.all(accsInUse().map((a) => pollUsage(a)));
 const USAGE_EVERY_MS = Number(process.env.USAGE_EVERY_S || 60) * 1000;
-setInterval(() => { if (clients.size > 0 || activeRuns.size > 0) pollUsage(); }, USAGE_EVERY_MS);   // only if someone is looking at the page or there is work in progress
-setTimeout(pollUsage, 2500);
+setInterval(() => { if (clients.size > 0 || activeRuns.size > 0) pollAll(); }, USAGE_EVERY_MS);   // only if someone is looking at the page or there is work in progress
+setTimeout(pollAll, 2500);
 
 // ---------- existing Claude Code sessions (to import them into employees) ----------
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -1583,7 +1595,7 @@ function spawnOc(emp, msgs, ids, hops, fromUser, requeued, bin, model, list) {
   const child = spawn(bin, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, ...vaultEnv(OID, emp.id), ...ocEnv(), PWD: cwd /* opencode takes its folder from PWD */, PATH: EMP_PATH, OPENCODE_CONFIG_CONTENT: JSON.stringify(ocConfig(emp, model, list)), OFFICE_URL: `http://127.0.0.1:${PORT}`, OFFICE_TOKEN: TOK, OFFICE_ID: OID, OFFICE_EMPLOYEE: emp.name, OFFICE_HOPS: String(hops) } });
   const info = { child, fork: false, started: Date.now(), last: _t('starting…'), msgIds: ids, hops, requeued, stopped: false, room: msgs.map((m) => m.room).find(Boolean) || null, boardRoom: msgs.length && msgs.every((m) => m.room && m.room === msgs[0].room) ? msgs[0].room : null, d5: 0, d7: 0, ctx: 0, gapMin: emp.last_run_at ? Math.round((Date.now() - Date.parse(emp.last_run_at)) / 60e3) : -1 };
-  info.oc = true;
+  info.oc = true; info.acc = '';
   activeRuns.add(info); running.set(emp.id, info);
   run('UPDATE employees SET last_run_at=?, runs=runs+1 WHERE id=?', now(), emp.id);
   setStatus(emp, 'working');
@@ -1705,7 +1717,7 @@ function startRun(emp, requeued = false) {
   }
   const child = proc.child;
   const info = { child, fork: !!emp.fork_next && !firstRun, started: Date.now(), last: _t('starting…'), msgIds: ids, hops, requeued, stopped: false, room: msgs.map((m) => m.room).find(Boolean) || null, boardRoom: msgs.length && msgs.every((m) => m.room && m.room === msgs[0].room) ? msgs[0].room : null };
-  info.d5 = 0; info.d7 = 0; info.gapMin = emp.last_run_at ? Math.round((Date.now() - Date.parse(emp.last_run_at)) / 60e3) : -1; activeRuns.add(info);
+  info.acc = accIdOf(emp); info.d5 = 0; info.d7 = 0; info.gapMin = emp.last_run_at ? Math.round((Date.now() - Date.parse(emp.last_run_at)) / 60e3) : -1; activeRuns.add(info);
   running.set(emp.id, info);
   run('UPDATE employees SET last_run_at=?, runs=runs+1 WHERE id=?', now(), emp.id);
   setStatus(emp, 'working');
@@ -1737,7 +1749,7 @@ function startRun(emp, requeued = false) {
         }
         setSetting('known_tools', JSON.stringify({ tools: e.tools, mcp: (e.mcp_servers || []).map((m) => `${m.name}${m.status ? ` (${m.status})` : ''}`), at: now() }));
       } else if (e.type === 'rate_limit_event' && e.rate_limit_info) {
-        onRate(e.rate_limit_info);
+        onRate(e.rate_limit_info, info.acc || '');
         emit('office', {});
       } else if (e.type === 'result') {
         result = e;
@@ -2228,7 +2240,7 @@ const stateOf = () => {
   });
   return {
     office: { open: officeOpen(), org_max_operatives: maxOperatives(), org_max_managers: maxManagers(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
-      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: RL.at ? RL : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
+      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: rlOf(accIdOf(null)).at ? rlOf(accIdOf(null)) : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
     employees,
     tasks: all('SELECT * FROM tasks ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300'),
     projects: all('SELECT * FROM projects ORDER BY template, id DESC'),
@@ -3529,7 +3541,7 @@ const taskCreate = (b, by) => {
     roomNotice({ room, text }) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
     roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
-    managerOff, managerHeld,
+    managerOff, managerHeld, accOf: () => accIdOf(null), accPrep: (id) => accPrepare(id),
     // Switching the Manager off keeps everything of his (role, instructions, skills, notes, history): only his wake-ups stop and his work goes to the superior
     setManager(on) {
       const adm = one('SELECT * FROM employees WHERE admin=1');
@@ -4180,7 +4192,7 @@ const requestHandler = async (req, res) => {
       res.write('retry: 2000\n\n');
       clients.add(res);
       res.write(`data: ${JSON.stringify({ type: 'ping' })}\n\n`);
-      if (Date.now() - lastPollAt > 20e3) pollUsage();   // page just opened: fresh data right away, without waiting for the minute
+      if (Date.now() - lastPollAt > 20e3) pollAll();   // page just opened: fresh data right away, without waiting for the minute
       req.on('close', () => clients.delete(res));
       return;
     }
@@ -4561,7 +4573,7 @@ const requestHandler = async (req, res) => {
       return send(res, 200, { ok: true });
     }
     if (p === '/api/usage/refresh' && m === 'POST') {
-      await Promise.race([pollUsage(), new Promise((r) => setTimeout(r, 25e3))]);
+      await Promise.race([pollAll(), new Promise((r) => setTimeout(r, 25e3))]);
       return send(res, 200, { ok: true, at: RL.at || null });
     }
     // ── Vault: credentials in one encrypted place ──
@@ -4667,7 +4679,8 @@ const requestHandler = async (req, res) => {
     if (p === '/api/usage' && m === 'GET') {
       const ro = req.headers['x-office'];
       if (ro && !offices.has(ro) && peer) { const rem = peer.parseRemote(ro); if (rem) return peer.proxy(req, res, url, rem); }   // office of another app: ITS subscription
-      return send(res, 200, usageOut());
+      const fo = offices.get(url.searchParams.get('for') || '') || offices.get(ro || '');   // the account of the office you are looking at
+      return send(res, 200, usageOut(fo ? fo.accOf() : ''));
     }
     if (p === '/api/mail' && m === 'GET') {
       return send(res, 200, [...offices.values()].flatMap((o) => o.crossMessages().map((x) => ({ ...x, office_name: o.meta.name })))
@@ -4794,10 +4807,11 @@ function agentReceive(pkg, from, note) {   // called by lib/peer.js when a linke
   return id;
 }
 // subscription usage of this computer: the two windows, and each office's share
-function usageOut() {
-  const out = { at: RL.at || null, status: RL.status || null, windows: {}, offices: [...offices.values()].map((o) => ({ id: o.id, name: o.meta.name, color: o.meta.color || '#6366f1' })) };
+function usageOut(acc = '') {
+  const RLa = rlOf(acc);
+  const out = { account: acc, at: RLa.at || null, status: RLa.status || null, windows: {}, offices: [...offices.values()].map((o) => ({ id: o.id, name: o.meta.name, color: o.meta.color || '#6366f1' })) };
   for (const [k, ms, dk] of [['five_hour', 5 * 3600e3, 'd5'], ['seven_day', 7 * 86400e3, 'd7']]) {
-    let w = RL[k];
+    let w = RLa[k];
     if (!w) { out.windows[k] = null; continue; }
     const expired = !w.resetsAt || w.resetsAt * 1000 < Date.now();   // window over (or not started yet): start again from zero
     if (expired && k === 'five_hour') w = { utilization: 0, resetsAt: null };
@@ -4811,7 +4825,7 @@ function usageOut() {
 }
 // the same for one office lent to another app: only the percentages and that office's share (the other offices stay private)
 function usageForLink(oid) {
-  const u = usageOut(), o = offices.get(oid);
+  const o = offices.get(oid), u = usageOut(o ? o.accOf() : '');
   const out = { at: u.at, status: u.status, windows: {}, offices: o ? [{ id: oid, name: o.meta.name, color: o.meta.color || '#6366f1' }] : [] };
   for (const [k, w] of Object.entries(u.windows)) {
     if (!w) { out.windows[k] = null; continue; }

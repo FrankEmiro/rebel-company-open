@@ -3017,8 +3017,9 @@ function renderGauges() {
     + mk('five_hour', _t('5 hours'), _t('{app} · current session (5 hours)', { app: ro.remote_app || '' }), RUSAGE) + mk('seven_day', _t('wk.'), _t('{app} · week', { app: ro.remote_app || '' }), RUSAGE) : '';
   setH(el, (theirs ? `<div class="gauge-sep mine" title="${esc(_t('Your subscription'))}"><i class="ph-bold ph-house"></i><span>${_t('You')}</span></div>` : '') + mk('five_hour', _t('5 hours'), _t('Current session (5 hours)')) + mk('seven_day', _t('wk.'), _t('Week')) + theirs);
 }
+const usageUrl = () => curRemote() ? '/api/usage' : `/api/usage?for=${encodeURIComponent(officeId || '')}`;   // the gauges follow the Claude account of the office you are in
 async function refreshUsage(force) {
-  try { if (force) await api('/api/usage/refresh', 'POST', {}); USAGE = await fetch('/api/usage').then((r) => r.json()); renderGauges(); } catch {}
+  try { if (force) await api('/api/usage/refresh', 'POST', {}); USAGE = await fetch(usageUrl()).then((r) => r.json()); renderGauges(); } catch {}
   const ro = curRemote();
   if (!ro) { if (RUSAGE) { RUSAGE = null; renderGauges(); } return; }
   try { const r = await fetch('/api/usage', { headers: { 'x-office': ro.id } }); RUSAGE = r.ok ? await r.json() : null; } catch { RUSAGE = null; }   // an older lending app does not answer: only ours
@@ -3036,7 +3037,7 @@ document.addEventListener('click', async (ev) => {
   if ($('#usage')) $('#usage').__h = '';   // the button shows “Refreshing…”: the next drawing must replace it
   b.disabled = true; b.innerHTML = _t('<i class="ph-bold ph-arrows-clockwise"></i> Refreshing…');
   try { await api('/api/usage/refresh', 'POST', {}); } catch {}
-  try { renderUsage(await fetch('/api/usage').then((r) => r.json())); } catch {}
+  try { renderUsage(await fetch(usageUrl()).then((r) => r.json())); } catch {}
   refreshUsage(false); loadState();
 });
 // ── voice dictation (the browser's Web Speech API) ──
@@ -3137,7 +3138,7 @@ const BLD_ROOFS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#b453
 const bldPicker = () => { const b = bld(); return `<div class="form-group"><label>${_t('Building shape')}</label><div id="oShapes" class="bshapes">${BLD_SHAPES.map(([id, n, i]) => `<button type="button" class="card ${b.pick === id ? 'on' : ''}" data-shape="${id}"><i class="ph-bold ph-${i}"></i>${_t(n)}</button>`).join('')}<button type="button" class="card ai" data-shape-ai="1"><i class="ph-bold ph-magic-wand"></i>${_t('Create with AI')}</button></div></div>
   <div class="form-group"><label>${_t('Roof color')}</label><div id="oRoofs" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-secondary btn-sm" data-roof="">${_t('Style default')}</button>${BLD_ROOFS.map((c) => `<button type="button" class="swatch" data-roof="${c}" style="background:${c};${b.roof === c ? 'outline:2px solid var(--text);outline-offset:2px' : ''}"></button>`).join('')}</div></div>`; };
 async function renderOverview() {
-  fetch('/api/usage').then((r) => r.json()).then(renderUsage).catch(() => {});
+  fetch(usageUrl()).then((r) => r.json()).then(renderUsage).catch(() => {});
   const offices = OFFS.filter((o) => !o.company && !o.remote), remoteOffs = OFFS.filter((o) => !o.company && o.remote), co = OFFS.find((o) => o.company);
   const seatOf = (e) => `<div class="b2-seat ${e.working ? 'b2-busy' : e.pending ? 'b2-msg' : ''}" title="${esc(e.name)}${e.working ? ' · ' + esc(_t('working')) : e.pending ? ' · ' + esc(_t('{n} queued', { n: e.pending })) : ''}">${face(e, 46)}<div class="b2-desk"><i class="b2-mon"></i></div></div>`;
   const metaOf = (o) => `<div class="b2-meta"><span class="chip">${o.employees} ${_t('employees')}</span>${o.working ? `<span class="chip on">${ic('gear-six')} ${o.working} ${_t('working')}</span>` : ''}${o.pending ? `<span class="chip warn">${ic('chat-circle-dots')} ${o.pending} ${_t('queued')}</span>` : ''}${o.proposals ? `<span class="chip warn">${ic('note-pencil')} ${o.proposals} ${_t('to approve')}</span>` : ''}${o.tasks_open ? `<span class="chip">${o.tasks_open} ${_t('open tasks')}</span>` : ''}</div>`;
@@ -4857,7 +4858,7 @@ function openPhone(e, opts = {}) {
   if ($('#phStart')) $('#phStart').onclick = () => start(false);
   if ($('#phYes')) $('#phYes').onclick = () => start(true);
   if ($('#phNo')) $('#phNo').onclick = () => { toast(_t('Not started: Claude Code works only in folders you trust.'), 'error'); openPhone(e); };
-  if ($('#phBack')) $('#phBack').onclick = async () => { clearTimeout(phTimer); const j = await api(`/api/employees/${e.id}/terminal`, 'POST', { action: 'release' }); toast(_t('{name} is back in the office{v}.', { name: e.name, v: j.chiusi ? _t(' (session closed)') : '' }), 'ok'); closeModals(); loadState(); };
+  if ($('#phBack')) $('#phBack').onclick = async () => { clearTimeout(phTimer); const j = await api(`/api/employees/${e.id}/terminal`, 'POST', { action: 'release' }); toast(_t('{name} is back in the office{v}.', { name: e.name, v: j.chiusi ? _t(' (session closed)') : '' }), 'ok'); closeModals(); loadState(); refreshUsage(true); };
   if (on) phPoll(e, opts.t0 || 0);
 }
 async function phPoll(e, t0) {
