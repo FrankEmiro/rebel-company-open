@@ -3,6 +3,15 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.97.0
+
+- Offices inside offices: an office can now hold other offices. What used to be a "department" is just an office that holds others, with its own Director: he leads the offices inside, General Management writes only to him and he is linked with their Directors. No more separate Director for the department.
+- In the office window and in "New office", the "Department" box is now "Inside the office": choose the office that holds it (up to three levels, no loops). Dragging an office onto a department band still works.
+- Offices already grouped in a department are converted at start: the office that was its Director's (or the department's own office) becomes the holder; if there was none, an office with the department's name is created.
+- Deleting an office that holds others moves the offices inside up one level. Names are unique only inside the same holder.
+- Plans from General Management: `dept` is now the name of the holding office (created if missing); the text of its instructions changes (its cache only).
+- Not yet: folder-like view of nested offices in the list and in the building (next release); the "+" person button of 0.96.0 is gone.
+
 ## 0.96.0
 
 - A department can have a Director of its own (optional): the button with the "+" person in the department band (list and building), or the button in the office window, creates an office with only a Director, inside the department, and sets him as the department's Director. He is linked with the Director of every other office. He shows first in the list of his department. Deleting that office takes the department's Director away. Also `POST /api/departments/director` {dept} and the plan step `{"type":"dept_director","dept":"..."}`.

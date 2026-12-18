@@ -2549,5 +2549,16 @@
   "Create the Director of the department “{dept}”? A new office with only a Director is added to the department.": "Creare il Direttore del reparto “{dept}”? Al reparto si aggiunge un nuovo ufficio con solo un Direttore.",
   "Director of the department created: {name}": "Direttore del reparto creato: {name}",
   "Create a Director of his own for the department": "Crea un Direttore dedicato al reparto",
-  "Save the department first.": "Salva prima il reparto."
+  "Save the department first.": "Salva prima il reparto.",
+  "- Offices inside offices: an office can hold other offices (one that holds others is a department); its own Director leads them, and you write only to him. Steps: {\"type\":\"office\",\"name\":\"Name\",\"root\":\"/folder\",\"dept\":\"Holding office\"} (puts the new office inside the office with that name, which is created if it does not exist; a name is unique only inside its holding office; address it as \"Holding office/Name\"), {\"type\":\"office_settings\",\"office\":\"Holding office/Name\",\"dept\":\"Other holding office\"} (moves it inside another; \"\" takes it out), {\"type\":\"move_employee\",\"office\":\"From\",\"employee\":\"Name\",\"to\":\"To\",\"name\":\"new name (optional)\"}.": "- Uffici dentro uffici: un ufficio può contenere altri uffici (quello che ne contiene è un reparto); il suo Direttore li guida e scrivi solo a lui. Passi: {\"type\":\"office\",\"name\":\"Nome\",\"root\":\"/cartella\",\"dept\":\"Ufficio contenitore\"} (mette il nuovo ufficio dentro l'ufficio con quel nome, che viene creato se non esiste; il nome è unico solo dentro il suo contenitore; si indirizza come \"Ufficio contenitore/Nome\"), {\"type\":\"office_settings\",\"office\":\"Ufficio contenitore/Nome\",\"dept\":\"Altro contenitore\"} (lo sposta dentro un altro; \"\" lo toglie), {\"type\":\"move_employee\",\"office\":\"Da\",\"employee\":\"Nome\",\"to\":\"A\",\"name\":\"nuovo nome (facoltativo)\"}.",
+  "Nowhere (top level)": "Da nessuna parte (livello alto)",
+  "Inside the office (optional)": "Dentro l'ufficio (facoltativo)",
+  "An office that holds other offices is a department: its Director leads them.": "Un ufficio che contiene altri uffici è un reparto: il suo Direttore li guida.",
+  "An office that holds other offices is a department: its Director leads them, and General Management writes only to him.": "Un ufficio che contiene altri uffici è un reparto: il suo Direttore li guida e la Direzione scrive solo a lui.",
+  "Could not save": "Impossibile salvare",
+  "an office cannot be inside itself": "un ufficio non può stare dentro se stesso",
+  "an office cannot be inside one of its own offices": "un ufficio non può stare dentro uno dei suoi stessi uffici",
+  "too many levels: at most {n}": "troppi livelli: al massimo {n}",
+  "inside \"{p}\" there is already an office \"{n}\"": "dentro \"{p}\" c'è già un ufficio \"{n}\"",
+  "the department \"{dept}\" does not exist: create an office and put offices inside it": "il reparto \"{dept}\" non esiste: crea un ufficio e metti degli uffici al suo interno"
 }

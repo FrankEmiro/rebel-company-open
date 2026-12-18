@@ -942,7 +942,7 @@ async function applyPlan(steps, selected, secrets = {}) {
         else { if (st.inbound) t.setInbound(st.inbound); if (st.root) setOfficeRoot(t, st.root); if (st.dept !== undefined || st.dept_director !== undefined) officeUpdateDept(t, { ...(st.dept !== undefined ? { dept: st.dept } : {}), ...(st.dept_director !== undefined ? { deptDirector: st.dept_director } : {}) }); }
         return { i, ok: true };
       }
-      if (st.type === 'dept_director') { createDeptDirector(st.dept, st.name); return { i, ok: true }; }
+      if (st.type === 'dept_director') return { i, ok: true };   // the Director of an office that holds others is its own Director: nothing to do
       if (st.type === 'move_employee') { const dest = st.to_id ? offices.get(st.to_id) : (created.get(refKey(st.to)) || findOffice(st.to)); if (!dest) throw new Error(_t('office "{office}" does not exist (office step not selected?)', { office: st.to })); moveEmployee(st.id, st.employee, dest.id, st.name); return { i, ok: true }; }
       if (st.type === 'update_employee') {
         const t = offices.get(st.id);
@@ -1242,7 +1242,7 @@ function systemPrompt(emp) {
       _t('- Open or close an office (immediately, without approval; a closed office wakes nobody): node {HELPER} open-office "Name"  |  close-office "Name". Only open the offices you need for the current work.', { HELPER }),
       _t('- Managing offices (the owner approves with one click): node {HELPER} propose delete-office "Name" --why "..."  |  propose rename-office "Name" --newname "New" --why "..."  |  propose office-settings "Name" [--inbound assistant|all|closed] [--root /folder] --why "..."', { HELPER }),
       _t('- Deleting, renaming or changing the settings of an office is NOT a file deletion: it is done with the proposals above. In plans you can also use the steps {"type":"delete_office","office":"Name"}, {"type":"rename_office","office":"Name","name":"New"}, {"type":"office_settings","office":"Name","inbound":"assistant","root":"/folder"}.'),
-      _t('- Departments: a department groups offices; its Director is one employee of one of its offices and you write only to him, he sorts the work out. Steps: {"type":"office","name":"Name","root":"/folder","dept":"Department"} (an office name is unique only inside its department; address it as "Department/Name"), {"type":"office_settings","office":"Department/Name","dept":"Department","dept_director":"Employee"} (puts the office in the department; dept_director names an employee of THAT office), {"type":"move_employee","office":"From","employee":"Name","to":"To","name":"new name (optional)"}.'),
+      _t('- Offices inside offices: an office can hold other offices (one that holds others is a department); its own Director leads them, and you write only to him. Steps: {"type":"office","name":"Name","root":"/folder","dept":"Holding office"} (puts the new office inside the office with that name, which is created if it does not exist; a name is unique only inside its holding office; address it as "Holding office/Name"), {"type":"office_settings","office":"Holding office/Name","dept":"Other holding office"} (moves it inside another; "" takes it out), {"type":"move_employee","office":"From","employee":"Name","to":"To","name":"new name (optional)"}.'),
       _t('- You do not hire or configure the offices\' employees by yourself: their Directors do, or you with a plan approved by the owner. To change an employee\'s permissions in any office (never your own), put in a plan the step {"type":"update_employee","office":"Name","employee":"Name","add_tools":"Bash(gh repo view *:*)","remove_tools":"...","add_dirs":"/folder","perm":"acceptEdits","why":"reason"} and propose it with propose plan: the owner approves with one click. Never edit the employees\' .claude/settings files or databases to get around a block. If a Director does not answer or the office is closed, tell the owner.'),
       _t('- SKILLS: giving an agent the skills the owner asks for is part of your job, never tell them to tick boxes by hand. Installed here: node {HELPER} skill list [--q word]. Not installed: node {HELPER} skill search "words", then skill repo owner/repo, then skill show owner/repo/folder (read it before proposing it) and write it as github:owner/repo/folder in --skills (new hire) or --add-skills (agent already hired); in a plan the step update_employee takes "add_skills", "remove_skills", "add_connections", "remove_connections". The app downloads a GitHub skill only when the owner approves. If a skill cannot be found, say so.', { HELPER }),
       _t('- PROJECTS: when the owner asks you (in the chat, even by voice) to organize a piece of work between offices, build a project: node {HELPER} project add "name" --goal "..." --rules "how the offices work together and hand over" [--folder "path"], then for each step in order: node {HELPER2} project step ID "title" --assignee Name@officeid --desc "what to do" --deliver "what to hand over" --protocol "p1 | p2 | p3" --criteria "done when…" [--step N] (same number = in parallel). EVERY step has ONE real agent in charge, chosen among the agents of all the offices: first see who exists with node {HELPER3} project team and pick, for each step, the agent whose role, skills and connections fit (write Name@officeid, e.g. Edoardo@rete-vendita). That agent receives the step directly and reports it themselves: you do not pass it on. If nobody fits, do NOT invent a name: propose what is missing (a new office with propose office, then a plan with a hire step {"type":"hire","office":"…","name":"…","role":"…","prompt":"…","skills":"…","connections":"…"} with the skills and connections the work needs), add the step without agent using --needs "role, skills, connections", tell the owner what you proposed and, when they approve, assign it with task update ID --assignee Name@officeid. The project cannot start until every step has an agent. EVERY step needs a precise PROTOCOL: --protocol "point 1 | point 2 | point 3" (separate the points with " | "; numbered concrete actions in the order they must be done: which files or tools to use, which commands, which format, what to check) and --criteria "done when …" (a verifiable condition). The protocol is followed exactly each time: no vague points like “do the analysis”; if you do not know enough to write it precisely, ask the owner. Talk with the owner before building: if the request is incomplete or ambiguous, ask in the chat (up to 3 short questions per message) and keep asking until you know the goal, which offices take part, what each one does and hands over, and the order; build nothing before. When it is clear, build it at once without asking permission again (the owner\'s screen opens by itself); if the request is already complete, build it straight away. To understand what happened in a project, read on demand and only what you need (it costs tokens): node {HELPER} project show PROJECT [--step ID] (the project, or one step in full with protocol, marks and notes), project runs PROJECT STEP (the runs of whoever did the step), project run PROJECT STEP [N] [--type tool|text|error] [--q word] [--limit L] (the events of one run). Never start the project: the owner does, from the project screen. Then tell them the number and the steps in a few lines.', { HELPER, HELPER2: HELPER, HELPER3: HELPER }),
@@ -3536,7 +3536,7 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
       team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
@@ -3803,72 +3803,119 @@ const saveRegistry = (list) => fs.writeFileSync(REG, JSON.stringify(list, null, 
 const dbPathOf = (o) => (o.legacy ? path.join(DATA, 'office.db') : path.join(DATA, 'offices', o.id, 'office.db'));
 const offices = new Map();
 
-// ---------- departments: a group of offices, with one Director in charge ----------
-// The department Director is one of the office Directors (or any employee) of the department: General Management writes to him, and he sorts the work
-// out among the offices of the department. For that he is linked directly (both ways) with the Director of every other office of the department.
-// a Director who is no longer in the department's offices (moved out, or the office was deleted) stops being its Director
-function deptClean() {
-  const reg = loadRegistry(); let ch = false;
-  for (const x of reg) if (x.deptDirector) { const dOid = x.deptDirector.split('@')[1]; const dOff = reg.find((q) => q.id === dOid); if (!dOff || dOff.dept !== x.dept) { delete x.deptDirector; ch = true; const oo = offices.get(x.id); if (oo) oo.meta.deptDirector = ''; } }
-  for (const x of reg) if (x.deptHead && !x.dept) { delete x.deptHead; ch = true; const oo = offices.get(x.id); if (oo) oo.meta.deptHead = false; }
-  if (ch) saveRegistry(reg);
+// ---------- offices inside offices ----------
+// An office can hold other offices (field `parent` in the registry = id of the office that holds it). The office that holds others is what used to be called
+// a "department": its Director is the Director of the offices inside, General Management writes to him, and he is linked with their Directors.
+// The fields dept / deptDirector / deptColor / deptHead of an office are DERIVED from `parent` (deptSync) so the lists and the building keep grouping by them.
+const MAX_LEVELS = 3;   // office > department > division
+function officeDirectorAddr(id) {
+  const oo = offices.get(id); if (!oo) return '';
+  const dir = oo.directory().employees.find((q) => q.director && q.active);
+  return dir ? `${dir.name}@${id}` : '';
 }
-// the Director of a department as an office of his own (optional): an office inside the department with only a Director, who is set as the department's Director
-function createDeptDirector(dept, name) {
+function deptSync() {
+  const reg = loadRegistry(); const byId = new Map(reg.map((x) => [x.id, x])); let ch = false;
+  for (const x of reg) {
+    if (!x.parent) continue;
+    let bad = !byId.has(x.parent) || x.parent === x.id || byId.get(x.parent).company;
+    if (!bad) { let p = byId.get(x.parent), n = 0; while (p && p.parent && n++ < 10) p = byId.get(p.parent); if (n >= 10) bad = true; }
+    if (bad) { delete x.parent; ch = true; }
+  }
+  if (ch) saveRegistry(reg);
+  for (const x of reg) {
+    const oo = offices.get(x.id); if (!oo) continue;
+    const P = x.parent ? byId.get(x.parent) : null;
+    const kids = reg.some((q) => q.parent === x.id);
+    const head = P || (kids ? x : null);
+    oo.meta.parent = x.parent || '';
+    oo.meta.dept = head ? head.name : '';
+    oo.meta.deptColor = head ? (head.deptColor || '') : '';
+    oo.meta.deptHead = !P && kids;
+    oo.meta.deptDirector = head ? officeDirectorAddr(head.id) : '';
+  }
+}
+const deptClean = deptSync;
+const officeDepth = (reg, id) => { let n = 1, p = reg.find((x) => x.id === id); while (p && p.parent && n < 10) { n++; p = reg.find((x) => x.id === p.parent); } return n; };   // levels from the top down to this office (top = 1)
+const officeHeight = (reg, id) => { const k = reg.filter((x) => x.parent === id); return k.length ? 1 + Math.max(...k.map((x) => officeHeight(reg, x.id))) : 0; };
+function setOfficeParent(o, parentId) {
+  const reg = loadRegistry(); const e = reg.find((x) => x.id === o.id); if (!e) return;
+  if (!parentId) { delete e.parent; saveRegistry(reg); return; }
+  const P = reg.find((x) => x.id === parentId);
+  if (!P || P.company || o.meta.company) throw new Error(_t('office not found'));
+  if (P.id === o.id) throw new Error(_t('an office cannot be inside itself'));
+  for (let q = P, n = 0; q && n < 10; q = reg.find((x) => x.id === q.parent), n++) if (q.id === o.id) throw new Error(_t('an office cannot be inside one of its own offices'));
+  if (officeDepth(reg, P.id) + 1 + officeHeight(reg, o.id) > MAX_LEVELS) throw new Error(_t('too many levels: at most {n}', { n: MAX_LEVELS }));
+  if (reg.some((x) => x.id !== o.id && x.parent === P.id && slug(x.name) === slug(e.name))) throw new Error(_t('inside "{p}" there is already an office "{n}"', { p: P.name, n: e.name }));
+  e.parent = P.id; saveRegistry(reg);
+}
+// kept for old calls: a department is now an office that holds others. Returns it (it must exist).
+function createDeptDirector(dept) {
   const d = String(dept || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!d) throw new Error(_t('write the name of the department'));
-  const reg = loadRegistry();
-  const inDept = reg.filter((x) => !x.company && x.dept === d);
-  if (!inDept.length) throw new Error(_t('the department "{dept}" has no offices yet', { dept: d }));
-  if (inDept.some((x) => x.deptHead)) throw new Error(_t('the department already has its own Director'));
-  const nm = String(name || '').trim().slice(0, 60) || _t('{dept} management', { dept: d });
-  const no = createOffice(nm, inDept[0].root, 'solo');
-  const reg2 = loadRegistry(); const e = reg2.find((x) => x.id === no.id); e.deptHead = true; saveRegistry(reg2); no.meta.deptHead = true;
-  const adm = no.directory().employees.find((x) => x.director);
-  if (adm) no.setDeptDirectorRole(adm.name, d);
-  officeUpdateDept(no, { dept: d });
-  officeUpdateDept(no, { deptDirector: adm ? adm.name : 'Director' });
-  return no;
+  const hit = [...offices.values()].find((x) => !x.meta.company && slug(x.meta.name) === slug(d) && x.meta.deptHead);
+  if (!hit) throw new Error(_t('the department "{dept}" does not exist: create an office and put offices inside it', { dept: d }));
+  return hit;
 }
+// b.parent = id of the office to put it in ('' = out of any); b.dept = the NAME of that office (it is created if it does not exist); b.deptColor = color of the group
 function officeUpdateDept(o, b) {
-  const reg = loadRegistry();
-  const e = reg.find((x) => x.id === o.id);
-  if (!e) return;
-  if (typeof b.dept === 'string') { const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40); if (v) e.dept = v; else delete e.dept; o.meta.dept = v; }
-  const setC = (v) => { for (const x of reg) if (x.dept === e.dept) { if (v) x.deptColor = v; else delete x.deptColor; const oo = offices.get(x.id); if (oo) oo.meta.deptColor = v; } };
-  if (!e.dept) { delete e.deptColor; o.meta.deptColor = ''; }
-  else if (typeof b.deptColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.deptColor)) setC(b.deptColor.toLowerCase());
-  else if (typeof b.dept === 'string') { const f = reg.find((x) => x !== e && x.dept === e.dept && x.deptColor); if (f) { e.deptColor = f.deptColor; o.meta.deptColor = f.deptColor; } else { delete e.deptColor; o.meta.deptColor = ''; } }
-  if (typeof b.deptDirector === 'string' && e.dept) {   // the name of an employee of THIS office ('' = nobody)
-    const nm = b.deptDirector.trim();
-    const emp = nm ? o.findByName(nm) : null;
-    if (nm && !emp) throw new Error(_t('"{empName}" does not exist', { empName: nm }));
-    for (const x of reg) if (x.dept === e.dept) { if (emp) x.deptDirector = `${emp.name}@${o.id}`; else delete x.deptDirector; const oo = offices.get(x.id); if (oo) oo.meta.deptDirector = emp ? `${emp.name}@${o.id}` : ''; }
-  } else if (typeof b.dept === 'string') {   // an office joins the department: it takes the department's Director; one that leaves keeps none
-    const f = e.dept ? reg.find((x) => x !== e && x.dept === e.dept && x.deptDirector) : null;
-    if (f) { e.deptDirector = f.deptDirector; o.meta.deptDirector = f.deptDirector; } else { delete e.deptDirector; o.meta.deptDirector = ''; }
+  if (typeof b.dept === 'string' && typeof b.parent !== 'string') {
+    const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!v) setOfficeParent(o, '');
+    else {
+      let P = [...offices.values()].filter((x) => x !== o && !x.meta.company && slug(x.meta.name) === slug(v)).sort((a, c) => (a.meta.parent ? 1 : 0) - (c.meta.parent ? 1 : 0))[0];
+      if (!P && slug(o.meta.name) !== slug(v)) P = createOffice(v, o.meta.root, 'solo');
+      if (P) setOfficeParent(o, P.id);
+    }
+  } else if (typeof b.parent === 'string') setOfficeParent(o, b.parent.trim());
+  if (typeof b.deptColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.deptColor)) {
+    const reg = loadRegistry(); const e = reg.find((x) => x.id === o.id);
+    const head = e && (e.parent ? reg.find((x) => x.id === e.parent) : reg.some((x) => x.parent === e.id) ? e : null);
+    if (head) { head.deptColor = b.deptColor.toLowerCase(); saveRegistry(reg); }
   }
-  saveRegistry(reg);
-  deptClean();
+  deptSync();
   deptLinks();
   gemit('offices', {});
 }
-// the department Director and the Director of each other office of the department can write to each other
+// the Director of an office that holds others and the Director of each office inside can write to each other
 function deptLinks() {
   try {
-    const reg = loadRegistry(); let dl = directLinks(); let ch = false;
-    for (const e of reg) {
-      if (!e.deptDirector || !e.dept) continue;
-      for (const x of reg) {
-        if (x.dept !== e.dept || x.id === e.deptDirector.split('@')[1]) continue;
-        const oo = offices.get(x.id); if (!oo) continue;
-        const dir = oo.directory().employees.find((q) => q.director && q.active); if (!dir) continue;
-        const a = e.deptDirector, b = `${dir.name}@${x.id}`;
-        if (!dl.some((q) => (normA(q.a) === normA(a) && normA(q.b) === normA(b)) || (normA(q.a) === normA(b) && normA(q.b) === normA(a)))) { dl.push({ a, b }); ch = true; }
-      }
+    let dl = directLinks(); let ch = false;
+    for (const oo of offices.values()) {
+      if (!oo.meta.parent || !oo.meta.deptDirector) continue;
+      const dir = oo.directory().employees.find((q) => q.director && q.active); if (!dir) continue;
+      const a = oo.meta.deptDirector, b = `${dir.name}@${oo.id}`;
+      if (normA(a) === normA(b)) continue;
+      if (!dl.some((q) => (normA(q.a) === normA(a) && normA(q.b) === normA(b)) || (normA(q.a) === normA(b) && normA(q.b) === normA(a)))) { dl.push({ a, b }); ch = true; }
     }
     if (ch) saveDirectLinks(dl);
   } catch {}
+}
+// once, at start: the old "departments" (a name written on the offices) become offices that hold others
+function migrateDepts() {
+  try {
+    const names = [...new Set(loadRegistry().filter((x) => x.dept && !x.company).map((x) => x.dept))];
+    for (const d of names) {
+      let reg = loadRegistry();
+      const members = reg.filter((x) => x.dept === d);
+      let head = members.find((x) => x.deptHead) || members.find((x) => x.deptDirector && x.id === String(x.deptDirector).split('@')[1]);
+      const color = (members.find((x) => x.deptColor) || {}).deptColor;
+      let headId;
+      if (head) {
+        headId = head.id;
+        if (head.deptHead && !reg.some((q) => q.id !== head.id && !q.parent && !q.dept && slug(q.name) === slug(d))) { head.name = d; const oo = offices.get(head.id); if (oo) oo.meta.name = d; }
+      } else {
+        const clash = reg.some((q) => slug(q.name) === slug(d));
+        headId = createOffice(clash ? `${d} (${_t('department')})` : d, members[0].root, 'solo').id;
+        reg = loadRegistry();
+      }
+      for (const x of reg) {
+        if (x.dept === d) { if (x.id !== headId) x.parent = headId; delete x.dept; delete x.deptHead; delete x.deptDirector; delete x.deptColor; }
+        if (x.id === headId && color) x.deptColor = color;
+      }
+      saveRegistry(reg);
+    }
+  } catch (e) { console.error('migrateDepts', e.message); }
+  deptSync(); deptLinks();
 }
 
 // An employee moves from one office to another, keeping everything (instructions, skills, connections, conversation, history).
@@ -3892,7 +3939,7 @@ function moveEmployee(fromId, empName, toId, newName) {
 
 function openOffice(o, template, company) {
   fs.mkdirSync(path.dirname(dbPathOf(o)), { recursive: true });
-  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, deptColor: o.deptColor, deptDirector: o.deptDirector, deptHead: o.deptHead, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
+  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, parent: o.parent || '', dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
   try { PLG.officeReady(offices.get(o.id)); } catch {}   // at start PLG does not exist yet: PLG.loadAll() then covers the offices already open
 }
 function createOffice(name, root, template) {
@@ -3916,8 +3963,8 @@ function deleteOffice(o) {
   o.stop(); offices.delete(o.id);
   const reg = loadRegistry();
   const e = reg.find((x) => x.id === o.id);
-  saveRegistry(reg.filter((x) => x.id !== o.id));
-  deptClean();
+  saveRegistry(reg.filter((x) => x.id !== o.id).map((x) => { if (x.parent === o.id) { if (e && e.parent) x.parent = e.parent; else delete x.parent; } return x; }));   // the offices inside go up one level
+  deptSync();
   if (e) { const f = e.legacy ? dbPathOf(e) : path.dirname(dbPathOf(e)); try { fs.renameSync(f, `${f}.eliminato-${Date.now()}`); } catch {} }   // the data stays on disk, renamed
   gemit('offices', {});
 }
@@ -3928,7 +3975,7 @@ function renameOffice(o, name) {
   if (other && other !== o) throw new Error(_t('an office "{n}" already exists', { n }));
   const reg = loadRegistry(); const e = reg.find((x) => x.id === o.id);
   if (e) e.name = n;
-  saveRegistry(reg); o.meta.name = n; gemit('offices', {});
+  saveRegistry(reg); o.meta.name = n; deptSync(); gemit('offices', {});
 }
 function setOfficeRoot(o, root) {
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(_t('the folder does not exist: {root}', { root }));
@@ -3960,6 +4007,7 @@ function runView(sess, maxMs) {   // answers when the command ended, or when it 
 }
 const findOffice = (ref) => { const r = String(ref || '').toLowerCase(); if (r.includes('/')) { const [d, ...n] = r.split('/'); const hit = [...offices.values()].find((o) => slug(o.meta.dept || '') === slug(d) && slug(o.meta.name) === slug(n.join('/'))); if (hit) return hit; } return offices.get(r) || [...offices.values()].find((o) => slug(o.meta.name) === slug(r)) || null; };
 const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'office';
+migrateDepts();   // (needs slug and the offices already open)
 
 // Link with other apps: the real code is the Pro module “Linked apps”. Without it this facade answers "not available" and does nothing.
 const peerLocked = () => _t('Linked apps are part of the Pro module “Linked apps”: the owner can unlock it from the Modules window.');
