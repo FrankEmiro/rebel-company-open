@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.99.2
+
+- In the sidebar list, offices inside offices are more compact: smaller icon, smaller text, a single line of details and less indent. The Department/Division label moved under the name so the name is no longer cut.
+
 ## 0.99.1
 
 - In the company building, the office that holds others (a department or division) is no longer a square among the others: it is drawn as a penthouse, a wide strip with a crown at the top of its box, like General Management. The offices inside are the rooms below it.
