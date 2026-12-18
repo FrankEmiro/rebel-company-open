@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.93.0
+
+- Several Claude accounts on the same computer. Settings > "Manage accounts…": add an account, press Sign in (the Claude page opens in your browser; the app never sees the password), check it, rename or remove it. Choose the account of the whole office in Settings, or of a single employee in the profile ("Same as the office" by default). Each account has its own sign-in folder and its own limits; conversations, skills and settings are shared, so an employee can change account and keep the same conversation. Nothing changes if you add no account.
+
 ## 0.92.0
 
 - New `POST /api/file-bytes`: sends the bytes of a file (images, PDF, documents, video, audio; safe types only, up to 25 MB), with the same lookup as opening a file. The Team access module uses it so a collaborator can view the files the owner allows.

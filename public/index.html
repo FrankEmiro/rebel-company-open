@@ -5019,6 +5019,7 @@ function openEmp(e) {
       <span class="note">${_t('OpenCode runs on any model. Through OpenRouter it is paid per use and everything the employee reads or writes is sent to OpenRouter and to the model\'s provider: do not use it for confidential data. With a local model (names starting with local/) the model runs on your computer.')}</span></div>
     <div class="form-group" id="fOcBox"><label>${_t('Model (OpenRouter id or local model)')}</label><input id="fOcModel" list="ocModels" value="${esc(e.oc_model || '')}" placeholder="${_t('e.g. provider/model-name')}"><datalist id="ocModels"></datalist>
       <span class="note">${_t('Browse the ids at openrouter.ai/models, or pick one starting with local/. Both are set up in Settings.')}</span></div>
+    <div class="form-group" id="fAccBox"><label>${_t('Claude account')}</label><select id="fAcc"><option value="">${_t('Same as the office')}</option></select></div>
     <div class="form-grid"><div class="form-group"><label>${_t('Model')}</label><select id="fModel">${so(e.model, ['sonnet', 'opus', 'haiku'])}</select></div>
     <div class="form-group"><label>${_t('Permission mode')}</label><select id="fPerm">${so(e.permission_mode, ['acceptEdits', 'default', 'plan', 'bypassPermissions'])}</select></div></div>
     <div class="note" id="fPermNote" style="margin:-6px 0 14px">${_t('acceptEdits = edits files without asking. default = only the tools listed below. plan = read-only. bypassPermissions = no checks: not recommended.')}</div>
@@ -5234,11 +5235,18 @@ function openEmp(e) {
   $('#fPickD').onclick = async () => { const t = document.createElement('input'); t.value = ''; const tmp = $('#fDirs'); const old = tmp.value; const r = await fetch('/api/pick-folder', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start: e.cwd }) }).then((x) => x.json()).catch(() => ({})); if (r.path) tmp.value = [old, r.path].filter(Boolean).join(','); };
   if ($('#fAvEdit')) $('#fAvEdit').onclick = () => openAvatar(e);
   if ($('#fFaceBtn')) $('#fFaceBtn').onclick = () => openAvatar(e);
+  api('/api/claude-accounts').then((j) => {
+    if (!j || !j.accounts || !$('#fAcc')) return;
+    $('#fAcc').innerHTML = `<option value="">${_t('Same as the office')}</option><option value="main">${_t('Main account')}${j.main.email ? ' · ' + esc(j.main.email) : ''}</option>` + j.accounts.map((a) => `<option value="${a.id}">${esc(a.name)}${a.email ? ' · ' + esc(a.email) : ''}</option>`).join('');
+    $('#fAcc').value = e.account || ''; $('#fAcc').dataset.ok = '1';
+    if (!j.accounts.length) $('#fAccBox').hidden = true;
+  }).catch(() => {});
   $('#fSave').onclick = async () => {
     const b = { name: $('#fName').value.trim(), role: $('#fRole').value.trim(), prompt: $('#fPrompt').value, model: $('#fModel').value, permission_mode: $('#fPerm').value, cwd: $('#fCwd').value.trim(), add_dirs: $('#fDirs') ? $('#fDirs').value.trim() : '', full_kit: $('#fKit') ? $('#fKit').checked : false, color: $('#fColor').value, active: $('#fActive').value === '1' };
     if (n) { if ($('#fAllow').value.trim()) b.allowed_tools = $('#fAllow').value; if ($('#fDeny').value.trim()) b.disallowed_tools = $('#fDeny').value; }
     else { b.allowed_tools = $('#fAllow').value; b.disallowed_tools = $('#fDeny').value; b.notes = $('#fNotes').value; b.pinned = $('#fPinned').value; }
     if ($('#fToolsBox') && $('#fToolsBox').getSkills) { b.skills = $('#fToolsBox').getSkills(); b.connections = $('#fToolsBox').getConnections(); }
+    if ($('#fAcc') && $('#fAcc').dataset.ok) b.account = $('#fAcc').value;
     b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim();
     if (b.engine === 'opencode' && !b.oc_model) { toast(_t('Write the model id for OpenCode.'), 'error'); return; }
     if (n) { const c = await api('/api/employees', 'POST', b); sel = c.id; } else await api(`/api/employees/${e.id}`, 'PUT', b);
@@ -5349,6 +5357,9 @@ function openSettings() {
     <div class="form-grid"><div class="form-group"><label>${_t('Employees working at the same time (max)')}</label><input id="sPar" type="number" min="1" max="10" value="${o.max_parallel}"></div>
     <div class="form-group"><label>${_t('Maximum steps in a chain of messages')}</label><input id="sHops" type="number" min="1" max="30" value="${o.max_hops}"></div></div>
     <div class="form-group"><label>${_t('Maximum wake-ups per hour (brake on usage)')}</label><input id="sHour" type="number" min="1" max="500" value="${o.max_runs_per_hour}"></div>
+    <div class="form-group"><label>${_t('Claude account of this office')}</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="sAcc" style="flex:1;min-width:180px"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="sAccManage">${_t('Manage accounts…')}</button></div>
+      <span class="note">${_t('The employees of this office work with this account, unless you choose another one in their profile.')}</span></div>
     <div class="form-group"><label>${_t('Mail from other offices')}</label><select id="sIn"><option value="assistant" ${o.inbound === 'assistant' ? 'selected' : ''}>${_t('Only through the Director (recommended)')}</option><option value="all" ${o.inbound === 'all' ? 'selected' : ''}>${_t('Open: anyone can write to anyone')}</option><option value="closed" ${o.inbound === 'closed' ? 'selected' : ''}>${_t('Closed: nobody can write (they only reply to whoever you wrote to)')}</option></select></div>
     <div class="form-group" id="sLinksBox"><label>${_t('Direct links between employees of different offices')}</label>
       <div id="sLinks" class="note">…</div>
@@ -5436,7 +5447,41 @@ function openSettings() {
     };
   }
   $('#sGuide').onclick = () => { closeModals(); openSetup(); };
-  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, inbound: $('#sIn').value }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
+  let accLoaded = false;
+  api('/api/claude-accounts').then((j) => {
+    if (!j || !j.accounts) return; accLoaded = true;
+    $('#sAcc').innerHTML = `<option value="">${_t('Main account')}${j.main.email ? ' · ' + esc(j.main.email) : ''}</option>` + j.accounts.map((a) => `<option value="${a.id}" ${a.id === j.office ? 'selected' : ''}>${esc(a.name)}${a.email ? ' · ' + esc(a.email) : ''}</option>`).join('');
+  }).catch(() => {});
+  $('#sAccManage').onclick = () => openAccounts();
+  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, inbound: $('#sIn').value, ...(accLoaded ? { claude_account: $('#sAcc').value } : {}) }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
+}
+
+// ── Claude accounts: several sign-ins on the same computer ──
+async function openAccounts() {
+  const draw = async () => {
+    let j; try { j = await api('/api/claude-accounts'); } catch { return; }
+    const row = (a, main) => `<div class="card" style="padding:10px 12px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:160px"><b>${main ? _t('Main account') : esc(a.name)}</b><div class="note">${a.signedIn ? esc(a.email || _t('signed in')) + (a.plan ? ' · ' + esc(a.plan) : '') : _t('not signed in')}</div></div>
+      ${main ? '' : `<button class="btn btn-secondary btn-sm" data-acc-login="${a.id}">${a.signedIn ? _t('Sign in again') : _t('Sign in')}</button><button class="btn btn-ghost btn-sm" data-acc-check="${a.id}">${_t('Check')}</button><button class="btn btn-ghost btn-sm" data-acc-ren="${a.id}" data-n="${esc(a.name)}">${_t('Rename')}</button><button class="btn btn-ghost btn-sm" data-acc-del="${a.id}">${_t('Remove')}</button>`}</div>
+      ${a.login ? `<div class="note" style="margin-top:6px;white-space:pre-wrap;word-break:break-all">${a.login.running ? _t('Sign-in page opened in your browser: sign in there and come back. If it did not open, copy the address below.') : ''}\n${esc(a.login.text || '')}</div>${a.login.running ? `<div style="display:flex;gap:6px;margin-top:6px"><input data-acc-code="${a.id}" placeholder="${_t('Code shown by the sign-in page (only if asked)')}" style="flex:1"><button class="btn btn-secondary btn-sm" data-acc-send="${a.id}">${_t('Send')}</button></div>` : ''}` : ''}
+      ${main ? '' : `<div class="note" style="margin-top:6px">${_t('Or in the Terminal:')} <code>CLAUDE_CONFIG_DIR="${esc(a.folder)}" claude auth login</code></div>`}</div>`;
+    $('#accList').innerHTML = row(j.main, true) + j.accounts.map((a) => row(a, false)).join('');
+    const call = async (url, method, body) => { try { return await api(url, method, body); } catch { return {}; } };
+    document.querySelectorAll('[data-acc-login]').forEach((b) => b.onclick = async () => { await call(`/api/claude-accounts/${b.dataset.accLogin}/login`, 'POST'); draw(); const t = setInterval(async () => { if (!$('#accList')) return clearInterval(t); const x = await api('/api/claude-accounts').catch(() => null); if (!x) return; const a = x.accounts.find((y) => y.id === b.dataset.accLogin); if (!a || !a.login || !a.login.running) { clearInterval(t); draw(); } else if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.accCode !== undefined)) draw(); }, 4000); });
+    document.querySelectorAll('[data-acc-send]').forEach((b) => b.onclick = async () => { const i = document.querySelector(`[data-acc-code="${b.dataset.accSend}"]`); if (i && i.value.trim()) { await call(`/api/claude-accounts/${b.dataset.accSend}/login`, 'POST', { code: i.value.trim() }); i.value = ''; } });
+    document.querySelectorAll('[data-acc-check]').forEach((b) => b.onclick = async () => { b.disabled = true; await call(`/api/claude-accounts/${b.dataset.accCheck}/check`, 'POST'); draw(); });
+    document.querySelectorAll('[data-acc-ren]').forEach((b) => b.onclick = async () => { const n = prompt(_t('Name'), b.dataset.n); if (n && n.trim()) { await call(`/api/claude-accounts/${b.dataset.accRen}`, 'PUT', { name: n.trim() }); draw(); } });
+    document.querySelectorAll('[data-acc-del]').forEach((b) => b.onclick = async () => { if (!confirm(_t('Remove this account from the list? It is signed out; nothing else changes.'))) return; const x = await call(`/api/claude-accounts/${b.dataset.accDel}`, 'DELETE'); if (x.ok) draw(); });
+    $('#accAdd').onclick = async () => { const n = $('#accName').value.trim(); if (!n) return; const x = await call('/api/claude-accounts', 'POST', { name: n }); if (x.id) { $('#accName').value = ''; draw(); } };
+  };
+  $('#cSet').innerHTML = `<div class="modal-header"><h3>${_t('Claude accounts')}</h3><button class="modal-close" data-close>×</button></div>
+    <div class="modal-body"><div class="note" style="margin-bottom:10px">${_t('Add the Claude accounts you want to use on this computer. Each one signs in on its own and keeps its own limits. Then choose the account of an office in Settings, or of a single employee in the profile. Passwords are never seen by the app: you sign in on the Claude page.')}</div>
+    <div id="accList">…</div>
+    <div class="form-group" style="margin-top:12px"><label>${_t('Add an account')}</label><div style="display:flex;gap:8px"><input id="accName" maxlength="40" placeholder="${_t('e.g. Work, Second account')}" style="flex:1"><button class="btn btn-primary btn-sm" id="accAdd" type="button">${_t('Add')}</button></div></div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" id="accBack" type="button">${_t('Back to settings')}</button></div>`;
+  $('#accBack').onclick = () => openSettings();
+  $('#mSet').classList.add('open');
+  draw();
 }
 document.addEventListener('click', (ev) => { if (ev.target.hasAttribute && ev.target.hasAttribute('data-close')) closeModals(); });
 // ── temporary offices: employees of any office together, without Directors, writing to each other directly ──

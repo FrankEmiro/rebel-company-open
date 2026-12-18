@@ -959,6 +959,7 @@ try { db.exec('ALTER TABLE employees ADD COLUMN fork_next INTEGER DEFAULT 0'); }
 try { db.exec('ALTER TABLE employees ADD COLUMN tokens INTEGER DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE employees ADD COLUMN hold INTEGER DEFAULT 0'); } catch {}
 try { db.exec("ALTER TABLE employees ADD COLUMN add_dirs TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE employees ADD COLUMN account TEXT DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE employees ADD COLUMN full_kit INTEGER DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE employees ADD COLUMN from_session INTEGER DEFAULT 0'); } catch {}   // hired from a Claude Code session, with no instructions of their own
 try { db.exec("ALTER TABLE employees ADD COLUMN skills TEXT DEFAULT ''"); } catch {}
@@ -1369,10 +1370,46 @@ function winRules(allowed, denied) {
   const extra = denied.some((x) => x === 'Bash(rm:*)') ? ['PowerShell(Remove-Item:*)', 'PowerShell(rm:*)', 'PowerShell(del:*)', 'PowerShell(rmdir:*)', 'PowerShell(ri:*)'] : [];
   return { allowed: [...new Set(twin(allowed))], denied: [...new Set([...twin(denied.filter((x) => x !== 'Bash')), ...extra])] };
 }
+// ───────── Claude accounts ─────────
+// Several Claude accounts on the same computer: each one has its own sign-in folder (CLAUDE_CONFIG_DIR). The list is shared by all offices
+// (~/.agent-company/claude-accounts.json). Conversations, settings and skills are linked from the main folder, so an employee can change account
+// and keep the same conversation. Id '' = the account already signed in on this computer.
+const ACC_FILE = path.join(HELPER_DIR, 'claude-accounts.json');
+const ACC_DIR = path.join(HELPER_DIR, 'claude-accounts');
+const ACC_MAIN = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const ACC_SHARED = ['projects', 'settings.json', 'CLAUDE.md', 'skills', 'agents', 'commands', 'plugins'];
+const accList = () => { try { const a = JSON.parse(fs.readFileSync(ACC_FILE, 'utf8')); return Array.isArray(a) ? a.filter((x) => x && /^[a-z0-9]{4,24}$/.test(x.id)) : []; } catch { return []; } };
+const accSave = (a) => { fs.mkdirSync(HELPER_DIR, { recursive: true }); fs.writeFileSync(ACC_FILE, JSON.stringify(a, null, 1)); };
+const accDir = (id) => path.join(ACC_DIR, id);
+function accPrepare(id) {
+  const d = accDir(id); fs.mkdirSync(d, { recursive: true });
+  for (const n of ACC_SHARED) {
+    const from = path.join(ACC_MAIN, n), to = path.join(d, n);
+    try { if (fs.existsSync(from) && !fs.existsSync(to)) fs.symlinkSync(from, to); } catch {}
+  }
+  return d;
+}
+const accKnown = (id) => !id || id === 'main' || accList().some((a) => a.id === id);
+// the account an employee uses: his own choice ('main' = the one already signed in), else the office's, else the main one
+const accIdOf = (emp) => { const own = emp && emp.account; if (own === 'main') return ''; const id = own || getSetting('claude_account') || ''; return accKnown(id) && id !== 'main' ? id : ''; };
+const accEnv = (emp) => { const id = accIdOf(emp); if (!id) return {}; try { return { CLAUDE_CONFIG_DIR: accPrepare(id) }; } catch { return {}; } };
+const accStatusCache = new Map(), accLogin = new Map();
+function accStatus(id, fresh) {
+  const c = accStatusCache.get(id);
+  if (!fresh && c && Date.now() - c.at < 60e3) return Promise.resolve(c.v);
+  return new Promise((ok) => {
+    const env = { ...process.env, PATH: EMP_PATH }; if (id) env.CLAUDE_CONFIG_DIR = accPrepare(id);
+    execFile(CLAUDE_PATH, ['auth', 'status'], { env, timeout: 20000 }, (err, out) => {
+      let j = {}; try { j = JSON.parse(String(out)); } catch {}
+      const v = { signedIn: !!j.loggedIn, email: j.email || '', plan: j.subscriptionType || j.orgName || '', method: j.authMethod || '' };
+      accStatusCache.set(id, { at: Date.now(), v }); ok(v);
+    });
+  });
+}
 // Same flags for wake-ups and for compaction: system prompt, tools and kit must match so the compaction reads the warm cache.
 // The environment of every Claude Code job of an employee. Jobs of the same conversation must use the same one:
 // some variables change the tools Claude sees, and a different tool list means the whole conversation is written to the cache again.
-const runEnv = (emp, hops = 0) => ({ ...process.env, ...vaultEnv(OID, emp.id), PATH: EMP_PATH, OFFICE_URL: `http://127.0.0.1:${PORT}`, OFFICE_TOKEN: TOK, OFFICE_ID: OID, OFFICE_EMPLOYEE: emp.name, OFFICE_HOPS: String(hops), ...safetyCompactEnv(),
+const runEnv = (emp, hops = 0) => ({ ...process.env, ...vaultEnv(OID, emp.id), PATH: EMP_PATH, OFFICE_URL: `http://127.0.0.1:${PORT}`, OFFICE_TOKEN: TOK, OFFICE_ID: OID, OFFICE_EMPLOYEE: emp.name, OFFICE_HOPS: String(hops), ...safetyCompactEnv(), ...accEnv(emp),
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' });   // in -p mode the run waits for any background command (a dev server never ends): without background tasks the job ends when the work is done
 function claudeArgs(emp, sessionArgs, opts = {}) {
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
@@ -1534,7 +1571,7 @@ function slashCommands(emp, fresh) {
   return new Promise((ok, ko) => {
     const args = claudeArgs(emp, ['--no-session-persistence'], { slash: true });
     const cwd = emp.cwd && fs.existsSync(emp.cwd) ? emp.cwd : meta.root;
-    const child = spawn(CLAUDE_BIN, args, { cwd, env: { ...process.env, PATH: EMP_PATH }, stdio: ['pipe', 'pipe', 'ignore'] });
+    const child = spawn(CLAUDE_BIN, args, { cwd, env: { ...process.env, PATH: EMP_PATH, ...accEnv(emp) }, stdio: ['pipe', 'pipe', 'ignore'] });
     let buf = '', done = false;
     const finish = (err, data) => { if (done) return; done = true; clearTimeout(to); try { child.kill('SIGKILL'); } catch {} if (err) ko(err); else { cmdCache.set(emp.id, { key, at: Date.now(), data }); ok(data); } };
     const to = setTimeout(() => finish(new Error('timeout')), 40000);
@@ -2096,7 +2133,7 @@ const stateOf = () => {
   });
   return {
     office: { open: officeOpen(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
-      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), rate_limit: RL.at ? RL : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
+      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: RL.at ? RL : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
     employees,
     tasks: all('SELECT * FROM tasks ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300'),
     projects: all('SELECT * FROM projects ORDER BY template, id DESC'),
@@ -2719,8 +2756,63 @@ const taskCreate = (b, by) => {
     if (m === 'POST' && p === '/api/settings') {
       for (const k of ['max_parallel', 'max_hops', 'max_runs_per_hour']) if (body[k] !== undefined) setSetting(k, Math.max(1, Math.min(500, Number(body[k]) || 1)));
       if (['assistant', 'all', 'closed'].includes(body.inbound)) setSetting('inbound', body.inbound);
+      if (body.claude_account !== undefined) { const a = String(body.claude_account || ''); if (!accKnown(a)) return send(res, 400, { error: _t('unknown Claude account') }); setSetting('claude_account', a); }
       emit('office', {});
       return send(res, 200, stateOf().office);
+    }
+    if (p === '/api/claude-accounts' || p.startsWith('/api/claude-accounts/')) {
+      const am = p.match(/^\/api\/claude-accounts(?:\/([a-z0-9]+))?(?:\/(login|check))?$/);
+      if (!am) return send(res, 404, { error: 'unknown' });
+      const [, aid, act] = am;
+      const view = async (a, fresh) => ({ id: a.id, name: a.name, folder: a.id ? accDir(a.id) : ACC_MAIN, ...(await accStatus(a.id, fresh)), login: accLogin.has(a.id) ? { running: !accLogin.get(a.id).done, text: accLogin.get(a.id).text } : null });
+      if (m === 'GET' && !aid) {
+        const main = await view({ id: '', name: '' }, false);
+        return send(res, 200, { main, accounts: await Promise.all(accList().map((a) => view(a, false))), office: accIdOf(null) });
+      }
+      if (m === 'POST' && !aid) {
+        const name = String(body.name || '').trim().slice(0, 40);
+        if (!name) return send(res, 400, { error: _t('write a name for the account') });
+        const list = accList();
+        if (list.some((a) => a.name.toLowerCase() === name.toLowerCase())) return send(res, 409, { error: _t('name already used') });
+        const id = 'a' + crypto.randomBytes(5).toString('hex');
+        accPrepare(id); list.push({ id, name }); accSave(list);
+        return send(res, 200, await view({ id, name }, true));
+      }
+      const list = accList(), a = list.find((x) => x.id === aid);
+      if (!a) return send(res, 404, { error: _t('unknown Claude account') });
+      if (m === 'PUT' && !act) {
+        const name = String(body.name || '').trim().slice(0, 40);
+        if (!name) return send(res, 400, { error: _t('write a name for the account') });
+        if (list.some((x) => x.id !== aid && x.name.toLowerCase() === name.toLowerCase())) return send(res, 409, { error: _t('name already used') });
+        a.name = name; accSave(list); return send(res, 200, await view(a, false));
+      }
+      if (m === 'POST' && act === 'check') return send(res, 200, await view(a, true));
+      if (m === 'POST' && act === 'login') {   // opens the sign-in page in the browser of this computer; the owner signs in there
+        const old = accLogin.get(aid);
+        if (old && !old.done) {   // the sign-in page may show a code to paste back
+          const code = String(body.code || '').trim();
+          if (code && code.length < 500 && !/[\r\n]/.test(code)) { try { old.child.stdin.write(code + '\n'); } catch {} }
+          return send(res, 200, await view(a, false));
+        }
+        const env = { ...process.env, PATH: EMP_PATH, CLAUDE_CONFIG_DIR: accPrepare(aid) };
+        const st = { text: '', done: false };
+        const child = spawn(CLAUDE_PATH, ['auth', 'login', '--claudeai'], { env, stdio: ['pipe', 'pipe', 'pipe'] }); st.child = child;
+        const to = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 10 * 60e3);
+        const add = (d) => { st.text = (st.text + d).slice(-1500); };
+        child.stdout.on('data', add); child.stderr.on('data', add);
+        const end = () => { clearTimeout(to); st.done = true; accStatusCache.delete(aid); };
+        child.on('error', (e) => { add(String(e.message)); end(); }); child.on('close', end);
+        accLogin.set(aid, st);
+        return send(res, 200, await view(a, false));
+      }
+      if (m === 'DELETE' && !act) {
+        if (getSetting('claude_account') === aid || all('SELECT id FROM employees WHERE account=?', aid).length) return send(res, 409, { error: _t('this account is still used by the office or by an employee: choose another one first') });
+        try { await new Promise((ok) => execFile(CLAUDE_PATH, ['auth', 'logout'], { env: { ...process.env, PATH: EMP_PATH, CLAUDE_CONFIG_DIR: accDir(aid) }, timeout: 20000 }, () => ok())); } catch {}
+        const lg = accLogin.get(aid); if (lg && lg.child) { try { lg.child.kill('SIGKILL'); } catch {} }
+        accSave(list.filter((x) => x.id !== aid)); accStatusCache.delete(aid); accLogin.delete(aid);
+        return send(res, 200, { ok: true });
+      }
+      return send(res, 405, { error: 'method' });
     }
     if (m === 'POST' && p === '/api/send') {
       const emp = empByName(body.to);
@@ -3132,7 +3224,8 @@ const taskCreate = (b, by) => {
         if (body.engine !== undefined && !['claude', 'opencode'].includes(body.engine)) return send(res, 400, { error: _t('invalid engine') });
         if (body.avatar !== undefined) { const av = cleanAvatar(body.avatar); if (av === null) return send(res, 400, { error: _t('invalid avatar options') }); avDrop(id); run('UPDATE employees SET avatar=? WHERE id=?', av, id); }
         if (body.oc_model !== undefined) body.oc_model = String(body.oc_model).trim().slice(0, 120);
-        const f = ['role', 'prompt', 'model', 'effort', 'gender', 'engine', 'oc_model', 'permission_mode', 'allowed_tools', 'disallowed_tools', 'cwd', 'add_dirs', 'color', 'notes', 'pinned'];
+        if (body.account !== undefined) { body.account = String(body.account || ''); if (!accKnown(body.account)) return send(res, 400, { error: _t('unknown Claude account') }); }
+        const f = ['role', 'prompt', 'model', 'effort', 'gender', 'engine', 'oc_model', 'permission_mode', 'allowed_tools', 'disallowed_tools', 'cwd', 'add_dirs', 'color', 'notes', 'pinned', 'account'];
         for (const k of f) if (body[k] !== undefined) run(`UPDATE employees SET ${k}=? WHERE id=?`, String(body[k]), id);
         if (body.active !== undefined) run('UPDATE employees SET active=? WHERE id=?', body.active ? 1 : 0, id);
         if (body.full_kit !== undefined) run('UPDATE employees SET full_kit=? WHERE id=?', body.full_kit ? 1 : 0, id);
