@@ -215,7 +215,7 @@ async function call(path, body) {
     console.log('\nLAST REQUESTS:'); r.last.forEach((m) => console.log(`- ${m.text}`));
   } else if (cmd === 'offices') {
     (await call('/api/h/offices')).forEach((o) => {
-      console.log(`## ${o.name} (address: Name@${o.id})${o.me ? ' ← your office' : ''}${o.company ? ' [general management]' : ''} · ${o.open ? 'open' : 'closed'} · ${o.working} working · ${o.open_tasks} open tasks · outside mail: ${o.inbound_mail}`);
+      console.log(`## ${o.name} (address: Name@${o.id})${o.me ? ' ← your office' : ''}${o.company ? ' [general management]' : ''}${o.dept ? ` · department: ${o.dept}${o.dept_director ? ` (department director: ${o.dept_director})` : ''}` : ''} · ${o.open ? 'open' : 'closed'} · ${o.working} working · ${o.open_tasks} open tasks · outside mail: ${o.inbound_mail}`);
       o.employees.forEach((e) => console.log(`   ${e.name}${e.director ? ' (director)' : ''} · ${e.role}${e.active ? '' : ' (disabled)'}`));
     });
   } else if (cmd === 'tools') {

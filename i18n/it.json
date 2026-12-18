@@ -2523,5 +2523,17 @@
   "{name} moved": "{name} spostato",
   "is working: wait for them to finish (or stop them) before moving them": "sta lavorando: aspetta che finisca (o fermalo) prima di spostarlo",
   "the Director cannot be moved: move the other employees, or change who is the Director first": "il Direttore non si può spostare: sposta gli altri dipendenti, o cambia prima chi è il Direttore",
-  "choose a different office": "scegli un ufficio diverso"
+  "choose a different office": "scegli un ufficio diverso",
+  "from": "da",
+  "to": "a",
+  "new name": "nuovo nome",
+  "department": "reparto",
+  "department Director": "Direttore di reparto",
+  "Director of the department": "Direttore del reparto",
+  "Nobody": "Nessuno",
+  "General Management writes only to him and he sorts the work out among the offices of the department. He is linked with the Director of every other office of the department.": "La Direzione generale scrive solo a lui e lui smista il lavoro tra gli uffici del reparto. È collegato direttamente con il Direttore di ogni altro ufficio del reparto.",
+  "{at}: only General Management can move employees between offices": "{at}: solo la Direzione generale può spostare dipendenti tra uffici",
+  "{at}: choose a different office": "{at}: scegli un ufficio diverso",
+  "{at}: unknown type \"{type}\" (office, hire, import, update_employee, move_employee, delete_office, rename_office, office_settings)": "{at}: tipo \"{type}\" sconosciuto (office, hire, import, update_employee, move_employee, delete_office, rename_office, office_settings)",
+  "- Departments: a department groups offices; its Director is one employee of one of its offices and you write only to him, he sorts the work out. Steps: {\"type\":\"office\",\"name\":\"Name\",\"root\":\"/folder\",\"dept\":\"Department\"} (an office name is unique only inside its department; address it as \"Department/Name\"), {\"type\":\"office_settings\",\"office\":\"Department/Name\",\"dept\":\"Department\",\"dept_director\":\"Employee\"} (puts the office in the department; dept_director names an employee of THAT office), {\"type\":\"move_employee\",\"office\":\"From\",\"employee\":\"Name\",\"to\":\"To\",\"name\":\"new name (optional)\"}.": "- Reparti: un reparto raggruppa uffici; il suo Direttore è un dipendente di uno dei suoi uffici e scrivi solo a lui, che smista il lavoro. Passi: {\"type\":\"office\",\"name\":\"Nome\",\"root\":\"/cartella\",\"dept\":\"Reparto\"} (il nome di un ufficio è unico solo dentro il suo reparto; si indirizza come \"Reparto/Nome\"), {\"type\":\"office_settings\",\"office\":\"Reparto/Nome\",\"dept\":\"Reparto\",\"dept_director\":\"Dipendente\"} (mette l'ufficio nel reparto; dept_director è un dipendente di QUELL'ufficio), {\"type\":\"move_employee\",\"office\":\"Da\",\"employee\":\"Nome\",\"to\":\"A\",\"name\":\"nuovo nome (facoltativo)\"}."
 }

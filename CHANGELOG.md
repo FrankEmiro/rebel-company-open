@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.95.0
+
+- Departments with a Director: in the office window, "Director of the department" (one employee of one of its offices). General Management writes only to him and he sorts the work out; he is linked directly with the Director of every other office of the department. The `offices` command shows each department and its Director.
+- An office name is now unique only inside its department: "Advertising" can exist in "Acquisition" and in "Delivery". Offices can be addressed as "Department/Name".
+- General Management plans have new options: `dept` in the `office` step, `dept` and `dept_director` in `office_settings`, and a new `move_employee` step (also towards an office created earlier in the same plan). The text of General Management's instructions grows by one paragraph.
+
 ## 0.94.0
 
 - Move an employee to another office: in the employee's profile, "Move to another office". The employee keeps instructions, skills, connections, the Claude Code conversation (same working folder), history, schedules, picture and own permissions; direct links and temporary offices follow the new address. The name must be free in the new office (or it can be changed). The Director and employees who are working cannot be moved. Tasks assigned to the employee stay in the old office. Also available as `POST /api/move-employee` {from, employee, to, name?}.

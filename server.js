@@ -752,6 +752,7 @@ function runProtected(step, passphrase) {   // the passphrase only goes through 
 }
 
 // Migration plan: ordered steps (office / hire / session import). Validates everything before proposing it.
+const refKey = (ref) => { const r = String(ref || ''); if (!r.includes('/')) return slug(r); const [d, ...n] = r.split('/'); return `${slug(d)}/${slug(n.join('/'))}`; };   // "Department/Office" or "Office"
 function validatePlan(plan, from) {
   const steps = Array.isArray(plan && plan.steps) ? plan.steps : [];
   if (!steps.length) throw new Error(_t('empty plan ({"steps":[...]} needed)'));
@@ -759,7 +760,7 @@ function validatePlan(plan, from) {
   const company = !!from.meta.company;
   const virtual = new Map(); // new office slug -> Set of employee names (lowercase)
   const staff = (ref) => {
-    const k = slug(ref);
+    const k = refKey(ref);
     if (virtual.has(k)) return { key: k, names: virtual.get(k), root: virtual.get(`${k}:root`) };
     const o = findOffice(ref);
     if (!o) return null;
@@ -777,11 +778,13 @@ function validatePlan(plan, from) {
       if (!company) throw new Error(_t('{at}: only General Management can create offices', { at }));
       const name = String(st.name || '').trim();
       if (!name) throw new Error(_t('{at}: office name missing', { at }));
-      if (findOffice(name) || virtual.has(slug(name))) throw new Error(_t('{at}: the office "{name}" already exists', { at, name }));
+      const dept = String(st.dept || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      const dk = refKey(`${dept}/${name}`);   // the name must be unique only inside its department
+      if ([...offices.values()].some((x) => slug(x.meta.dept || '') === slug(dept) && slug(x.meta.name) === slug(name)) || virtual.has(dept ? dk : slug(name))) throw new Error(_t('{at}: the office "{name}" already exists', { at, name }));
       const root = String(st.root || from.meta.root).trim();
       if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(_t('{at}: the folder does not exist: {root}', { at, root }));
-      virtual.set(slug(name), new Set([_t('Director').toLowerCase(), 'director', 'direttore'])); virtual.set(`${slug(name)}:root`, root);
-      out.push({ type, name, root, template: st.template === 'base' ? 'base' : 'solo' });
+      virtual.set(dept ? dk : slug(name), new Set([_t('Director').toLowerCase(), 'director', 'direttore'])); virtual.set(`${dept ? dk : slug(name)}:root`, root);
+      out.push({ type, name, root, dept, template: st.template === 'base' ? 'base' : 'solo' });
     } else if (type === 'hire') {
       const ref = staff(String(st.office || ''));
       if (!ref) throw new Error(_t('{at}: office "{office}" not found', { at, office: st.office }));
@@ -840,9 +843,36 @@ function validatePlan(plan, from) {
       } else {
         if (st.inbound !== undefined && !['assistant', 'all', 'closed'].includes(st.inbound)) throw new Error(_t('{at}: inbound must be assistant, all or closed', { at }));
         if (st.root !== undefined && (!fs.existsSync(String(st.root)) || !fs.statSync(String(st.root)).isDirectory())) throw new Error(_t('{at}: the folder does not exist: {root}', { at, root: st.root }));
-        if (st.inbound === undefined && st.root === undefined) throw new Error(_t('{at}: no setting specified', { at }));
-        out.push({ type, office: o.meta.name, id: o.id, inbound: st.inbound, root: st.root });
+        const dept = st.dept === undefined ? undefined : String(st.dept).replace(/\s+/g, ' ').trim().slice(0, 40);
+        const deptDirector = st.dept_director === undefined ? undefined : String(st.dept_director).trim();
+        if (deptDirector && !o.findByName(deptDirector)) throw new Error(_t('{at}: "{emp}" does not exist in "{office}"', { at, emp: deptDirector, office: st.office }));
+        if (st.inbound === undefined && st.root === undefined && dept === undefined && deptDirector === undefined) throw new Error(_t('{at}: no setting specified', { at }));
+        out.push({ type, office: o.meta.name, id: o.id, inbound: st.inbound, root: st.root, dept, dept_director: deptDirector });
       }
+    } else if (type === 'move_employee') {
+      if (!company) throw new Error(_t('{at}: only General Management can move employees between offices', { at }));
+      const a = findOffice(String(st.office || ''));
+      if (!a) throw new Error(_t('{at}: office "{office}" not found', { at, office: st.office }));
+      if (virtual.has(refKey(st.to))) {   // the destination is an office created earlier in this same plan
+        const info0 = a.directory().employees.find((x) => x.name.toLowerCase() === String(st.employee || '').trim().toLowerCase());
+        if (!info0) throw new Error(_t('{at}: "{emp}" does not exist in "{office}"', { at, emp: st.employee, office: st.office }));
+        if (info0.director) throw new Error(_t('the Director cannot be moved: move the other employees, or change who is the Director first'));
+        const nn0 = String(st.name || '').trim() || info0.name, v = virtual.get(refKey(st.to));
+        if (v.has(nn0.toLowerCase())) throw new Error(_t('{at}: the name "{name}" is already used in that office', { at, name: nn0 }));
+        v.add(nn0.toLowerCase());
+        out.push({ type, office: a.meta.name, id: a.id, employee: info0.name, to: String(st.to), to_id: '', name: nn0 });
+        return;
+      }
+      const b2 = findOffice(String(st.to || ''));
+      if (!b2) throw new Error(_t('{at}: office "{office}" not found', { at, office: st.to }));
+      if (a === b2) throw new Error(_t('{at}: choose a different office', { at }));
+      if (a.meta.company || b2.meta.company) throw new Error(_t('{at}: the company cannot be modified this way', { at }));
+      const info = a.directory().employees.find((x) => x.name.toLowerCase() === String(st.employee || '').trim().toLowerCase());
+      if (!info) throw new Error(_t('{at}: "{emp}" does not exist in "{office}"', { at, emp: st.employee, office: st.office }));
+      if (info.director) throw new Error(_t('the Director cannot be moved: move the other employees, or change who is the Director first'));
+      const nn = String(st.name || '').trim() || info.name;
+      if (b2.directory().employees.some((x) => x.name.toLowerCase() === nn.toLowerCase())) throw new Error(_t('{at}: the name "{name}" is already used in that office', { at, name: nn }));
+      out.push({ type, office: a.meta.name, id: a.id, employee: info.name, to: b2.meta.name, to_id: b2.id, name: nn });
     } else if (type === 'update_employee') {
       if (!company) throw new Error(_t('{at}: only General Management can change the employees of other offices', { at }));
       const o = findOffice(String(st.office || ''));
@@ -859,7 +889,7 @@ function validatePlan(plan, from) {
       const add_skills = resolveSkills(st.add_skills || ''), remove_skills = lst(st.remove_skills), add_connections = resolveConns(st.add_connections || ''), remove_connections = lst(st.remove_connections);
       if (!add_tools.length && !remove_tools.length && !add_dirs.length && perm === undefined && !add_skills.length && !remove_skills.length && !add_connections.length && !remove_connections.length) throw new Error(_t('{at}: nothing to change', { at }));
       out.push({ type, office: o.meta.name, id: o.id, employee: info.name, add_tools, remove_tools, add_dirs, perm, add_skills, remove_skills, add_connections, remove_connections, why: String(st.why || '').slice(0, 300) });
-    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, delete_office, rename_office, office_settings)', { at, type }));
+    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, move_employee, delete_office, rename_office, office_settings)', { at, type }));
   });
   return out;
 }
@@ -886,8 +916,10 @@ async function applyPlan(steps, selected, secrets = {}) {
         return { i, ok: r.ok, protected: true, output: r.output, error: r.ok ? undefined : (r.output || _t('execution failed')).split('\n').slice(-1)[0] };
       }
       if (st.type === 'office') {
-        if (findOffice(st.name)) throw new Error(_t('the office "{name}" already exists', { name: st.name }));
-        created.set(slug(st.name), createOffice(st.name, st.root, st.template)); return { i, ok: true };
+        if ([...offices.values()].some((x) => slug(x.meta.dept || '') === slug(st.dept || '') && slug(x.meta.name) === slug(st.name))) throw new Error(_t('the office "{name}" already exists', { name: st.name }));
+        const no = createOffice(st.name, st.root, st.template); created.set(refKey(st.dept ? `${st.dept}/${st.name}` : st.name), no); if (!st.dept) created.set(slug(st.name), no);
+        if (st.dept) officeUpdateDept(no, { dept: st.dept });
+        return { i, ok: true };
       }
       { const xt = PLG.stepType(st.type); if (xt) return xt.apply(st, { DATA, invalidateSkills: () => { skillCache.at = 0; } }, i); }   // steps added by plugins
       if (st.type === 'delete_files') {
@@ -900,15 +932,16 @@ async function applyPlan(steps, selected, secrets = {}) {
         if (!t) throw new Error(_t('office "{office}" no longer exists', { office: st.office }));
         if (st.type === 'delete_office') deleteOffice(t);
         else if (st.type === 'rename_office') renameOffice(t, st.name);
-        else { if (st.inbound) t.setInbound(st.inbound); if (st.root) setOfficeRoot(t, st.root); }
+        else { if (st.inbound) t.setInbound(st.inbound); if (st.root) setOfficeRoot(t, st.root); if (st.dept !== undefined || st.dept_director !== undefined) officeUpdateDept(t, { ...(st.dept !== undefined ? { dept: st.dept } : {}), ...(st.dept_director !== undefined ? { deptDirector: st.dept_director } : {}) }); }
         return { i, ok: true };
       }
+      if (st.type === 'move_employee') { const dest = st.to_id ? offices.get(st.to_id) : (created.get(refKey(st.to)) || findOffice(st.to)); if (!dest) throw new Error(_t('office "{office}" does not exist (office step not selected?)', { office: st.to })); moveEmployee(st.id, st.employee, dest.id, st.name); return { i, ok: true }; }
       if (st.type === 'update_employee') {
         const t = offices.get(st.id);
         if (!t) throw new Error(_t('office "{office}" no longer exists', { office: st.office }));
         t.updateEmployee(st.add_skills && st.add_skills.length ? { ...st, add_skills: parseList(await materializeSkills(st.add_skills)) } : st); return { i, ok: true };
       }
-      const o = created.get(slug(st.office)) || findOffice(st.office);
+      const o = created.get(refKey(st.office)) || findOffice(st.office);
       if (!o) throw new Error(_t('office "{office}" does not exist (office step not selected?)', { office: st.office }));
       if (st.type === 'hire') o.hireEmployee(st.skills ? { ...st, skills: await materializeSkills(st.skills) } : st); else o.importSession(st.employee, st.session_id, st.mode);
       return { i, ok: true };
@@ -1201,6 +1234,7 @@ function systemPrompt(emp) {
       _t('- Open or close an office (immediately, without approval; a closed office wakes nobody): node {HELPER} open-office "Name"  |  close-office "Name". Only open the offices you need for the current work.', { HELPER }),
       _t('- Managing offices (the owner approves with one click): node {HELPER} propose delete-office "Name" --why "..."  |  propose rename-office "Name" --newname "New" --why "..."  |  propose office-settings "Name" [--inbound assistant|all|closed] [--root /folder] --why "..."', { HELPER }),
       _t('- Deleting, renaming or changing the settings of an office is NOT a file deletion: it is done with the proposals above. In plans you can also use the steps {"type":"delete_office","office":"Name"}, {"type":"rename_office","office":"Name","name":"New"}, {"type":"office_settings","office":"Name","inbound":"assistant","root":"/folder"}.'),
+      _t('- Departments: a department groups offices; its Director is one employee of one of its offices and you write only to him, he sorts the work out. Steps: {"type":"office","name":"Name","root":"/folder","dept":"Department"} (an office name is unique only inside its department; address it as "Department/Name"), {"type":"office_settings","office":"Department/Name","dept":"Department","dept_director":"Employee"} (puts the office in the department; dept_director names an employee of THAT office), {"type":"move_employee","office":"From","employee":"Name","to":"To","name":"new name (optional)"}.'),
       _t('- You do not hire or configure the offices\' employees by yourself: their Directors do, or you with a plan approved by the owner. To change an employee\'s permissions in any office (never your own), put in a plan the step {"type":"update_employee","office":"Name","employee":"Name","add_tools":"Bash(gh repo view *:*)","remove_tools":"...","add_dirs":"/folder","perm":"acceptEdits","why":"reason"} and propose it with propose plan: the owner approves with one click. Never edit the employees\' .claude/settings files or databases to get around a block. If a Director does not answer or the office is closed, tell the owner.'),
       _t('- SKILLS: giving an agent the skills the owner asks for is part of your job, never tell them to tick boxes by hand. Installed here: node {HELPER} skill list [--q word]. Not installed: node {HELPER} skill search "words", then skill repo owner/repo, then skill show owner/repo/folder (read it before proposing it) and write it as github:owner/repo/folder in --skills (new hire) or --add-skills (agent already hired); in a plan the step update_employee takes "add_skills", "remove_skills", "add_connections", "remove_connections". The app downloads a GitHub skill only when the owner approves. If a skill cannot be found, say so.', { HELPER }),
       _t('- PROJECTS: when the owner asks you (in the chat, even by voice) to organize a piece of work between offices, build a project: node {HELPER} project add "name" --goal "..." --rules "how the offices work together and hand over" [--folder "path"], then for each step in order: node {HELPER2} project step ID "title" --assignee Name@officeid --desc "what to do" --deliver "what to hand over" --protocol "p1 | p2 | p3" --criteria "done when…" [--step N] (same number = in parallel). EVERY step has ONE real agent in charge, chosen among the agents of all the offices: first see who exists with node {HELPER3} project team and pick, for each step, the agent whose role, skills and connections fit (write Name@officeid, e.g. Edoardo@rete-vendita). That agent receives the step directly and reports it themselves: you do not pass it on. If nobody fits, do NOT invent a name: propose what is missing (a new office with propose office, then a plan with a hire step {"type":"hire","office":"…","name":"…","role":"…","prompt":"…","skills":"…","connections":"…"} with the skills and connections the work needs), add the step without agent using --needs "role, skills, connections", tell the owner what you proposed and, when they approve, assign it with task update ID --assignee Name@officeid. The project cannot start until every step has an agent. EVERY step needs a precise PROTOCOL: --protocol "point 1 | point 2 | point 3" (separate the points with " | "; numbered concrete actions in the order they must be done: which files or tools to use, which commands, which format, what to check) and --criteria "done when …" (a verifiable condition). The protocol is followed exactly each time: no vague points like “do the analysis”; if you do not know enough to write it precisely, ask the owner. Talk with the owner before building: if the request is incomplete or ambiguous, ask in the chat (up to 3 short questions per message) and keep asking until you know the goal, which offices take part, what each one does and hands over, and the order; build nothing before. When it is clear, build it at once without asking permission again (the owner\'s screen opens by itself); if the request is already complete, build it straight away. To understand what happened in a project, read on demand and only what you need (it costs tokens): node {HELPER} project show PROJECT [--step ID] (the project, or one step in full with protocol, marks and notes), project runs PROJECT STEP (the runs of whoever did the step), project run PROJECT STEP [N] [--type tool|text|error] [--q word] [--limit L] (the events of one run). Never start the project: the owner does, from the project screen. Then tell them the number and the steps in a few lines.', { HELPER, HELPER2: HELPER, HELPER3: HELPER }),
@@ -3437,7 +3471,7 @@ const taskCreate = (b, by) => {
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
     roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
     inject({ to, text }) { if (empByName(to)) addMessage({ from: 'sistema', to, text, kind: 'delegation', hops: 0 }); },   // the server (e.g. the link with another app) hands a message to an employee
-    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'),
+    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), dept: meta.dept || '', dept_director: meta.deptDirector || '',
       employees: all('SELECT name,role,active,admin FROM employees ORDER BY sort').map((e) => ({ name: e.name, role: e.role, active: !!e.active, director: !!e.admin })) }; },
     // ── moving an employee to another office: everything that belongs to him goes along (instructions, skills, connections, conversation, history, schedules, picture, own permissions)
     moveOut(id) {
@@ -3490,7 +3524,7 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', deptColor: meta.deptColor || '', company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
       team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
@@ -3756,6 +3790,52 @@ function ensureCompany() {
 const saveRegistry = (list) => fs.writeFileSync(REG, JSON.stringify(list, null, 1));
 const dbPathOf = (o) => (o.legacy ? path.join(DATA, 'office.db') : path.join(DATA, 'offices', o.id, 'office.db'));
 const offices = new Map();
+
+// ---------- departments: a group of offices, with one Director in charge ----------
+// The department Director is one of the office Directors (or any employee) of the department: General Management writes to him, and he sorts the work
+// out among the offices of the department. For that he is linked directly (both ways) with the Director of every other office of the department.
+function officeUpdateDept(o, b) {
+  const reg = loadRegistry();
+  const e = reg.find((x) => x.id === o.id);
+  if (!e) return;
+  if (typeof b.dept === 'string') { const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40); if (v) e.dept = v; else delete e.dept; o.meta.dept = v; }
+  const setC = (v) => { for (const x of reg) if (x.dept === e.dept) { if (v) x.deptColor = v; else delete x.deptColor; const oo = offices.get(x.id); if (oo) oo.meta.deptColor = v; } };
+  if (!e.dept) { delete e.deptColor; o.meta.deptColor = ''; }
+  else if (typeof b.deptColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.deptColor)) setC(b.deptColor.toLowerCase());
+  else if (typeof b.dept === 'string') { const f = reg.find((x) => x !== e && x.dept === e.dept && x.deptColor); if (f) { e.deptColor = f.deptColor; o.meta.deptColor = f.deptColor; } else { delete e.deptColor; o.meta.deptColor = ''; } }
+  if (typeof b.deptDirector === 'string' && e.dept) {   // the name of an employee of THIS office ('' = nobody)
+    const nm = b.deptDirector.trim();
+    const emp = nm ? o.findByName(nm) : null;
+    if (nm && !emp) throw new Error(_t('"{empName}" does not exist', { empName: nm }));
+    for (const x of reg) if (x.dept === e.dept) { if (emp) x.deptDirector = `${emp.name}@${o.id}`; else delete x.deptDirector; const oo = offices.get(x.id); if (oo) oo.meta.deptDirector = emp ? `${emp.name}@${o.id}` : ''; }
+  } else if (typeof b.dept === 'string') {   // an office joins the department: it takes the department's Director; one that leaves keeps none
+    const f = e.dept ? reg.find((x) => x !== e && x.dept === e.dept && x.deptDirector) : null;
+    if (f) { e.deptDirector = f.deptDirector; o.meta.deptDirector = f.deptDirector; } else { delete e.deptDirector; o.meta.deptDirector = ''; }
+  }
+  // a Director who is no longer in the department's offices (moved out) stops being its Director
+  for (const x of reg) if (x.deptDirector) { const dOid = x.deptDirector.split('@')[1]; const dOff = reg.find((q) => q.id === dOid); if (!dOff || dOff.dept !== x.dept) { delete x.deptDirector; const oo = offices.get(x.id); if (oo) oo.meta.deptDirector = ''; } }
+  saveRegistry(reg);
+  deptLinks();
+  gemit('offices', {});
+}
+// the department Director and the Director of each other office of the department can write to each other
+function deptLinks() {
+  try {
+    const reg = loadRegistry(); let dl = directLinks(); let ch = false;
+    for (const e of reg) {
+      if (!e.deptDirector || !e.dept) continue;
+      for (const x of reg) {
+        if (x.dept !== e.dept || x.id === e.deptDirector.split('@')[1]) continue;
+        const oo = offices.get(x.id); if (!oo) continue;
+        const dir = oo.directory().employees.find((q) => q.director && q.active); if (!dir) continue;
+        const a = e.deptDirector, b = `${dir.name}@${x.id}`;
+        if (!dl.some((q) => (normA(q.a) === normA(a) && normA(q.b) === normA(b)) || (normA(q.a) === normA(b) && normA(q.b) === normA(a)))) { dl.push({ a, b }); ch = true; }
+      }
+    }
+    if (ch) saveDirectLinks(dl);
+  } catch {}
+}
+
 // An employee moves from one office to another, keeping everything (instructions, skills, connections, conversation, history).
 // The working folder stays the same, so the Claude Code conversation goes on exactly where it was.
 function moveEmployee(fromId, empName, toId, newName) {
@@ -3777,7 +3857,7 @@ function moveEmployee(fromId, empName, toId, newName) {
 
 function openOffice(o, template, company) {
   fs.mkdirSync(path.dirname(dbPathOf(o)), { recursive: true });
-  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, deptColor: o.deptColor, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
+  offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, deptColor: o.deptColor, deptDirector: o.deptDirector, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
   try { PLG.officeReady(offices.get(o.id)); } catch {}   // at start PLG does not exist yet: PLG.loadAll() then covers the offices already open
 }
 function createOffice(name, root, template) {
@@ -3842,7 +3922,7 @@ function runView(sess, maxMs) {   // answers when the command ended, or when it 
     }, 200);
   });
 }
-const findOffice = (ref) => { const r = String(ref || '').toLowerCase(); return offices.get(r) || [...offices.values()].find((o) => slug(o.meta.name) === slug(r)) || null; };
+const findOffice = (ref) => { const r = String(ref || '').toLowerCase(); if (r.includes('/')) { const [d, ...n] = r.split('/'); const hit = [...offices.values()].find((o) => slug(o.meta.dept || '') === slug(d) && slug(o.meta.name) === slug(n.join('/'))); if (hit) return hit; } return offices.get(r) || [...offices.values()].find((o) => slug(o.meta.name) === slug(r)) || null; };
 const slug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'office';
 
 // Link with other apps: the real code is the Pro module “Linked apps”. Without it this facade answers "not available" and does nothing.
@@ -4060,14 +4140,9 @@ const requestHandler = async (req, res) => {
         if (typeof b.accent === 'string') { const v = /^#[0-9a-fA-F]{6}$/.test(b.accent) ? b.accent.toLowerCase() : ''; e.accent = v; o.meta.accent = v; }   // own accent color ('' = the style's)
         if (typeof b.building === 'string') { const v = ['tower', 'loft', 'house', 'campus'].includes(b.building) ? b.building : ''; e.building = v; o.meta.building = v; }   // shape of the company building ('' = the look's)
         if (typeof b.roof === 'string') { const v = /^#[0-9a-fA-F]{6}$/.test(b.roof) ? b.roof.toLowerCase() : ''; e.roof = v; o.meta.roof = v; }
-        if (typeof b.dept === 'string') { const v = b.dept.replace(/\s+/g, ' ').trim().slice(0, 40); if (v) e.dept = v; else delete e.dept; o.meta.dept = v; }
-        {   // department color: the same for every office of the department (it follows an office that moves in)
-          const setC = (v) => { for (const x of reg) if (x.dept === e.dept) { if (v) x.deptColor = v; else delete x.deptColor; const oo = offices.get(x.id); if (oo) oo.meta.deptColor = v; } };
-          if (!e.dept) { delete e.deptColor; o.meta.deptColor = ''; }
-          else if (typeof b.deptColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.deptColor)) setC(b.deptColor.toLowerCase());
-          else if (typeof b.dept === 'string') { const f = reg.find((x) => x !== e && x.dept === e.dept && x.deptColor); if (f) { e.deptColor = f.deptColor; o.meta.deptColor = f.deptColor; } else { delete e.deptColor; o.meta.deptColor = ''; } }
-        }   // department: optional, groups several offices
-        saveRegistry(reg); gemit('offices', {});
+        saveRegistry(reg);
+        try { officeUpdateDept(o, b); } catch (err) { return send(res, 409, { error: err.message }); }   // department: optional, groups several offices
+        gemit('offices', {});
         return send(res, 200, o.summary());
       }
       if (m === 'DELETE') {
