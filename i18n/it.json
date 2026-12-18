@@ -2613,5 +2613,15 @@
   "\"{emp}\" is already the Manager of \"{office}\"": "«{emp}» è già il Manager di «{office}»",
   "\"{emp}\" is disabled: enable him first": "«{emp}» è disattivato: riattivalo prima",
   "{name} is now the Manager of this office": "{name} è ora il Manager di questo ufficio",
-  "New Manager of": "Nuovo Manager di"
+  "New Manager of": "Nuovo Manager di",
+  "General Director": "Direttore generale",
+  "Department Director": "Direttore di reparto",
+  "Division Manager": "Manager di divisione",
+  "Office Manager": "Manager d'ufficio",
+  "Division": "Divisione",
+  "Department": "Reparto",
+  "{level} {name}: {n} active Managers, the limit is {max}": "{level} {name}: {n} Manager attivi, il limite è {max}",
+  "{level} {name}: its Director supervises {n} operatives directly, more than {max}": "{level} {name}: il suo Direttore segue direttamente {n} operativi, più di {max}",
+  "Division Manager active": "Manager di divisione attivo",
+  "The Director of a department cannot be switched off.": "Il Direttore di un reparto non si può spegnere."
 }

@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.103.0
+
+- **Levels of the organisation, for every company.** Each office now has a level taken from its place in the tree, with its own title for the Director: General Director (General Management), Department Director (an office on top that holds others), **Division Manager** (an office that holds others and sits inside another), Office Manager (a plain office). `offices` shows the title, and the profile switch reads "Division Manager active" for a division.
+- A Division Manager can be switched off like an Office Manager: his mail and tasks go to the Director above and the offices under the division answer to that Director. Only the Director of a department (top level) cannot be switched off; the plan step `manager_off` now follows the same rule.
+- The warnings (more than 6 operatives, more than 3 active Managers) now also name divisions.
+
 ## 0.102.0
 
 - **Choose who leads an office.** New plan step `set_manager` (`{"type":"set_manager","office":"Name","employee":"Name"}`) and command `office.js set-manager "Office" "Employee" --why "reason"` (a proposal the owner approves). The old Director stays in the office as an operative, nothing is deleted. General Management can use it everywhere, a department Director in the offices under him.

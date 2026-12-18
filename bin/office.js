@@ -216,7 +216,7 @@ async function call(path, body) {
   } else if (cmd === 'offices') {
     (await call('/api/h/offices')).forEach((o) => {
       console.log(`## ${o.name} (address: Name@${o.id})${o.me ? ' ← your office' : ''}${o.company ? ' [general management]' : ''}${o.dept ? ` · department: ${o.dept}${o.dept_director ? ` (department director: ${o.dept_director})` : ''}` : ''} · ${o.open ? 'open' : 'closed'} · ${o.working} working · ${o.open_tasks} open tasks · outside mail: ${o.inbound_mail}`);
-      if (!o.company) console.log(`   Manager: ${o.manager_off ? 'OFF' : 'on'} · operatives: ${o.operatives}`);
+      if (!o.company) console.log(`   ${o.title || 'Manager'}: ${o.manager_off ? 'OFF' : 'on'} · operatives: ${o.operatives}`);
       (o.warnings || []).forEach((w) => console.log(`   ⚠ ${w}`));
       o.employees.forEach((e) => console.log(`   ${e.name}${e.director ? ' (director)' : ''} · ${e.role}${e.active ? '' : ' (disabled)'}`));
     });

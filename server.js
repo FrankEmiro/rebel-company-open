@@ -863,7 +863,7 @@ function validatePlan(plan, from) {
       if (!ok) throw new Error(_t('{at}: you can only change your own office or the offices under it', { at }));
       if (o.meta.company) throw new Error(_t('{at}: General Management cannot be changed this way', { at }));
       if (type === 'manager_off' || type === 'manager_on') {
-        if (type === 'manager_off' && [...offices.values()].some((q) => q.meta.parent === o.id)) throw new Error(_t('{at}: the Director of a department cannot be switched off', { at }));
+        if (type === 'manager_off' && levelOf(o.id) === 'department') throw new Error(_t('{at}: the Director of a department cannot be switched off', { at }));
         out.push({ type, office: o.meta.name, id: o.id, why: String(st.why || '').slice(0, 300) }); return;
       }
       const info = o.directory().employees.find((x) => x.name.toLowerCase() === String(st.employee || '').trim().toLowerCase());
@@ -3535,7 +3535,7 @@ const taskCreate = (b, by) => {
       if (meta.company) throw new Error(_t('General Management has no Manager to switch off'));
       if (!adm) throw new Error(_t('this office has no Director'));
       if (on) { setSetting('manager_off', '0'); emit('office', {}); return { moved: 0, to: '' }; }
-      if (meta.deptHead) throw new Error(_t('the Director of a department cannot be switched off'));
+      if (levelOf(OID) === 'department') throw new Error(_t('the Director of a department cannot be switched off'));
       const sup = superiorOf(OID); if (!sup) throw new Error(_t('there is nobody above this office to take over'));
       setSetting('manager_off', '1');
       const note = _t('passed on by {name} because the Manager was switched off', { name: `${adm.name}@${OID}` });
@@ -3569,7 +3569,7 @@ const taskCreate = (b, by) => {
       run('UPDATE employees SET active=0 WHERE id=?', e.id); emit('employee', {});
     },
     inject({ to, text }) { if (empByName(to)) addMessage({ from: 'sistema', to, text, kind: 'delegation', hops: 0 }); },   // the server (e.g. the link with another app) hands a message to an employee
-    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), manager_off: managerOff(), operatives: one('SELECT COUNT(*) c FROM employees WHERE active=1 AND admin=0').c, dept: meta.dept || '', dept_director: meta.deptDirector || '',
+    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), manager_off: managerOff(), level: levelOf(OID), title: _t(LEVEL_TITLES[levelOf(OID)]), operatives: one('SELECT COUNT(*) c FROM employees WHERE active=1 AND admin=0').c, dept: meta.dept || '', dept_director: meta.deptDirector || '',
       employees: all('SELECT name,role,active,admin FROM employees ORDER BY sort').map((e) => ({ name: e.name, role: e.role, active: !!e.active, director: !!e.admin })) }; },
     // ── moving an employee to another office: everything that belongs to him goes along (instructions, skills, connections, conversation, history, schedules, picture, own permissions)
     moveOut(id) {
@@ -3626,7 +3626,7 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, manager_off: managerOff(), company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, manager_off: managerOff(), level: levelOf(OID), company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
       team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
@@ -3900,6 +3900,14 @@ const offices = new Map();
 const MAX_LEVELS = 3;   // office > department > division
 // Span of control (advice, not a block): 6 operatives per Manager, 3 Managers per Director of a department.
 const MAX_OPERATIVES = 6, MAX_MANAGERS = 3;
+// Level of an office, from its place in the tree: General Management, department (holds offices, is on top), division (holds offices and sits inside another), plain office.
+const LEVEL_TITLES = { company: 'General Director', department: 'Department Director', division: 'Division Manager', office: 'Office Manager' };
+function levelOf(id) {
+  const o = offices.get(id); if (!o) return 'office';
+  if (o.meta.company) return 'company';
+  const kids = [...offices.values()].some((q) => q.meta.parent === id);
+  return kids ? (o.meta.parent ? 'division' : 'department') : 'office';
+}
 function orgWarnings() {
   const w = new Map(), add = (id, t) => { if (!w.has(id)) w.set(id, []); w.get(id).push(t); };
   const all_ = [...offices.values()].filter((o) => !o.meta.company), ops = (o) => o.directory().operatives;
@@ -3910,9 +3918,9 @@ function orgWarnings() {
   }
   for (const h of all_.filter((x) => all_.some((q) => q.meta.parent === x.id))) {
     const kids = all_.filter((q) => q.meta.parent === h.id), mgr = kids.filter((q) => !q.managerOff()).length;
-    if (mgr > MAX_MANAGERS) add(h.id, _t('Department {name}: {n} active Managers, the limit is {max}', { name: h.meta.name, n: mgr, max: MAX_MANAGERS }));
+    if (mgr > MAX_MANAGERS) add(h.id, _t('{level} {name}: {n} active Managers, the limit is {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: mgr, max: MAX_MANAGERS }));
     const direct = ops(h) + kids.filter((q) => q.managerOff()).reduce((a, q) => a + ops(q), 0);
-    if (direct > MAX_OPERATIVES) add(h.id, _t('Department {name}: its Director supervises {n} operatives directly, more than {max}', { name: h.meta.name, n: direct, max: MAX_OPERATIVES }));
+    if (direct > MAX_OPERATIVES) add(h.id, _t('{level} {name}: its Director supervises {n} operatives directly, more than {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: direct, max: MAX_OPERATIVES }));
   }
   return w;
 }
