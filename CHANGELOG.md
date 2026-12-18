@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.99.0
+
+- Company building: offices inside offices are now drawn inside each other. An office that holds others is a box with its name and label (Department or Division), its own room and the rooms of the offices inside; a department inside a division is a box inside the box. Rooms inside boxes are smaller and the employees are drawn smaller, so everything fits.
+- Dragging an office onto the band of a box puts it inside; the "No department" band takes it out.
+
 ## 0.98.0
 
 - Folder view of offices inside offices. In the list: an office that holds others has an arrow to open and close it, with the offices inside indented below; the open/closed state is remembered. A small label says Department (holds offices) or Division (holds departments); the color of the group has its own dot.

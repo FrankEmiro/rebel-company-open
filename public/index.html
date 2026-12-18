@@ -493,6 +493,16 @@ body.pdrag .pdrop { display: block; }
 .b2-body { background: var(--facade); border-radius: 0 0 4px 4px; box-shadow: var(--sh-2), 0 0 0 1px var(--slab); position: relative; }
 .b2-floor { display: grid; grid-template-columns: 34px 1fr; border-bottom: 3px solid var(--slab); }
 .b2-dept[style*="--dc"] { color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, var(--surface2)); box-shadow: inset 4px 0 0 var(--dc); }
+.b2-boxwrap { padding: 8px 10px 8px 12px; border-bottom: 3px solid var(--slab); }
+.b2-box { border: 2px solid color-mix(in srgb, var(--dc) 70%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--dc) 7%, var(--facade)); overflow: hidden; margin-top: 8px; } .b2-boxwrap > .b2-box { margin-top: 0; }
+.b2-boxh { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, var(--surface2)); }
+.b2-boxh.odrop-h { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.b2-boxg { display: grid; grid-template-columns: repeat(var(--per, 3), minmax(0, 1fr)); gap: 1px; background: var(--slab); }
+.b2-box > .b2-box { margin: 6px; }
+.b2-sm { min-height: 96px; } .b2-sm .b2-wins { padding: 8px 10px 0; gap: 6px; } .b2-sm .b2-win { height: 14px; }
+.b2-sm .b2-rhead { padding: 6px 10px 2px; gap: 6px; } .b2-sm .b2-rhead h2 { font-size: 13px; } .b2-sm .b2-rhead .ph-bold { font-size: 16px; }
+.b2-sm .b2-desks { zoom: .62; padding: 4px 10px 0; min-height: 52px; } .b2-sm .b2-more { padding-bottom: 8px; }
+.b2-sm .b2-meta { padding: 4px 10px 8px; font-size: 11px; }
 .b2-room[style*="--dc"] { box-shadow: inset 0 3px 0 var(--dc); }
 .nav-item.indep { box-shadow: inset 3px 0 0 var(--dc); }
 .ofold { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 2px; margin-left: -4px; font-size: 13px; display: flex; align-items: center; flex-shrink: 0; } .ofold:hover { color: var(--text); }
@@ -3120,7 +3130,7 @@ async function renderOverview() {
   const metaOf = (o) => `<div class="b2-meta"><span class="chip">${o.employees} ${_t('employees')}</span>${o.working ? `<span class="chip on">${ic('gear-six')} ${o.working} ${_t('working')}</span>` : ''}${o.pending ? `<span class="chip warn">${ic('chat-circle-dots')} ${o.pending} ${_t('queued')}</span>` : ''}${o.proposals ? `<span class="chip warn">${ic('note-pencil')} ${o.proposals} ${_t('to approve')}</span>` : ''}${o.tasks_open ? `<span class="chip">${o.tasks_open} ${_t('open tasks')}</span>` : ''}</div>`;
   const roomOf = (o, cls = '') => {
     const col = o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length];
-    const seats = o.team.slice(0, 7).map(seatOf).join('') + (o.team.length > 7 ? `<div class="b2-more">+${o.team.length - 7}</div>` : '');
+    const mx = cls.includes('b2-sm') ? 12 : 7, seats = o.team.slice(0, mx).map(seatOf).join('') + (o.team.length > mx ? `<div class="b2-more">+${o.team.length - mx}</div>` : '');
     return `<div class="b2-room ${o.open ? 'open' : 'closed'} ${o.working ? 'busy' : ''} ${cls}" data-id="${esc(o.id)}"${o.remote ? '' : ' draggable="true" data-own="1"'} style="--rc:${esc(col)}${o.dept ? `;--dc:${esc(deptCol(o.dept))}` : ''}" title="${esc(o.root || '')}">
       <div class="b2-wins"><i class="b2-win"></i><i class="b2-win"></i><i class="b2-win"></i></div>
       <div class="b2-rhead">${officeIcon(o, 32)}<h2>${esc(o.name)}</h2><span class="chip ${o.open ? 'on' : ''}" data-tg="${esc(o.id)}" title="${_t('Open or close the office')}">${o.open ? _t('● open') : _t('○ closed')}</span></div>
@@ -3128,11 +3138,17 @@ async function renderOverview() {
   };
   const W = $('#overview') ? $('#overview').clientWidth - 60 : 900, PER = W >= 880 ? 3 : W >= 480 ? 2 : 1, floors = [];   // offices per floor follow the free width
   const B = bld(), COLS = Math.min(PER, Math.max(1, offices.length));
-  const ti = treeIdx(offices), byTree = (a, b) => (b.deptHead ? 1 : 0) - (a.deptHead ? 1 : 0) || ti.get(a.id) - ti.get(b.id), dl = depts().sort((x, y) => Math.min(...offices.filter((o) => o.dept === x).map((o) => ti.get(o.id))) - Math.min(...offices.filter((o) => o.dept === y).map((o) => ti.get(o.id)))), groups = dl.length ? [...dl.map((d) => [d, offices.filter((o) => o.dept === d).sort(byTree)]), ['', offices.filter((o) => !o.dept)]].filter(([, l]) => l.length) : [['', offices]];   // a department keeps its offices on consecutive floors, with its name on a band
-  for (const [d, l] of groups) for (let k = 0; k < l.length; k += COLS) { const f = l.slice(k, k + COLS); f.dept = d; f.first = k === 0; floors.push(f); }
-  if (!floors.length) floors.push([]);
+  const ti = treeIdx(offices), kidsB = (o) => offices.filter((x) => x.parent === o.id).sort((x, y) => ti.get(x.id) - ti.get(y.id));
+  const boxOf = (h) => {   // an office that holds others: a box with its own room and the rooms of the offices inside, smaller; offices that hold others become boxes inside it
+    const ks = kidsB(h), leaves = ks.filter((k) => !kidsB(k).length), subs = ks.filter((k) => kidsB(k).length), rooms = [h, ...leaves];
+    return `<div class="b2-box" style="--dc:${esc(deptCol(h.name))}"><div class="b2-boxh" data-dh="${esc(h.name)}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(h.name)} <span class="okind">${esc(kindOf(h))}</span></span>${deptCsw(h.name)}</div><div class="b2-boxg" style="--per:${Math.min(PER, rooms.length)}">${rooms.map((o) => roomOf(o, 'b2-sm')).join('')}</div>${subs.map(boxOf).join('')}</div>`;
+  };
+  const roots = offices.filter((o) => !o.parent || !offices.some((p) => p.id === o.parent)), blocks = [];
+  for (const r of roots) { if (kidsB(r).length) blocks.push({ box: boxOf(r) }); else { const lb = blocks[blocks.length - 1]; if (lb && lb.rooms && lb.rooms.length < COLS) lb.rooms.push(r); else blocks.push({ rooms: [r] }); } }
+  const nFloors = blocks.filter((x) => x.rooms).length || 1;
   const free = (n) => Array.from({ length: n }, () => `<div class="b2-free" data-new="1"><i class="ph-bold ph-plus-circle"></i>${_t('Free space')}<small>${_t('New office')}</small></div>`).join('');
-  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept" data-dh="${esc(f.dept || '')}"${f.dept ? ` style="--dc:${esc(deptCol(f.dept))}"` : ''}><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> <span style="flex:1">${esc(f.dept ? bandName(f.dept) : _t('No department'))}${f.dept ? ` <span class="okind">${esc(bandKind(f.dept))}</span>` : ''}</span>${f.dept ? deptCsw(f.dept) : ''}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
+  let fl = 0, topBand = false;
+  const floorHtml = (blocks.map((x) => { if (x.box) return `<div class="b2-boxwrap">${x.box}</div>`; const n = nFloors - fl++; const band = (!topBand && roots.some((r) => kidsB(r).length)) ? (topBand = true, `<div class="b2-dept" data-dh=""><i class="ph-bold ph-dots-three"></i> <span style="flex:1">${esc(_t('No department'))}</span></div>`) : ''; return `${band}<div class="b2-floor"><div class="b2-fn">${n}</div><div class="b2-rooms" style="--per:${x.rooms.length}">${x.rooms.map((o) => roomOf(o)).join('')}</div></div>`; }).join('')) || `<div class="b2-floor"><div class="b2-fn">1</div><div class="b2-rooms" style="--per:1"></div></div>`;   // same order as the list on the left
   const ph = co ? `<div class="b2-floor b2-ph"><div class="b2-fn" title="${_t('Penthouse')}">${ic('crown-simple')}</div><div class="b2-rooms"><div class="b2-room ${co.open ? 'open' : 'closed'}" data-ph="1" style="--rc:var(--accent)">
       <div class="b2-rhead">${ic('briefcase')}<h2>${esc(_t('Management'))} <span class="note" style="font-weight:500">· ${_t('penthouse')}</span></h2><span class="chip ${co.open ? 'on' : ''}" data-tg="${esc(co.id)}">${co.open ? _t('● open') : _t('○ closed')}</span></div>
       <div class="b2-desks">${co.team.map(seatOf).join('')}</div>${metaOf(co)}</div></div></div>` : '';
