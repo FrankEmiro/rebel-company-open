@@ -2227,7 +2227,7 @@ const stateOf = () => {
       working: !!r, activity: r ? r.last : '', since: r ? r.started : null };
   });
   return {
-    office: { open: officeOpen(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
+    office: { open: officeOpen(), org_max_operatives: maxOperatives(), org_max_managers: maxManagers(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
       max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: RL.at ? RL : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
     employees,
     tasks: all('SELECT * FROM tasks ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300'),
@@ -2853,6 +2853,7 @@ const taskCreate = (b, by) => {
     }
     if (m === 'POST' && p === '/api/settings') {
       for (const k of ['max_parallel', 'max_hops', 'max_runs_per_hour']) if (body[k] !== undefined) setSetting(k, Math.max(1, Math.min(500, Number(body[k]) || 1)));
+      for (const [k, d] of [['org_max_operatives', 6], ['org_max_managers', 3]]) if (body[k] !== undefined) { const f = CFG_FILE, cfg = readJson(f, {}); cfg[k] = Math.max(1, Math.min(99, Math.floor(Number(body[k])) || d)); fs.writeFileSync(f, JSON.stringify(cfg, null, 1)); }
       if (['assistant', 'all', 'closed'].includes(body.inbound)) setSetting('inbound', body.inbound);
       if (body.claude_account !== undefined) { const a = String(body.claude_account || ''); if (!accKnown(a)) return send(res, 400, { error: _t('unknown Claude account') }); setSetting('claude_account', a); }
       emit('office', {});
@@ -3534,16 +3535,26 @@ const taskCreate = (b, by) => {
       const adm = one('SELECT * FROM employees WHERE admin=1');
       if (meta.company) throw new Error(_t('General Management has no Manager to switch off'));
       if (!adm) throw new Error(_t('this office has no Director'));
-      if (on) { setSetting('manager_off', '0'); emit('office', {}); return { moved: 0, to: '' }; }
+      if (on) {
+        // tasks passed up when he was switched off: the copies still open above are closed and his own go back to "todo"
+        let back = 0;
+        try { for (const x of JSON.parse(getSetting('manager_moved') || '[]')) {
+          const up = offices.get(x.office); const mine = one('SELECT status FROM tasks WHERE id=?', x.id);
+          if (!up || !mine || mine.status !== 'blocked') continue;
+          if (up.takeBackTask(x.copy)) { run("UPDATE tasks SET status='todo', notes=?, updated_at=? WHERE id=?", `${(one('SELECT notes FROM tasks WHERE id=?', x.id) || {}).notes || ''}\n[${now()}] ${_t('back to the Manager, who is on again')}`, now(), x.id); back++; }
+        } } catch {}
+        setSetting('manager_moved', '[]'); setSetting('manager_off', '0'); emit('task', {}); emit('office', {}); return { moved: 0, to: '', back };
+      }
       if (levelOf(OID) === 'department') throw new Error(_t('the Director of a department cannot be switched off'));
       const sup = superiorOf(OID); if (!sup) throw new Error(_t('there is nobody above this office to take over'));
       setSetting('manager_off', '1');
       const note = _t('passed on by {name} because the Manager was switched off', { name: `${adm.name}@${OID}` });
-      let moved = 0;
+      let moved = 0; const trail = [];
       for (const t of all("SELECT * FROM tasks WHERE assignee=? AND status<>'done'", adm.name)) {
-        sup.o.adoptTask({ title: t.title, description: `${t.description || ''}\n\n(${note}; ${_t('task #{id} of the office "{office}"', { id: t.id, office: meta.name })})`, files: t.files });
-        run("UPDATE tasks SET status='blocked', notes=?, updated_at=? WHERE id=?", `${t.notes ? t.notes + '\n' : ''}[${now()}] ${_t('passed on to {name}', { name: `${sup.name}@${sup.o.id}` })}`, now(), t.id); moved++;
+        const copy = sup.o.adoptTask({ title: t.title, description: `${t.description || ''}\n\n(${note}; ${_t('task #{id} of the office "{office}"', { id: t.id, office: meta.name })})`, files: t.files });
+        run("UPDATE tasks SET status='blocked', notes=?, updated_at=? WHERE id=?", `${t.notes ? t.notes + '\n' : ''}[${now()}] ${_t('passed on to {name}', { name: `${sup.name}@${sup.o.id}` })}`, now(), t.id); moved++; if (copy && copy.id) trail.push({ id: t.id, office: sup.o.id, copy: copy.id });
       }
+      setSetting('manager_moved', JSON.stringify(trail));
       for (const m of all('SELECT * FROM messages WHERE to_name=? AND delivered=0 AND room IS NULL ORDER BY id', adm.name)) {   // mail already waiting
         run('UPDATE messages SET delivered=1 WHERE id=?', m.id);
         sup.o.inject({ to: sup.name, text: _t('[Forwarded: the Manager of "{office}" is switched off] From {from}: {text}', { office: meta.name, from: m.from_name, text: m.text }) });
@@ -3551,6 +3562,8 @@ const taskCreate = (b, by) => {
       emit('task', {}); emit('office', {});
       return { moved, to: `${sup.name}@${sup.o.id}` };
     },
+    // closes the copy of a task that was passed up, if nobody has finished it yet
+    takeBackTask(id) { const t = one('SELECT status FROM tasks WHERE id=?', id); if (!t || t.status === 'done') return false; run("UPDATE tasks SET status='done', notes=COALESCE(notes,'')||?, updated_at=? WHERE id=?", `\n[${now()}] ${_t('returned to the Manager')}`, now(), id); emit('task', {}); return true; },
     adoptTask(b) { return taskCreate({ ...b, assignee: (one('SELECT name FROM employees WHERE admin=1 AND active=1') || {}).name || '' }, 'sistema'); },
     // Names another employee as the Director ("Manager") of the office: the old one stays as an operative, nothing is deleted; mail and tasks already assigned stay where they are
     setDirector(name) {
@@ -3899,7 +3912,8 @@ const offices = new Map();
 // The fields dept / deptDirector / deptColor / deptHead of an office are DERIVED from `parent` (deptSync) so the lists and the building keep grouping by them.
 const MAX_LEVELS = 3;   // office > department > division
 // Span of control (advice, not a block): 6 operatives per Manager, 3 Managers per Director of a department.
-const MAX_OPERATIVES = 6, MAX_MANAGERS = 3;
+const orgLimit = (k, d) => { const v = Math.floor(Number(readJson(CFG_FILE, {})[k])); return v >= 1 && v <= 99 ? v : d; };   // set in Settings, data/config.json
+const maxOperatives = () => orgLimit('org_max_operatives', 6), maxManagers = () => orgLimit('org_max_managers', 3);
 // Level of an office, from its place in the tree: General Management, department (holds offices, is on top), division (holds offices and sits inside another), plain office.
 const LEVEL_TITLES = { company: 'General Director', department: 'Department Director', division: 'Division Manager', office: 'Office Manager' };
 function levelOf(id) {
@@ -3909,18 +3923,18 @@ function levelOf(id) {
   return kids ? (o.meta.parent ? 'division' : 'department') : 'office';
 }
 function orgWarnings() {
-  const w = new Map(), add = (id, t) => { if (!w.has(id)) w.set(id, []); w.get(id).push(t); };
+  const MAX_OP = maxOperatives(), MAX_MG = maxManagers(), w = new Map(), add = (id, t) => { if (!w.has(id)) w.set(id, []); w.get(id).push(t); };
   const all_ = [...offices.values()].filter((o) => !o.meta.company), ops = (o) => o.directory().operatives;
   for (const o of all_) {
     const n = ops(o), held = o.managerOff() && superiorOf(o.id);
-    if (!held && n > MAX_OPERATIVES) add(o.id, _t('Office {name}: {n} operatives, a second Manager is needed or the office must be split', { name: o.meta.name, n }));
+    if (!held && n > MAX_OP) add(o.id, _t('Office {name}: {n} operatives, a second Manager is needed or the office must be split', { name: o.meta.name, n }));
     if (o.managerOff() && !held) add(o.id, _t('Office {name}: the Manager is off and nobody above can take over', { name: o.meta.name }));
   }
   for (const h of all_.filter((x) => all_.some((q) => q.meta.parent === x.id))) {
     const kids = all_.filter((q) => q.meta.parent === h.id), mgr = kids.filter((q) => !q.managerOff()).length;
-    if (mgr > MAX_MANAGERS) add(h.id, _t('{level} {name}: {n} active Managers, the limit is {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: mgr, max: MAX_MANAGERS }));
+    if (mgr > MAX_MG) add(h.id, _t('{level} {name}: {n} active Managers, the limit is {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: mgr, max: MAX_MG }));
     const direct = ops(h) + kids.filter((q) => q.managerOff()).reduce((a, q) => a + ops(q), 0);
-    if (direct > MAX_OPERATIVES) add(h.id, _t('{level} {name}: its Director supervises {n} operatives directly, more than {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: direct, max: MAX_OPERATIVES }));
+    if (direct > MAX_OP) add(h.id, _t('{level} {name}: its Director supervises {n} operatives directly, more than {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: direct, max: MAX_OP }));
   }
   return w;
 }

@@ -2623,5 +2623,9 @@
   "{level} {name}: {n} active Managers, the limit is {max}": "{level} {name}: {n} Manager attivi, il limite è {max}",
   "{level} {name}: its Director supervises {n} operatives directly, more than {max}": "{level} {name}: il suo Direttore segue direttamente {n} operativi, più di {max}",
   "Division Manager active": "Manager di divisione attivo",
-  "The Director of a department cannot be switched off.": "Il Direttore di un reparto non si può spegnere."
+  "The Director of a department cannot be switched off.": "Il Direttore di un reparto non si può spegnere.",
+  "Organisation: operatives per Manager before a warning": "Organizzazione: operativi per Manager prima di un avviso",
+  "Organisation: active Managers per Director before a warning": "Organizzazione: Manager attivi per Direttore prima di un avviso",
+  "back to the Manager, who is on again": "tornato al Manager, di nuovo acceso",
+  "returned to the Manager": "restituito al Manager"
 }

@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.104.0
+- The limits of the organisation advice (operatives per Manager, Managers per Director) can be changed in Settings (defaults 6 and 3).
+- When a Manager is switched on again, the tasks that were passed up to his superior come back to him: the copy above is closed and his own task returns to "todo".
+
 ## 0.103.0
 
 - **Levels of the organisation, for every company.** Each office now has a level taken from its place in the tree, with its own title for the Director: General Director (General Management), Department Director (an office on top that holds others), **Division Manager** (an office that holds others and sits inside another), Office Manager (a plain office). `offices` shows the title, and the profile switch reads "Division Manager active" for a division.

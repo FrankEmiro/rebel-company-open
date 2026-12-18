@@ -5428,6 +5428,8 @@ function openSettings() {
     <div class="form-grid"><div class="form-group"><label>${_t('Employees working at the same time (max)')}</label><input id="sPar" type="number" min="1" max="10" value="${o.max_parallel}"></div>
     <div class="form-group"><label>${_t('Maximum steps in a chain of messages')}</label><input id="sHops" type="number" min="1" max="30" value="${o.max_hops}"></div></div>
     <div class="form-group"><label>${_t('Maximum wake-ups per hour (brake on usage)')}</label><input id="sHour" type="number" min="1" max="500" value="${o.max_runs_per_hour}"></div>
+    <div class="form-group"><label>${_t('Organisation: operatives per Manager before a warning')}</label><input id="sOrgOp" type="number" min="1" max="99" value="${o.org_max_operatives || 6}"></div>
+    <div class="form-group"><label>${_t('Organisation: active Managers per Director before a warning')}</label><input id="sOrgMg" type="number" min="1" max="99" value="${o.org_max_managers || 3}"></div>
     <div class="form-group"><label>${_t('Claude account of this office')}</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="sAcc" style="flex:1;min-width:180px"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="sAccManage">${_t('Manage accounts…')}</button></div>
       <span class="note">${_t('The employees of this office work with this account, unless you choose another one in their profile.')}</span></div>
@@ -5524,7 +5526,7 @@ function openSettings() {
     $('#sAcc').innerHTML = `<option value="">${_t('Main account')}${j.main.email ? ' · ' + esc(j.main.email) : ''}</option>` + j.accounts.map((a) => `<option value="${a.id}" ${a.id === j.office ? 'selected' : ''}>${esc(a.name)}${a.email ? ' · ' + esc(a.email) : ''}</option>`).join('');
   }).catch(() => {});
   $('#sAccManage').onclick = () => openAccounts();
-  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, inbound: $('#sIn').value, ...(accLoaded ? { claude_account: $('#sAcc').value } : {}) }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
+  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, org_max_operatives: $('#sOrgOp').value, org_max_managers: $('#sOrgMg').value, inbound: $('#sIn').value, ...(accLoaded ? { claude_account: $('#sAcc').value } : {}) }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
 }
 
 // ── Claude accounts: several sign-ins on the same computer ──
