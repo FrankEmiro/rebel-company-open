@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.107.0
+- Sidebar: Collaborators and Linked apps are now in the same box as Employees, Projects, Modules and Vault (they were small icons next to Settings).
+
 ## 0.106.0
 - Claude accounts: new button "Use for the whole company" on every account (Settings > Manage accounts). It sets that account for every office and clears the choices made for single employees, so the whole company really changes account together (before, only the office you were in changed, and offices or employees with their own choice kept the old account).
 
