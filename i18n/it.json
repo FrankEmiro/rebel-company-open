@@ -2601,5 +2601,17 @@
   "Manager active again": "Manager di nuovo attivo",
   "Manager off: {n} tasks passed to {to}": "Manager spento: {n} compiti passati a {to}",
   "Switch the Manager off in": "Spegni il Manager in",
-  "Switch the Manager on in": "Riaccendi il Manager in"
+  "Switch the Manager on in": "Riaccendi il Manager in",
+  "Messages waiting for {n} minutes, not woken because {why}.": "Messaggi in attesa da {n} minuti, non svegliato perché {why}.",
+  "the session is open in a terminal": "la sessione è aperta in un terminale",
+  "the session is in use in the terminal or from the phone": "la sessione è in uso nel terminale o dal telefono",
+  "all parallel slots are busy": "tutti i posti in parallelo sono occupati",
+  "the hourly wake-up limit was reached": "il limite di risvegli all'ora è stato raggiunto",
+  "he is still busy with a job": "è ancora occupato con un lavoro",
+  "{at}: \"{emp}\" is already the Manager of \"{office}\"": "{at}: «{emp}» è già il Manager di «{office}»",
+  "{at}: \"{emp}\" is disabled: enable him first": "{at}: «{emp}» è disattivato: riattivalo prima",
+  "\"{emp}\" is already the Manager of \"{office}\"": "«{emp}» è già il Manager di «{office}»",
+  "\"{emp}\" is disabled: enable him first": "«{emp}» è disattivato: riattivalo prima",
+  "{name} is now the Manager of this office": "{name} è ora il Manager di questo ufficio",
+  "New Manager of": "Nuovo Manager di"
 }

@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.102.0
+
+- **Choose who leads an office.** New plan step `set_manager` (`{"type":"set_manager","office":"Name","employee":"Name"}`) and command `office.js set-manager "Office" "Employee" --why "reason"` (a proposal the owner approves). The old Director stays in the office as an operative, nothing is deleted. General Management can use it everywhere, a department Director in the offices under him.
+- **Wake-up diary.** When an employee has had mail waiting for more than 3 minutes without being woken, the office writes in his activity log why (session open in a terminal or on the phone, all parallel slots busy, hourly limit reached, still busy with a job), again every 10 minutes while it lasts. It helps to understand who "falls asleep".
+
 ## 0.101.0
 
 - **Manager on / off for each office.** In the profile of an office Director there is a new switch "Manager active". With the Manager off he does not wake up and costs nothing, but nothing of his is deleted (role, instructions, skills, notes, history). His mail goes to the Director of the department above (or to General Management), his open tasks are passed up with the note "passed on … because the Manager was switched off", and the operatives answer to that Director. The Director of a department and General Management cannot be switched off.

@@ -225,6 +225,11 @@ async function call(path, body) {
     if (!['on', 'off'].includes(sub) || !office) { console.error('Usage: manager off|on "Office name" --why "reason"'); process.exit(2); }
     const j = await call('/api/h/propose', { kind: 'plan', name: 'plan', steps: [{ type: on ? 'manager_on' : 'manager_off', office, why: flags.why || '' }], why: flags.why || '' });
     console.log(`Plan #${j.id} proposed. ${j.note}`);
+  } else if (cmd === 'set-manager') {   // set-manager "Office" "Employee" --why "reason": names who leads the office (a proposal the owner approves)
+    const office = pos[1], emp = pos[2];
+    if (!office || !emp) { console.error('Usage: set-manager "Office name" "Employee" --why "reason"'); process.exit(2); }
+    const j = await call('/api/h/propose', { kind: 'plan', name: 'plan', steps: [{ type: 'set_manager', office, employee: emp, why: flags.why || '' }], why: flags.why || '' });
+    console.log(`Plan #${j.id} proposed. ${j.note}`);
   } else if (cmd === 'tools') {
     const j = await call('/api/h/tools');
     console.log(`Tools: ${(j.tools || []).join(', ') || '(no list yet)'}`);

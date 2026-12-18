@@ -856,7 +856,7 @@ function validatePlan(plan, from) {
       const has = [...offices.values()].some((x) => x.meta.dept === dept) || steps.some((q) => (q.type === 'office' || q.type === 'office_settings') && String(q.dept || '').trim() === dept);
       if (!has) throw new Error(_t('{at}: the department "{dept}" has no offices yet', { at, dept }));
       out.push({ type, dept, name: String(st.name || '').trim().slice(0, 60) });
-    } else if (type === 'manager_off' || type === 'manager_on' || type === 'deactivate_employee' || type === 'remove_employee') {
+    } else if (type === 'manager_off' || type === 'manager_on' || type === 'deactivate_employee' || type === 'remove_employee' || type === 'set_manager') {
       const o = findOffice(String(st.office || ''));
       if (!o) throw new Error(_t('{at}: office "{office}" not found', { at, office: st.office }));
       let ok = company || o === from; for (let q = offices.get(o.meta.parent), n = 0; q && !ok && n < 6; q = offices.get(q.meta.parent), n++) ok = q === from;
@@ -868,6 +868,11 @@ function validatePlan(plan, from) {
       }
       const info = o.directory().employees.find((x) => x.name.toLowerCase() === String(st.employee || '').trim().toLowerCase());
       if (!info) throw new Error(_t('{at}: "{emp}" does not exist in "{office}"', { at, emp: st.employee, office: st.office }));
+      if (type === 'set_manager') {
+        if (info.director) throw new Error(_t('{at}: "{emp}" is already the Manager of "{office}"', { at, emp: info.name, office: o.meta.name }));
+        if (!info.active) throw new Error(_t('{at}: "{emp}" is disabled: enable him first', { at, emp: info.name }));
+        out.push({ type, office: o.meta.name, id: o.id, employee: info.name, why: String(st.why || '').slice(0, 300) }); return;
+      }
       if (info.director) throw new Error(_t('{at}: the Director cannot be removed: switch him off (manager_off) or change who is the Director first', { at }));
       out.push({ type, office: o.meta.name, id: o.id, employee: info.name, why: String(st.why || '').slice(0, 300) });
     } else if (type === 'move_employee') {
@@ -910,7 +915,7 @@ function validatePlan(plan, from) {
       const add_skills = resolveSkills(st.add_skills || ''), remove_skills = lst(st.remove_skills), add_connections = resolveConns(st.add_connections || ''), remove_connections = lst(st.remove_connections);
       if (!add_tools.length && !remove_tools.length && !add_dirs.length && perm === undefined && !add_skills.length && !remove_skills.length && !add_connections.length && !remove_connections.length) throw new Error(_t('{at}: nothing to change', { at }));
       out.push({ type, office: o.meta.name, id: o.id, employee: info.name, add_tools, remove_tools, add_dirs, perm, add_skills, remove_skills, add_connections, remove_connections, why: String(st.why || '').slice(0, 300) });
-    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, move_employee, deactivate_employee, remove_employee, manager_off, manager_on, dept_director, delete_office, rename_office, office_settings)', { at, type }));
+    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, move_employee, deactivate_employee, remove_employee, set_manager, manager_off, manager_on, dept_director, delete_office, rename_office, office_settings)', { at, type }));
   });
   return out;
 }
@@ -956,9 +961,10 @@ async function applyPlan(steps, selected, secrets = {}) {
         else { if (st.inbound) t.setInbound(st.inbound); if (st.root) setOfficeRoot(t, st.root); if (st.dept !== undefined || st.dept_director !== undefined) officeUpdateDept(t, { ...(st.dept !== undefined ? { dept: st.dept } : {}), ...(st.dept_director !== undefined ? { deptDirector: st.dept_director } : {}) }); }
         return { i, ok: true };
       }
-      if (st.type === 'manager_off' || st.type === 'manager_on' || st.type === 'deactivate_employee' || st.type === 'remove_employee') {
+      if (st.type === 'manager_off' || st.type === 'manager_on' || st.type === 'deactivate_employee' || st.type === 'remove_employee' || st.type === 'set_manager') {
         const t = offices.get(st.id);
         if (!t) throw new Error(_t('office "{office}" no longer exists', { office: st.office }));
+        if (st.type === 'set_manager') { t.setDirector(st.employee); return { i, ok: true }; }
         if (st.type === 'manager_off' || st.type === 'manager_on') t.setManager(st.type === 'manager_on'); else t.deactivateEmployee(st.employee);
         return { i, ok: true };
       }
@@ -1266,7 +1272,7 @@ function systemPrompt(emp) {
       _t('- Open or close an office (immediately, without approval; a closed office wakes nobody): node {HELPER} open-office "Name"  |  close-office "Name". Only open the offices you need for the current work.', { HELPER }),
       _t('- Managing offices (the owner approves with one click): node {HELPER} propose delete-office "Name" --why "..."  |  propose rename-office "Name" --newname "New" --why "..."  |  propose office-settings "Name" [--inbound assistant|all|closed] [--root /folder] --why "..."', { HELPER }),
       _t('- Deleting, renaming or changing the settings of an office is NOT a file deletion: it is done with the proposals above. In plans you can also use the steps {"type":"delete_office","office":"Name"}, {"type":"rename_office","office":"Name","name":"New"}, {"type":"office_settings","office":"Name","inbound":"assistant","root":"/folder"}.'),
-      _t('- Manager of an office: node {HELPER} manager off|on "Office" --why "reason" (a proposal the owner approves). With the Manager off he does not wake up, his mail and open tasks go to the Director above (or to you), the operatives answer to that Director; nothing of his is deleted. In plans: {"type":"manager_off","office":"Name"}, {"type":"manager_on","office":"Name"}, {"type":"deactivate_employee","office":"Name","employee":"Name"} (also "remove_employee"; the employee is disabled, not erased, and the Director of an office cannot be removed this way). The command offices shows Manager on/off, operatives and warnings (6 operatives per Manager, 3 Managers per Director).', { HELPER }),
+      _t('- Manager of an office: node {HELPER} manager off|on "Office" --why "reason" (a proposal the owner approves). With the Manager off he does not wake up, his mail and open tasks go to the Director above (or to you), the operatives answer to that Director; nothing of his is deleted. In plans: {"type":"manager_off","office":"Name"}, {"type":"manager_on","office":"Name"}, {"type":"set_manager","office":"Name","employee":"Name"} (names who leads the office; the old Director stays as an operative; command: set-manager "Office" "Employee" --why "reason"), {"type":"deactivate_employee","office":"Name","employee":"Name"} (also "remove_employee"; the employee is disabled, not erased, and the Director of an office cannot be removed this way). The command offices shows Manager on/off, operatives and warnings (6 operatives per Manager, 3 Managers per Director).', { HELPER }),
       _t('- Offices inside offices: an office can hold other offices (one that holds others is a department); its own Director leads them, and you write only to him. Steps: {"type":"office","name":"Name","root":"/folder","dept":"Holding office"} (puts the new office inside the office with that name, which is created if it does not exist; a name is unique only inside its holding office; address it as "Holding office/Name"), {"type":"office_settings","office":"Holding office/Name","dept":"Other holding office"} (moves it inside another; "" takes it out), {"type":"move_employee","office":"From","employee":"Name","to":"To","name":"new name (optional)"}.'),
       _t('- You do not hire or configure the offices\' employees by yourself: their Directors do, or you with a plan approved by the owner. To change an employee\'s permissions in any office (never your own), put in a plan the step {"type":"update_employee","office":"Name","employee":"Name","add_tools":"Bash(gh repo view *:*)","remove_tools":"...","add_dirs":"/folder","perm":"acceptEdits","why":"reason"} and propose it with propose plan: the owner approves with one click. Never edit the employees\' .claude/settings files or databases to get around a block. If a Director does not answer or the office is closed, tell the owner.'),
       _t('- SKILLS: giving an agent the skills the owner asks for is part of your job, never tell them to tick boxes by hand. Installed here: node {HELPER} skill list [--q word]. Not installed: node {HELPER} skill search "words", then skill repo owner/repo, then skill show owner/repo/folder (read it before proposing it) and write it as github:owner/repo/folder in --skills (new hire) or --add-skills (agent already hired); in a plan the step update_employee takes "add_skills", "remove_skills", "add_connections", "remove_connections". The app downloads a GitHub skill only when the owner approves. If a skill cannot be found, say so.', { HELPER }),
@@ -1921,6 +1927,16 @@ function nudgePhones() {
     if (hiddenTerm.typeLine(`${OID}-${emp.id}`, _t('(Rebel Company) New messages from colleagues have arrived: read them and handle them.'))) { nudged.set(emp.id, { id: top, t: Date.now() }); addEvent(emp.name, 'office', _t('New messages handed to the phone session')); }
   }
 }
+// Wake-up diary: who has had mail waiting for a long time and why he was not woken (written once per reason, then every 10 minutes while it lasts).
+const waitSince = new Map();   // employee -> { t: first seen waiting, log: last time it was written, why }
+function noteWaiting(emp, why) {
+  const now = Date.now(), w = waitSince.get(emp.id) || { t: now, log: 0, why: '' };
+  waitSince.set(emp.id, w);
+  const mins = Math.floor((now - w.t) / 60e3);
+  if (mins < 3 || (w.why === why && now - w.log < 600e3)) return;
+  w.why = why; w.log = now;
+  addEvent(emp.name, 'office', _t('Messages waiting for {n} minutes, not woken because {why}.', { n: mins, why: _t(why) }));
+}
 function tick() {
   try { nudgePhones(); } catch {}   // also with the office closed: the phone session runs on its own
   if (!officeOpen()) return;
@@ -1928,23 +1944,28 @@ function tick() {
   const maxPar = Number(getSetting('max_parallel')) || 3;
   const maxHour = Number(getSetting('max_runs_per_hour')) || 40;
   const waiting = all("SELECT e.* FROM employees e WHERE e.active=1 AND COALESCE(e.hold,0)=0 AND EXISTS (SELECT 1 FROM messages m WHERE m.to_name=e.name AND m.delivered=0) ORDER BY e.sort");
+  const waitIds = new Set(waiting.filter((e) => !(e.admin && managerHeld())).map((e) => e.id));
   for (const emp of waiting) {
     if (emp.admin && managerHeld()) continue;   // Manager switched off: he does not wake up
     const busy = running.get(emp.id);
-    if (busy) {   // compacting while a message is waiting: work comes first, the compaction stops (nothing is lost) and is tried again after the job
+    if (busy) {
+      noteWaiting(emp, 'he is still busy with a job');   // compacting while a message is waiting: work comes first, the compaction stops (nothing is lost) and is tried again after the job
       if (busy.compacting && !busy.stopped) { busy.stopped = true; busy.yielded = true; try { busy.child.kill('SIGTERM'); } catch {} }
       continue;
     }
-    if (liveTerminal(emp.session_id)) continue;   // the session is open in a terminal: two people writing to the same file would ruin it, the messages stay queued
-    if (externalBusy(emp)) continue;   // session in use in the terminal or from the phone: wait for it to finish
-    if (running.size >= maxPar) break;
+    if (liveTerminal(emp.session_id)) { noteWaiting(emp, 'the session is open in a terminal'); continue; }   // the session is open in a terminal: two people writing to the same file would ruin it, the messages stay queued
+    if (externalBusy(emp)) { noteWaiting(emp, 'the session is in use in the terminal or from the phone'); continue; }   // session in use in the terminal or from the phone: wait for it to finish
+    if (running.size >= maxPar) { noteWaiting(emp, 'all parallel slots are busy'); break; }
     if (runsLastHour() >= maxHour) {
+      noteWaiting(emp, 'the hourly wake-up limit was reached');
       if (!tick.warned) { tick.warned = true; addMessage({ from: 'sistema', to: 'utente', text: _t('Limit of {maxHour} wake-ups per hour reached: the office waits.', { maxHour }), kind: 'system' }); }
       break;
     }
     tick.warned = false;
+    waitSince.delete(emp.id);
     startRun(emp);
   }
+  for (const id of [...waitSince.keys()]) if (!waitIds.has(id)) waitSince.delete(id);   // answered, or no longer waiting
   try { idleCompact(maxPar); } catch (err) { console.error('idle compact', err.message); }
 }
 const timer = setInterval(tick, 1500);
@@ -3531,6 +3552,17 @@ const taskCreate = (b, by) => {
       return { moved, to: `${sup.name}@${sup.o.id}` };
     },
     adoptTask(b) { return taskCreate({ ...b, assignee: (one('SELECT name FROM employees WHERE admin=1 AND active=1') || {}).name || '' }, 'sistema'); },
+    // Names another employee as the Director ("Manager") of the office: the old one stays as an operative, nothing is deleted; mail and tasks already assigned stay where they are
+    setDirector(name) {
+      const e = empByName(name); if (!e) throw new Error(_t('"{emp}" does not exist in "{office}"', { emp: name, office: meta.name }));
+      if (meta.company) throw new Error(_t('General Management cannot be changed this way'));
+      if (e.admin) throw new Error(_t('"{emp}" is already the Manager of "{office}"', { emp: e.name, office: meta.name }));
+      if (!e.active) throw new Error(_t('"{emp}" is disabled: enable him first', { emp: e.name }));
+      run('UPDATE employees SET admin=0 WHERE admin=1'); run('UPDATE employees SET admin=1 WHERE id=?', e.id);
+      addEvent(e.name, 'office', _t('{name} is now the Manager of this office', { name: e.name }));
+      emit('employee', {}); try { deptSync(); deptLinks(); } catch {}
+      emit('office', {});
+    },
     deactivateEmployee(name) {
       const e = empByName(name); if (!e) throw new Error(_t('"{emp}" does not exist in "{office}"', { emp: name, office: meta.name }));
       if (e.admin) throw new Error(_t('the Director cannot be removed: switch him off or change who is the Director first'));
