@@ -2514,5 +2514,14 @@
   "Back to settings": "Torna alle impostazioni",
   "Check": "Controlla",
   "Same as the office": "Come l'ufficio",
-  "Or in the Terminal:": "Oppure nel Terminale:"
+  "Or in the Terminal:": "Oppure nel Terminale:",
+  "Move to another office": "Sposta in un altro ufficio",
+  "Move": "Sposta",
+  "Choose the office…": "Scegli l'ufficio…",
+  "The employee keeps instructions, skills, connections, conversation and history. Tasks assigned to them stay in this office.": "Il dipendente tiene istruzioni, skill, collegamenti, conversazione e cronologia. I compiti a lui assegnati restano in questo ufficio.",
+  "Move {name} to the chosen office?": "Spostare {name} nell'ufficio scelto?",
+  "{name} moved": "{name} spostato",
+  "is working: wait for them to finish (or stop them) before moving them": "sta lavorando: aspetta che finisca (o fermalo) prima di spostarlo",
+  "the Director cannot be moved: move the other employees, or change who is the Director first": "il Direttore non si può spostare: sposta gli altri dipendenti, o cambia prima chi è il Direttore",
+  "choose a different office": "scegli un ufficio diverso"
 }

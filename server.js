@@ -1043,6 +1043,12 @@ const running = new Map(); // empId -> { child, started, last, msgIds, hops, req
 const empByName = (n) => one('SELECT * FROM employees WHERE lower(name)=lower(?)', String(n || ''));
 
 // renames an employee: everything saved under their name (chat, queue, board, events, proposals, addresses in other offices) follows the new name in one go
+function renameCheck(nn) {
+  if (!nn) return _t('the name cannot be empty');
+  if (nn.length > 40 || /[@\u0000-\u001f]/.test(nn)) return _t('invalid name (max 40 characters, no @)');
+  if (RESERVED.includes(nn.toLowerCase())) return _t('reserved name');
+  return null;
+}
 function renameEmployee(emp, newName) {
   const nn = String(newName || '').trim();
   if (!nn) return _t('the name cannot be empty');
@@ -3433,6 +3439,51 @@ const taskCreate = (b, by) => {
     inject({ to, text }) { if (empByName(to)) addMessage({ from: 'sistema', to, text, kind: 'delegation', hops: 0 }); },   // the server (e.g. the link with another app) hands a message to an employee
     directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'),
       employees: all('SELECT name,role,active,admin FROM employees ORDER BY sort').map((e) => ({ name: e.name, role: e.role, active: !!e.active, director: !!e.admin })) }; },
+    // ── moving an employee to another office: everything that belongs to him goes along (instructions, skills, connections, conversation, history, schedules, picture, own permissions)
+    moveOut(id) {
+      const emp = one('SELECT * FROM employees WHERE id=?', id);
+      if (!emp) throw new Error(_t('employee not found'));
+      if (running.has(id)) throw new Error(_t('is working: wait for them to finish (or stop them) before moving them'));
+      if (emp.admin) throw new Error(_t('the Director cannot be moved: move the other employees, or change who is the Director first'));
+      const files = {};
+      for (const x of Object.keys(AV_TYPES)) { try { files[x] = fs.readFileSync(avFile(id, x)).toString('base64'); } catch {} }
+      return { emp, files, mirror: getSetting(`mirror_${id}`) || '',
+        messages: all('SELECT * FROM messages WHERE from_name=? OR to_name=?', emp.name, emp.name),
+        events: all('SELECT * FROM events WHERE employee=?', emp.name),
+        schedules: all('SELECT * FROM schedules WHERE employee_id=?', id),
+        touched: all('SELECT * FROM touched WHERE emp=?', id) };
+    },
+    moveIn(pack, newName) {
+      const e = { ...pack.emp };
+      const name = String(newName || e.name).trim();
+      const er = name !== e.name ? renameCheck(name) : null;
+      if (er) throw new Error(er);
+      if (empByName(name)) throw new Error(_t('an employee named "{name}" already exists in this office', { name }));
+      const cols = Object.keys(e).filter((k) => k !== 'id' && k !== 'name');
+      const r = run(`INSERT INTO employees(name,${cols.join(',')}) VALUES(?${cols.map(() => ',?').join('')})`, name, ...cols.map((k) => (k === 'status' ? 'idle' : k === 'sort' ? 99 : k === 'admin' ? 0 : e[k])));
+      const nid = Number(r.lastInsertRowid);
+      const ins = (table, row, drop, set) => { const o = { ...row, ...set }; for (const k of ['id', ...drop]) delete o[k]; const ks = Object.keys(o); run(`INSERT INTO ${table}(${ks.join(',')}) VALUES(${ks.map(() => '?').join(',')})`, ...ks.map((k) => o[k])); };
+      const was = e.name;
+      for (const m of pack.messages) ins('messages', m, [], { task_id: null, from_name: m.from_name === was ? name : m.from_name, to_name: m.to_name === was ? name : m.to_name });
+      for (const v of pack.events) ins('events', v, [], { employee: name });
+      for (const q of pack.schedules) ins('schedules', q, [], { employee_id: nid, created_by: q.created_by === was ? name : q.created_by });
+      for (const t of pack.touched) ins('touched', t, [], { emp: nid });
+      if (pack.mirror) setSetting(`mirror_${nid}`, pack.mirror);
+      for (const [x, b64] of Object.entries(pack.files || {})) { try { fs.mkdirSync(AV_DIR, { recursive: true }); fs.writeFileSync(avFile(nid, x), Buffer.from(b64, 'base64')); } catch {} }
+      emit('employee', {}); gemit('offices', {});
+      return { id: nid, name };
+    },
+    moveDone(id) {   // the employee is now in the other office: here he is removed (his old tasks stay, assigned to a name that no longer exists here)
+      dropStandby(id);
+      const emp = one('SELECT name FROM employees WHERE id=?', id);
+      run('DELETE FROM employees WHERE id=?', id); run('DELETE FROM schedules WHERE employee_id=?', id); run('DELETE FROM touched WHERE emp=?', id); run('DELETE FROM settings WHERE key IN (?,?)', `mirror_${id}`, `term_${id}`); avDrop(id);
+      emit('employee', {}); gemit('offices', {});
+      return emp ? one("SELECT COUNT(*) c FROM tasks WHERE assignee=? AND status!='done'", emp.name).c : 0;
+    },
+    readdress(oldA, newA) {
+      run('UPDATE messages SET from_name=? WHERE from_name=?', newA, oldA); run('UPDATE messages SET to_name=? WHERE to_name=?', newA, oldA);
+    },
+    findByName: (n) => empByName(n),
     renameAddress(office, oldN, newN) {
       const o = `${oldN}@${office}`, n = `${newN}@${office}`;
       run('UPDATE messages SET from_name=? WHERE from_name=?', n, o); run('UPDATE messages SET to_name=? WHERE to_name=?', n, o);
@@ -3705,6 +3756,25 @@ function ensureCompany() {
 const saveRegistry = (list) => fs.writeFileSync(REG, JSON.stringify(list, null, 1));
 const dbPathOf = (o) => (o.legacy ? path.join(DATA, 'office.db') : path.join(DATA, 'offices', o.id, 'office.db'));
 const offices = new Map();
+// An employee moves from one office to another, keeping everything (instructions, skills, connections, conversation, history).
+// The working folder stays the same, so the Claude Code conversation goes on exactly where it was.
+function moveEmployee(fromId, empName, toId, newName) {
+  const a = offices.get(fromId), b = offices.get(toId);
+  if (!a || !b) throw new Error(_t('office not found'));
+  if (a === b) throw new Error(_t('choose a different office'));
+  const emp = a.findByName(empName);
+  if (!emp) throw new Error(_t('employee not found'));
+  const pack = a.moveOut(emp.id);
+  const ni = b.moveIn(pack, newName);
+  try { vault.moveEmployee(`${fromId}/${emp.id}`, `${toId}/${ni.id}`); } catch {}
+  const oldA = `${emp.name}@${fromId}`, newA = `${ni.name}@${toId}`;
+  for (const o of offices.values()) { try { o.readdress(oldA, newA); } catch {} }
+  try { const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(oldA) || normA(q.b) === normA(oldA))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(oldA) ? newA : q.a, b: normA(q.b) === normA(oldA) ? newA : q.b }))); } catch {}
+  roomsRename(oldA, newA);
+  const left = a.moveDone(emp.id);
+  return { id: ni.id, name: ni.name, office: toId, open_tasks_left: left };
+}
+
 function openOffice(o, template, company) {
   fs.mkdirSync(path.dirname(dbPathOf(o)), { recursive: true });
   offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, dept: o.dept, deptColor: o.deptColor, dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
@@ -3972,6 +4042,11 @@ const requestHandler = async (req, res) => {
       return send(res, 200, { ok: true });
     }
     let om;
+    if (m === 'POST' && p === '/api/move-employee') {
+      const b = await readBody(req);
+      try { return send(res, 200, moveEmployee(String(b.from || ''), String(b.employee || ''), String(b.to || ''), b.name)); }
+      catch (e) { return send(res, 409, { error: e.message }); }
+    }
     if ((om = p.match(/^\/api\/offices\/([a-z0-9-]+)$/))) {
       const o = offices.get(om[1]);
       if (!o) return send(res, 404, { error: _t('office not found') });

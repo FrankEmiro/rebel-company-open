@@ -5019,6 +5019,8 @@ function openEmp(e) {
       <span class="note">${_t('OpenCode runs on any model. Through OpenRouter it is paid per use and everything the employee reads or writes is sent to OpenRouter and to the model\'s provider: do not use it for confidential data. With a local model (names starting with local/) the model runs on your computer.')}</span></div>
     <div class="form-group" id="fOcBox"><label>${_t('Model (OpenRouter id or local model)')}</label><input id="fOcModel" list="ocModels" value="${esc(e.oc_model || '')}" placeholder="${_t('e.g. provider/model-name')}"><datalist id="ocModels"></datalist>
       <span class="note">${_t('Browse the ids at openrouter.ai/models, or pick one starting with local/. Both are set up in Settings.')}</span></div>
+    ${n ? '' : `<div class="form-group" id="fMoveBox"><label>${_t('Move to another office')}</label><div style="display:flex;gap:8px"><select id="fMoveTo" style="flex:1"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="fMoveBtn">${_t('Move')}</button></div>
+      <span class="note">${_t('The employee keeps instructions, skills, connections, conversation and history. Tasks assigned to them stay in this office.')}</span></div>`}
     <div class="form-group" id="fAccBox"><label>${_t('Claude account')}</label><select id="fAcc"><option value="">${_t('Same as the office')}</option></select></div>
     <div class="form-grid"><div class="form-group"><label>${_t('Model')}</label><select id="fModel">${so(e.model, ['sonnet', 'opus', 'haiku'])}</select></div>
     <div class="form-group"><label>${_t('Permission mode')}</label><select id="fPerm">${so(e.permission_mode, ['acceptEdits', 'default', 'plan', 'bypassPermissions'])}</select></div></div>
@@ -5235,6 +5237,15 @@ function openEmp(e) {
   $('#fPickD').onclick = async () => { const t = document.createElement('input'); t.value = ''; const tmp = $('#fDirs'); const old = tmp.value; const r = await fetch('/api/pick-folder', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ start: e.cwd }) }).then((x) => x.json()).catch(() => ({})); if (r.path) tmp.value = [old, r.path].filter(Boolean).join(','); };
   if ($('#fAvEdit')) $('#fAvEdit').onclick = () => openAvatar(e);
   if ($('#fFaceBtn')) $('#fFaceBtn').onclick = () => openAvatar(e);
+  if ($('#fMoveTo')) {
+    api('/api/offices').then((os) => { const o = (Array.isArray(os) ? os : []).filter((x) => x.id !== officeId && !x.company); $('#fMoveTo').innerHTML = `<option value="">${_t('Choose the office…')}</option>` + o.map((x) => `<option value="${x.id}">${esc(x.name)}${x.dept ? ' · ' + esc(x.dept) : ''}</option>`).join(''); }).catch(() => {});
+    if (e.admin) { $('#fMoveBox').hidden = true; }
+    $('#fMoveBtn').onclick = async () => {
+      const to = $('#fMoveTo').value; if (!to) return;
+      if (!confirm(_t('Move {name} to the chosen office?', { name: e.name }))) return;
+      try { const r = await api('/api/move-employee', 'POST', { from: officeId || (S.office && S.office.id), employee: e.name, to }); toast(_t('{name} moved', { name: r.name }), 'ok'); closeModals(); loadState(); } catch {}
+    };
+  }
   api('/api/claude-accounts').then((j) => {
     if (!j || !j.accounts || !$('#fAcc')) return;
     $('#fAcc').innerHTML = `<option value="">${_t('Same as the office')}</option><option value="main">${_t('Main account')}${j.main.email ? ' · ' + esc(j.main.email) : ''}</option>` + j.accounts.map((a) => `<option value="${a.id}">${esc(a.name)}${a.email ? ' · ' + esc(a.email) : ''}</option>`).join('');
