@@ -5054,6 +5054,8 @@ function openEmp(e) {
     <div class="modal-body">
     ${n ? `<button type="button" class="fromsess" id="fFromSess"><i class="ph-bold ph-terminal-window"></i><span><b>${_t('From a Claude Code session')}</b><br><span class="note">${_t('Bring in a chat you already have: no role or instructions to write, it carries on as it is and can talk with everyone.')}</span></span><i class="ph-bold ph-caret-right"></i></button>` : ''}
     <div class="form-grid"><div class="form-group"><label>${_t('Name')}</label><input id="fName" value="${esc(e.name)}"></div><div class="form-group"><label>${_t('Role')}</label><input id="fRole" value="${esc(e.role)}"></div></div>
+    ${n ? '' : `<div class="form-group" id="fMoveBox"><label>${_t('Move to another office')}</label><div style="display:flex;gap:8px"><select id="fMoveTo" style="flex:1"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="fMoveBtn">${_t('Move')}</button></div>
+      <span class="note">${_t('The employee keeps instructions, skills, connections, conversation and history. Tasks assigned to them stay in this office.')}</span></div>`}
     <div class="form-group"><label>${_t('Face')}</label><select id="fGender">${[['', _t('Automatic (from the name)')], ['m', _t('Man')], ['f', _t('Woman')]].map(([v, l]) => `<option value="${v}" ${(e.gender || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>${n ? '' : `<div style="margin-top:6px"><button type="button" class="btn btn-secondary btn-sm" id="fAvEdit"><i class="ph-bold ph-smiley"></i> ${_t('Customize face…')}</button> <span class="note">${_t('Edit the look or upload a picture. Saved at once.')}</span></div>`}</div>
     ${n || !('speechSynthesis' in window) ? '' : `<div class="form-group" id="fVoiceBox"><label>${_t('Reading voice (this browser)')}</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="fVoice" style="flex:1;min-width:160px"></select>
@@ -5066,8 +5068,6 @@ function openEmp(e) {
       <span class="note">${_t('OpenCode runs on any model. Through OpenRouter it is paid per use and everything the employee reads or writes is sent to OpenRouter and to the model\'s provider: do not use it for confidential data. With a local model (names starting with local/) the model runs on your computer.')}</span></div>
     <div class="form-group" id="fOcBox"><label>${_t('Model (OpenRouter id or local model)')}</label><input id="fOcModel" list="ocModels" value="${esc(e.oc_model || '')}" placeholder="${_t('e.g. provider/model-name')}"><datalist id="ocModels"></datalist>
       <span class="note">${_t('Browse the ids at openrouter.ai/models, or pick one starting with local/. Both are set up in Settings.')}</span></div>
-    ${n ? '' : `<div class="form-group" id="fMoveBox"><label>${_t('Move to another office')}</label><div style="display:flex;gap:8px"><select id="fMoveTo" style="flex:1"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="fMoveBtn">${_t('Move')}</button></div>
-      <span class="note">${_t('The employee keeps instructions, skills, connections, conversation and history. Tasks assigned to them stay in this office.')}</span></div>`}
     <div class="form-group" id="fAccBox"><label>${_t('Claude account')}</label><select id="fAcc"><option value="">${_t('Same as the office')}</option></select></div>
     <div class="form-grid"><div class="form-group"><label>${_t('Model')}</label><select id="fModel">${so(e.model, ['sonnet', 'opus', 'haiku'])}</select></div>
     <div class="form-group"><label>${_t('Permission mode')}</label><select id="fPerm">${so(e.permission_mode, ['acceptEdits', 'default', 'plan', 'bypassPermissions'])}</select></div></div>
@@ -5286,7 +5286,7 @@ function openEmp(e) {
   if ($('#fFaceBtn')) $('#fFaceBtn').onclick = () => openAvatar(e);
   if ($('#fMoveTo')) {
     api('/api/offices').then((os) => { const o = (Array.isArray(os) ? os : []).filter((x) => x.id !== officeId && !x.company); $('#fMoveTo').innerHTML = `<option value="">${_t('Choose the office…')}</option>` + o.map((x) => `<option value="${x.id}">${esc(x.name)}${x.dept ? ' · ' + esc(x.dept) : ''}</option>`).join(''); }).catch(() => {});
-    if (e.admin) { $('#fMoveBox').hidden = true; }
+    if (e.admin) { $('#fMoveTo').disabled = true; $('#fMoveBtn').disabled = true; $('#fMoveBox').insertAdjacentHTML('beforeend', `<span class="note" style="display:block;margin-top:4px">${_t('The Director of an office cannot be moved.')}</span>`); }
     $('#fMoveBtn').onclick = async () => {
       const to = $('#fMoveTo').value; if (!to) return;
       if (!confirm(_t('Move {name} to the chosen office?', { name: e.name }))) return;

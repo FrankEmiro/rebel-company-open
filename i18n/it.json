@@ -2564,5 +2564,6 @@
   "Department": "Reparto",
   "Division": "Divisione",
   "Top level": "Livello alto",
-  "Show or hide the offices inside": "Mostra o nascondi gli uffici dentro"
+  "Show or hide the offices inside": "Mostra o nascondi gli uffici dentro",
+  "The Director of an office cannot be moved.": "Il Direttore di un ufficio non si può spostare."
 }
