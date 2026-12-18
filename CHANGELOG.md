@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.99.5
+
+- Fix: the "Move to another office" box was dropped by the tabbed employee card (it never showed). It is now in the Identity tab, under Name and Role.
+
 ## 0.99.4
 
 - Employee card: the "Move to another office" box is now near the top (after Name and Role) instead of at the bottom. For an office Director it is shown disabled with a note that the Director cannot be moved.
