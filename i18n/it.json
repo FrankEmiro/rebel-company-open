@@ -2573,5 +2573,6 @@
   "A code works on one installation at a time. Free it here to use it on another computer.": "Un codice funziona su un'installazione alla volta. Liberalo qui per usarlo su un altro computer.",
   "Free this installation? The code will work on another computer; here the modules stay installed but will not update.": "Liberare questa installazione? Il codice funzionerà su un altro computer; qui i moduli restano installati ma non si aggiornano.",
   "Installation freed.": "Installazione liberata.",
-  "Could not free this installation right now.": "Non riesco a liberare questa installazione ora."
+  "Could not free this installation right now.": "Non riesco a liberare questa installazione ora.",
+  "Type the licence code you received. Once a day the app looks for new versions of your modules and installs them. Only the code, a random installation id and version numbers are sent.": "Scrivi il codice licenza che hai ricevuto. Una volta al giorno l'app cerca nuove versioni dei tuoi moduli e le installa. Vengono inviati solo il codice, un identificativo casuale dell'installazione e i numeri di versione."
 }
