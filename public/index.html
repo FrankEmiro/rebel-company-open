@@ -497,9 +497,13 @@ body.pdrag .pdrop { display: block; }
 .b2-box { border: 2px solid color-mix(in srgb, var(--dc) 70%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--dc) 7%, var(--facade)); overflow: hidden; margin-top: 8px; } .b2-boxwrap > .b2-box { margin-top: 0; }
 .b2-boxh { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, var(--surface2)); }
 .b2-boxh.odrop-h { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.b2-pentrow { display: grid; grid-template-columns: 34px 1fr; background: var(--slab); gap: 1px; border-bottom: 1px solid var(--slab); }
+.b2-pentrow .b2-fn { background: color-mix(in srgb, var(--dc) 18%, var(--surface2)); color: var(--dc); }
+.b2-room.b2-pent { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; background: color-mix(in srgb, var(--dc) 9%, var(--facade)); }
+.b2-room.b2-pent .b2-wins { display: none; } .b2-room.b2-pent .b2-rhead { flex: 1 1 200px; } .b2-room.b2-pent .b2-desks { flex: 0 1 auto; min-height: 0; padding: 4px 10px; } .b2-room.b2-pent .b2-meta { margin-top: 0; padding: 4px 10px; }
 .b2-boxg { display: grid; grid-template-columns: repeat(var(--per, 3), minmax(0, 1fr)); gap: 1px; background: var(--slab); }
 .b2-box > .b2-box { margin: 6px; }
-.b2-sm { min-height: 96px; } .b2-sm .b2-wins { padding: 8px 10px 0; gap: 6px; } .b2-sm .b2-win { height: 14px; }
+.b2-room.b2-sm { min-height: 96px; } .b2-room.b2-pent { min-height: 0; } .b2-sm .b2-wins { padding: 8px 10px 0; gap: 6px; } .b2-sm .b2-win { height: 14px; }
 .b2-sm .b2-rhead { padding: 6px 10px 2px; gap: 6px; } .b2-sm .b2-rhead h2 { font-size: 13px; } .b2-sm .b2-rhead .ph-bold { font-size: 16px; }
 .b2-sm .b2-desks { zoom: .62; padding: 4px 10px 0; min-height: 52px; } .b2-sm .b2-more { padding-bottom: 8px; }
 .b2-sm .b2-meta { padding: 4px 10px 8px; font-size: 11px; }
@@ -3140,8 +3144,8 @@ async function renderOverview() {
   const B = bld(), COLS = Math.min(PER, Math.max(1, offices.length));
   const ti = treeIdx(offices), kidsB = (o) => offices.filter((x) => x.parent === o.id).sort((x, y) => ti.get(x.id) - ti.get(y.id));
   const boxOf = (h) => {   // an office that holds others: a box with its own room and the rooms of the offices inside, smaller; offices that hold others become boxes inside it
-    const ks = kidsB(h), leaves = ks.filter((k) => !kidsB(k).length), subs = ks.filter((k) => kidsB(k).length), rooms = [h, ...leaves];
-    return `<div class="b2-box" style="--dc:${esc(deptCol(h.name))}"><div class="b2-boxh" data-dh="${esc(h.name)}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(h.name)} <span class="okind">${esc(kindOf(h))}</span></span>${deptCsw(h.name)}</div><div class="b2-boxg" style="--per:${Math.min(PER, rooms.length)}">${rooms.map((o) => roomOf(o, 'b2-sm')).join('')}</div>${subs.map(boxOf).join('')}</div>`;
+    const ks = kidsB(h), leaves = ks.filter((k) => !kidsB(k).length), subs = ks.filter((k) => kidsB(k).length), rooms = leaves;
+    return `<div class="b2-box" style="--dc:${esc(deptCol(h.name))}"><div class="b2-boxh" data-dh="${esc(h.name)}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(h.name)} <span class="okind">${esc(kindOf(h))}</span></span>${deptCsw(h.name)}</div><div class="b2-pentrow"><div class="b2-fn" title="${esc(_t('Penthouse'))}">${ic('crown-simple')}</div><div>${roomOf(h, 'b2-sm b2-pent')}</div></div>${rooms.length ? `<div class="b2-boxg" style="--per:${Math.min(PER, rooms.length)}">${rooms.map((o) => roomOf(o, 'b2-sm')).join('')}</div>` : ''}${subs.map(boxOf).join('')}</div>`;
   };
   const roots = offices.filter((o) => !o.parent || !offices.some((p) => p.id === o.parent)), blocks = [];
   for (const r of roots) { if (kidsB(r).length) blocks.push({ box: boxOf(r) }); else { const lb = blocks[blocks.length - 1]; if (lb && lb.rooms && lb.rooms.length < COLS) lb.rooms.push(r); else blocks.push({ rooms: [r] }); } }

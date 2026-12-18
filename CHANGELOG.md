@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.99.1
+
+- In the company building, the office that holds others (a department or division) is no longer a square among the others: it is drawn as a penthouse, a wide strip with a crown at the top of its box, like General Management. The offices inside are the rooms below it.
+
 ## 0.99.0
 
 - Company building: offices inside offices are now drawn inside each other. An office that holds others is a box with its name and label (Department or Division), its own room and the rooms of the offices inside; a department inside a division is a box inside the box. Rooms inside boxes are smaller and the employees are drawn smaller, so everything fits.
