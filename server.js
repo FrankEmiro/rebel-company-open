@@ -4491,13 +4491,14 @@ const requestHandler = async (req, res) => {
       } catch (er) { return send(res, 400, { error: why[er.message] || String(er.message || er) }); }
       return send(res, 404, { error: _t('not found') });
     }
-    if (p === '/api/license' || p === '/api/license/check') {   // licence code of the Pro subscription + automatic module updates (lib/license.js)
+    if (p === '/api/license' || p === '/api/license/check' || p === '/api/license/release') {   // licence code of the Pro subscription + automatic module updates (lib/license.js)
       if (m === 'GET' && p === '/api/license') return send(res, 200, LIC.view());
       let b = {}; if (m !== 'GET') { try { b = await readBody(req, 1e5); } catch (err) { return send(res, 413, { error: String(err.message || err) }); } }
       try {
         if (m === 'POST' && p === '/api/license') return send(res, 200, LIC.save({ code: b.code, url: b.url }));
+        if (m === 'POST' && p === '/api/license/release') return send(res, 200, await LIC.release());
         if (m === 'POST' && p === '/api/license/check') { const r = await LIC.check(); gemit('agents', {}); gemit('projects', {}); return send(res, 200, { ...r, license: LIC.view() }); }
-      } catch (er) { return send(res, 400, { error: { bad_code: _t('this licence code is not valid'), bad_url: _t('this address is not valid (it must start with https://)') }[er.message] || String(er.message || er) }); }
+      } catch (er) { return send(res, 400, { error: { bad_code: _t('this licence code is not valid'), bad_url: _t('this address is not valid (it must start with https://)'), no_code: _t('No licence code yet.'), release_failed: _t('Could not free this installation right now.') }[er.message] || String(er.message || er) }); }
       return send(res, 404, { error: _t('not found') });
     }
     if (p.startsWith('/api/agents/')) {

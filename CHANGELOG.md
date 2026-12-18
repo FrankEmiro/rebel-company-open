@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.100.0
+
+- Pro subscription: a code now works on one installation at a time (the limit is set by the Pro service). The app sends a random installation id with the code; a second computer gets "already used on another installation". Modules > Pro subscription > Advanced has "Free this installation" to move the code to another computer; an installation not seen for 14 days frees its place by itself.
+
 ## 0.99.5
 
 - Fix: the "Move to another office" box was dropped by the tabbed employee card (it never showed). It is now in the Identity tab, under Name and Role.

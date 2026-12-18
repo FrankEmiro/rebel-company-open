@@ -2565,5 +2565,13 @@
   "Division": "Divisione",
   "Top level": "Livello alto",
   "Show or hide the offices inside": "Mostra o nascondi gli uffici dentro",
-  "The Director of an office cannot be moved.": "Il Direttore di un ufficio non si può spostare."
+  "The Director of an office cannot be moved.": "Il Direttore di un ufficio non si può spostare.",
+  "This code is already used on another installation. Free it there first (Pro subscription > Advanced).": "Questo codice è già usato su un'altra installazione. Liberalo prima da lì (Abbonamento Pro > Avanzate).",
+  "Update Rebel Company to use the Pro subscription.": "Aggiorna Rebel Company per usare l'abbonamento Pro.",
+  "Type the licence code you received. Once a day the app looks for new versions of your modules and installs them. Only the code and a random installation id are sent.": "Scrivi il codice licenza che hai ricevuto. Una volta al giorno l'app cerca nuove versioni dei tuoi moduli e le installa. Viene inviato solo il codice e un identificativo casuale dell'installazione.",
+  "Free this installation": "Libera questa installazione",
+  "A code works on one installation at a time. Free it here to use it on another computer.": "Un codice funziona su un'installazione alla volta. Liberalo qui per usarlo su un altro computer.",
+  "Free this installation? The code will work on another computer; here the modules stay installed but will not update.": "Liberare questa installazione? Il codice funzionerà su un altro computer; qui i moduli restano installati ma non si aggiornano.",
+  "Installation freed.": "Installazione liberata.",
+  "Could not free this installation right now.": "Non riesco a liberare questa installazione ora."
 }
