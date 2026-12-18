@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.96.0
+
+- A department can have a Director of its own (optional): the button with the "+" person in the department band (list and building), or the button in the office window, creates an office with only a Director, inside the department, and sets him as the department's Director. He is linked with the Director of every other office. He shows first in the list of his department. Deleting that office takes the department's Director away. Also `POST /api/departments/director` {dept} and the plan step `{"type":"dept_director","dept":"..."}`.
+
 ## 0.95.0
 
 - Departments with a Director: in the office window, "Director of the department" (one employee of one of its offices). General Management writes only to him and he sorts the work out; he is linked directly with the Director of every other office of the department. The `offices` command shows each department and its Director.
