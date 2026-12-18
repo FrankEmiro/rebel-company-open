@@ -2042,6 +2042,8 @@ function planCard(p) {
     else if (st.type === 'delete_files') txt = ic('trash') + ' ' + _t('Move {length} file{v} to the Trash: {join}', { length: st.paths.length, v: st.by ? _t(' (asked by {esc})', { esc: esc(st.by) }) : '', join: st.paths.map((x) => `<a class="fref" data-p="${esc(x)}">${esc(String(x).split('/').slice(-2).join('/'))}</a>`).join(', ') });
     else if (st.type === 'delete_office') txt = `${ic('trash') + ' ' + _t('Delete the office')} <b>${esc(st.office)}</b> · ${st.employees} ${_t('employees')} · ${st.tasks_open} ${_t('open tasks')} <span class="note">${_t('(the data stays in a renamed folder)')}</span>`;
     else if (st.type === 'update_employee') txt = `${ic('shield-check')} ${_t('Permissions of')} <b>${esc(st.employee)}</b> (${esc(st.office)}):${st.add_tools.length ? ` <span class="add">+ ${esc(st.add_tools.join(', '))}</span>` : ''}${st.remove_tools.length ? ` <span class="rem">${esc(st.remove_tools.join(', '))}</span>` : ''}${st.add_dirs.length ? ` ${_t('folders')}: <span class="add">+ ${esc(st.add_dirs.join(', '))}</span>` : ''}${st.perm ? ` ${_t('mode')} → ${esc(st.perm)}` : ''}${st.why ? `<div class="note">${_t('Reason')}: ${esc(st.why)}</div>` : ''}${capLines(st)}`;
+    else if (st.type === 'manager_off' || st.type === 'manager_on') txt = `${st.type === 'manager_off' ? _t('Switch the Manager off in') : _t('Switch the Manager on in')} <b>${esc(st.office)}</b>${st.why ? ` — ${esc(st.why)}` : ''}`;
+    else if (st.type === 'deactivate_employee' || st.type === 'remove_employee') txt = `${_t('Remove')} <b>${esc(st.employee)}</b> ${_t('from')} <b>${esc(st.office)}</b>${st.why ? ` — ${esc(st.why)}` : ''}`;
     else if (st.type === 'move_employee') txt = `${ic('arrows-left-right') + ' ' + _t('Move')} <b>${esc(st.employee)}</b> ${_t('from')} <b>${esc(st.office)}</b> ${_t('to')} <b>${esc(st.to)}</b>${st.name !== st.employee ? ` (${_t('new name')}: ${esc(st.name)})` : ''}`;
     else if (st.type === 'rename_office') txt = `${ic('pencil-simple') + ' ' + _t('Rename the office')} <b>${esc(st.office)}</b> in <b>${esc(st.name)}</b>`;
     else if (st.type === 'office_settings') txt = `${ic('gear-six') + ' ' + _t('Settings for')} <b>${esc(st.office)}</b>:${st.inbound ? _t(' outside mail → {esc}', { esc: esc(({ assistant: _t('Director only'), all: _t('open to all'), closed: _t('closed to all') })[st.inbound]) }) : ''}${st.root ? _t(' · folder → {esc}', { esc: esc(shortPath(st.root)) }) : ''}${st.dept !== undefined ? ` · ${_t('department')} → ${esc(st.dept || '—')}` : ''}${st.dept_director ? ` · ${_t('department Director')} → ${esc(st.dept_director)}` : ''}`;
@@ -5288,6 +5290,15 @@ function openEmp(e) {
   if ($('#fMoveTo')) {
     api('/api/offices').then((os) => { const o = (Array.isArray(os) ? os : []).filter((x) => x.id !== officeId && !x.company); $('#fMoveTo').innerHTML = `<option value="">${_t('Choose the office…')}</option>` + o.map((x) => `<option value="${x.id}">${esc(x.name)}${x.dept ? ' · ' + esc(x.dept) : ''}</option>`).join(''); }).catch(() => {});
     if (e.admin) { $('#fMoveTo').disabled = true; $('#fMoveBtn').disabled = true; $('#fMoveBox').insertAdjacentHTML('beforeend', `<span class="note" style="display:block;margin-top:4px">${_t('The Director of an office cannot be moved.')}</span>`); }
+    if (e.admin && !isCo()) api('/api/offices').then((os) => {   // Manager on / off: when off he does not wake up and his work goes to the superior
+      const me = (Array.isArray(os) ? os : []).find((x) => x.id === officeId) || {}, box = $('#fMoveBox'); if (!box) return;
+      box.insertAdjacentHTML('afterend', `<div class="form-group" id="fMgrBox"><label><input type="checkbox" id="fMgr" ${me.manager_off ? '' : 'checked'}> ${_t('Manager active')}</label><span class="note" style="display:block;margin-top:4px">${_t('If you switch him off he does not wake up and costs nothing: his mail and open tasks go to the Director above (or to General Management) and the operatives answer to them. Nothing of his is deleted.')}</span></div>`);
+      $('#fMgr').onchange = async (ev) => {
+        const on = ev.target.checked;
+        if (!on && !confirm(_t('Switch the Manager off? Mail and open tasks go to the superior.'))) { ev.target.checked = true; return; }
+        try { const r = await api('/api/manager', 'POST', { on }); toast(on ? _t('Manager active again') : _t('Manager off: {n} tasks passed to {to}', { n: r.moved || 0, to: r.to || '' }), 'ok'); } catch { ev.target.checked = !on; }
+      };
+    }).catch(() => {});
     $('#fMoveBtn').onclick = async () => {
       const to = $('#fMoveTo').value; if (!to) return;
       if (!confirm(_t('Move {name} to the chosen office?', { name: e.name }))) return;

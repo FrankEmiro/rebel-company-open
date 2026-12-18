@@ -856,6 +856,20 @@ function validatePlan(plan, from) {
       const has = [...offices.values()].some((x) => x.meta.dept === dept) || steps.some((q) => (q.type === 'office' || q.type === 'office_settings') && String(q.dept || '').trim() === dept);
       if (!has) throw new Error(_t('{at}: the department "{dept}" has no offices yet', { at, dept }));
       out.push({ type, dept, name: String(st.name || '').trim().slice(0, 60) });
+    } else if (type === 'manager_off' || type === 'manager_on' || type === 'deactivate_employee' || type === 'remove_employee') {
+      const o = findOffice(String(st.office || ''));
+      if (!o) throw new Error(_t('{at}: office "{office}" not found', { at, office: st.office }));
+      let ok = company || o === from; for (let q = offices.get(o.meta.parent), n = 0; q && !ok && n < 6; q = offices.get(q.meta.parent), n++) ok = q === from;
+      if (!ok) throw new Error(_t('{at}: you can only change your own office or the offices under it', { at }));
+      if (o.meta.company) throw new Error(_t('{at}: General Management cannot be changed this way', { at }));
+      if (type === 'manager_off' || type === 'manager_on') {
+        if (type === 'manager_off' && [...offices.values()].some((q) => q.meta.parent === o.id)) throw new Error(_t('{at}: the Director of a department cannot be switched off', { at }));
+        out.push({ type, office: o.meta.name, id: o.id, why: String(st.why || '').slice(0, 300) }); return;
+      }
+      const info = o.directory().employees.find((x) => x.name.toLowerCase() === String(st.employee || '').trim().toLowerCase());
+      if (!info) throw new Error(_t('{at}: "{emp}" does not exist in "{office}"', { at, emp: st.employee, office: st.office }));
+      if (info.director) throw new Error(_t('{at}: the Director cannot be removed: switch him off (manager_off) or change who is the Director first', { at }));
+      out.push({ type, office: o.meta.name, id: o.id, employee: info.name, why: String(st.why || '').slice(0, 300) });
     } else if (type === 'move_employee') {
       if (!company) throw new Error(_t('{at}: only General Management can move employees between offices', { at }));
       const a = findOffice(String(st.office || ''));
@@ -896,7 +910,7 @@ function validatePlan(plan, from) {
       const add_skills = resolveSkills(st.add_skills || ''), remove_skills = lst(st.remove_skills), add_connections = resolveConns(st.add_connections || ''), remove_connections = lst(st.remove_connections);
       if (!add_tools.length && !remove_tools.length && !add_dirs.length && perm === undefined && !add_skills.length && !remove_skills.length && !add_connections.length && !remove_connections.length) throw new Error(_t('{at}: nothing to change', { at }));
       out.push({ type, office: o.meta.name, id: o.id, employee: info.name, add_tools, remove_tools, add_dirs, perm, add_skills, remove_skills, add_connections, remove_connections, why: String(st.why || '').slice(0, 300) });
-    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, move_employee, dept_director, delete_office, rename_office, office_settings)', { at, type }));
+    } else throw new Error(_t('{at}: unknown type "{type}" (office, hire, import, update_employee, move_employee, deactivate_employee, remove_employee, manager_off, manager_on, dept_director, delete_office, rename_office, office_settings)', { at, type }));
   });
   return out;
 }
@@ -940,6 +954,12 @@ async function applyPlan(steps, selected, secrets = {}) {
         if (st.type === 'delete_office') deleteOffice(t);
         else if (st.type === 'rename_office') renameOffice(t, st.name);
         else { if (st.inbound) t.setInbound(st.inbound); if (st.root) setOfficeRoot(t, st.root); if (st.dept !== undefined || st.dept_director !== undefined) officeUpdateDept(t, { ...(st.dept !== undefined ? { dept: st.dept } : {}), ...(st.dept_director !== undefined ? { deptDirector: st.dept_director } : {}) }); }
+        return { i, ok: true };
+      }
+      if (st.type === 'manager_off' || st.type === 'manager_on' || st.type === 'deactivate_employee' || st.type === 'remove_employee') {
+        const t = offices.get(st.id);
+        if (!t) throw new Error(_t('office "{office}" no longer exists', { office: st.office }));
+        if (st.type === 'manager_off' || st.type === 'manager_on') t.setManager(st.type === 'manager_on'); else t.deactivateEmployee(st.employee);
         return { i, ok: true };
       }
       if (st.type === 'dept_director') return { i, ok: true };   // the Director of an office that holds others is its own Director: nothing to do
@@ -1038,6 +1058,8 @@ const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_
 const getSetting = (k) => { const r = one('SELECT value FROM settings WHERE key=?', k); return r ? r.value : DEFAULTS[k]; };
 const setSetting = (k, v) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, String(v));
 const officeOpen = () => getSetting('office_open') === '1';
+const managerOff = () => !meta.company && getSetting('manager_off') === '1';   // the office Director ("Manager") switched off: no wake-ups, his mail goes up
+const managerHeld = () => managerOff() && !!superiorOf(OID);
 
 // ---------- initial employees ----------
 const BASE_TOOLS = ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'WebSearch', 'WebFetch', 'Bash'];   // like a Claude Code session: files, web and all commands
@@ -1109,12 +1131,14 @@ function renameEmployee(emp, newName) {
 }
 function addMessage({ from, to, text, task_id = null, kind = 'chat', hops = 0, room = null }) {
   const toEmp = empByName(to);
-  const delivered = toEmp ? 0 : 1; // towards the user: already “delivered”
+  const fwd = toEmp && toEmp.admin && !room && managerHeld() ? superiorOf(OID) : null;   // the Manager is switched off: the mail goes to his superior
+  const delivered = toEmp && !fwd ? 0 : 1; // towards the user: already “delivered”
   const r = run('INSERT INTO messages(ts,from_name,to_name,text,task_id,kind,hops,delivered,room) VALUES(?,?,?,?,?,?,?,?,?)',
     now(), from, toEmp ? toEmp.name : to, vault.redact(text), task_id, kind, hops, delivered, room);   // a credential's value never stays written in a chat
   const msg = one('SELECT * FROM messages WHERE id=?', r.lastInsertRowid);
   emit('message', { message: msg });
   if (room) gemit('rooms', {});
+  if (fwd) fwd.o.inject({ to: fwd.name, text: _t('[Forwarded: the Manager of "{office}" is switched off] From {from}: {text}', { office: meta.name, from: /@/.test(from) || ['utente', 'sistema'].includes(from) ? from : `${from}@${OID}`, text }) });
   return msg;
 }
 const putTouched = (empId, file, room, first, ts) => run('INSERT INTO touched(emp,path,room,first,ts) VALUES(?,?,?,?,?) ON CONFLICT(emp,path,room) DO UPDATE SET first=MIN(first,excluded.first), ts=MAX(ts,excluded.ts)', empId, file, room, first, ts);
@@ -1242,6 +1266,7 @@ function systemPrompt(emp) {
       _t('- Open or close an office (immediately, without approval; a closed office wakes nobody): node {HELPER} open-office "Name"  |  close-office "Name". Only open the offices you need for the current work.', { HELPER }),
       _t('- Managing offices (the owner approves with one click): node {HELPER} propose delete-office "Name" --why "..."  |  propose rename-office "Name" --newname "New" --why "..."  |  propose office-settings "Name" [--inbound assistant|all|closed] [--root /folder] --why "..."', { HELPER }),
       _t('- Deleting, renaming or changing the settings of an office is NOT a file deletion: it is done with the proposals above. In plans you can also use the steps {"type":"delete_office","office":"Name"}, {"type":"rename_office","office":"Name","name":"New"}, {"type":"office_settings","office":"Name","inbound":"assistant","root":"/folder"}.'),
+      _t('- Manager of an office: node {HELPER} manager off|on "Office" --why "reason" (a proposal the owner approves). With the Manager off he does not wake up, his mail and open tasks go to the Director above (or to you), the operatives answer to that Director; nothing of his is deleted. In plans: {"type":"manager_off","office":"Name"}, {"type":"manager_on","office":"Name"}, {"type":"deactivate_employee","office":"Name","employee":"Name"} (also "remove_employee"; the employee is disabled, not erased, and the Director of an office cannot be removed this way). The command offices shows Manager on/off, operatives and warnings (6 operatives per Manager, 3 Managers per Director).', { HELPER }),
       _t('- Offices inside offices: an office can hold other offices (one that holds others is a department); its own Director leads them, and you write only to him. Steps: {"type":"office","name":"Name","root":"/folder","dept":"Holding office"} (puts the new office inside the office with that name, which is created if it does not exist; a name is unique only inside its holding office; address it as "Holding office/Name"), {"type":"office_settings","office":"Holding office/Name","dept":"Other holding office"} (moves it inside another; "" takes it out), {"type":"move_employee","office":"From","employee":"Name","to":"To","name":"new name (optional)"}.'),
       _t('- You do not hire or configure the offices\' employees by yourself: their Directors do, or you with a plan approved by the owner. To change an employee\'s permissions in any office (never your own), put in a plan the step {"type":"update_employee","office":"Name","employee":"Name","add_tools":"Bash(gh repo view *:*)","remove_tools":"...","add_dirs":"/folder","perm":"acceptEdits","why":"reason"} and propose it with propose plan: the owner approves with one click. Never edit the employees\' .claude/settings files or databases to get around a block. If a Director does not answer or the office is closed, tell the owner.'),
       _t('- SKILLS: giving an agent the skills the owner asks for is part of your job, never tell them to tick boxes by hand. Installed here: node {HELPER} skill list [--q word]. Not installed: node {HELPER} skill search "words", then skill repo owner/repo, then skill show owner/repo/folder (read it before proposing it) and write it as github:owner/repo/folder in --skills (new hire) or --add-skills (agent already hired); in a plan the step update_employee takes "add_skills", "remove_skills", "add_connections", "remove_connections". The app downloads a GitHub skill only when the owner approves. If a skill cannot be found, say so.', { HELPER }),
@@ -1904,6 +1929,7 @@ function tick() {
   const maxHour = Number(getSetting('max_runs_per_hour')) || 40;
   const waiting = all("SELECT e.* FROM employees e WHERE e.active=1 AND COALESCE(e.hold,0)=0 AND EXISTS (SELECT 1 FROM messages m WHERE m.to_name=e.name AND m.delivered=0) ORDER BY e.sort");
   for (const emp of waiting) {
+    if (emp.admin && managerHeld()) continue;   // Manager switched off: he does not wake up
     const busy = running.get(emp.id);
     if (busy) {   // compacting while a message is waiting: work comes first, the compaction stops (nothing is lost) and is tried again after the job
       if (busy.compacting && !busy.stopped) { busy.stopped = true; busy.yielded = true; try { busy.child.kill('SIGTERM'); } catch {} }
@@ -2474,7 +2500,7 @@ const taskCreate = (b, by) => {
         const n = one('SELECT COUNT(*) c FROM messages WHERE from_name=? AND to_name LIKE ? AND kind=? AND ts>?', who.name, key, 'delegation', since).c;
         if (n >= PAIR_LIMIT) return send(res, 429, { error: _t('you already sent {n} messages to {to} in the last {PAIR_MINUTES} minutes: stop going back and forth, wrap up with what you have and write a report to the owner', { n, to: b.to, PAIR_MINUTES }) });
       }
-      if (p === '/api/h/offices') return send(res, 200, [...offices.values()].map((o) => ({ ...o.directory(), me: o.id === OID })).concat(peer ? peer.directoryForEmployees() : []));
+      if (p === '/api/h/offices') { const ow = orgWarnings(); return send(res, 200, [...offices.values()].map((o) => ({ ...o.directory(), me: o.id === OID, warnings: ow.get(o.id) || [] })).concat(peer ? peer.directoryForEmployees() : [])); }
       if (p === '/api/h/msg' && m === 'POST' && String(b.to || '').includes('@')) {
         const hops = room ? 1 : (Number(b.hops) || 0) + 1;
         const [nm, ofRaw] = String(b.to).split('@');
@@ -2800,6 +2826,9 @@ const taskCreate = (b, by) => {
       addEvent('ufficio', 'office', body.open ? _t('Office open') : _t('Office closed: no new wake-ups'));
       emit('office', { open: !!body.open });
       return send(res, 200, stateOf().office);
+    }
+    if (m === 'POST' && p === '/api/manager') {   // the toggle "Manager active" in the office window
+      try { const r = offices.get(OID).setManager(body.on !== false); return send(res, 200, { ok: true, manager_off: managerOff(), ...r }); } catch (e) { return send(res, 400, { error: e.message }); }
     }
     if (m === 'POST' && p === '/api/settings') {
       for (const k of ['max_parallel', 'max_hops', 'max_runs_per_hour']) if (body[k] !== undefined) setSetting(k, Math.max(1, Math.min(500, Number(body[k]) || 1)));
@@ -3478,8 +3507,37 @@ const taskCreate = (b, by) => {
     roomNotice({ room, text }) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
     roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
+    managerOff, managerHeld,
+    // Switching the Manager off keeps everything of his (role, instructions, skills, notes, history): only his wake-ups stop and his work goes to the superior
+    setManager(on) {
+      const adm = one('SELECT * FROM employees WHERE admin=1');
+      if (meta.company) throw new Error(_t('General Management has no Manager to switch off'));
+      if (!adm) throw new Error(_t('this office has no Director'));
+      if (on) { setSetting('manager_off', '0'); emit('office', {}); return { moved: 0, to: '' }; }
+      if (meta.deptHead) throw new Error(_t('the Director of a department cannot be switched off'));
+      const sup = superiorOf(OID); if (!sup) throw new Error(_t('there is nobody above this office to take over'));
+      setSetting('manager_off', '1');
+      const note = _t('passed on by {name} because the Manager was switched off', { name: `${adm.name}@${OID}` });
+      let moved = 0;
+      for (const t of all("SELECT * FROM tasks WHERE assignee=? AND status<>'done'", adm.name)) {
+        sup.o.adoptTask({ title: t.title, description: `${t.description || ''}\n\n(${note}; ${_t('task #{id} of the office "{office}"', { id: t.id, office: meta.name })})`, files: t.files });
+        run("UPDATE tasks SET status='blocked', notes=?, updated_at=? WHERE id=?", `${t.notes ? t.notes + '\n' : ''}[${now()}] ${_t('passed on to {name}', { name: `${sup.name}@${sup.o.id}` })}`, now(), t.id); moved++;
+      }
+      for (const m of all('SELECT * FROM messages WHERE to_name=? AND delivered=0 AND room IS NULL ORDER BY id', adm.name)) {   // mail already waiting
+        run('UPDATE messages SET delivered=1 WHERE id=?', m.id);
+        sup.o.inject({ to: sup.name, text: _t('[Forwarded: the Manager of "{office}" is switched off] From {from}: {text}', { office: meta.name, from: m.from_name, text: m.text }) });
+      }
+      emit('task', {}); emit('office', {});
+      return { moved, to: `${sup.name}@${sup.o.id}` };
+    },
+    adoptTask(b) { return taskCreate({ ...b, assignee: (one('SELECT name FROM employees WHERE admin=1 AND active=1') || {}).name || '' }, 'sistema'); },
+    deactivateEmployee(name) {
+      const e = empByName(name); if (!e) throw new Error(_t('"{emp}" does not exist in "{office}"', { emp: name, office: meta.name }));
+      if (e.admin) throw new Error(_t('the Director cannot be removed: switch him off or change who is the Director first'));
+      run('UPDATE employees SET active=0 WHERE id=?', e.id); emit('employee', {});
+    },
     inject({ to, text }) { if (empByName(to)) addMessage({ from: 'sistema', to, text, kind: 'delegation', hops: 0 }); },   // the server (e.g. the link with another app) hands a message to an employee
-    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), dept: meta.dept || '', dept_director: meta.deptDirector || '',
+    directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), manager_off: managerOff(), operatives: one('SELECT COUNT(*) c FROM employees WHERE active=1 AND admin=0').c, dept: meta.dept || '', dept_director: meta.deptDirector || '',
       employees: all('SELECT name,role,active,admin FROM employees ORDER BY sort').map((e) => ({ name: e.name, role: e.role, active: !!e.active, director: !!e.admin })) }; },
     // ── moving an employee to another office: everything that belongs to him goes along (instructions, skills, connections, conversation, history, schedules, picture, own permissions)
     moveOut(id) {
@@ -3536,7 +3594,7 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, manager_off: managerOff(), company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
       team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
@@ -3808,6 +3866,32 @@ const offices = new Map();
 // a "department": its Director is the Director of the offices inside, General Management writes to him, and he is linked with their Directors.
 // The fields dept / deptDirector / deptColor / deptHead of an office are DERIVED from `parent` (deptSync) so the lists and the building keep grouping by them.
 const MAX_LEVELS = 3;   // office > department > division
+// Span of control (advice, not a block): 6 operatives per Manager, 3 Managers per Director of a department.
+const MAX_OPERATIVES = 6, MAX_MANAGERS = 3;
+function orgWarnings() {
+  const w = new Map(), add = (id, t) => { if (!w.has(id)) w.set(id, []); w.get(id).push(t); };
+  const all_ = [...offices.values()].filter((o) => !o.meta.company), ops = (o) => o.directory().operatives;
+  for (const o of all_) {
+    const n = ops(o), held = o.managerOff() && superiorOf(o.id);
+    if (!held && n > MAX_OPERATIVES) add(o.id, _t('Office {name}: {n} operatives, a second Manager is needed or the office must be split', { name: o.meta.name, n }));
+    if (o.managerOff() && !held) add(o.id, _t('Office {name}: the Manager is off and nobody above can take over', { name: o.meta.name }));
+  }
+  for (const h of all_.filter((x) => all_.some((q) => q.meta.parent === x.id))) {
+    const kids = all_.filter((q) => q.meta.parent === h.id), mgr = kids.filter((q) => !q.managerOff()).length;
+    if (mgr > MAX_MANAGERS) add(h.id, _t('Department {name}: {n} active Managers, the limit is {max}', { name: h.meta.name, n: mgr, max: MAX_MANAGERS }));
+    const direct = ops(h) + kids.filter((q) => q.managerOff()).reduce((a, q) => a + ops(q), 0);
+    if (direct > MAX_OPERATIVES) add(h.id, _t('Department {name}: its Director supervises {n} operatives directly, more than {max}', { name: h.meta.name, n: direct, max: MAX_OPERATIVES }));
+  }
+  return w;
+}
+// Who an office answers to when its Manager (the office Director) is switched off: the Director of the holding office, going up, else General Management.
+function superiorOf(id) {
+  let cur = offices.get(id) && offices.get(offices.get(id).meta.parent);
+  for (let n = 0; cur && n < 6; n++, cur = offices.get(cur.meta.parent)) { if (!cur.managerOff()) { const a = officeDirectorAddr(cur.id); if (a) return { o: cur, name: a.split('@')[0] }; } }
+  const co = [...offices.values()].find((x) => x.meta.company);
+  if (co && co.id !== id) { const a = officeDirectorAddr(co.id); if (a) return { o: co, name: a.split('@')[0] }; }
+  return null;
+}
 function officeDirectorAddr(id) {
   const oo = offices.get(id); if (!oo) return '';
   const dir = oo.directory().employees.find((q) => q.director && q.active);

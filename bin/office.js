@@ -216,8 +216,15 @@ async function call(path, body) {
   } else if (cmd === 'offices') {
     (await call('/api/h/offices')).forEach((o) => {
       console.log(`## ${o.name} (address: Name@${o.id})${o.me ? ' ← your office' : ''}${o.company ? ' [general management]' : ''}${o.dept ? ` · department: ${o.dept}${o.dept_director ? ` (department director: ${o.dept_director})` : ''}` : ''} · ${o.open ? 'open' : 'closed'} · ${o.working} working · ${o.open_tasks} open tasks · outside mail: ${o.inbound_mail}`);
+      if (!o.company) console.log(`   Manager: ${o.manager_off ? 'OFF' : 'on'} · operatives: ${o.operatives}`);
+      (o.warnings || []).forEach((w) => console.log(`   ⚠ ${w}`));
       o.employees.forEach((e) => console.log(`   ${e.name}${e.director ? ' (director)' : ''} · ${e.role}${e.active ? '' : ' (disabled)'}`));
     });
+  } else if (cmd === 'manager') {   // manager off|on "Office" --why "reason": a proposal the owner approves with one click
+    const on = sub === 'on', office = pos.slice(2).join(' ').trim();
+    if (!['on', 'off'].includes(sub) || !office) { console.error('Usage: manager off|on "Office name" --why "reason"'); process.exit(2); }
+    const j = await call('/api/h/propose', { kind: 'plan', name: 'plan', steps: [{ type: on ? 'manager_on' : 'manager_off', office, why: flags.why || '' }], why: flags.why || '' });
+    console.log(`Plan #${j.id} proposed. ${j.note}`);
   } else if (cmd === 'tools') {
     const j = await call('/api/h/tools');
     console.log(`Tools: ${(j.tools || []).join(', ') || '(no list yet)'}`);
@@ -334,7 +341,7 @@ async function call(path, body) {
   } else if (cmd === 'note' && sub === 'show') {
     console.log((await call('/api/h/note')).notes || '(no notes)');
   } else {
-    console.error('Commands: msg | inbox | vault-request | session-text | rules | open-office | close-office | offices | sessions | session | team | task list|add|update | note add|show | schedule list|add|update|remove|run | tools | config | skill list|search|repo|show | propose');
+    console.error('Commands: msg | manager off|on | inbox | vault-request | session-text | rules | open-office | close-office | offices | sessions | session | team | task list|add|update | note add|show | schedule list|add|update|remove|run | tools | config | skill list|search|repo|show | propose');
     process.exit(2);
   }
 })();

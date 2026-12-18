@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.101.0
+
+- **Manager on / off for each office.** In the profile of an office Director there is a new switch "Manager active". With the Manager off he does not wake up and costs nothing, but nothing of his is deleted (role, instructions, skills, notes, history). His mail goes to the Director of the department above (or to General Management), his open tasks are passed up with the note "passed on … because the Manager was switched off", and the operatives answer to that Director. The Director of a department and General Management cannot be switched off.
+- Command `office.js manager off|on "Office" --why "reason"` (a proposal the owner approves) and plan steps `manager_off`, `manager_on`, `deactivate_employee`, `remove_employee` (the employee is disabled, not erased; the Director of an office cannot be removed this way). General Management can use them everywhere, a department Director in the offices under him.
+- `offices` now shows Manager on/off, the number of operatives and a warning (not a block) beyond 6 operatives per Manager, 3 Managers per department Director, or more than 6 operatives supervised directly.
+
 ## 0.100.1
 
 - Pro subscription: together with the code and the random installation id, the app now also sends its own version and the versions of the Pro modules the service offers (nothing else, no private modules). The owner of the Pro service sees them in the control page.
