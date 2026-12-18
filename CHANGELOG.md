@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.108.2
+- README (English and Italian): promo video on YouTube under the presentation (English video in the English README, Italian video in the Italian one).
+
 ## 0.108.1
 - README (English and Italian) prepared for the public launch: Pro is released gradually through a request form, with the first testers free; new highlights for offices inside offices and several Claude accounts.
 

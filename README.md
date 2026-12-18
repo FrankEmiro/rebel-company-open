@@ -25,6 +25,8 @@
   <img src="docs/screenshots/home.png" alt="Rebel Company home: the company as a building, every office a room with its employees at their desks, plus subscription usage and the task board" width="100%">
 </p>
 
+<p align="center"><a href="https://youtu.be/MwLVH9HUXvM"><img src="https://img.youtube.com/vi/MwLVH9HUXvM/hqdefault.jpg" alt="Watch the Rebel Company promo video on YouTube" width="60%"></a><br><sub>▶ Watch the 2-minute video</sub></p>
+
 <p align="center"><b>⭐ If Rebel Company saves you time, <a href="https://github.com/FrankEmiro/rebel-company-open">give it a star on GitHub</a>.</b> It takes two seconds and it is the best way to help others find it.</p>
 
 ## The problem

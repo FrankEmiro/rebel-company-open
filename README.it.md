@@ -25,6 +25,8 @@
   <img src="docs/screenshots/home.png" alt="Home di Rebel Company: l'azienda come un edificio, ogni ufficio è una stanza con i suoi dipendenti alla scrivania, più utilizzo dell'abbonamento e lavagna dei compiti (interfaccia mostrata in inglese)" width="100%">
 </p>
 
+<p align="center"><a href="https://youtu.be/1WmMKJSwdeA"><img src="https://img.youtube.com/vi/1WmMKJSwdeA/hqdefault.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="60%"></a><br><sub>▶ Guarda il video di 2 minuti</sub></p>
+
 <p align="center"><b>⭐ Se Rebel Company ti fa risparmiare tempo, <a href="https://github.com/FrankEmiro/rebel-company-open">lascia una stella su GitHub</a>.</b> Ci vogliono due secondi ed è il modo migliore per aiutare altri a trovarlo.</p>
 
 ## Il problema
