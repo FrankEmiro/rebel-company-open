@@ -2560,5 +2560,9 @@
   "an office cannot be inside one of its own offices": "un ufficio non può stare dentro uno dei suoi stessi uffici",
   "too many levels: at most {n}": "troppi livelli: al massimo {n}",
   "inside \"{p}\" there is already an office \"{n}\"": "dentro \"{p}\" c'è già un ufficio \"{n}\"",
-  "the department \"{dept}\" does not exist: create an office and put offices inside it": "il reparto \"{dept}\" non esiste: crea un ufficio e metti degli uffici al suo interno"
+  "the department \"{dept}\" does not exist: create an office and put offices inside it": "il reparto \"{dept}\" non esiste: crea un ufficio e metti degli uffici al suo interno",
+  "Department": "Reparto",
+  "Division": "Divisione",
+  "Top level": "Livello alto",
+  "Show or hide the offices inside": "Mostra o nascondi gli uffici dentro"
 }

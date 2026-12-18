@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.98.0
+
+- Folder view of offices inside offices. In the list: an office that holds others has an arrow to open and close it, with the offices inside indented below; the open/closed state is remembered. A small label says Department (holds offices) or Division (holds departments); the color of the group has its own dot.
+- In the building: the band of each group shows the path (for example "Sales › Italy") and its label, and groups follow the tree order.
+- While you drag an office in the list, a "Top level" band appears to take it out of any office.
+
 ## 0.97.0
 
 - Offices inside offices: an office can now hold other offices. What used to be a "department" is just an office that holds others, with its own Director: he leads the offices inside, General Management writes only to him and he is linked with their Directors. No more separate Director for the department.

@@ -494,6 +494,10 @@ body.pdrag .pdrop { display: block; }
 .b2-floor { display: grid; grid-template-columns: 34px 1fr; border-bottom: 3px solid var(--slab); }
 .b2-dept[style*="--dc"] { color: var(--dc); background: color-mix(in srgb, var(--dc) 16%, var(--surface2)); box-shadow: inset 4px 0 0 var(--dc); }
 .b2-room[style*="--dc"] { box-shadow: inset 0 3px 0 var(--dc); }
+.nav-item.indep { box-shadow: inset 3px 0 0 var(--dc); }
+.ofold { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 2px; margin-left: -4px; font-size: 13px; display: flex; align-items: center; flex-shrink: 0; } .ofold:hover { color: var(--text); }
+.okind { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dc, var(--muted)); border: 1px solid currentColor; border-radius: 8px; padding: 0 6px; margin-left: 4px; opacity: .85; vertical-align: 1px; }
+#offList .toplvl { display: none; } #offList.dragging .toplvl { display: flex; }
 input.dcol[type="color"] { width: 18px; height: 18px; min-height: 0; padding: 0; border: 0; border-radius: 50%; align-self: center; background: none; cursor: pointer; flex-shrink: 0; } .dcol::-webkit-color-swatch-wrapper { padding: 0; } .dcol::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
 .nav-group-h.dh { color: var(--dc); border-top-color: var(--dc); }
 .b2-dept { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 54px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: color-mix(in srgb, var(--accent) 8%, var(--surface2)); border-top: 1px solid var(--slab); border-bottom: 1px solid var(--slab); }
@@ -2246,19 +2250,30 @@ const deptCol = (d) => ((OFFS.find((o) => o.dept === d && o.deptColor) || {}).de
 const deptHeadBtn = () => '';
 const deptDirNew = async (d) => { if (!confirm(_t('Create the Director of the department “{dept}”? A new office with only a Director is added to the department.', { dept: d }))) return; try { const o = await api('/api/departments/director', 'POST', { dept: d }); await loadOffices(); toast(_t('Director of the department created: {name}', { name: o.name }), 'ok'); } catch {} };
 const parOptions = (selfId, cur) => { const bad = new Set([selfId]); let ch = true; while (ch) { ch = false; for (const x of OFFS) if (x.parent && bad.has(x.parent) && !bad.has(x.id)) { bad.add(x.id); ch = true; } } return `<option value="">${_t('Nowhere (top level)')}</option>` + OFFS.filter((x) => !x.company && !x.remote && !bad.has(x.id)).map((x) => `<option value="${esc(x.id)}" ${x.id === cur ? 'selected' : ''}>${esc(x.parent ? ((OFFS.find((q) => q.id === x.parent) || {}).name || '') + ' / ' + x.name : x.name)}</option>`).join(''); };
+const kidsOf = (id) => OFFS.filter((x) => x.parent === id && !x.company && !x.remote);
+const heightOf = (id) => { const k = kidsOf(id); return k.length ? 1 + Math.max(...k.map((x) => heightOf(x.id))) : 0; };
+const kindOf = (o) => { const h = heightOf(o.id); return h === 0 ? _t('Office') : h === 1 ? _t('Department') : _t('Division'); };   // only a label: it is always an office
+const pathOf = (o) => { const out = [o.name]; let p = o, n = 0; while (p && p.parent && n++ < 4) { p = OFFS.find((x) => x.id === p.parent); if (p) out.unshift(p.name); } return out.join(' › '); };
+const offFold = new Set((() => { try { return JSON.parse(localStorage.getItem('offFold') || '[]'); } catch { return []; } })());
+const treeIdx = (list) => { const idx = new Map(); let n = 0; const walk = (o) => { idx.set(o.id, n++); list.filter((x) => x.parent === o.id).forEach(walk); }; list.filter((o) => !o.parent || !list.some((p) => p.id === o.parent)).forEach(walk); return idx; };
+const holderOf = (d) => OFFS.find((o) => !o.company && !o.remote && o.name === d && kidsOf(o.id).length);
+const bandName = (d) => { const h = holderOf(d); return h ? pathOf(h) : d; };
+const bandKind = (d) => { const h = holderOf(d); return h ? kindOf(h) : _t('Department'); };
 const deptCsw = (d) => `<input type="color" class="dcol" data-dcol="${esc(d)}" value="${esc(deptCol(d))}" title="${esc(_t('Department color'))}">`;
 function renderOffList() {
-  const item = (o) => {
+  const item = (o, depth = 0, fold = null) => {
     const fresh = o.last_report && o.last_report > (seenAt(o.id) || '');
-    return `<div class="nav-item${o.remote ? ' remote' : ''}${o.deptHead ? ' dhead' : ''}${o.offline ? ' offline' : ''}" data-off="${esc(o.id)}"${o.remote ? '' : ' draggable="true"'} title="${o.remote ? esc(_t('Office of another company: {app}', { app: o.remote_app || '' })) : _t('Enter the office')}">${officeIcon(o, 40)}<div style="min-width:0"><span class="nm">${esc(o.name)}${o.remote ? ` <i class="ph-bold ph-link" title="${esc(_t('Lent by {app}', { app: o.remote_app }))}"></i>` : ''}</span><small>${o.open ? _t('open') : _t('closed')} · ${_t('{n} emp.', { n: o.employees })} · ${o.tasks_open} ${_t('tasks')}</small><small>${o.working ? ic('gear-six') + ' ' + _t('{working} working', { working: o.working }) : _t('waiting')}${o.proposals ? ` · ${ic('note-pencil')} ${o.proposals}` : ''}</small></div>${fresh ? _t('<span class="badge badge-warn" title="There are messages or reports you have not seen yet"><i class="ph-bold ph-file-text ic"></i> new</span>') : o.pending ? `<span class="nav-badge">${o.pending}</span>` : ''}</div>`;
+    const dc = o.dept ? deptCol(o.dept) : '';
+    return `<div class="nav-item${o.remote ? ' remote' : ''}${o.dept ? ' indep' : ''}${o.deptHead ? ' dhead' : ''}${o.offline ? ' offline' : ''}" data-off="${esc(o.id)}"${o.remote ? '' : ' draggable="true"'} style="${depth ? `margin-left:${depth * 14}px;` : ''}${dc ? `--dc:${esc(dc)}` : ''}" title="${o.remote ? esc(_t('Office of another company: {app}', { app: o.remote_app || '' })) : _t('Enter the office')}">${fold ? `<button type="button" class="ofold" data-ofold="${esc(o.id)}" title="${esc(_t('Show or hide the offices inside'))}"><i class="ph-bold ph-caret-${fold.isOpen ? 'down' : 'right'}"></i></button>` : ''}${officeIcon(o, 40)}<div style="min-width:0"><span class="nm">${esc(o.name)}${fold ? ` <span class="okind">${esc(kindOf(o))}</span>` : ''}${o.remote ? ` <i class="ph-bold ph-link" title="${esc(_t('Lent by {app}', { app: o.remote_app }))}"></i>` : ''}</span><small>${o.open ? _t('open') : _t('closed')} · ${_t('{n} emp.', { n: o.employees })} · ${o.tasks_open} ${_t('tasks')}</small><small>${o.working ? ic('gear-six') + ' ' + _t('{working} working', { working: o.working }) : _t('waiting')}${o.proposals ? ` · ${ic('note-pencil')} ${o.proposals}` : ''}</small></div>${fold ? deptCsw(o.name) : ''}${fresh ? _t('<span class="badge badge-warn" title="There are messages or reports you have not seen yet"><i class="ph-bold ph-file-text ic"></i> new</span>') : o.pending ? `<span class="nav-badge">${o.pending}</span>` : ''}</div>`;
   };
   const own = OFFS.filter((o) => !o.company && !o.remote), rem = OFFS.filter((o) => !o.company && o.remote);
   const apps = [...new Set(rem.map((o) => o.remote_app || ''))];
-  const ds = depts(), grp = (list) => (ds.length ? [...ds.map((d) => [d, list.filter((o) => o.dept === d)]), ['', list.filter((o) => !o.dept)]].filter(([, l]) => l.length).map(([d, l]) => `${d ? `<div class="nav-group-h dh" data-dh="${esc(d)}" style="--dc:${esc(deptCol(d))}"><i class="ph-bold ph-stack"></i> <span style="flex:1">${esc(d)}</span>${deptHeadBtn(d)}${deptCsw(d)}</div>` : (ds.length ? `<div class="nav-group-h" data-dh=""><i class="ph-bold ph-dots-three"></i> ${esc(_t('No department'))}</div>` : '')}${l.slice().sort((a, b) => (b.deptHead ? 1 : 0) - (a.deptHead ? 1 : 0)).map(item).join('')}`).join('') : list.map(item).join(''));
-  setList($('#offList'), (grp(own) || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
-    + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map(item).join('')}`).join(''));
+  const node = (o, depth, seen) => { const ks = own.filter((x) => x.parent === o.id), isOpen = !offFold.has(o.id); seen.add(o.id); return item(o, depth, ks.length ? { n: ks.length, isOpen } : null) + (ks.length && isOpen ? ks.filter((k) => !seen.has(k.id)).map((k) => node(k, depth + 1, seen)).join('') : ''); };
+  const tree = () => { const seen = new Set(); return own.filter((o) => !o.parent || !own.some((p) => p.id === o.parent)).map((o) => node(o, 0, seen)).join('') + (own.some((o) => o.parent) ? `<div class="nav-group-h toplvl" data-dh=""><i class="ph-bold ph-arrow-line-up"></i> ${esc(_t('Top level'))}</div>` : ''); };
+  setList($('#offList'), (tree() || (rem.length ? '' : _t('<div class="empty">No offices.<br>Create one.</div>')))
+    + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map((o) => item(o)).join('')}`).join(''));
 }
-$('#offList').addEventListener('click', (ev) => { if (ev.target.closest('.dcol')) return; const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
+$('#offList').addEventListener('click', (ev) => { if (ev.target.closest('.dcol')) return; const fb = ev.target.closest('[data-ofold]'); if (fb) { ev.stopPropagation(); const id = fb.dataset.ofold; if (offFold.has(id)) offFold.delete(id); else offFold.add(id); try { localStorage.setItem('offFold', JSON.stringify([...offFold])); } catch {} renderOffList(); return; } const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
 function renderAll() { drawRoomStrip(); renderProps(); renderHead(); renderOffList(); renderEmps(); renderChead(); renderTasks(); renderFeed(); renderHint(); renderProjList(); renderProjScreen(); }
 
 function renderHead() {
@@ -3113,11 +3128,11 @@ async function renderOverview() {
   };
   const W = $('#overview') ? $('#overview').clientWidth - 60 : 900, PER = W >= 880 ? 3 : W >= 480 ? 2 : 1, floors = [];   // offices per floor follow the free width
   const B = bld(), COLS = Math.min(PER, Math.max(1, offices.length));
-  const dl = depts(), groups = dl.length ? [...dl.map((d) => [d, offices.filter((o) => o.dept === d)]), ['', offices.filter((o) => !o.dept)]].filter(([, l]) => l.length) : [['', offices]];   // a department keeps its offices on consecutive floors, with its name on a band
+  const ti = treeIdx(offices), byTree = (a, b) => (b.deptHead ? 1 : 0) - (a.deptHead ? 1 : 0) || ti.get(a.id) - ti.get(b.id), dl = depts().sort((x, y) => Math.min(...offices.filter((o) => o.dept === x).map((o) => ti.get(o.id))) - Math.min(...offices.filter((o) => o.dept === y).map((o) => ti.get(o.id)))), groups = dl.length ? [...dl.map((d) => [d, offices.filter((o) => o.dept === d).sort(byTree)]), ['', offices.filter((o) => !o.dept)]].filter(([, l]) => l.length) : [['', offices]];   // a department keeps its offices on consecutive floors, with its name on a band
   for (const [d, l] of groups) for (let k = 0; k < l.length; k += COLS) { const f = l.slice(k, k + COLS); f.dept = d; f.first = k === 0; floors.push(f); }
   if (!floors.length) floors.push([]);
   const free = (n) => Array.from({ length: n }, () => `<div class="b2-free" data-new="1"><i class="ph-bold ph-plus-circle"></i>${_t('Free space')}<small>${_t('New office')}</small></div>`).join('');
-  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept" data-dh="${esc(f.dept || '')}"${f.dept ? ` style="--dc:${esc(deptCol(f.dept))}"` : ''}><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> <span style="flex:1">${esc(f.dept || _t('No department'))}</span>${f.dept ? deptHeadBtn(f.dept) + deptCsw(f.dept) : ''}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
+  const floorHtml = floors.map((f, k) => `${dl.length && f.first ? `<div class="b2-dept" data-dh="${esc(f.dept || '')}"${f.dept ? ` style="--dc:${esc(deptCol(f.dept))}"` : ''}><i class="ph-bold ph-${f.dept ? 'stack' : 'dots-three'}"></i> <span style="flex:1">${esc(f.dept ? bandName(f.dept) : _t('No department'))}${f.dept ? ` <span class="okind">${esc(bandKind(f.dept))}</span>` : ''}</span>${f.dept ? deptCsw(f.dept) : ''}</div>` : ''}<div class="b2-floor"><div class="b2-fn">${floors.length - k}</div><div class="b2-rooms" style="--per:${f.length || 1}">${f.map((o) => roomOf(o)).join('')}</div></div>`).join('');   // same order as the list on the left: top floor first, free space near the ground
   const ph = co ? `<div class="b2-floor b2-ph"><div class="b2-fn" title="${_t('Penthouse')}">${ic('crown-simple')}</div><div class="b2-rooms"><div class="b2-room ${co.open ? 'open' : 'closed'}" data-ph="1" style="--rc:var(--accent)">
       <div class="b2-rhead">${ic('briefcase')}<h2>${esc(_t('Management'))} <span class="note" style="font-weight:500">· ${_t('penthouse')}</span></h2><span class="chip ${co.open ? 'on' : ''}" data-tg="${esc(co.id)}">${co.open ? _t('● open') : _t('○ closed')}</span></div>
       <div class="b2-desks">${co.team.map(seatOf).join('')}</div>${metaOf(co)}</div></div></div>` : '';
@@ -3161,8 +3176,8 @@ function officeDnD(box, sel, key, horizontal) {
   let dragId = null;
   const clear = () => box.querySelectorAll('.odrag,.odrop-b,.odrop-a,.odrop-h').forEach((x) => x.classList.remove('odrag', 'odrop-b', 'odrop-a', 'odrop-h'));
   const setDept = (id, d) => fetch(`/api/offices/${id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: d }) });
-  box.addEventListener('dragstart', (ev) => { const it = ev.target.closest && ev.target.closest(sel); if (!it || it.getAttribute('draggable') !== 'true') return; dragId = it.dataset[key]; ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', dragId); } catch {} it.classList.add('odrag'); });
-  box.addEventListener('dragend', () => { clear(); dragId = null; });
+  box.addEventListener('dragstart', (ev) => { const it = ev.target.closest && ev.target.closest(sel); if (!it || it.getAttribute('draggable') !== 'true') return; dragId = it.dataset[key]; ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', dragId); } catch {} it.classList.add('odrag'); setTimeout(() => box.classList.add('dragging'), 0); });
+  box.addEventListener('dragend', () => { clear(); dragId = null; box.classList.remove('dragging'); });
   box.addEventListener('dragover', (ev) => {
     if (!dragId) return;
     const hd = ev.target.closest && ev.target.closest('[data-dh]');
@@ -3191,7 +3206,7 @@ function officeDnD(box, sel, key, horizontal) {
 // departments: change a department's color
 document.addEventListener('change', async (ev) => {
   const c = ev.target.closest && ev.target.closest('.dcol');
-  if (c) { const o = OFFS.find((x) => x.dept === c.dataset.dcol); if (o) { await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dept: o.dept, deptColor: c.value }) }); await loadOffices(); } }
+  if (c) { const o = OFFS.find((x) => x.dept === c.dataset.dcol); if (o) { await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deptColor: c.value }) }); await loadOffices(); } }
 });
 officeDnD($('#offList'), '[data-off]', 'off', false);
 officeDnD($('#offGrid'), '.b2-room[data-own]', 'id', true);
