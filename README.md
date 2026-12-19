@@ -22,10 +22,10 @@
 > 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies and is opening gradually (request form).** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Rebel Company home: the company as a building, every office a room with its employees at their desks, plus subscription usage and the task board" width="100%">
+  <img src="docs/screenshots/home.png" alt="Rebel Company home: the company as a building: departments and divisions with offices inside, every office a room with its employees at their desks, plus subscription usage and the task board" width="100%">
 </p>
 
-<p align="center"><a href="https://youtu.be/MwLVH9HUXvM"><img src="https://img.youtube.com/vi/MwLVH9HUXvM/hqdefault.jpg" alt="Watch the Rebel Company promo video on YouTube" width="60%"></a><br><sub>▶ Watch the 2-minute video</sub></p>
+<p align="center"><a href="https://youtu.be/MwLVH9HUXvM"><img src="https://img.youtube.com/vi/MwLVH9HUXvM/maxresdefault.jpg" alt="Watch the Rebel Company promo video on YouTube" width="100%"></a><br><sub>▶ Watch the 2-minute video</sub></p>
 
 <p align="center"><b>⭐ If Rebel Company saves you time, <a href="https://github.com/FrankEmiro/rebel-company-open">give it a star on GitHub</a>.</b> It takes two seconds and it is the best way to help others find it.</p>
 
