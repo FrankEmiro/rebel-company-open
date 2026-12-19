@@ -1,0 +1,60 @@
+# 2. Your first company
+
+[Guide index](README.md) · Previous: [Getting started](01-getting-started.md) · Next: [Working with your employees](03-working.md)
+
+## The idea in one minute
+
+- An **employee** is a Claude Code conversation with a role, written instructions and its own notes. It is **not** a program running all the time: it wakes up when a message arrives, works, reports and goes back to sleep. While it waits it costs nothing.
+- An **office** is a group of employees with a **Director** (your assistant for that office), its own tasks, messages and permissions.
+- The **General Management** is the Director of the whole company. It is the first employee on the left.
+- **You** decide. Hiring, new permissions and deleting files always arrive as a proposal that you approve with one click.
+
+## The home screen
+
+The home shows your company as a **building**: every office is a room, lit when it is open, with its employees at their desks. A screen glows for whoever is working, and an envelope appears when messages are waiting.
+
+- **Left:** the General Management and the list of offices.
+- **Centre:** the chat with the General Management and the overview (subscription usage, mail between offices).
+- **Right:** the company **task board**.
+
+Click a room to go inside an office. `Ctrl/Cmd + K` opens a search that jumps to any office or employee.
+
+## Hire your first employee
+
+The simplest way is to ask. Open the chat with the General Management and write, in plain words:
+
+> Set up a marketing office with a writer and an SEO analyst.
+
+The Director does not act on its own: it prepares **proposals**. They appear at the top of the screen, showing the role, instructions, model, permissions and folder, with risks highlighted.
+
+<p align="center"><img src="../../screenshots/proposal.png" alt="A proposal to hire a social media manager, with role, instructions, permissions and the Approve button" width="100%"></p>
+
+Read it, change what you do not like by replying in the chat, then press **Approve**. Nothing starts without your click.
+
+You can also hire by hand: in an office press **+ Hire**.
+
+## Open the employee's profile
+
+Click an employee and open the **Profile**. It has tabs:
+
+| Tab | What you set |
+|---|---|
+| **Identity** | Name, role, face, reading voice, colour, active or not |
+| **Work** | Instructions, engine and model, effort, working folder |
+| **Tools** | Light or full kit, connections, skills |
+| **Permissions** | What they can read, edit, run and search |
+| **Memory** | Fixed notes (never trimmed) and notes they keep themselves |
+| **Session** | Import a conversation, see the size of the conversation and each wake-up |
+
+<p align="center"><img src="../../screenshots/identity.png" alt="The Identity tab: name, role, face, reading voice and colour" width="100%"></p>
+
+The **effort** setting (automatic, low, medium, high, very high) controls how much the employee thinks. Lower effort uses fewer tokens and is enough for simple roles.
+
+## Open and close an office
+
+Each office has an **open / closed** chip. When it is closed, messages wait in line and nobody wakes up. When you open it, work starts at once. Use it as a pause button.
+
+## What to do next
+
+1. Write to your first employee: [Working with your employees](03-working.md).
+2. When you have more people, organize them: [Organizing the company](04-organizing.md).

@@ -19,6 +19,8 @@
 
 <p align="center">🇬🇧 English · <a href="README.it.md">🇮🇹 Italiano</a></p>
 
+<p align="center"><b>📖 <a href="docs/guide/en/README.md">User guide</a></b>: how to install it, hire your first employee and use every feature, step by step · <a href="docs/guide/en/08-troubleshooting.md">Problems and questions</a></p>
+
 > 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies and is opening gradually (request form).** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
 
 <p align="center">
@@ -263,6 +265,7 @@ If you already work in Claude Code, the free `/rebel` mod brings your team there
 
 ## Documentation
 
+- 🧭 [**User guide**](docs/guide/en/README.md): step by step, from installation to your first company (8 short pages)
 - 📖 [Full feature reference](docs/FEATURES.md): every feature, setting, permission rule and limit, by topic
 - 💸 [Memory and saving tokens](docs/FEATURES.md#memory-and-saving-tokens): how the cache, compaction and notes keep employees cheap
 - 📝 [Changelog](CHANGELOG.md): what changed in each version
