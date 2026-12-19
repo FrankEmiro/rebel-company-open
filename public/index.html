@@ -5825,7 +5825,7 @@ function connect() {
 }
 setInterval(() => { if (Date.now() - lastPing > 40000) connect(); }, 10000);   // no signal for 40 s: the channel is dead, reconnect
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (Date.now() - lastPing > 20000) connect(); loadState(); loadTab(); } });
-// ── version + self-update (private repo: needs the owner's GitHub token, see lib/updater.js) ──
+// ── version + self-update (public repository: no token needed; the token field only shows if one is set or GitHub refuses, see lib/updater.js) ──
 let UPD = null;
 const updErr = (c) => ({
   no_token: _t('No GitHub token: paste one below (or log in with the GitHub CLI on this computer).'),
@@ -5856,8 +5856,8 @@ function openUpdate() {
       ${u.can_apply ? (u.busy ? `<p class="note" style="color:var(--warning)">${esc(updErr('busy'))}</p>` : `<p class="note">${_t('The app saves a copy of the current code, installs the new one and restarts by itself (a few seconds). Your data is not touched.')}</p>`) : `<p class="note" style="color:var(--warning)">${esc(updErr(u.apply_blocked))}</p>`}` : ''}
     <div class="form-group" style="margin-top:12px"><label>${_t('Update channel')}</label>
       <select id="uChan"><option value="stable"${u.channel === 'latest' ? '' : ' selected'}>${_t('Stable: only published releases (recommended)')}</option><option value="latest"${u.channel === 'latest' ? ' selected' : ''}>${_t('Latest versions: every version published on the repository')}</option></select></div>
-    <div class="form-group" style="margin-top:12px"><label>${_t('GitHub token (read access to the repository)')}${srcTxt ? ` <span class="note">· ${_t('found')} ${esc(srcTxt)}</span>` : ''}</label>
-      <div style="display:flex;gap:8px"><input id="uTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1"><button class="btn btn-secondary btn-sm" id="uTokSave">${_t('Save')}</button>${u.token === 'file' ? `<button class="btn btn-ghost btn-sm" id="uTokDel">${_t('Remove')}</button>` : ''}</div></div>
+    ${(u.token || ['no_token', 'bad_token', 'forbidden'].includes(u.error)) ? `<div class="form-group" style="margin-top:12px"><label>${_t('GitHub token (read access to the repository)')}${srcTxt ? ` <span class="note">· ${_t('found')} ${esc(srcTxt)}</span>` : ''}</label>
+      <div style="display:flex;gap:8px"><input id="uTok" type="password" autocomplete="off" placeholder="github_pat_…" style="flex:1"><button class="btn btn-secondary btn-sm" id="uTokSave">${_t('Save')}</button>${u.token === 'file' ? `<button class="btn btn-ghost btn-sm" id="uTokDel">${_t('Remove')}</button>` : ''}</div></div>` : ''}
     <p class="note" id="uMsg"></p></div>
     <div class="modal-footer"><button class="btn btn-secondary" id="uCheck"><i class="ph-bold ph-arrows-clockwise"></i> ${_t('Check now')}</button><span class="sp"></span><button class="btn btn-secondary" data-close>${_t('Close')}</button>${u.newer && u.can_apply && !u.busy ? `<button class="btn btn-primary" id="uGo"><i class="ph-bold ph-arrow-circle-up"></i> ${_t('Update to v{v}', { v: esc(u.latest) })}</button>` : ''}</div>`;
   $('#mUpd').classList.add('open');
@@ -5865,7 +5865,7 @@ function openUpdate() {
   $('#uCheck').onclick = () => { $('#uCheck').disabled = true; redo(true); };
   const tokPost = async (token) => { const r = await fetch('/api/update/token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) }); const j = await r.json(); if (!r.ok) { $('#uMsg').textContent = j.error; return; } UPD = j; await redo(false); };
   $('#uChan').onchange = async () => { const r = await fetch('/api/update/channel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ channel: $('#uChan').value }) }); if (r.ok) { UPD = await r.json(); await redo(false); } };
-  $('#uTokSave').onclick = () => tokPost($('#uTok').value);
+  if ($('#uTokSave')) $('#uTokSave').onclick = () => tokPost($('#uTok').value);
   if ($('#uTokDel')) $('#uTokDel').onclick = () => tokPost('');
   if ($('#uGo')) $('#uGo').onclick = async () => {
     $('#uGo').disabled = true; $('#uCheck').disabled = true; $('#uMsg').textContent = _t('Updating… the page reloads by itself when the app is back.');

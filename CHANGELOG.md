@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.109.0
+- Updates: the repository is now public, so the "Version and updates" window no longer asks for a GitHub token. The field only appears if a token is already saved or if GitHub refuses the request.
+- Publishing: `packaging/open-sync.sh` now stops if the snapshot contains keys, private paths, personal email addresses or database files, and it creates the GitHub Release of each new version (notes = its section of this file), so the Update button always finds it.
+- GitHub: added `SECURITY.md` (how to report a problem privately) and issue templates for bugs and ideas.
+
 ## 0.108.2
 - README (English and Italian): promo video on YouTube under the presentation (English video in the English README, Italian video in the Italian one).
 

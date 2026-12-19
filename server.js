@@ -423,7 +423,7 @@ const WK = require('./lib/worked');
 const VAULT_RESERVED = /^(PATH|HOME|USER|SHELL|TMPDIR|NODE_OPTIONS|NODE_PATH|LANG|PWD|OFFICE_.*|CLAUDE.*|ANTHROPIC_.*)$/i;
 const vaultEnv = (oid, id) => { try { return Object.fromEntries(Object.entries(vault.envFor(oid, id)).filter(([k]) => !VAULT_RESERVED.test(k))); } catch { return {}; } };
 const VERSION = (() => { try { return String(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'); } catch { return '0.0.0'; } })();
-const UPDATE_REPO = 'FrankEmiro/rebel-company-open';   // the repository users download from; while it is private the check needs the owner's GitHub token (see lib/updater.js)
+const UPDATE_REPO = 'FrankEmiro/rebel-company-open';   // the public repository users download from; no token needed (an optional one is only for rate limits, see lib/updater.js)
 let updater = null;   // created after the offices exist (needs to know whether anyone is working)
 const hostOk = (h) => [`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(String(h || ''));
 
