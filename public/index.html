@@ -252,6 +252,8 @@ a.fref:hover { background: var(--accent-light); }
 .mrow.me .cmdblock { color: var(--text); }
 .cmdout { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
 
+.home-ring { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; flex-shrink: 0; transition: background .15s, transform .15s; }
+.home-ring:hover { background: var(--accent); color: #fff; transform: scale(1.06); }
 .gauges { display: flex; gap: 10px; align-items: flex-start; flex-shrink: 0; }
 .gauge { display: flex; flex-direction: column; align-items: center; cursor: pointer; line-height: 1; color: var(--text); border-radius: 8px; padding: 2px 4px; }
 .gauge:hover { background: var(--surface2); }
@@ -1504,6 +1506,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
     <div class="topbar-title" id="chead"></div>
     <div class="topbar-side">
     <button class="btn btn-ghost btn-sm" id="btnNav" type="button" title="Menu"><i class="ph-bold ph-list"></i></button>
+    <button class="home-ring" id="btnHome" type="button" title="Overview"><i class="ph-bold ph-buildings"></i></button>
     <div class="gauges" id="gauges"></div>
     <span class="stat" id="stats"></span>
     <div class="topbar-actions">
@@ -3715,6 +3718,7 @@ $('#emps').addEventListener('click', async (ev) => {
     return;
   }
   const c = ev.target.closest('.nav-item'); if (c && c.dataset.dg) { location.hash = '#/'; return; } if (c) { sel = Number(c.dataset.id); renderAll(); loadTab(); } });
+$('#btnHome').onclick = () => { if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { tab = 'overview'; syncTabs(); loadTab(); } };   // round button before the counters: straight to the company building
 $('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('.stab'); if (!b) return; tab = b.dataset.t; syncTabs(); loadTab(); });
 $('#headActs').addEventListener('click', async (ev) => {
   if (ev.target.closest('#btnStop')) { await api(`/api/employees/${sel}/stop`, 'POST', {}); toast(_t('Stopped.')); }

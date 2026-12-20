@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.117.0
+- **Round Overview button.** A round button with the building icon sits before the subscription counters on every screen. One click takes you straight to the company overview, the building with its offices.
+
 ## 0.116.0
 - **The Keeper tidies offices that share a folder.** If several offices still work in the company folder itself, the Keeper (Tips) shows what each would get: an existing folder that matches its name (for example "Marketing" gets 05-marketing) or a new one. One button gives each office its own folder. Nothing is moved: the files and the paths linked to the board stay valid and the employees keep their conversations. The folders of the offices that already have their own, and sub-offices inside their parent, are left alone.
 
