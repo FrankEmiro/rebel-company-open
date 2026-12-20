@@ -76,6 +76,7 @@ Everything above is in the **free version**, for personal use and inside your co
 | 🌙 **Night shift** | Write the jobs that can wait: at night your employees do them with the subscription usage you would otherwise lose, without touching your morning or the share of the week you keep. |
 | ⏰ **Scheduled tasks** | An employee wakes up by itself every day, on some weekdays, every few hours or once, and does the job you wrote. |
 | 🔔 **Nobody falls asleep** | If mail waits for an employee, their activity log says why (busy, session open elsewhere, Manager off, account limit). A task left "in progress" by an idle employee gets one reminder. |
+| 🖥️ **On a server too** | Prefer not to keep your computer on? Install it on a small Linux server that stays on (one command), sign in to Claude once with your subscription and open it from a browser or phone through Tailscale, with an access passphrase. The local version stays as it is. |
 | 🔗 **Linked apps** | Connect to the Rebel Company of a colleague, partner or client with a one-time code: share offices, write to their employees, ask for files. |
 | 🔁 **Share employees and projects** | Export them as signed files (secrets removed), import them on another computer, or send them to a linked company. |
 | 👥 **Temporary offices** | Put employees of different offices together: they write to each other directly towards a goal, within a message budget. They get their own task board and shared folder. |
@@ -227,7 +228,7 @@ Like the Mac app, with **Node already inside**: nothing to install by hand. Wind
 
 > The Windows package is built from a Mac and has not been tried on a real Windows machine yet.
 
-> ⚠️ **Read this before using it.** Rebel Company makes Claude Code sessions run commands on your computer, with your file permissions. The app itself listens on `localhost` only and has **no login**: **never expose it to the internet** or to a network you do not control. The optional *Linked apps* feature (Pro, off by default) opens a second, separate port for connected apps. The connection is encrypted by the app and needs a one-time code, but that encryption is our own code and has not been reviewed: use it inside a private network such as Tailscale, and do not forward a router port to the internet. Use it at your own risk, without warranty (see `LICENSE`). It uses your Claude Code subscription and consumes your limits.
+> ⚠️ **Read this before using it.** Rebel Company makes Claude Code sessions run commands on your computer, with your file permissions. The app itself listens on `localhost` only and has **no login**: **never expose it to the internet** or to a network you do not control. The only exception is the server mode ([guide](docs/RUN-ON-A-SERVER.md)): it needs an access passphrase and is meant to be reached through a private network such as Tailscale. The optional *Linked apps* feature (Pro, off by default) opens a second, separate port for connected apps. The connection is encrypted by the app and needs a one-time code, but that encryption is our own code and has not been reviewed: use it inside a private network such as Tailscale, and do not forward a router port to the internet. Use it at your own risk, without warranty (see `LICENSE`). It uses your Claude Code subscription and consumes your limits.
 
 ### Optional: employees on other models
 
@@ -270,6 +271,7 @@ If you already work in Claude Code, the free `/rebel` mod brings your team there
 - 📖 [Full feature reference](docs/FEATURES.md): every feature, setting, permission rule and limit, by topic
 - 💸 [Memory and saving tokens](docs/FEATURES.md#memory-and-saving-tokens): how the cache, compaction and notes keep employees cheap
 - 📝 [Changelog](CHANGELOG.md): what changed in each version
+- 🖥️ [Run it on a server](docs/RUN-ON-A-SERVER.md)
 - 🔗 [Connect two apps](docs/CONNECT-TWO-APPS.md) · [Tailscale for computers in different places](docs/LINK-WITH-TAILSCALE.md)
 - 🇮🇹 [Italian README](README.it.md)
 

@@ -76,6 +76,7 @@ Tutto quello che c'è qui sopra è nella **versione gratuita**, per uso personal
 | 🌙 **Turno di notte** | Scrivi i lavori che possono aspettare: di notte i dipendenti li fanno con i consumi dell'abbonamento che andrebbero persi, senza toccare la tua mattina né la parte di settimana che tieni per te. |
 | ⏰ **Compiti programmati** | Un dipendente si sveglia da solo ogni giorno, in giorni scelti, ogni poche ore o una volta, e fa il lavoro che hai scritto. |
 | 🔔 **Nessuno si addormenta** | Se la posta aspetta un dipendente, nel suo registro attività c'è il motivo (occupato, sessione aperta altrove, Manager spento, limite dell'account). Un compito lasciato «in corso» da un dipendente fermo riceve un promemoria. |
+| 🖥️ **Anche su un server** | Non vuoi tenere acceso il computer? Installalo su un piccolo server Linux sempre acceso (un comando), accedi a Claude una volta col tuo abbonamento e aprilo da browser o telefono con Tailscale, con una frase d'accesso. La versione locale resta com'è. |
 | 🔗 **App collegate** | Ti colleghi alla Rebel Company di un collega, partner o cliente con un codice monouso: condividete uffici, scrivi ai suoi dipendenti, chiedi file. |
 | 🔁 **Condividi dipendenti e progetti** | Li esporti come file firmati (senza segreti), li importi su un altro computer o li invii a un'azienda collegata. |
 | 👥 **Uffici temporanei** | Metti insieme dipendenti di uffici diversi: si scrivono direttamente verso un obiettivo, con un numero massimo di messaggi. Hanno una lavagna e una cartella comune tutte loro. |
@@ -228,7 +229,7 @@ Come l'app per Mac, con **Node già dentro**: non devi installare nulla tranne C
 
 > Il pacchetto Windows è costruito da un Mac e non è ancora stato provato su un vero Windows.
 
-> ⚠️ **Leggi prima di usarlo.** Rebel Company fa eseguire comandi ai dipendenti sul tuo computer, con i tuoi permessi sui file. L'app in sé ascolta solo su `localhost` e **non ha login**: **non esporla mai a internet** né a una rete che non controlli. La funzione facoltativa *App collegate* (Pro, spenta di base) apre una seconda porta, separata, per le app collegate. Il collegamento è cifrato dall'app e richiede un codice monouso, ma quella cifratura è codice nostro e non è stata rivista: usala dentro una rete privata come Tailscale e non aprire una porta del router verso internet. Usalo a tuo rischio, senza garanzie (vedi `LICENSE`). Usa il tuo abbonamento Claude Code e ne consuma i limiti.
+> ⚠️ **Leggi prima di usarlo.** Rebel Company fa eseguire comandi ai dipendenti sul tuo computer, con i tuoi permessi sui file. L'app in sé ascolta solo su `localhost` e **non ha login**: **non esporla mai a internet** né a una rete che non controlli. L'unica eccezione è la modalità server ([guida](docs/USARE-SU-UN-SERVER.md)): richiede una frase d'accesso ed è pensata per essere raggiunta tramite una rete privata come Tailscale. La funzione facoltativa *App collegate* (Pro, spenta di base) apre una seconda porta, separata, per le app collegate. Il collegamento è cifrato dall'app e richiede un codice monouso, ma quella cifratura è codice nostro e non è stata rivista: usala dentro una rete privata come Tailscale e non aprire una porta del router verso internet. Usalo a tuo rischio, senza garanzie (vedi `LICENSE`). Usa il tuo abbonamento Claude Code e ne consuma i limiti.
 
 ### Facoltativo: dipendenti su altri modelli
 
@@ -271,6 +272,7 @@ Se lavori già in Claude Code, il mod gratuito `/rebel` porta lì la tua squadra
 - 📖 [Riferimento completo delle funzioni](docs/FUNZIONALITA.md): ogni funzione, impostazione, regola di permesso e limite, per argomento
 - 💸 [Memoria e risparmio di token](docs/FUNZIONALITA.md#memoria-e-risparmio-di-token): come cache, compattazione e appunti tengono bassi i consumi
 - 📝 [Changelog](CHANGELOG.md): cosa è cambiato in ogni versione (in inglese)
+- 🖥️ [Usarlo su un server](docs/USARE-SU-UN-SERVER.md)
 - 🔗 [Collegare due app](docs/COLLEGARE-DUE-APP.md) · [Tailscale per computer in posti diversi](docs/COLLEGARE-APP-CON-TAILSCALE.md)
 - 🇬🇧 [README in inglese](README.md)
 

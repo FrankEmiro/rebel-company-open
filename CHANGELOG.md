@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.111.0
+- **Rebel Company on a server.** New setting `OFFICE_HOST`: with an address other than this computer the app listens there and shows a login page with an **access passphrase** (one owner; stored only as a scrypt hash; five wrong tries lock that address for 15 minutes; changing it logs everyone out). Without a passphrase it refuses to start. Calls made from the server itself (the employees' helper calls) need no login; requests forwarded by a proxy do. In server mode terminal windows are off and the folder picker says to write the path. `node bin/set-passphrase.js` sets the passphrase.
+- **One-command installer** for Ubuntu/Debian (`packaging/install-server.sh`, optional `--tailscale`): Node.js, a `rebel` user, Claude Code, the passphrase and a service that restarts by itself. Guide: `docs/RUN-ON-A-SERVER.md` (English) and `docs/USARE-SU-UN-SERVER.md` (Italian). The installer has not yet been run on a real server. Local use is unchanged.
+
 ## 0.110.0
 - **Wake-up diary, complete.** An employee with mail waiting is now explained also when he is held by a session open in a terminal or on the phone, when his Manager is switched off, and when the Claude account is at its limit (until the reset time). Before, these cases were silent.
 - **Reminder for open tasks.** A task left "in progress" by an employee who is idle and has had no news for 30 minutes (setting `task_nudge_min`, 0 = off) gets ONE reminder: continue it, or set review/blocked with a note. It is written in his activity log too.

@@ -12,6 +12,10 @@ const { spawn, execFile, execFileSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT) || 4377;
+// where the server listens: this computer only (default), or, on a server, the address given in OFFICE_HOST (then the login is mandatory)
+const HOST = String(process.env.OFFICE_HOST || '127.0.0.1').trim();
+const REMOTE = !['127.0.0.1', 'localhost', '::1'].includes(HOST);
+if (REMOTE && !process.env.OFFICE_NO_TERMINAL) process.env.OFFICE_NO_TERMINAL = '1';   // no screen on a server: no terminal windows
 const ROOT = __dirname;
 const DATA = process.env.OFFICE_DATA || path.join(ROOT, 'data');
 const DATA_EXISTED = fs.existsSync(DATA);   // false on the very first start of a new installation
@@ -416,6 +420,10 @@ function readBody(req, max = 1e6) {
     req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}); } catch { reject(new Error(_t('invalid JSON'))); } });
   });
 }
+// server mode (OFFICE_HOST): one owner, one passphrase (lib/access.js); without a passphrase the server refuses to start
+const ACCESS_LIB = require('./lib/access');
+if (REMOTE && !ACCESS_LIB.hasPassphrase(DATA)) { console.error(_t('Server mode needs an access passphrase first. Run:  node bin/set-passphrase.js')); process.exit(1); }
+const ACCESS = ACCESS_LIB.create({ DATA, PORT, _t, send, readBody });
 // the Vault (lib/vault.js): credentials in one encrypted place; employees get the granted ones as environment variables
 const vault = require('./lib/vault')({ DATA });
 const installOpenCode = require('./lib/oc-install');
@@ -425,7 +433,7 @@ const vaultEnv = (oid, id) => { try { return Object.fromEntries(Object.entries(v
 const VERSION = (() => { try { return String(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'); } catch { return '0.0.0'; } })();
 const UPDATE_REPO = 'FrankEmiro/rebel-company-open';   // the public repository users download from; no token needed (an optional one is only for rate limits, see lib/updater.js)
 let updater = null;   // created after the offices exist (needs to know whether anyone is working)
-const hostOk = (h) => [`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(String(h || ''));
+const hostOk = (h) => REMOTE || [`127.0.0.1:${PORT}`, `localhost:${PORT}`].includes(String(h || ''));   // on a server the login protects, and the origin must match the Host (below)
 
 // ---------- subscription usage (Claude Code reports it at every wake-up) ----------
 const RL_FILE = path.join(DATA, 'rate_limit.json');
@@ -4228,6 +4236,7 @@ const requestHandler = async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
     const m = req.method;
+    if (REMOTE && await ACCESS.gate(req, res, url)) return;   // server mode: login page and passphrase
 
     if (m === 'GET' && (p === '/' || p === '/index.html')) {   // the page gets the language, the company office id and (for Italian) the dictionary
       const inject = `<script>window.__LANG=${JSON.stringify(LANG)};window.__OS=${JSON.stringify(process.platform)};window.__COMPANY=${JSON.stringify(companyId())};window.__CNAME=${JSON.stringify(String(readJson(path.join(DATA, 'config.json'), {}).company_name || '')).replace(/</g, '\\u003c')};${LANG === 'it' ? `window.__IT=${JSON.stringify(IT).replace(/</g, '\\u003c')};` : ''}</script>`;
@@ -4247,13 +4256,14 @@ const requestHandler = async (req, res) => {
     const isHelper = p.startsWith('/api/h/');
     if (p.startsWith('/api/') && !isHelper && m !== 'GET') {
       let okOrigin = false;
-      try { okOrigin = hostOk(new URL(String(req.headers.origin || '')).host); } catch {}
+      try { const oh = new URL(String(req.headers.origin || '')).host; okOrigin = REMOTE ? oh === req.headers.host : hostOk(oh); } catch {}
       if (!okOrigin) return send(res, 403, { error: _t('changes are made from the office page (invalid origin)') });
     }
     if (p.startsWith('/api/') && !isHelper && m !== 'GET' && p !== '/api/peer/send' && !String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: _t('JSON required') });
 
     // --- folder picker: opens the system window (Finder, Explorer) on the computer where the server runs ---
     if (p === '/api/pick-folder' && m === 'POST') {
+      if (REMOTE) return send(res, 400, { error: _t('On a server there is no window to choose a folder: write the path of the folder.') });
       const b = await readBody(req);
       if (pickBusy) return send(res, 409, { error: _t('a choice window is already open') });
       const start = b.start && fs.existsSync(String(b.start)) ? String(b.start) : '';
@@ -4891,5 +4901,5 @@ updater = require('./lib/updater')({ ROOT, DATA, repo: UPDATE_REPO, version: VER
 const keeper = require('./lib/keeper')({ DATA, ROOT, offices, setRoot: setOfficeRoot, t: _t, busy: () => [...offices.values()].some((o) => o.summary().working > 0) });
 setTimeout(() => updater.check().catch(() => {}), 20000);                   // look for a new version shortly after the start...
 setInterval(() => updater.check().catch(() => {}), 6 * 3600 * 1000);        // ...and every 6 hours
-server.listen(PORT, '127.0.0.1', () => console.log(_t('Rebel Company: http://localhost:{PORT}', { PORT })));
+server.listen(PORT, HOST, () => console.log(REMOTE ? _t('Rebel Company (server): listening on {HOST}:{PORT}, login required', { HOST, PORT }) : _t('Rebel Company: http://localhost:{PORT}', { PORT })));
 process.on('SIGINT', () => { try { peer.stop(); } catch {} for (const o of offices.values()) o.stop(); setTimeout(() => process.exit(0), 300); });
