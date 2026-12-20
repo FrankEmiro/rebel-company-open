@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.123.0
+- **3D on touch screens.** On phones and tablets the hint under the building now says "Drag to rotate · Pinch to zoom" instead of mentioning Ctrl and the mouse wheel.
+
 ## 0.122.0
 - **3D: a landscape around the building.** The building no longer floats in the void: a lawn that fades out, a road and a plaza at the entrance, a pond, trees, bushes and distant hills (darker with the dark theme and at night).
 - **3D: the Management floor now looks as active as it is.** Its wall and glowing strip light up when General Management is open, and its label and tooltip show open/closed and how many are working.

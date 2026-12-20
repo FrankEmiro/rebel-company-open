@@ -3165,6 +3165,7 @@ let O3 = null, O3mod = null;
 function syncView() {
   const d3 = VIEW === '3d';
   $('#offGrid').style.display = d3 ? 'none' : ''; $('#off3d').hidden = !d3; $('#b3reset').hidden = !d3; $('#b3hint').style.visibility = d3 ? '' : 'hidden';
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#b3hint').textContent = _t('Drag to rotate · Pinch to zoom');   // touch screens have no Ctrl+wheel
   document.querySelectorAll('#b3bar [data-vw="2d"], #b3bar [data-vw="3d"]').forEach((b) => b.classList.toggle('on', b.dataset.vw === VIEW));
 }
 async function draw3D(offices, co, B, remoteOffs = []) {

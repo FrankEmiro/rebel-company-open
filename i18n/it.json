@@ -2725,5 +2725,6 @@
  "Reset view": "Ripristina la vista",
  "3D view": "Vista 3D",
  "Drag to rotate · Ctrl or Cmd + scroll to zoom": "Trascina per ruotare · Ctrl o Cmd + rotellina per ingrandire",
- "3D is not available on this computer: showing the flat view": "Il 3D non è disponibile su questo computer: mostro la vista piatta"
+ "3D is not available on this computer: showing the flat view": "Il 3D non è disponibile su questo computer: mostro la vista piatta",
+ "Drag to rotate · Pinch to zoom": "Trascina per ruotare · Pizzica per ingrandire"
 }
