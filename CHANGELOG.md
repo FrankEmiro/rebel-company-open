@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.112.2
+- Server: a new installation on a server used the whole disk as its project folder, because the installer had already created the data folder with the passphrase. Now it starts in `~/Documents/Rebel Company` like any new installation (Files button, employees' working folder).
+
 ## 0.112.1
 - Files: an office whose folder is the whole disk (the Company office) says to open an office with its own folder, instead of showing an empty list.
 

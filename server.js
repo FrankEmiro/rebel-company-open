@@ -18,7 +18,7 @@ const REMOTE = !['127.0.0.1', 'localhost', '::1'].includes(HOST);
 if (REMOTE && !process.env.OFFICE_NO_TERMINAL) process.env.OFFICE_NO_TERMINAL = '1';   // no screen on a server: no terminal windows
 const ROOT = __dirname;
 const DATA = process.env.OFFICE_DATA || path.join(ROOT, 'data');
-const DATA_EXISTED = fs.existsSync(DATA);   // false on the very first start of a new installation
+const DATA_EXISTED = fs.existsSync(path.join(DATA, 'office.db'));   // false on the very first start of a new installation (a data folder made by the installer, with only the passphrase in it, does not count)
 // employees' working folder: OFFICE_PROJECT_ROOT, else the one remembered in data/project-root.txt, else (new installation) ~/Documents/Rebel Company;
 // installations that already had data keep the old default (two levels above this folder)
 const PROJECT_ROOT = (() => {
