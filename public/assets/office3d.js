@@ -84,11 +84,11 @@ export function createOffice3D(host, handlers) {
   function applySky() {
     const p = skyP;
     const lvl = p.night ? 0.3 : 0.12 + 0.88 * p.k;   // how much light the sun gives
-    sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.55 : 1);
+    sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1);
     sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
-    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.42 : 0.5 + 0.5 * p.k);
+    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.8 : 0.5 + 0.5 * p.k);
     hemi.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm * 0.35);
-    renderer.toneMappingExposure = p.night ? 0.85 : 1;
+    renderer.toneMappingExposure = p.night ? 1.05 : 1;
     if (sunC) { const a = (p.x - 0.5) * 2, e = 0.35 + p.y * 0.65;   // east to west across the sky, higher at midday
       sun.position.set(sunC.x + a * sunC.span * 1.1, sunC.H * 0.6 + (sunC.H * 1.2 + 6) * e, sunC.z + sunC.span * 1.0); }
   }
@@ -176,9 +176,9 @@ export function createOffice3D(host, handlers) {
         const row = Math.floor(i / COLS), col = i % COLS, floor = rows - row;
         if (col === 0) floorShell(floor);
         const y = baseY(floor) + SLAB, cx = -W / 2 + RW * (col + 0.5), colr = new THREE.Color(o.color || '#6366f1'), lit = !!o.open && !spec.dim;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.22 : 0, roughness: 0.6 }));
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.5 : 0, roughness: 0.6 }));
         plate.position.set(cx, y + 0.025, 0); plate.receiveShadow = true; G.add(plate);
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.35 : 0.02, roughness: 0.8 }));
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.75 : 0.02, roughness: 0.8 }));
         wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(wall);
         if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); G.add(strip); }
         if (col > 0) box(0.05, FH - SLAB, RD, FM, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
@@ -196,8 +196,8 @@ export function createOffice3D(host, handlers) {
       }
       if (spec.pent) {   // management
         const py = floorShell(rows + 1), pt = spec.pent;
-        const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.2 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
-        const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.35 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(pwall);
+        const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.5 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
+        const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.75 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(pwall);
         if (pt.open) { const pglow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, 0.14), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.8 })); pglow.position.set(0, py + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(pglow); }
         desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open);
         const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);

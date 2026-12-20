@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.125.0
+- **3D: open offices are brighter at night.** An open office now glows clearly in the dark (stronger light on its floor and wall, more ambient and moonlight), so the building no longer looks switched off after sunset.
+
 ## 0.124.0
 - **3D: speech bubbles and task counts.** Every employee who is working now has a speech bubble above their head, and each room's sign shows how many tasks are open in that office.
 
