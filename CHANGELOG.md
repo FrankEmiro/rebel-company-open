@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.115.0
+- **A rule for folders.** A new office gets its own folder (named after it) inside the company folder — or inside the folder of the office that contains it. A new project gets its own folder inside its office, and a temporary office already did. You can still type another folder by hand: the automatic one is only the default. Same on a server.
+- **Files is now an explorer of the whole company.** Chips at the top switch between the company and each office; the folders are coloured by the office (or temporary office, or project) they belong to, and show its name. A folder shared by several offices, or the company folder itself, stays neutral.
+
 ## 0.114.0
 - **Server: a hook for collaborators.** A Pro module can now give people their own name and passphrase on a server. The login page shows an extra "name" field only when such a module is installed (the owner leaves it empty); the module decides what each collaborator may do. Without the module nothing changes and nobody else can enter. Same lock after five wrong tries.
 

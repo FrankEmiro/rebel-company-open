@@ -87,6 +87,18 @@ const saveRooms = (l) => {
 };
 const openRoomById = (id) => { const r = id && rooms().find((x) => x.id === id); return r && r.status !== 'closed' ? r : null; };
 const isDir = (d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } };
+// the folder rule: every new office, project or temporary office gets its own folder, named after it, inside the folder of what contains it (company → office → project); the owner can still change it by hand
+function autoFolder(name, parent) {
+  try {
+    if (!parent) return '';
+    if (!isDir(parent)) fs.mkdirSync(parent, { recursive: true });
+    if (parent === path.parse(parent).root) return parent;
+    const nm = String(name || '').replace(/[\\/\0:*?"<>|]+/g, '-').replace(/^\.+/, '').trim().slice(0, 60) || 'folder';
+    let dir = path.join(parent, nm), n = 2;
+    while (fs.existsSync(dir)) dir = path.join(parent, `${nm}-${n++}`);
+    fs.mkdirSync(dir, { recursive: true }); return dir;
+  } catch { return parent || ''; }
+}
 function makeRoomFolder(name) {   // a new shared folder, under the company folder
   const co = [...offices.values()].find((o) => o.meta.company) || [...offices.values()][0];
   if (!co) return '';
@@ -2339,6 +2351,7 @@ function stepAdd(pid, s, by = 'utente') {
   return one('SELECT * FROM tasks WHERE id=?', r.lastInsertRowid);
 }
 function projectCreate(b, by = 'utente') {
+  if (!b.template && !String(b.folder || '').trim() && isDir(meta.root)) b = { ...b, folder: autoFolder(String(b.name || '').trim() || 'project', path.join(meta.root, _t('projects'))) };   // a project gets its own folder
   const r = run('INSERT INTO projects(name,goal,rules,folder,status,template,steps,created_by,ts,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
     String(b.name || '').slice(0, 200), String(b.goal || ''), String(b.rules || ''), String(b.folder || '').slice(0, 500), 'draft', b.template ? 1 : 0,
     b.template ? JSON.stringify(b.steps || []) : '[]', by, now(), now());
@@ -2896,6 +2909,16 @@ const taskCreate = (b, by) => {
         return real;
       };
       const relOf = (real) => path.relative(rootReal, real).split(path.sep).join('/');
+      // who a folder belongs to (for the colour in the explorer): the deepest office folder, temporary-office folder or project folder that contains it; the company itself has no colour
+      const owners = [];
+      { const add = (d, name, color, kind) => { try { if (d && isDir(d)) { const r = fs.realpathSync(d); if (r !== path.parse(r).root) owners.push({ real: r, name, color, kind }); } } catch {} };
+        for (const o of offices.values()) { if (o.meta.company) continue; add(o.meta.root, o.meta.name, o.meta.color || '#6366f1', 'office');
+          try { for (const pr of o.projectFolders()) add(pr.folder, o.meta.name, o.meta.color || '#6366f1', 'project'); } catch {} }
+        for (const r of rooms()) if (r.status !== 'closed') add(r.folder, r.name, '#a78bfa', 'room'); }
+      { const co = [...offices.values()].find((o) => o.meta.company); let cr = ''; try { cr = co ? fs.realpathSync(co.meta.root) : ''; } catch {}
+        const n = new Map(); for (const w of owners) if (w.kind === 'office') n.set(w.real, new Set([...(n.get(w.real) || []), w.name]));
+        for (let i = owners.length - 1; i >= 0; i--) { const w = owners[i]; if (w.kind === 'office' && (w.real === cr || n.get(w.real).size > 1)) owners.splice(i, 1); } }   // the company folder, or one shared by several offices, belongs to nobody: no colour
+      const ownerOf = (real) => { let best = null; for (const w of owners) if (inside(real, w.real) && (!best || w.real.length > best.real.length)) best = w; return best ? { name: best.name, color: best.color, kind: best.kind } : null; };
       const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\\/\0:*?"<>|]+/g, '-').replace(/^\.+/, '').trim().slice(0, 120);
       if (m === 'GET' && p === '/api/files') {
         const dir = safe(url.searchParams.get('path'));
@@ -2908,12 +2931,12 @@ const taskCreate = (b, by) => {
           if (d.name.startsWith('.')) continue;
           const full = path.join(dir, d.name); let sx; try { sx = fs.statSync(full); } catch { continue; }
           if (inside(fs.realpathSync(full), dataReal) || !inside(fs.realpathSync(full), rootReal)) continue;
-          items.push({ name: d.name, dir: sx.isDirectory(), size: sx.isDirectory() ? 0 : sx.size, mtime: sx.mtimeMs });
+          items.push({ name: d.name, dir: sx.isDirectory(), size: sx.isDirectory() ? 0 : sx.size, mtime: sx.mtimeMs, owner: ownerOf(fs.realpathSync(full)) });
           if (items.length >= 3000) break;
         }
         items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
         const rel = relOf(dir);
-        return send(res, 200, { path: rel, parent: rel ? rel.split('/').slice(0, -1).join('/') : null, root: path.basename(rootReal), items });
+        return send(res, 200, { path: rel, parent: rel ? rel.split('/').slice(0, -1).join('/') : null, root: path.basename(rootReal), items, owner: ownerOf(dir), office: { id: OID, name: meta.name, color: meta.color || '#6366f1', company: !!meta.company } });
       }
       if (m === 'GET' && p === '/api/files/download') {
         const f = safe(url.searchParams.get('path'));
@@ -3881,6 +3904,7 @@ const taskCreate = (b, by) => {
       return { id: e.id, name: e.name, role: e.role, color: e.color, avatar: avOut(e), gender: e.gender || '', active: e.active, admin: e.admin, hold: e.hold, working: running.has(e.id), activity: running.has(e.id) ? String((running.get(e.id) || {}).last || '').slice(0, 160) : '',
         pending: one('SELECT COUNT(*) c FROM messages WHERE to_name=? AND delivered=0', e.name).c, terminal: liveTerminal(e.session_id), phone_off: phoneOff(e, liveTerminal(e.session_id)) };
     },
+    projectFolders() { return all("SELECT folder FROM projects WHERE folder!='' AND template=0"); },   // the folders of its projects (the explorer colours them)
     projectsView() {   // projects of this office with their steps and the people (or, in the company office, the offices) taking part
       return all('SELECT * FROM projects WHERE template=0 ORDER BY id DESC').map((pr) => {
         const tasks = all('SELECT id,title,description,status,assignee,step,deliver,protocol,criteria,needs,notes,files,woken,testing,points,updated_at FROM tasks WHERE project_id=? ORDER BY step, id', pr.id);
@@ -4226,7 +4250,8 @@ function openOffice(o, template, company) {
   offices.set(o.id, makeOffice(o.id, { name: o.name, root: o.root, color: o.color, look: o.look, accent: o.accent, building: o.building, roof: o.roof, parent: o.parent || '', dbPath: dbPathOf(o), template: company ? 'solo' : template, company: !!company }));
   try { PLG.officeReady(offices.get(o.id)); } catch {}   // at start PLG does not exist yet: PLG.loadAll() then covers the offices already open
 }
-function createOffice(name, root, template) {
+function createOffice(name, root, template, parentRoot) {
+  if (!root) { const co = [...offices.values()].find((o) => o.meta.company); root = autoFolder(name, parentRoot || (co ? co.meta.root : PROJECT_ROOT)) || PROJECT_ROOT; }
   let id = slug(name), n = 2;
   while (offices.has(id)) id = `${slug(name)}-${n++}`;
   const reg0 = loadRegistry();
@@ -4495,10 +4520,12 @@ const requestHandler = async (req, res) => {
     if (p === '/api/offices' && m === 'POST') {
       const b = await readBody(req);
       const name = String(b.name || '').trim();
-      const root = String(b.root || PROJECT_ROOT).trim();
+      const root = String(b.root || '').trim();   // empty: the app makes a folder with the office name inside the company folder (or inside the one of the office that contains it)
       if (!name) return send(res, 400, { error: _t('name missing') });
-      if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return send(res, 400, { error: _t('the folder does not exist: {root}', { root }) });
-      return send(res, 200, createOffice(name, root, b.template).summary());
+      if (root && !fs.existsSync(root)) return send(res, 400, { error: _t('the folder does not exist: {root}', { root }) });
+      if (root && !fs.statSync(root).isDirectory()) return send(res, 400, { error: _t('the folder does not exist: {root}', { root }) });
+      const par = b.parent && offices.get(String(b.parent));
+      return send(res, 200, createOffice(name, root, b.template, par ? par.meta.root : '').summary());
     }
     if (p === '/api/offices/order' && m === 'POST') {   // the owner drags the offices: new order for the list and the building (the company stays first)
       const b = await readBody(req);

@@ -1106,6 +1106,8 @@ html[data-look="oceano"] .board { --bd-bg: #0a1c2e; --bd-ink: #dcecf7; --bd-mute
 .fdbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px 10px; }
 .fdbar button { background: none; border: 1px solid var(--bd-line); color: var(--bd-mute); border-radius: 99px; padding: 2px 10px; font-size: 12px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fdbar button.on { color: var(--bd-ink); border-color: var(--bd-ink); }
+.fdchip { background: transparent; color: inherit; border: 1px solid #6366f1; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; opacity: .75; }
+.fdchip.on { opacity: 1; font-weight: 600; }
 .fdrow { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; }
 .fdrow:hover, .fdrow:focus-within { background: var(--bd-line); }
 .fdrow .fdn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3246,13 +3248,13 @@ function openNewOffice() {
     <div class="form-group"><label>${_t('Name')}</label><input id="oName" placeholder="${_t('e.g. Marketing, Sales…')}"></div>
     <div class="form-group"><label>${_t('Inside the office (optional)')}</label><select id="oPar">${parOptions('', '')}</select><p class="note">${_t('An office that holds other offices is a department: its Director leads them.')}</p></div>
     <div class="form-group"><label>${_t('Starting team')}</label><select id="oTpl"><option value="solo">${_t('Director only (they hire, you approve)')}</option><option value="base">${_t('Basic team (lead, developer, sales, reviewer)')}</option></select></div>
-    <div class="form-group"><label>${_t('Base folder (where they work by default)')}</label><div style="display:flex;gap:8px"><input id="oRoot" value="${esc((OFFS[0] || {}).root || '')}"><button class="btn btn-secondary" id="oPick" type="button"><i class="ph-bold ph-folder-open"></i> ${_t('Browse…')}</button></div></div></div>
+    <div class="form-group"><label>${_t('Base folder (where they work by default)')}</label><div style="display:flex;gap:8px"><input id="oRoot" value="" placeholder="${esc(_t('Automatic: a folder with the name of the office, inside the company folder'))}"><button class="btn btn-secondary" id="oPick" type="button"><i class="ph-bold ph-folder-open"></i> ${_t('Browse…')}</button></div></div></div>
     <div class="modal-footer"><button class="btn btn-secondary" data-close>${_t('Cancel')}</button><button class="btn btn-primary" id="oCreate">${_t('Create and enter')}</button></div>`;
   $('#mOff').classList.add('open');
   $('#oName').focus();
   $('#oPick').onclick = () => pickFolder('#oRoot', '#oPick');
   $('#oCreate').onclick = async () => {
-    const o = await api('/api/offices', 'POST', { name: $('#oName').value, root: $('#oRoot').value, template: $('#oTpl').value });
+    const o = await api('/api/offices', 'POST', { name: $('#oName').value, root: $('#oRoot').value, template: $('#oTpl').value, parent: ($('#oPar') || {}).value || '' });
     const dp = ($('#oPar') || {}).value; if (dp) await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parent: dp }) });
     closeModals(); await loadOffices(); toast(_t('Office “{name}” created.', { name: o.name }), 'ok'); enterOffice(o.id);
   };
@@ -3604,23 +3606,28 @@ function vltWriteEnv() {
 }
 $('#btnVault').onclick = () => openVault();
 // ── Files of the office folder: browse, download, upload (useful above all on a server, where there is no Finder) ──
-let FL = { path: '' };
-async function openFiles(rel) {
-  let j; try { j = await api('/api/files?path=' + encodeURIComponent(rel || '')); } catch { return; }
+let FL = { path: '', office: '' };
+const flApi = (path, method, body) => apiOff(FL.office || officeId, path, method, body);
+async function openFiles(rel, off) {
+  if (off !== undefined) FL.office = off; else if (!FL.office) FL.office = officeId;
+  let j; try { j = await flApi('/api/files?path=' + encodeURIComponent(rel || '')); } catch { if (FL.office !== officeId) { FL.office = officeId; return openFiles('', officeId); } return; }
   FL.path = j.path;
+  const oc = (j.office || {}).color || '#6366f1', tint = (c) => c + '33';
+  const chips = OFFS.filter((o) => !o.remote && o.id && o.root).map((o) => `<button type="button" class="fdchip${o.id === FL.office ? ' on' : ''}" data-fo="${esc(o.id)}" style="${o.id === FL.office ? `background:${tint(o.color || '#6366f1')};` : ''}border-color:${o.color || '#6366f1'}"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${o.color || '#6366f1'};margin-right:5px"></span>${esc(o.company ? _t('Whole company') : o.name)}</button>`).join(' ');
   const sz = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(1) + ' GB';
   const parts = j.path ? j.path.split('/') : [];
-  const crumbs = [`<a href="#" data-fp="">${esc(j.root)}</a>`].concat(parts.map((x, i) => `<a href="#" data-fp="${esc(parts.slice(0, i + 1).join('/'))}">${esc(x)}</a>`)).join(' / ');
+  const crumbs = [`<a href="#" data-fp="" style="color:${oc}">${esc(j.root)}</a>`].concat(parts.map((x, i) => `<a href="#" data-fp="${esc(parts.slice(0, i + 1).join('/'))}">${esc(x)}</a>`)).join(' / ');
   const rows = j.items.map((x) => { const full = (j.path ? j.path + '/' : '') + x.name; return x.dir
-    ? `<div class="agopt" style="cursor:pointer" data-fp="${esc(full)}"><i class="ph-bold ph-folder"></i> <span style="flex:1">${esc(x.name)}</span></div>`
-    : `<div class="agopt"><i class="ph-bold ph-file"></i> <span style="flex:1;word-break:break-all">${esc(x.name)}</span><span class="note">${sz(x.size)}</span> <a class="btn btn-secondary btn-sm" href="/api/files/download?path=${encodeURIComponent(full)}&office=${encodeURIComponent(officeId)}" download title="${_t('Download')}"><i class="ph-bold ph-download-simple"></i></a></div>`; }).join('') || `<p class="note">${_t('This folder is empty.')}</p>`;
+    ? `<div class="agopt" style="cursor:pointer${x.owner ? `;border-left:3px solid ${x.owner.color}` : ''}" data-fp="${esc(full)}"><i class="ph-fill ph-folder" style="color:${x.owner ? x.owner.color : 'var(--muted,#888)'}"></i> <span style="flex:1">${esc(x.name)}</span>${x.owner ? `<span class="note" style="color:${x.owner.color}">${esc(x.owner.kind === 'room' ? _t('temporary office') + ' · ' + x.owner.name : x.owner.name)}</span>` : ''}</div>`
+    : `<div class="agopt"><i class="ph-bold ph-file"></i> <span style="flex:1;word-break:break-all">${esc(x.name)}</span><span class="note">${sz(x.size)}</span> <a class="btn btn-secondary btn-sm" href="/api/files/download?path=${encodeURIComponent(full)}&office=${encodeURIComponent(FL.office || officeId)}" download title="${_t('Download')}"><i class="ph-bold ph-download-simple"></i></a></div>`; }).join('') || `<p class="note">${_t('This folder is empty.')}</p>`;
   ag2(`<div class="modal-header"><h3><i class="ph-bold ph-folder-open"></i> ${_t('Files')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
-    <p class="note" style="margin-top:0">${crumbs}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${chips}</div><p class="note" style="margin-top:0">${crumbs}</p>
     <div style="max-height:46vh;overflow:auto">${rows}</div>
     <div id="flProg" class="note" style="margin-top:8px"></div></div>
     <div class="modal-footer"><button class="btn btn-secondary" id="flNew"><i class="ph-bold ph-folder-plus"></i> ${_t('New folder')}</button><span class="sp"></span><input type="file" id="flUp" multiple hidden><button class="btn btn-primary" id="flUpB"><i class="ph-bold ph-upload-simple"></i> ${_t('Upload files')}</button></div>`);
+  document.querySelectorAll('#cAgent2 [data-fo]').forEach((b) => { b.onclick = () => openFiles('', b.dataset.fo); });
   document.querySelectorAll('#cAgent2 [data-fp]').forEach((a) => { a.onclick = (ev) => { ev.preventDefault(); openFiles(a.dataset.fp); }; });
-  $('#flNew').onclick = async () => { const n = prompt(_t('Name of the new folder')); if (!n) return; try { await api('/api/files/mkdir', 'POST', { path: FL.path, name: n }); } catch { return; } openFiles(FL.path); };
+  $('#flNew').onclick = async () => { const n = prompt(_t('Name of the new folder')); if (!n) return; try { await flApi('/api/files/mkdir', 'POST', { path: FL.path, name: n }); } catch { return; } openFiles(FL.path); };
   $('#flUpB').onclick = () => $('#flUp').click();
   $('#flUp').onchange = async (ev) => {
     const CH = 4 * 1024 * 1024; let okN = 0;
@@ -3630,7 +3637,7 @@ async function openFiles(rel) {
         for (let off = 0; off < f.size || off === 0; off += CH) {
           const buf = new Uint8Array(await f.slice(off, off + CH).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
           $('#flProg').textContent = `${f.name}: ${Math.min(100, Math.round(((off + buf.length) / (f.size || 1)) * 100))}%`;
-          await api('/api/files/upload', 'POST', { path: FL.path, name: f.name, id, offset: off, data: btoa(bin), done: off + CH >= f.size });
+          await flApi('/api/files/upload', 'POST', { path: FL.path, name: f.name, id, offset: off, data: btoa(bin), done: off + CH >= f.size });
           if (off + CH >= f.size) break;
         }
         okN++;
@@ -3640,7 +3647,7 @@ async function openFiles(rel) {
     openFiles(FL.path);
   };
 }
-$('#btnFiles').onclick = () => openFiles('');
+$('#btnFiles').onclick = () => { FL.office = ''; openFiles(''); };
 
 // ── Migration: move the whole company to another computer or to a server ──
 async function openMigrate() {

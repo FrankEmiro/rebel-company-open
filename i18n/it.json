@@ -2710,5 +2710,8 @@
   "Importing: the program restarts…": "Importazione in corso: il programma si riavvia…",
   "Open the sign-in page": "Apri la pagina di accesso",
   "Your name (collaborators only; the owner leaves it empty)": "Il tuo nome (solo collaboratori; il titolare lo lascia vuoto)",
-  "Wrong name or passphrase.": "Nome o frase errati."
+  "Wrong name or passphrase.": "Nome o frase errati.",
+  "Automatic: a folder with the name of the office, inside the company folder": "Automatica: una cartella con il nome dell'ufficio, dentro la cartella dell'azienda",
+  "Whole company": "Tutta l'azienda",
+  "temporary office": "ufficio temporaneo"
 }
