@@ -1483,7 +1483,13 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 #b3bar .seg button.on { background: var(--accent); color: var(--on-accent, #fff); }
 #b3bar .seg button:not(.on):hover, #b3bar #b3reset:hover { color: var(--text); }
 #b3hint { font-size: 11.5px; color: var(--muted); margin-right: auto; }
-#off3d { position: relative; height: clamp(440px, 72vh, 760px); border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 9%, var(--surface2)), var(--surface) 70%); border: 1px solid var(--border); }
+#offGrid, #off3d { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); background: linear-gradient(180deg, var(--sky-top, #cfe6f7) 0%, var(--sky-bot, #eef4fb) 100%); --sky-top: #cfe6f7; --sky-bot: #eef4fb; }
+#off3d { height: clamp(440px, 72vh, 760px); }
+#offGrid { padding: 26px 10px 0; }
+#offGrid > * { position: relative; z-index: 1; }
+#off3d canvas { position: relative; z-index: 1; }
+#offGrid::before, #off3d::before { content: ""; position: absolute; z-index: 0; left: var(--orb-x, 50%); top: var(--orb-y, 20%); width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--orb-col, #fde68a); box-shadow: 0 0 0 10px color-mix(in srgb, var(--orb-col, #fde68a) 25%, transparent), 0 0 60px 24px color-mix(in srgb, var(--orb-col, #fde68a) 45%, transparent); opacity: var(--orb-op, 1); pointer-events: none; }
+#offGrid::after, #off3d::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--stars, 0); background: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 42%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 44% 12%, #fff 50%, transparent), radial-gradient(1px 1px at 61% 30%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 78% 14%, #fff 50%, transparent), radial-gradient(1px 1px at 90% 38%, #fff 50%, transparent), radial-gradient(1px 1px at 36% 26%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 70% 48%, #fff 50%, transparent); transition: opacity 2s; }
 .o3-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 2px; max-width: 180px; }
 .o3-tip span { color: var(--muted); }
 </style>
@@ -1902,7 +1908,7 @@ $('#btnBoard').onclick = () => document.querySelector('.board').classList.toggle
 $('#btnBoardX').onclick = () => document.querySelector('.board').classList.remove('open');
 $('#btnTheme').onclick = () => {
   const n = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = n; try { localStorage.setItem('office-theme', n); } catch {}
+  document.documentElement.dataset.theme = n; try { localStorage.setItem('office-theme', n); } catch {} try { applySky(); } catch {}
 };
 
 let S = { employees: [], tasks: [], office: {} };
@@ -3179,6 +3185,7 @@ async function draw3D(offices, co, B, remoteOffs = []) {
       penthouse: co ? { open: !!co.open, team: tm(co) } : { open: false, team: [] },
       labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
     });
+    applySky();
     return true;
   } catch (e) {
     console.warn('3D view not available', e); try { if (O3) O3.dispose(); } catch {} O3 = null;
@@ -3186,12 +3193,35 @@ async function draw3D(offices, co, B, remoteOffs = []) {
     return false;
   }
 }
+// the sky follows the local time (flat view and 3D): colours, sun / moon on its arc, stars at night
+const SKY_KEYS = [[0, '#0b1026', '#1b2447'], [5, '#1b2250', '#6b4a7a'], [6.5, '#5b86c9', '#f6b27a'], [8.5, '#6fb1ea', '#cfe6f7'], [12, '#4a9be0', '#bfe0f8'], [16.5, '#5b9fe0', '#cfe3f3'], [18.5, '#6a6ab0', '#f3b080'], [20, '#2a2a68', '#a0557a'], [21.5, '#0b1026', '#1b2447'], [24, '#0b1026', '#1b2447']];
+function skyNow(date = new Date()) {
+  const h = date.getHours() + date.getMinutes() / 60, hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  let i = 0; while (i < SKY_KEYS.length - 2 && h >= SKY_KEYS[i + 1][0]) i++;
+  const a = SKY_KEYS[i], b = SKY_KEYS[i + 1], t = Math.min(1, Math.max(0, (h - a[0]) / (b[0] - a[0])));
+  const dk = document.documentElement.dataset.theme === 'dark' ? 0.78 : 1;
+  const mixc = (x, y) => 'rgb(' + hex(x).map((v, n) => Math.round((v + (hex(y)[n] - v) * t) * dk)).join(',') + ')';
+  const day = h >= 6 && h < 20, f = day ? (h - 6) / 14 : ((h - 20 + 24) % 24) / 10;
+  const elev = Math.sin(Math.PI * f), k = day ? Math.min(1, elev * 1.6) : 0;
+  return { top: mixc(a[1], b[1]), bot: mixc(a[2], b[2]), day, x: f, y: elev, k, warm: day ? Math.max(0, 1 - elev * 2.2) : 0, stars: day ? 0 : Math.min(1, Math.max(0, elev * 1.8)) * 0.9 + (h >= 21.5 || h < 5 ? 0.1 : 0) };
+}
+function applySky() {
+  const s = skyNow(), box = [$('#offGrid'), $('#off3d')];
+  for (const el of box) {
+    if (!el) continue; const st = el.style;
+    st.setProperty('--sky-top', s.top); st.setProperty('--sky-bot', s.bot);
+    st.setProperty('--orb-x', (8 + s.x * 84) + '%'); st.setProperty('--orb-y', (74 - s.y * 58) + '%');
+    st.setProperty('--orb-col', s.day ? (s.warm > 0.3 ? '#ffb36b' : '#fde68a') : '#e5e7eb'); st.setProperty('--stars', s.stars);
+  }
+  if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm });
+}
+setInterval(applySky, 60000);
 $('#b3bar').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-vw]'); if (!b) return; const v = b.dataset.vw;
   if (v === 'reset') { if (O3) O3.resetView(); return; }
   VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
 });
-syncView();
+syncView(); applySky();
 async function renderOverview() {
   fetch(usageUrl()).then((r) => r.json()).then(renderUsage).catch(() => {});
   const offices = OFFS.filter((o) => !o.company && !o.remote), remoteOffs = OFFS.filter((o) => !o.company && o.remote), co = OFFS.find((o) => o.company);

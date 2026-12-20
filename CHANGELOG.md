@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.121.0
+- **A sky that follows the clock.** The overview (flat and 3D) now has a sky behind the building that follows the local time: dawn, day, sunset, night with stars, with the sun or the moon crossing it. In 3D the light follows too (the sun moves and turns warm at sunset, dim and bluish at night). The 3D look is also softer: soft shadows, less shine on frames and glass, a gentler fill light.
+
 ## 0.120.0
 - **3D: all the building shapes and linked companies.** The 3D overview now follows the shape you chose for the company: tower, loft (sawtooth roof, brick slab, up to five rooms wide), house (pitched roof, chimney, lawn) and campus (one small house per office around a lawn, Management at the back, a free plot to create a new office). Offices of linked apps appear as amber annexes joined by a walkway (greyed out when that app is offline). The picture also refreshes at once when the data changes.
 

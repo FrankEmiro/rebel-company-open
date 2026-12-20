@@ -35,16 +35,17 @@ export function createOffice3D(host, handlers) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });   // throws without WebGL: the caller falls back to 2D
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   host.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;outline:none;touch-action:none';
   const tip = document.createElement('div'); tip.className = 'o3-tip'; tip.hidden = true; host.appendChild(tip);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 300);
-  scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x334155 : 0x9aa7b8, dark ? 0.9 : 1.05));
+  const hemi = new THREE.HemisphereLight(0xffffff, dark ? 0x334155 : 0x9aa7b8, dark ? 0.9 : 1.05);   // soft fill light: flatter, less contrast
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, dark ? 1.4 : 2.1);
-  sun.position.set(-10, 18, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+  sun.position.set(-10, 18, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
 
   // wheel zooms only with ctrl/cmd (or a trackpad pinch): a plain scroll keeps scrolling the page
@@ -68,6 +69,21 @@ export function createOffice3D(host, handlers) {
     controls.target.set(view.cx, view.cy, view.cz); controls.update();
   }
 
+  // the sky: the page tells where the sun (or the moon) is and how bright the day is
+  let sunC = null, skyP = { k: 1, x: 0.5, y: 0.7, night: false, warm: 0 };
+  const COLD = new THREE.Color(0xa9b8ff), WARM = new THREE.Color(0xffa766), WHITE = new THREE.Color(0xffffff);
+  function applySky() {
+    const p = skyP;
+    const lvl = p.night ? 0.3 : 0.12 + 0.88 * p.k;   // how much light the sun gives
+    sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.55 : 1);
+    sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
+    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.42 : 0.5 + 0.5 * p.k);
+    hemi.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm * 0.35);
+    renderer.toneMappingExposure = p.night ? 0.85 : 1;
+    if (sunC) { const a = (p.x - 0.5) * 2, e = 0.35 + p.y * 0.65;   // east to west across the sky, higher at midday
+      sun.position.set(sunC.x + a * sunC.span * 1.1, sunC.H * 0.6 + (sunC.H * 1.2 + 6) * e, sunC.z + sunC.span * 1.0); }
+  }
+
   function build(d, first) {
     if (group) freeGroup(group);
     group = new THREE.Group(); hits = []; anim = []; hover = null;
@@ -77,13 +93,13 @@ export function createOffice3D(host, handlers) {
     const concrete = dark ? 0x2b3140 : 0xe8ecf2, frame = dark ? 0x64748b : 0xc4ccd8;
     const mats = {
       slab: new THREE.MeshStandardMaterial({ color: shape === 'loft' ? (dark ? 0x6b3426 : 0xb35a3f) : concrete, roughness: 0.85 }),
-      frame: new THREE.MeshStandardMaterial({ color: frame, roughness: 0.4, metalness: 0.7 }),
-      amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.5 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: dark ? 0x7aa7d8 : 0xb9dcff, transparent: true, opacity: dark ? 0.16 : 0.2, roughness: 0.05, metalness: 0.1, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }),
+      frame: new THREE.MeshStandardMaterial({ color: frame, roughness: 0.75, metalness: 0.05 }),
+      amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.7, metalness: 0.05 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: dark ? 0x7aa7d8 : 0xb9dcff, transparent: true, opacity: dark ? 0.16 : 0.2, roughness: 0.3, metalness: 0, clearcoat: 0.3, depthWrite: false, side: THREE.DoubleSide }),
       glassSide: new THREE.MeshBasicMaterial({ color: dark ? 0x5b86b8 : 0x9cc5ee, transparent: true, opacity: dark ? 0.16 : 0.18, depthWrite: false, side: THREE.DoubleSide }),
       back: new THREE.MeshStandardMaterial({ color: dark ? 0x141a28 : 0xdde3ee, roughness: 0.9 }),
       wood: new THREE.MeshStandardMaterial({ color: 0x9a7b5a, roughness: 0.7 }),
-      roof: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.4, metalness: 0.15 }),
+      roof: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.8, metalness: 0 }),
     };
     const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
 
@@ -249,7 +265,7 @@ export function createOffice3D(host, handlers) {
 
     scene.add(group);
     const H = Math.max(bounds.maxY, FH * 2);
-    sun.position.set(mxc - span * 0.9, H * 1.7 + 6, mzc + span * 1.2); sun.target.position.set(mxc, H * 0.4, mzc);
+    sunC = { x: mxc, z: mzc, span, H }; sun.target.position.set(mxc, H * 0.4, mzc); applySky();
     const sc = sun.shadow.camera, ext = Math.max(span, H) * 1.3 + 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
     const old = view; view = { cx: mxc, cy: H * 0.46, cz: mzc, dist: Math.max(bw * 2.0, bd * 2.4, H * 2.15) + 5 };
     controls.minDistance = view.dist * 0.45; controls.maxDistance = view.dist * 1.8;
@@ -301,6 +317,7 @@ export function createOffice3D(host, handlers) {
   return {
     update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; if (host.offsetParent) renderer.render(scene, camera); },
     resetView() { resetView(); },
+    setSky(p) { skyP = Object.assign(skyP, p); applySky(); if (host.offsetParent) renderer.render(scene, camera); },
     resize: size,
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },
   };
