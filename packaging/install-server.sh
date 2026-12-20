@@ -71,6 +71,7 @@ Wants=network-online.target
 User=$APP_USER
 WorkingDirectory=$APP_DIR
 Environment=PORT=$PORT_
+Environment=REBEL_SUPERVISED=1
 Environment=OFFICE_HOST=$LISTEN
 Environment=OFFICE_DATA=$DATA_DIR
 ExecStart=$NODE_BIN $APP_DIR/server.js

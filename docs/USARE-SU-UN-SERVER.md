@@ -45,6 +45,12 @@ Poi:
 - Dietro un proxy (un tuo dominio con HTTPS) avvia l'app con `OFFICE_TRUST_PROXY=1`: altrimenti tutti i visitatori sembrano il proxy e cinque errori di chiunque bloccano l'accesso per tutti.
 - Le note vocali sono trascritte dal processore del server: lente su un server piccolo.
 
+## Portare sul server la tua azienda locale
+Non riparti da zero: nell'app sul tuo computer apri **Impostazioni → Sposta su un altro computer o su un server**, spunta «Includi anche i file delle cartelle di lavoro» se li vuoi, premi **Prepara il file** e scaricalo. Nella pagina del server apri la stessa finestra, scegli il file e premi **Importa e riavvia**.
+- Porta uffici, dipendenti, messaggi, compiti, programmazioni, volti e **conversazioni** dei dipendenti (così si ricordano). Le cartelle vengono ricreate dentro la cartella di progetto del server.
+- **Non** porta la cassaforte, la licenza e l'accesso a Claude: riempi di nuovo la cassaforte e fai il login di Claude sul server.
+- L'importazione sostituisce quello che c'è sul server; una copia dei vecchi dati resta in `data/backups/before-import-*`, e se qualcosa va storto non cambia nulla.
+
 ## Aggiornare e copia di sicurezza
 - Aggiornare: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nessuno deve lavorare).
 - Copia di sicurezza: copia `/var/lib/rebel-company` (database, cassaforte, impostazioni).

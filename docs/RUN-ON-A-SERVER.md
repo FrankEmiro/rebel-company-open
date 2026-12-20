@@ -45,6 +45,12 @@ Then:
 - Behind a reverse proxy (your own domain with HTTPS) start the app with `OFFICE_TRUST_PROXY=1`: otherwise every visitor looks like the proxy and five wrong tries from anyone lock the login for everybody.
 - Voice notes are transcribed on the server's processor: slow on a small server.
 
+## Move your local company to the server
+You do not start from zero: in the app on your computer open **Settings → Move to another computer or server**, tick "Include the files of the working folders" if you want them too, click **Prepare the file** and download it. On the server's page open the same window, choose the file and click **Import and restart**.
+- It carries offices, employees, messages, tasks, schedules, faces and the **conversations** of the employees (so they remember). The folders are re-created under the server's project folder.
+- It does **not** carry the vault, the licence or the Claude sign-in: fill the vault again and sign in to Claude on the server.
+- The import replaces what is on the server; a copy of the old data stays in `data/backups/before-import-*`, and if something goes wrong nothing is changed.
+
 ## Update and backup
 - Update: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nobody should be working).
 - Backup: copy `/var/lib/rebel-company` (database, vault, settings).

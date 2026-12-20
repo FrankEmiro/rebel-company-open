@@ -29,6 +29,8 @@ const PROJECT_ROOT = (() => {
 const CLAUDE_BIN = process.env.CLAUDE_BIN || 'claude';
 // where the official installer puts the engine: at the end of the PATH, so an engine installed from the first-run guide is found without restarting
 { const own = path.join(os.homedir(), '.local', 'bin'); if (!String(process.env.PATH || '').split(path.delimiter).includes(own)) process.env.PATH = `${process.env.PATH || ''}${path.delimiter}${own}`; }
+// an import staged from the Migration window (lib/migrate.js) is applied here, before anything opens a database
+try { require('./lib/migrate').applyPending({ DATA, PROJECT_ROOT, log: (x) => console.log('[migrate] ' + x) }); } catch (e) { console.error('[migrate] ' + e.message); }
 const FRESH = !fs.existsSync(path.join(DATA, 'office.db'));   // a new installation: nothing has been saved yet
 // does the installed Claude Code know the "asyncRewake" hooks (a hook in the background that wakes the session)? An older one would run it
 // as a normal hook and block the session, so it is used only when the program itself contains the word. Checked once per program file.
@@ -3718,6 +3720,7 @@ const taskCreate = (b, by) => {
       if (e.admin) throw new Error(_t('the Director cannot be removed: switch him off or change who is the Director first'));
       run('UPDATE employees SET active=0 WHERE id=?', e.id); emit('employee', {});
     },
+    snapshot(file) { db.exec(`VACUUM INTO '${String(file).replace(/'/g, "''")}'`); },   // a consistent copy of this office's database (Migration: export)
     inject({ to, text }) { if (empByName(to)) addMessage({ from: 'sistema', to, text, kind: 'delegation', hops: 0 }); },   // the server (e.g. the link with another app) hands a message to an employee
     directory() { const sm = this.summary(); return { id: OID, name: meta.name, root: meta.root, company: !!meta.company, open: sm.open, working: sm.working, open_tasks: sm.tasks_open, queued: sm.pending, inbound_mail: getSetting('inbound'), manager_off: managerOff(), level: levelOf(OID), title: _t(LEVEL_TITLES[levelOf(OID)]), operatives: one('SELECT COUNT(*) c FROM employees WHERE active=1 AND admin=0').c, dept: meta.dept || '', dept_director: meta.deptDirector || '',
       employees: all('SELECT name,role,active,admin FROM employees ORDER BY sort').map((e) => ({ name: e.name, role: e.role, active: !!e.active, director: !!e.admin })) }; },
@@ -4381,6 +4384,28 @@ const requestHandler = async (req, res) => {
       try { const r = await updater.apply(); send(res, 200, { ok: true, ...r }); updater.restart(); return; }
       catch (err) { return send(res, 409, { error: err.message, code: err.message }); }
     }
+    // --- migration: move the whole company to another computer or to a server (lib/migrate.js) ---
+    if (p === '/api/migrate' && m === 'GET') return send(res, 200, migrate.status());
+    if (p === '/api/migrate/export' && m === 'POST') {
+      const b = await readBody(req);
+      if (!migrate.start({ files: !!b.files })) return send(res, 409, { error: _t('an export is already running') });
+      return send(res, 200, migrate.status());
+    }
+    if (p === '/api/migrate/export' && m === 'DELETE') { migrate.discardExport(); return send(res, 200, migrate.status()); }
+    if (p === '/api/migrate/download' && m === 'GET') {
+      const f = migrate.exportPath(); if (!f) return send(res, 404, { error: _t('nothing to download') });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': fs.statSync(f).size, 'content-disposition': `attachment; filename="${path.basename(f)}"`, 'cache-control': 'no-store' });
+      const rs = fs.createReadStream(f); rs.on('error', () => res.destroy()); res.on('close', () => rs.destroy()); rs.pipe(res); return;
+    }
+    if (p === '/api/migrate/upload' && m === 'POST') {
+      try { return send(res, 200, await migrate.upload(await readBody(req, 8e6))); } catch (err) { return send(res, 400, { error: err.message }); }
+    }
+    if (p === '/api/migrate/pending' && m === 'DELETE') { migrate.discardPending(); return send(res, 200, migrate.status()); }
+    if (p === '/api/migrate/apply' && m === 'POST') {
+      if ([...offices.values()].some((o) => o.summary().working > 0)) return send(res, 409, { error: _t('someone is working: wait until everybody has finished') });
+      if (!migrate.markApply()) return send(res, 409, { error: _t('there is no file to import') });
+      send(res, 200, { ok: true }); updater.restart(); return;
+    }
     if (p === '/api/keeper' && m === 'GET') return send(res, 200, await keeper.list());
     if (p === '/api/keeper' && m === 'POST') {   // owner only (browser origin)
       try { return send(res, 200, await keeper.act(await readBody(req))); }
@@ -4970,6 +4995,7 @@ try { PLG.loadAll(); } catch (e) { console.log('plugins:', e.message); }
 try { LIC.start(); } catch (e) { console.log('license:', e.message); }
 if (peerPending) { try { peerStart(peerPending); } catch (e) { console.log('peer:', e.message); } peerPending = null; }
 updater = require('./lib/updater')({ ROOT, DATA, repo: UPDATE_REPO, version: VERSION, busy: () => [...offices.values()].some((o) => o.summary().working > 0) });
+const migrate = require('./lib/migrate')({ DATA, ROOT, PROJECT_ROOT, offices, version: VERSION, lang: () => LANG, t: _t });
 const keeper = require('./lib/keeper')({ DATA, ROOT, offices, setRoot: setOfficeRoot, t: _t, busy: () => [...offices.values()].some((o) => o.summary().working > 0) });
 setTimeout(() => updater.check().catch(() => {}), 20000);                   // look for a new version shortly after the start...
 setInterval(() => updater.check().catch(() => {}), 6 * 3600 * 1000);        // ...and every 6 hours

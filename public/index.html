@@ -3642,6 +3642,55 @@ async function openFiles(rel) {
 }
 $('#btnFiles').onclick = () => openFiles('');
 
+// ── Migration: move the whole company to another computer or to a server ──
+async function openMigrate() {
+  let j; try { j = await api('/api/migrate'); } catch { return; }
+  const sz = (n) => n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+  const job = j.job || {};
+  const expBox = job.state === 'running' ? `<div class="note"><i class="ph-bold ph-spinner"></i> ${esc(job.step || '')}…</div>`
+    : job.state === 'error' ? `<div class="note" style="color:#ef4444">${esc(job.error)}</div>`
+    : j.ready ? `<div class="note" style="margin:6px 0">${_t('File ready:')} <b>${esc(j.ready.file)}</b> (${sz(j.ready.size)})</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="/api/migrate/download" download><i class="ph-bold ph-download-simple"></i> ${_t('Download')}</a><button class="btn btn-ghost btn-sm" id="mgDel">${_t('Delete the file from here')}</button></div>` : '';
+  const pd = j.pending;
+  const impBox = pd ? `<div class="card" style="padding:10px 12px;margin:8px 0"><b>${esc(pd.name || '')}</b>
+      <div class="note">${_t('{o} office(s), {e} employee(s), {s} conversation(s){f}. From version {v}.', { o: pd.offices.length, e: pd.offices.reduce((a, b) => a + b.employees, 0), s: pd.sessions, f: pd.files ? ' + ' + _t('files') : '', v: pd.app })}</div>
+      <div class="note" style="margin-top:4px">${pd.offices.map((o) => esc(o.name)).join(', ')}</div>
+      <div class="note" style="margin-top:6px"><b>${_t('It replaces everything that is here now.')}</b> ${_t('A copy of the current data is kept in data/backups. The program restarts by itself.')}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-primary btn-sm" id="mgApply"><i class="ph-bold ph-arrow-line-down"></i> ${_t('Import and restart')}</button><button class="btn btn-ghost btn-sm" id="mgDrop">${_t('Cancel')}</button></div></div>`
+    : `<input type="file" id="mgFile" hidden><button class="btn btn-secondary btn-sm" id="mgPick"><i class="ph-bold ph-upload-simple"></i> ${_t('Choose the export file')}</button> <span id="mgProg" class="note"></span>`;
+  const L = j.last, lastBox = L ? `<div class="note" style="margin-top:10px">${L.ok ? _t('Last import: {o} office(s), {e} employee(s), {s} conversation(s).', { o: L.offices, e: L.employees, s: L.sessions }) : _t('Last import failed, nothing was changed:') + ' ' + esc(L.error || '')}${(L.notes || []).map((x) => '<br>• ' + esc(x)).join('')}</div>` : '';
+  ag2(`<div class="modal-header"><h3 id="mgRoot"><i class="ph-bold ph-package"></i> ${_t('Move to another computer or server')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    <p class="note" style="margin-top:0">${_t('Offices, employees, messages, tasks, schedules and the conversations of the employees go into one file. The vault and the sign-in of Claude never travel: you do them again on the other side.')}</p>
+    <h4 style="margin:10px 0 6px">1. ${_t('Export everything')}</h4>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input type="checkbox" id="mgFiles"> ${_t('Include the files of the working folders (the archive can be big)')}</label>
+    <button class="btn btn-secondary btn-sm" id="mgGo" ${job.state === 'running' ? 'disabled' : ''}><i class="ph-bold ph-package"></i> ${_t('Prepare the file')}</button>
+    <div style="margin-top:8px">${expBox}</div>
+    <h4 style="margin:16px 0 6px">2. ${_t('Import here')}</h4>
+    ${impBox}${lastBox}</div>`);
+  const again = () => openMigrate();
+  const goB = $('#mgGo'); if (goB) goB.onclick = async () => { try { await api('/api/migrate/export', 'POST', { files: $('#mgFiles').checked }); } catch { return; } again(); };
+  const del = $('#mgDel'); if (del) del.onclick = async () => { await api('/api/migrate/export', 'DELETE'); again(); };
+  const drop = $('#mgDrop'); if (drop) drop.onclick = async () => { await api('/api/migrate/pending', 'DELETE'); again(); };
+  const pick = $('#mgPick'); if (pick) { pick.onclick = () => $('#mgFile').click(); $('#mgFile').onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return; const CH = 4 * 1024 * 1024, id = Math.random().toString(36).slice(2, 12); pick.disabled = true;
+    try {
+      for (let off = 0; off < f.size || off === 0; off += CH) {
+        const buf = new Uint8Array(await f.slice(off, off + CH).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+        $('#mgProg').textContent = Math.min(100, Math.round(((off + buf.length) / (f.size || 1)) * 100)) + '%';
+        await api('/api/migrate/upload', 'POST', { name: f.name, id, offset: off, data: btoa(bin), done: off + CH >= f.size });
+        if (off + CH >= f.size) break;
+      }
+    } catch { pick.disabled = false; return; }
+    again(); }; }
+  const ap = $('#mgApply'); if (ap) ap.onclick = async () => {
+    if (!confirm(_t('Replace everything that is here with the content of the file?'))) return;
+    try { await api('/api/migrate/apply', 'POST', {}); } catch { return; }
+    toast(_t('Importing: the program restarts…'), 'ok');
+    const prevTs = (j.last || {}).ts, t0 = Date.now(), tick = async () => { try { const r = await fetch('/api/migrate').then((x) => x.json()); if (r && r.last && r.last.ts !== prevTs && !r.pending) return location.reload(); } catch {} if (Date.now() - t0 < 180000) setTimeout(tick, 2500); }; setTimeout(tick, 4000);
+  };
+  if (job.state === 'running') setTimeout(() => { if ($('#mgRoot')) again(); }, 2500);
+}
+
+
 document.addEventListener('click', async (ev) => {   // cards in the chat: fill a requested credential, or allow an existing one
   const f = ev.target.closest('[data-vfill]'), a = ev.target.closest('[data-vallow]');
   if (f) { if (!VLT.data) await vltLoad(); vltEdit(f.dataset.vfill); }
@@ -5491,7 +5540,7 @@ function openSettings() {
       <span class="note">${_t('Two linked employees can write to each other without going through the Directors, in both directions. Everyone else still goes through the Director.')}</span></div>
     <div class="form-group"><label>${_t('Language (interface and employees)')}</label><select id="sLang"><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="it" ${LANG === 'it' ? 'selected' : ''}>Italiano</option></select>
       <span class="note">${_t('Applies after the page reloads; employees follow it from their next wake-up. Texts already saved in the database stay as they were written.')}</span></div>
-    <div class="form-group"><button type="button" class="btn btn-secondary btn-sm" id="sGuide"><i class="ph-bold ph-rocket-launch"></i> ${_t('Show the getting started guide')}</button></div>
+    <div class="form-group"><button type="button" class="btn btn-secondary btn-sm" id="sGuide"><i class="ph-bold ph-rocket-launch"></i> ${_t('Show the getting started guide')}</button> <button type="button" class="btn btn-secondary btn-sm" id="sMigrate"><i class="ph-bold ph-package"></i> ${_t('Move to another computer or server')}</button></div>
     <div class="form-group"><label>${_t('Company name (top left and in the browser tab)')}</label><input id="sCoName" maxlength="60" value="${esc(CNAME)}" placeholder="${_t('Your company')}"></div>
     <div class="form-group"><label>${_t('Company logo (top left, the same for all offices)')}</label>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="sLogoPrev" alt="" hidden style="max-height:44px;max-width:160px;object-fit:contain;border:1px solid var(--border);border-radius:8px;padding:4px;background:var(--bg)">
@@ -5571,6 +5620,7 @@ function openSettings() {
     };
   }
   $('#sGuide').onclick = () => { closeModals(); openSetup(); };
+  $('#sMigrate').onclick = () => { closeModals(); openMigrate(); };
   let accLoaded = false;
   api('/api/claude-accounts').then((j) => {
     if (!j || !j.accounts) return; accLoaded = true;
