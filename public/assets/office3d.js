@@ -347,8 +347,28 @@ export function createOffice3D(host, handlers) {
     const d0 = down; down = null; renderer.domElement.style.cursor = 'grab';
     if (!d0 || Math.hypot(ev.clientX - d0.x, ev.clientY - d0.y) > 6) return;   // it was a drag: just a rotation
     const m = pick(ev); if (!m) return;
-    const u = m.userData; if (u.type === 'office') handlers.enter(u.id); else if (u.type === 'management') handlers.management(); else if (u.type === 'new') handlers.newOffice();
+    const u = m.userData; if (zoom) return;
+    const go = () => { if (u.type === 'office') handlers.enter(u.id); else if (u.type === 'management') handlers.management(); else if (u.type === 'new') handlers.newOffice(); };
+    zoomTo(m, go);
   };
+  // the camera glides into the room that was clicked, then the page opens it; the old view is put back behind the scenes
+  let zoom = null;
+  function zoomTo(m, go) {
+    if (still) return go();
+    const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
+    const p0 = camera.position.clone(), t0 = controls.target.clone(), minD = controls.minDistance;
+    const dir = p0.clone().sub(t0).normalize(), p1 = c.clone().add(dir.multiplyScalar(Math.max(box.getSize(new THREE.Vector3()).x, 3) * 0.9));
+    controls.minDistance = 0; controls.enabled = false; setHover(null);
+    zoom = { t: performance.now(), p0, t0, p1, c, minD, go };
+  }
+  function stepZoom(now) {
+    const z = zoom, k = Math.min(1, (now - z.t) / 420), e = k * k * (3 - 2 * k);
+    camera.position.lerpVectors(z.p0, z.p1, e); controls.target.lerpVectors(z.t0, z.c, e);
+    cv.style.opacity = String(1 - 0.35 * e);
+    if (k < 1) return;
+    zoom = null; z.go();
+    setTimeout(() => { camera.position.copy(z.p0); controls.target.copy(z.t0); controls.minDistance = z.minD; controls.enabled = true; cv.style.opacity = ''; }, 250);
+  }
   const onLeave = () => { down = null; setHover(null); };
   const cv = renderer.domElement;
   cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointerleave', onLeave);
@@ -357,10 +377,17 @@ export function createOffice3D(host, handlers) {
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(ms) {
     if (disposed) return; raf = requestAnimationFrame(loop);
-    if (document.hidden || !host.offsetParent) return;   // hidden tab or another screen: nothing to draw
+    if (document.hidden || !host.offsetParent || !visible) return;   // hidden tab, another screen or scrolled out of view: nothing to draw
+    if (zoom) stepZoom(performance.now());
+    else if (!down && ms - lastAct > 4000 && ms - lastDraw < 33) return;   // nobody is touching it: 30 frames a second are enough (less heat and battery)
+    lastDraw = ms;
     const t = ms / 1000; controls.update(); if (!still) for (const f of anim) f(t);
     renderer.render(scene, camera);
   }
+  let visible = true, lastAct = 0, lastDraw = 0;
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }) : null; if (io) io.observe(host);
+  const act = () => { lastAct = performance.now(); };
+  cv.addEventListener('pointermove', act); cv.addEventListener('pointerdown', act); cv.addEventListener('wheel', act, { passive: true });
   raf = requestAnimationFrame(loop);
 
   return {
@@ -368,6 +395,6 @@ export function createOffice3D(host, handlers) {
     resetView() { resetView(); },
     setSky(p) { skyP = Object.assign(skyP, p); applySky(); if (host.offsetParent) renderer.render(scene, camera); },
     resize: size,
-    dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },
+    dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },
   };
 }

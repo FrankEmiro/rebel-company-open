@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.128.0
+- **3D: the camera glides into the room you click**, then the office opens (the previous view is kept; no animation with reduced motion).
+- **3D: lighter on the computer.** After a few seconds without touching it the building redraws at 30 frames a second instead of 60, and it stops completely when scrolled out of view or in a hidden tab.
+
 ## 0.127.0
 - **3D: the neon rings are visible.** The ring under each person now sits above the floor and is more colourful.
 
