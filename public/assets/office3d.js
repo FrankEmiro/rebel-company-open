@@ -8,6 +8,15 @@ const SKIN = ['#f1c9a5', '#e0a97d', '#c68642', '#8d5524', '#ffdbac', '#a86b45'];
 const HAIR = ['#2b1d12', '#5a3a1e', '#a0522d', '#d6b25e', '#1c1c1c', '#7a7a7a', '#b5442c'];
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
+let _bub = null;
+function bubbleTex() {   // one shared texture: a round speech bubble with three dots
+  if (_bub) return _bub;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.strokeStyle = '#334155'; x.lineWidth = 6; x.beginPath(); x.roundRect(8, 14, 112, 72, 30); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(44, 84); x.lineTo(34, 112); x.lineTo(68, 86); x.fill();
+  x.fillStyle = '#475569'; for (const dx of [38, 64, 90]) { x.beginPath(); x.arc(dx, 50, 8, 0, 7); x.fill(); }
+  _bub = new THREE.CanvasTexture(c); _bub.colorSpace = THREE.SRGBColorSpace; return _bub;
+}
 function labelTexture(lines, { fg = '#fff', bg = 'rgba(15,23,42,.78)', w = 512, h = 128, font = 600 } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
@@ -127,6 +136,10 @@ export function createOffice3D(host, handlers) {
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
         g.add(torso, head, hair); G.add(g);
+        if (emp.working) {   // a speech bubble with moving dots over whoever is working
+          const bub = sprite(bubbleTex(), 0.75, 1); bub.position.set(0, 1.75, 0); bub.renderOrder = 10; bub.material.depthTest = false; g.add(bub);
+          anim.push((t) => { bub.position.y = 1.75 + Math.sin(t * 2.2 + h) * 0.04; });
+        }
         if (emp.working) anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; });
       }
       function desks(team, cx, y, colr, lit) {
@@ -170,7 +183,7 @@ export function createOffice3D(host, handlers) {
         if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); G.add(strip); }
         if (col > 0) box(0.05, FH - SLAB, RD, FM, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
         desks(o.team || [], cx, y, colr, lit);
-        const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), 2.6, 150 / 512);
+        const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`].concat(o.tasks ? [`${o.tasks} ${d.labels.tasks}`] : []), { bg: 'rgba(15,23,42,.82)', w: 512, h: o.tasks ? 190 : 150 }), 2.6, (o.tasks ? 190 : 150) / 512);
         lbl.position.set(cx, y + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(lbl);
         if (lit) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.3, 0.14), new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.8 })); glow.position.set(cx, y + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(glow); }
         roomHit(o.id, cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'office', name: o.name, line: `${o.employees} ${d.labels.employees} · ${o.open ? d.labels.open : d.labels.closed}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}` });

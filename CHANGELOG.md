@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.124.0
+- **3D: speech bubbles and task counts.** Every employee who is working now has a speech bubble above their head, and each room's sign shows how many tasks are open in that office.
+
 ## 0.123.0
 - **3D on touch screens.** On phones and tablets the hint under the building now says "Drag to rotate · Pinch to zoom" instead of mentioning Ctrl and the mouse wheel.
 

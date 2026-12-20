@@ -3177,14 +3177,14 @@ async function draw3D(offices, co, B, remoteOffs = []) {
     const ti = treeIdx(offices), ordered = [...offices].sort((a, b) => ti.get(a.id) - ti.get(b.id));
     const cs = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const tm = (o) => (o.team || []).map((e) => ({ name: e.name, working: !!e.working, pending: e.pending || 0 }));
-    const mk = (o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' });
+    const mk = (o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, tasks: o.tasks_open || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' });
     const annexes = [...new Set(remoteOffs.map((o) => o.remote_app || ''))].map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a); return { name: a, offline: os.every((o) => o.offline), stats: _t('{n} offices · {open} open', { n: os.length, open: os.filter((o) => o.open).length }), offices: os.map(mk) }; });
     O3.update({
       shape: B.shape, annexes,
       name: CNAME || _t('Your company'), roof: B.roof || cs('--accent') || '#6366f1',
       offices: ordered.map(mk),
       penthouse: co ? { open: !!co.open, working: co.working || 0, team: tm(co) } : { open: false, team: [] },
-      labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
+      labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), tasks: _t('tasks'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
     });
     applySky();
     return true;
