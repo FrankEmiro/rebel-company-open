@@ -425,7 +425,8 @@ function readBody(req, max = 1e6) {
 // server mode (OFFICE_HOST): one owner, one passphrase (lib/access.js); without a passphrase the server refuses to start
 const ACCESS_LIB = require('./lib/access');
 if (REMOTE && !ACCESS_LIB.hasPassphrase(DATA)) { console.error(_t('Server mode needs an access passphrase first. Run:  node bin/set-passphrase.js')); process.exit(1); }
-const ACCESS = ACCESS_LIB.create({ DATA, PORT, _t, send, readBody });
+let GUESTS = null;   // set by a Pro module (collaborators on a server): see lib/access.js
+const ACCESS = ACCESS_LIB.create({ DATA, PORT, _t, send, readBody, guests: () => GUESTS });
 // the Vault (lib/vault.js): credentials in one encrypted place; employees get the granted ones as environment variables
 const vault = require('./lib/vault')({ DATA });
 const installOpenCode = require('./lib/oc-install');
@@ -4867,7 +4868,7 @@ const server = http.createServer(requestHandler);
 const APK = require('./lib/agentpack');
 const MOD = require('./lib/modules');
 const LIC = require('./lib/license')({ DATA, MOD, appVersion: VERSION, installPkg: (pkg) => { const r = MOD.install(pkg, { DATA, agentReceive, projectReceive, trusted: PLG.trusted() }); if (r.code) PLG.load(String(pkg.meta.id)); skillCache.at = 0; return r; } });
-const PLG = require('./lib/plugins').create({ DATA, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, notifRead, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
+const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, notifRead, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setGuests: (p) => { if (REMOTE || !p) GUESTS = p || null; return REMOTE; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();

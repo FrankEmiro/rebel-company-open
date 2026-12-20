@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.114.0
+- **Server: a hook for collaborators.** A Pro module can now give people their own name and passphrase on a server. The login page shows an extra "name" field only when such a module is installed (the owner leaves it empty); the module decides what each collaborator may do. Without the module nothing changes and nobody else can enter. Same lock after five wrong tries.
+
 ## 0.113.1
 - **Sign in to Claude from the app, also for the main account.** In **Settings → Claude accounts** the main account now has **Sign in** and **Check** like the others, and the sign-in address is a clickable link (also shown as text to copy). Useful on a server, where there is no browser to open by itself.
 
