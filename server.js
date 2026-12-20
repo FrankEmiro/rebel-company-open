@@ -2996,13 +2996,14 @@ const taskCreate = (b, by) => {
       }
       const am = p.match(/^\/api\/claude-accounts(?:\/([a-z0-9]+))?(?:\/(login|check))?$/);
       if (!am) return send(res, 404, { error: 'unknown' });
-      const [, aid, act] = am;
+      const [, aid0, act] = am;
+      const aid = aid0 === 'main' ? '' : aid0;   // 'main' = the account already signed in on this computer (it can sign in from the app too)
       const view = async (a, fresh) => ({ id: a.id, name: a.name, folder: a.id ? accDir(a.id) : ACC_MAIN, ...(await accStatus(a.id, fresh)), login: accLogin.has(a.id) ? { running: !accLogin.get(a.id).done, text: accLogin.get(a.id).text } : null });
-      if (m === 'GET' && !aid) {
+      if (m === 'GET' && !aid0) {
         const main = await view({ id: '', name: '' }, false);
         return send(res, 200, { main, accounts: await Promise.all(accList().map((a) => view(a, false))), office: accIdOf(null) });
       }
-      if (m === 'POST' && !aid) {
+      if (m === 'POST' && !aid0) {
         const name = String(body.name || '').trim().slice(0, 40);
         if (!name) return send(res, 400, { error: _t('write a name for the account') });
         const list = accList();
@@ -3011,7 +3012,8 @@ const taskCreate = (b, by) => {
         accPrepare(id); list.push({ id, name }); accSave(list);
         return send(res, 200, await view({ id, name }, true));
       }
-      const list = accList(), a = list.find((x) => x.id === aid);
+      const list = accList(), a = aid0 === 'main' ? { id: '', name: '' } : list.find((x) => x.id === aid);
+      if (aid0 === 'main' && (m === 'PUT' || m === 'DELETE')) return send(res, 405, { error: 'method' });
       if (!a) return send(res, 404, { error: _t('unknown Claude account') });
       if (m === 'PUT' && !act) {
         const name = String(body.name || '').trim().slice(0, 40);
@@ -3027,7 +3029,7 @@ const taskCreate = (b, by) => {
           if (code && code.length < 500 && !/[\r\n]/.test(code)) { try { old.child.stdin.write(code + '\n'); } catch {} }
           return send(res, 200, await view(a, false));
         }
-        const env = { ...process.env, PATH: EMP_PATH, CLAUDE_CONFIG_DIR: accPrepare(aid) };
+        const env = { ...process.env, PATH: EMP_PATH }; if (aid) env.CLAUDE_CONFIG_DIR = accPrepare(aid);
         const st = { text: '', done: false };
         const child = spawn(CLAUDE_PATH, ['auth', 'login', '--claudeai'], { env, stdio: ['pipe', 'pipe', 'pipe'] }); st.child = child;
         const to = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 10 * 60e3);

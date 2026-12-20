@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.113.1
+- **Sign in to Claude from the app, also for the main account.** In **Settings → Claude accounts** the main account now has **Sign in** and **Check** like the others, and the sign-in address is a clickable link (also shown as text to copy). Useful on a server, where there is no browser to open by itself.
+
 ## 0.113.0
 - **Move a whole company to another computer or to a server.** New **Settings → Move to another computer or server**. *Export everything* makes one file with the offices, employees, messages, tasks, projects, schedules, faces and the conversations of the employees (so they keep their memory), and, if you tick it, the files of the working folders. *Import* on the other side puts everything there: the folders are re-created under that computer's project folder and the paths of the employees are rewritten. The vault, the licence and the Claude sign-in never travel. The import is applied at the next start (the program restarts itself), keeps a copy of the old data in `data/backups/before-import-*` and undoes itself if something fails.
 - Server installer: the service now runs with `REBEL_SUPERVISED=1`, so a restart from the app (update, import) is done by systemd without a second copy of the program.
