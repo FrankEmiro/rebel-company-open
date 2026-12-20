@@ -132,10 +132,18 @@ export function createOffice3D(host, handlers) {
       function person(emp, x, y, z, colr, lit) {
         const h = hash(emp.name || 'x'), body = mix(colr, '#ffffff', 0.25), sk = SKIN[h % SKIN.length], hr = HAIR[(h >> 4) % HAIR.length], dim = lit ? 1 : 0.55;
         const g = new THREE.Group(); g.position.set(x, y, z);
-        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
-        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), emissive: body.clone(), emissiveIntensity: lit ? 0.45 : 0.1, roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), emissive: new THREE.Color(sk), emissiveIntensity: lit ? 0.3 : 0.05, roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), emissive: new THREE.Color(hr).lerp(new THREE.Color(0xffffff), 0.25), emissiveIntensity: lit ? 0.35 : 0.05, roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
         g.add(torso, head, hair); G.add(g);
+        if (lit) {   // neon ring on the floor under whoever is in an open room
+          const nc = new THREE.Color(colr).lerp(new THREE.Color(0xffffff), 0.35);
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 8, 36), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: emp.working ? 0.95 : 0.6 }));
+          ring.rotation.x = Math.PI / 2; ring.position.y = 0.03; g.add(ring);
+          const halo = new THREE.Mesh(new THREE.CircleGeometry(0.34, 28), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: 0.16, depthWrite: false }));
+          halo.rotation.x = -Math.PI / 2; halo.position.y = 0.025; g.add(halo);
+          if (emp.working) anim.push((t) => { ring.material.opacity = 0.75 + Math.sin(t * 3 + h) * 0.2; });
+        }
         if (emp.working) {   // a speech bubble with moving dots over whoever is working
           const bub = sprite(bubbleTex(), 0.75, 1); bub.position.set(0, 1.75, 0); bub.renderOrder = 10; bub.material.depthTest = false; g.add(bub);
           anim.push((t) => { bub.position.y = 1.75 + Math.sin(t * 2.2 + h) * 0.04; });

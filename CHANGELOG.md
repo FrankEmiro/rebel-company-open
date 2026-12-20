@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.126.0
+- **3D: the little people glow like neon.** In an open office every employee is now lit (body, head and hair give off their own light) and stands on a neon ring in the colour of the office; the ring pulses for whoever is working.
+
 ## 0.125.0
 - **3D: open offices are brighter at night.** An open office now glows clearly in the dark (stronger light on its floor and wall, more ambient and moonlight), so the building no longer looks switched off after sunset.
 
