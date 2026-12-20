@@ -3182,7 +3182,7 @@ async function draw3D(offices, co, B, remoteOffs = []) {
       shape: B.shape, annexes,
       name: CNAME || _t('Your company'), roof: B.roof || cs('--accent') || '#6366f1',
       offices: ordered.map(mk),
-      penthouse: co ? { open: !!co.open, team: tm(co) } : { open: false, team: [] },
+      penthouse: co ? { open: !!co.open, working: co.working || 0, team: tm(co) } : { open: false, team: [] },
       labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
     });
     applySky();

@@ -184,9 +184,11 @@ export function createOffice3D(host, handlers) {
       if (spec.pent) {   // management
         const py = floorShell(rows + 1), pt = spec.pent;
         const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.2 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
+        const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.35 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(pwall);
+        if (pt.open) { const pglow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, 0.14), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.8 })); pglow.position.set(0, py + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(pglow); }
         desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open);
-        const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);
-        roomHit('', 0, py + (FH - SLAB) / 2, 0, W - 0.2, FH - SLAB, RD - 0.1, { type: 'management', name: d.labels.management, line: `${(pt.team || []).length} ${d.labels.employees}` });
+        const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);
+        roomHit('', 0, py + (FH - SLAB) / 2, 0, W - 0.2, FH - SLAB, RD - 0.1, { type: 'management', name: d.labels.management, line: `${(pt.team || []).length} ${d.labels.employees} · ${pt.open ? d.labels.open : d.labels.closed}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}` });
       }
 
       // roof
@@ -256,9 +258,35 @@ export function createOffice3D(host, handlers) {
     const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
     const halo = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.9 + 14, span * 1.9 + 14), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false }));
     halo.rotation.x = -Math.PI / 2; halo.position.set(mxc, -0.03, mzc); group.add(halo);
-    if (shape === 'house' || shape === 'campus') {
-      const lawn = new THREE.Mesh(new THREE.CircleGeometry(span * 0.78 + 4, 64), new THREE.MeshStandardMaterial({ color: dark ? 0x2f6b40 : 0x6fbf7f, roughness: 1, transparent: true, opacity: 0.6 }));
+    {   // landscape: lawn that fades out, road, pond, trees, bushes and far hills (fixed seed: it does not change at every redraw)
+      let sd = 20241221; const rnd = () => (sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const R0 = span * 0.75 + 7, gcol = dark ? 0x2b5a3a : 0x74c083;
+      const fc = document.createElement('canvas'); fc.width = fc.height = 128; { const x = fc.getContext('2d'), gr = x.createRadialGradient(64, 64, 20, 64, 64, 64); gr.addColorStop(0, '#fff'); gr.addColorStop(0.62, '#fff'); gr.addColorStop(1, '#000'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }
+      const fade = new THREE.CanvasTexture(fc);
+      const lawn = new THREE.Mesh(new THREE.CircleGeometry(R0 * 2.6, 64), new THREE.MeshStandardMaterial({ color: gcol, roughness: 1, transparent: true, alphaMap: fade, depthWrite: false }));
       lawn.rotation.x = -Math.PI / 2; lawn.position.set(mxc, -0.02, mzc); lawn.receiveShadow = true; group.add(lawn);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(3.2, R0 * 2.4), new THREE.MeshStandardMaterial({ color: dark ? 0x3b4252 : 0xcfd5dd, roughness: 0.95 }));
+      road.rotation.x = -Math.PI / 2; road.position.set(mxc, -0.005, mzc + bd / 2 + R0 * 1.2 - 0.6); road.receiveShadow = true; group.add(road);
+      const plaza = new THREE.Mesh(new THREE.BoxGeometry(bw + 2.4, 0.05, 2.2), new THREE.MeshStandardMaterial({ color: dark ? 0x475066 : 0xe3e7ee, roughness: 0.9 })); plaza.position.set(mxc, 0.01, bounds.maxZ + 0.5); plaza.receiveShadow = true; group.add(plaza);
+      const pond = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshStandardMaterial({ color: dark ? 0x1e4f7a : 0x5aaee0, roughness: 0.15, metalness: 0.1 })); pond.rotation.x = -Math.PI / 2; pond.scale.set(1.5, 1, 1); pond.position.set(mxc - bw / 2 - 6.5, -0.005, mzc + bd * 0.3 + 3); pond.receiveShadow = true; group.add(pond);
+      const keep = (x, z, m = 2.4) => (Math.abs(x - mxc) < bw / 2 + m && Math.abs(z - mzc) < bd / 2 + m) || (Math.abs(x - mxc) < 2.6 && z > mzc) || (Math.hypot((x - pond.position.x) / 1.5, z - pond.position.z) < 3.6);
+      const leaf = [0x3f9d5a, 0x2f8a4e, 0x57b36d, 0x6dbb5a].map((c) => new THREE.MeshStandardMaterial({ color: dark ? new THREE.Color(c).multiplyScalar(0.55) : c, roughness: 0.9, flatShading: true }));
+      const trunkM = new THREE.MeshStandardMaterial({ color: dark ? 0x4a3a2c : 0x8a6a4a, roughness: 1 });
+      const gCone = new THREE.ConeGeometry(1, 2.4, 7), gBall = new THREE.IcosahedronGeometry(1, 1), gTrunk = new THREE.CylinderGeometry(0.13, 0.17, 1, 6);
+      const tree = (x, z, k) => {
+        const t = new THREE.Group(), pine = rnd() < 0.45, m = leaf[Math.floor(rnd() * leaf.length)];
+        const tr = new THREE.Mesh(gTrunk, trunkM); tr.scale.y = 0.9 * k; tr.position.y = 0.45 * k; tr.castShadow = true; t.add(tr);
+        if (pine) { for (let i = 0; i < 2; i++) { const c = new THREE.Mesh(gCone, m); c.scale.set(0.95 * k * (1 - i * 0.3), k * (1 - i * 0.15), 0.95 * k * (1 - i * 0.3)); c.position.y = (1.3 + i * 1.05) * k; c.castShadow = true; t.add(c); } }
+        else { const b = new THREE.Mesh(gBall, m); b.scale.set(0.95 * k, 0.85 * k, 0.95 * k); b.position.y = 1.7 * k; b.castShadow = true; t.add(b); }
+        t.position.set(x, 0, z); t.rotation.y = rnd() * 6.28; group.add(t);
+      };
+      for (let i = 0, n = 0; i < 240 && n < 34; i++) { const an = rnd() * 6.2832, r = R0 * (0.72 + rnd() * 0.95), x = mxc + Math.cos(an) * r * 1.15, z = mzc + Math.sin(an) * r; if (keep(x, z)) continue; tree(x, z, 0.8 + rnd() * 0.7); n++; }
+      const bushM = new THREE.MeshStandardMaterial({ color: dark ? 0x2a6a3c : 0x58b56c, roughness: 1, flatShading: true });
+      for (let i = 0, n = 0; i < 160 && n < 18; i++) { const an = rnd() * 6.2832, r = R0 * (0.5 + rnd() * 0.5), x = mxc + Math.cos(an) * r * 1.1, z = mzc + Math.sin(an) * r; if (keep(x, z, 1.4)) continue; const b = new THREE.Mesh(gBall, bushM); const k = 0.35 + rnd() * 0.35; b.scale.set(k * 1.3, k, k * 1.3); b.position.set(x, k * 0.6, z); b.castShadow = true; group.add(b); n++; }
+      // low hills far away, bluer with the distance, so the building is not in the void
+      for (let i = 0; i < 16; i++) { const an = (i / 16) * 6.2832 + rnd() * 0.3, r = R0 * (2.05 + rnd() * 0.5), w = R0 * (0.5 + rnd() * 0.4), hh = 1.6 + rnd() * 2.2;
+        const hl = new THREE.Mesh(gBall, new THREE.MeshStandardMaterial({ color: new THREE.Color(dark ? 0x2a4f46 : 0x6fae9a).lerp(new THREE.Color(dark ? 0x1b2447 : 0x9cc4e4), 0.25 + rnd() * 0.3), roughness: 1, flatShading: true }));
+        hl.scale.set(w, hh, w * 0.9); hl.position.set(mxc + Math.cos(an) * r * 1.15, -hh * 0.35, mzc + Math.sin(an) * r); group.add(hl); }
     }
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(span * 3 + 20, span * 3 + 20), new THREE.ShadowMaterial({ opacity: dark ? 0.5 : 0.2 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(mxc, -0.01, mzc); ground.receiveShadow = true; group.add(ground);

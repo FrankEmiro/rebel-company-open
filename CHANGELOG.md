@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.122.0
+- **3D: a landscape around the building.** The building no longer floats in the void: a lawn that fades out, a road and a plaza at the entrance, a pond, trees, bushes and distant hills (darker with the dark theme and at night).
+- **3D: the Management floor now looks as active as it is.** Its wall and glowing strip light up when General Management is open, and its label and tooltip show open/closed and how many are working.
+
 ## 0.121.0
 - **A sky that follows the clock.** The overview (flat and 3D) now has a sky behind the building that follows the local time: dawn, day, sunset, night with stars, with the sun or the moon crossing it. In 3D the light follows too (the sun moves and turns warm at sunset, dim and bluish at night). The 3D look is also softer: soft shadows, less shine on frames and glass, a gentler fill light.
 
