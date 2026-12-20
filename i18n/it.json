@@ -2675,5 +2675,6 @@
   "Upload files": "Carica file",
   "Name of the new folder": "Nome della nuova cartella",
   "Uploaded {n} file(s).": "Caricati {n} file.",
-  "Files of the office folder: browse, download, upload": "File della cartella dell'ufficio: sfoglia, scarica, carica"
+  "Files of the office folder: browse, download, upload": "File della cartella dell'ufficio: sfoglia, scarica, carica",
+  "this office has no project folder: open an office with its own folder": "questo ufficio non ha una cartella di progetto: apri un ufficio con la sua cartella"
 }

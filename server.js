@@ -2880,6 +2880,7 @@ const taskCreate = (b, by) => {
     if (p === '/api/files' || p === '/api/files/download' || p === '/api/files/upload' || p === '/api/files/mkdir') {
       const rootReal = (() => { try { return fs.realpathSync(meta.root); } catch { return null; } })();
       if (!rootReal) return send(res, 404, { error: _t('the folder does not exist: {root}', { root: meta.root }) });
+      if (rootReal === path.parse(rootReal).root) return send(res, 400, { error: _t('this office has no project folder: open an office with its own folder') });
       const dataReal = (() => { try { return fs.realpathSync(DATA); } catch { return path.resolve(DATA); } })();
       const inside = (a, b) => a === b || a.startsWith(b + path.sep);
       // rel → real path inside the office folder (or null); with mustExist false the last piece may be new
