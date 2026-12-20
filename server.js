@@ -4345,6 +4345,14 @@ const requestHandler = async (req, res) => {
       const inject = `<script>window.__LANG=${JSON.stringify(LANG)};window.__OS=${JSON.stringify(process.platform)};window.__COMPANY=${JSON.stringify(companyId())};window.__CNAME=${JSON.stringify(String(readJson(path.join(DATA, 'config.json'), {}).company_name || '')).replace(/</g, '\\u003c')};${LANG === 'it' ? `window.__IT=${JSON.stringify(IT).replace(/</g, '\\u003c')};` : ''}</script>`;
       return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8').replace('<head>', () => '<head>' + inject), 'text/html');
     }
+    if (m === 'GET' && p.startsWith('/assets/') && /^\/assets\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(p) && !p.includes('..')) {   // the 3D building: our module and the bundled three.js (MIT); only .js, LICENSE and README under public/assets
+      const f = path.join(ROOT, 'public', p);
+      if (!/(\.m?js|LICENSE|README\.txt)$/.test(p) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return send(res, 404, { error: 'not found' });
+      const st = fs.statSync(f), tag = `"${st.size}-${Math.floor(st.mtimeMs)}"`;
+      if (req.headers['if-none-match'] === tag) { res.writeHead(304, { etag: tag }); return res.end(); }
+      res.writeHead(200, { 'content-type': /\.m?js$/.test(p) ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'no-cache', etag: tag, 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(f));
+    }
     if (m === 'GET' && p === '/api/notifications') return send(res, 200, { items: NOTIFS.slice(-100).reverse() });
     if (m === 'POST' && p === '/api/notifications/read') { const b = await readBody(req); const id = Number(b.id); notifRead((x) => b.all || x.id === id); return send(res, 200, { ok: true }); }
     if (m === 'GET' && p === '/api/stream') {

@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.119.0
+- **A real 3D building.** The overview has a 2D / 3D switch. In 3D the company is a true building (three.js r187, MIT, bundled in `public/assets/three`, loaded only when you pick 3D, no network needed): glass floors, one room per office with its people at their desks (screens glow when someone is working), a penthouse for Management, a sign and an antenna on the roof. Drag to rotate, Ctrl or Cmd + scroll to zoom, hover a room for its details, click it to go in. The first shape is the tower; if the computer has no 3D graphics the app stays on the flat view. This replaces the lighter CSS 3D of 0.118.0 (kept in the branch `3d-css-v0.118.0`). The server serves the new files from `/assets/` (only `.js`, LICENSE and README).
+
 ## 0.118.0
 - **The company building in 3D.** In the overview the building now has depth: glass sides, a floating sign and a soft shadow on the ground. Drag the background (or use the round buttons) to rotate it, double-click the background to reset, and it follows the pointer a little. A cube button switches back to the flat view. The view is remembered.
 

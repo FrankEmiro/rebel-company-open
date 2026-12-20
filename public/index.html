@@ -1475,25 +1475,17 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .b2-s-campus > .b2-tower .b2-door { height: 52px; border-radius: 12px; }
 .b2-s-campus > .b2-tower .b2-street { height: 14px; background: #2f7d43; opacity: 1; }
 
-/* ── 3D building: depth and rotation (overview only) ── */
-.b2 { perspective: 2800px; padding: 0 64px; --d: 84px; }
-.b2-tower { transform-style: preserve-3d; transform-origin: 50% 60% calc(var(--d) * -.5); transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--px, 0deg))); transition: transform .55s var(--ease); }
-.b2-tower > .b2-roof { transform: translateZ(26px); }
-.b2-body { transform-style: preserve-3d; }
-.b2-sd { position: absolute; display: block; pointer-events: none; }
-.b2-sd.r, .b2-sd.l { top: 0; bottom: 0; width: var(--d); background: repeating-linear-gradient(0deg, transparent 0 38px, rgba(255,255,255,.13) 38px 40px), repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 21px), linear-gradient(180deg, color-mix(in srgb, var(--roof, var(--accent)) 30%, #0b1220), color-mix(in srgb, var(--roof, var(--accent)) 14%, #05080f)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.b2-sd.r { left: 100%; transform-origin: left center; transform: rotateY(90deg); }
-.b2-sd.l { right: 100%; transform-origin: right center; transform: rotateY(-90deg); filter: brightness(1.35); }
-.b2-sd.g { top: 100%; left: -6%; width: 112%; height: calc(var(--d) * 1.5); transform-origin: top center; transform: rotateX(-90deg); background: radial-gradient(ellipse at 50% 35%, rgba(0,0,0,.42), transparent 68%); filter: blur(8px); }
-#offGrid.drag3 .b2-tower { transition: none; }
-#offGrid.flat3 .b2 { perspective: none; padding: 0; }
-#offGrid.flat3 .b2-tower { transform: none; } #offGrid.flat3 .b2-tower > .b2-roof { transform: none; } #offGrid.flat3 .b2-sd { display: none; }
-.b2-s-house .b2-sd.r, .b2-s-house .b2-sd.l, .b2-s-campus .b2-sd.r, .b2-s-campus .b2-sd.l { display: none; }
-#offGrid:not(.flat3) { cursor: grab; } #offGrid.drag3 { cursor: grabbing; user-select: none; }
-#b3bar { display: flex; gap: 6px; justify-content: flex-end; margin: 0 0 34px; position: relative; z-index: 5; }
-#b3bar button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
-#b3bar button:hover, #b3bar button.on { color: var(--text); border-color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .b2-tower { transition: none; } }
+/* ── overview: 2D / 3D view switch and the 3D building ── */
+#b3bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
+#b3bar .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
+#b3bar .seg button, #b3bar #b3reset { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 13px; display: inline-flex; gap: 5px; align-items: center; }
+#b3bar #b3reset { border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); padding: 6px 10px; }
+#b3bar .seg button.on { background: var(--accent); color: var(--on-accent, #fff); }
+#b3bar .seg button:not(.on):hover, #b3bar #b3reset:hover { color: var(--text); }
+#b3hint { font-size: 11.5px; color: var(--muted); margin-right: auto; }
+#off3d { position: relative; height: clamp(440px, 72vh, 760px); border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--accent) 9%, var(--surface2)), var(--surface) 70%); border: 1px solid var(--border); }
+.o3-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 2px; max-width: 180px; }
+.o3-tip span { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1548,7 +1540,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
         <button class="btn btn-secondary btn-sm" id="btnBoard" type="button"><i class="ph-bold ph-chalkboard"></i> <span id="btnBoardLbl">Task board</span></button>
       </div>
       <div id="props"></div>
-      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><button type="button" data-b3="l" title="Rotate left"><i class="ph-bold ph-caret-left"></i></button><button type="button" data-b3="r" title="Rotate right"><i class="ph-bold ph-caret-right"></i></button><button type="button" data-b3="0" title="Reset view"><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" data-b3="3d" id="b3on" title="3D view"><i class="ph-bold ph-cube"></i></button></div><div id="offGrid"></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
+      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button></span></div><div id="offGrid"></div><div id="off3d" hidden></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
       <div id="selBar" hidden><span id="selCount"></span><span class="note">Shift: everything in between</span><button class="btn btn-ghost btn-sm" id="selAll" type="button">All / none</button><button class="btn btn-secondary btn-sm" id="selCancel" type="button">Cancel</button><button class="btn btn-primary btn-sm" id="selCopy" type="button"><i class="ph-bold ph-copy"></i> Copy</button></div>
@@ -3161,7 +3153,42 @@ const BLD_SHAPES = [['', 'As the look', 'palette'], ['tower', 'Tower', 'building
 const BLD_ROOFS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#b45309', '#64748b'];
 const bldPicker = () => { const b = bld(); return `<div class="form-group"><label>${_t('Building shape')}</label><div id="oShapes" class="bshapes">${BLD_SHAPES.map(([id, n, i]) => `<button type="button" class="card ${b.pick === id ? 'on' : ''}" data-shape="${id}"><i class="ph-bold ph-${i}"></i>${_t(n)}</button>`).join('')}<button type="button" class="card ai" data-shape-ai="1"><i class="ph-bold ph-magic-wand"></i>${_t('Create with AI')}</button></div></div>
   <div class="form-group"><label>${_t('Roof color')}</label><div id="oRoofs" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-secondary btn-sm" data-roof="">${_t('Style default')}</button>${BLD_ROOFS.map((c) => `<button type="button" class="swatch" data-roof="${c}" style="background:${c};${b.roof === c ? 'outline:2px solid var(--text);outline-offset:2px' : ''}"></button>`).join('')}</div></div>`; };
-const SD3 = '<i class="b2-sd r"></i><i class="b2-sd l"></i><i class="b2-sd g"></i>';
+// ── overview view: flat (2D) or the real 3D building (three.js, loaded only when asked) ──
+let VIEW = (() => { try { return localStorage.getItem('office-view') === '2d' ? '2d' : '3d'; } catch { return '3d'; } })();
+let O3 = null, O3mod = null;
+function syncView() {
+  const d3 = VIEW === '3d';
+  $('#offGrid').style.display = d3 ? 'none' : ''; $('#off3d').hidden = !d3; $('#b3reset').hidden = !d3; $('#b3hint').style.visibility = d3 ? '' : 'hidden';
+  document.querySelectorAll('#b3bar [data-vw="2d"], #b3bar [data-vw="3d"]').forEach((b) => b.classList.toggle('on', b.dataset.vw === VIEW));
+}
+async function draw3D(offices, co, B) {
+  try {
+    if (!O3) {
+      O3mod = O3mod || await import('/assets/office3d.js');
+      O3 = O3mod.createOffice3D($('#off3d'), { enter: enterOffice, management: () => { const t = document.querySelector('.stab[data-t="chat"]'); if (t) t.click(); }, newOffice: openNewOffice });
+    }
+    const ti = treeIdx(offices), ordered = [...offices].sort((a, b) => ti.get(a.id) - ti.get(b.id));
+    const cs = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const tm = (o) => (o.team || []).map((e) => ({ name: e.name, working: !!e.working, pending: e.pending || 0 }));
+    O3.update({
+      name: CNAME || _t('Your company'), roof: B.roof || cs('--accent') || '#6366f1',
+      offices: ordered.map((o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' })),
+      penthouse: co ? { open: !!co.open, team: tm(co) } : { open: false, team: [] },
+      labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
+    });
+    return true;
+  } catch (e) {
+    console.warn('3D view not available', e); try { if (O3) O3.dispose(); } catch {} O3 = null;
+    VIEW = '2d'; try { localStorage.setItem('office-view', '2d'); } catch {} syncView(); toast(_t('3D is not available on this computer: showing the flat view'), 'error');
+    return false;
+  }
+}
+$('#b3bar').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-vw]'); if (!b) return; const v = b.dataset.vw;
+  if (v === 'reset') { if (O3) O3.resetView(); return; }
+  VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
+});
+syncView();
 async function renderOverview() {
   fetch(usageUrl()).then((r) => r.json()).then(renderUsage).catch(() => {});
   const offices = OFFS.filter((o) => !o.company && !o.remote), remoteOffs = OFFS.filter((o) => !o.company && o.remote), co = OFFS.find((o) => o.company);
@@ -3194,12 +3221,13 @@ async function renderOverview() {
   const working = offices.reduce((n, o) => n + (o.working || 0), 0);
   const logo = $('#coLogo') && !$('#coLogo').hidden ? `<img src="${esc($('#coLogo').src)}" alt="">` : '';
   const tower = `<div class="b2-tower"><div class="b2-roof"><div class="b2-sign">${logo}<b>${esc(CNAME || _t('Your company'))}</b></div><span class="b2-stat">${_t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length })}${working ? ` · ${ic('gear-six')} ${_t('{n} working', { n: working })}` : ''}</span></div>
-    <div class="b2-body">${SD3}${ph}${floorHtml}<div class="b2-ground"><div class="b2-fn">${_t('G')}</div><div class="b2-lobby"><i class="b2-plant"></i><div class="b2-door" id="cardNew"><i class="ph-bold ph-plus-circle"></i>${_t('New office')}</div><i class="b2-plant"></i></div></div></div><div class="b2-street"></div></div>`;
+    <div class="b2-body">${ph}${floorHtml}<div class="b2-ground"><div class="b2-fn">${_t('G')}</div><div class="b2-lobby"><i class="b2-plant"></i><div class="b2-door" id="cardNew"><i class="ph-bold ph-plus-circle"></i>${_t('New office')}</div><i class="b2-plant"></i></div></div></div><div class="b2-street"></div></div>`;
   const remApps = [...new Set(remoteOffs.map((o) => o.remote_app || ''))];
   const annexes = remApps.map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a), off = os.every((o) => o.offline);
     return `<div class="b2-annex ${off ? 'off' : ''}" title="${esc(_t('Offices of another company: {app}', { app: a }))}"><div class="b2-bridge ${off ? 'off' : ''}"></div><div class="b2-tower"><div class="b2-roof"><div class="b2-sign"><i class="ph-bold ph-link"></i><b>${esc(a)}</b></div><span class="b2-stat">${off ? _t('unreachable') : _t('other company')}</span></div>
-      <div class="b2-body">${SD3}${os.map((o, k) => `<div class="b2-floor"><div class="b2-fn">${os.length - k}</div><div class="b2-rooms">${roomOf(o)}</div></div>`).join('')}</div><div class="b2-street"></div></div></div>`; }).join('');
-  setList($('#offGrid'), `<div class="b2 b2-s-${B.shape}" style="--cols:${COLS}${B.roof ? `;--roof:${B.roof}` : ''}">${tower}${annexes}</div>`);
+      <div class="b2-body">${os.map((o, k) => `<div class="b2-floor"><div class="b2-fn">${os.length - k}</div><div class="b2-rooms">${roomOf(o)}</div></div>`).join('')}</div><div class="b2-street"></div></div></div>`; }).join('');
+  if (VIEW === '3d' && await draw3D(offices, co, B)) { /* the 3D building is drawn */ }
+  else setList($('#offGrid'), `<div class="b2 b2-s-${B.shape}" style="--cols:${COLS}${B.roof ? `;--roof:${B.roof}` : ''}">${tower}${annexes}</div>`);
   document.querySelectorAll('#offGrid .entering').forEach((x) => x.classList.remove('entering'));
   let mail = [];
   try { mail = await fetch('/api/mail').then((r) => r.json()); } catch {}
@@ -3225,29 +3253,6 @@ $('#offGrid').addEventListener('click', async (ev) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return enterOffice(c.dataset.id);
   c.classList.add('entering'); setTimeout(() => { c.classList.remove('entering'); enterOffice(c.dataset.id); }, 160);   // the zoom is removed: the building is not redrawn when you come back
 });
-// ── 3D building: drag the background to rotate, buttons, gentle follow of the pointer; the view is remembered ──
-{
-  const g = $('#offGrid'), K = 'office-3d'; let V; try { V = JSON.parse(localStorage.getItem(K) || 'null'); } catch {} V = Object.assign({ on: true, ry: -14, rx: 4 }, V || {});
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const apply = () => { g.classList.toggle('flat3', !V.on); g.style.setProperty('--ry', V.ry + 'deg'); g.style.setProperty('--rx', V.rx + 'deg'); const b = $('#b3on'); if (b) b.classList.toggle('on', V.on); };
-  const save = () => { try { localStorage.setItem(K, JSON.stringify(V)); } catch {} };
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  apply();
-  $('#b3bar').addEventListener('click', (ev) => { const b = ev.target.closest('[data-b3]'); if (!b) return; const a = b.dataset.b3;
-    if (a === 'l') V.ry = clamp(V.ry - 15, -75, 75); else if (a === 'r') V.ry = clamp(V.ry + 15, -75, 75); else if (a === '0') V = { on: true, ry: -14, rx: 4 }; else V.on = !V.on;
-    apply(); save(); });
-  const NOGRAB = '.b2-room, .b2-free, .b2-box, .b2-dept, .b2-door, button, .chip, a, input';
-  let st = null;
-  g.addEventListener('pointerdown', (ev) => { if (!V.on || ev.button !== 0 || ev.target.closest(NOGRAB)) return; st = { x: ev.clientX, y: ev.clientY, ry: V.ry, rx: V.rx }; g.classList.add('drag3'); g.setPointerCapture(ev.pointerId); });
-  g.addEventListener('pointermove', (ev) => {
-    if (st) { V.ry = clamp(st.ry + (ev.clientX - st.x) * 0.35, -75, 75); V.rx = clamp(st.rx - (ev.clientY - st.y) * 0.15, 0, 22); apply(); return; }
-    if (!V.on || reduce) return; const r = g.getBoundingClientRect(); g.style.setProperty('--px', ((ev.clientX - r.left) / r.width - 0.5) * 8 + 'deg');
-  });
-  const end = () => { if (!st) return; st = null; g.classList.remove('drag3'); save(); };
-  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
-  g.addEventListener('pointerleave', () => g.style.setProperty('--px', '0deg'));
-  g.addEventListener('dblclick', (ev) => { if (V.on && !ev.target.closest(NOGRAB)) { V.ry = -14; V.rx = 4; apply(); save(); } });
-}
 $('#btnNewOffice').onclick = openNewOffice;
 // ── reorder offices by dragging, in the list on the left or in the building: one order, saved on the server ──
 function officeDnD(box, sel, key, horizontal) {
