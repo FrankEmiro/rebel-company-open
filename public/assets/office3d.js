@@ -72,129 +72,189 @@ export function createOffice3D(host, handlers) {
     if (group) freeGroup(group);
     group = new THREE.Group(); hits = []; anim = []; hover = null;
     const accent = new THREE.Color(d.roof || d.accent || '#6366f1');
-    const offices = d.offices || [];
-    const COLS = Math.min(3, Math.max(1, offices.length)), rows = Math.max(1, Math.ceil(offices.length / COLS)), W = COLS * RW;
+    const shape = ['loft', 'house', 'campus'].includes(d.shape) ? d.shape : 'tower';
+    const offices = d.offices || [], annexes = d.annexes || [];
     const concrete = dark ? 0x2b3140 : 0xe8ecf2, frame = dark ? 0x64748b : 0xc4ccd8;
     const mats = {
-      slab: new THREE.MeshStandardMaterial({ color: concrete, roughness: 0.85 }),
+      slab: new THREE.MeshStandardMaterial({ color: shape === 'loft' ? (dark ? 0x6b3426 : 0xb35a3f) : concrete, roughness: 0.85 }),
       frame: new THREE.MeshStandardMaterial({ color: frame, roughness: 0.4, metalness: 0.7 }),
+      amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.5 }),
       glass: new THREE.MeshPhysicalMaterial({ color: dark ? 0x7aa7d8 : 0xb9dcff, transparent: true, opacity: dark ? 0.16 : 0.2, roughness: 0.05, metalness: 0.1, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }),
       glassSide: new THREE.MeshBasicMaterial({ color: dark ? 0x5b86b8 : 0x9cc5ee, transparent: true, opacity: dark ? 0.16 : 0.18, depthWrite: false, side: THREE.DoubleSide }),
       back: new THREE.MeshStandardMaterial({ color: dark ? 0x141a28 : 0xdde3ee, roughness: 0.9 }),
       wood: new THREE.MeshStandardMaterial({ color: 0x9a7b5a, roughness: 0.7 }),
+      roof: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.4, metalness: 0.15 }),
     };
-    const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; group.add(o); return o; };
-    const baseY = (floor) => floor * FH;   // floor 0 = ground
+    const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
 
-    // ground: soft shadow catcher and a faint disc
+    // one structure (the main building, a campus house, or the building of another app), placed at spec.ox / spec.oz
+    function building(spec) {
+      const COLS = spec.cols, n = spec.offices.length, rows = n ? Math.ceil(n / COLS) : 0, W = COLS * RW, off = spec.lobby ? 0 : 1;
+      const baseY = (f) => (f - off) * FH, FM = spec.amber ? mats.amber : mats.frame;
+      const G = new THREE.Group(); G.position.set(spec.ox, 0, spec.oz); group.add(G);
+      const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; G.add(o); return o; };
+
+      function floorShell(floor) {
+        const y = baseY(floor), mid = y + SLAB + (FH - SLAB) / 2;
+        box(W + 0.3, SLAB, RD + 0.3, mats.slab, 0, y + SLAB / 2, 0);
+        box(W, FH - SLAB, 0.06, mats.back, 0, mid, -RD / 2);
+        for (const sx of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(RD, FH - SLAB), mats.glassSide); g.rotation.y = Math.PI / 2; g.position.set(sx * W / 2, mid, 0); G.add(g); }
+        const fg = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), mats.glass); fg.position.set(0, mid, RD / 2); fg.renderOrder = 5; G.add(fg);
+        for (let i = 0; i <= COLS; i++) box(0.09, FH - SLAB, 0.09, FM, -W / 2 + i * RW, mid, RD / 2);
+        box(W + 0.12, 0.1, 0.12, FM, 0, y + FH, RD / 2);
+        return y + SLAB;
+      }
+      function person(emp, x, y, z, colr, lit) {
+        const h = hash(emp.name || 'x'), body = mix(colr, '#ffffff', 0.25), sk = SKIN[h % SKIN.length], hr = HAIR[(h >> 4) % HAIR.length], dim = lit ? 1 : 0.55;
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
+        g.add(torso, head, hair); G.add(g);
+        if (emp.working) anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; });
+      }
+      function desks(team, cx, y, colr, lit) {
+        const nn = Math.min(team.length, 6), two = nn > 3;
+        team.slice(0, 6).forEach((emp, i) => {
+          const row = two ? (i < 3 ? 0 : 1) : 0, inRow = two ? (row === 0 ? 3 : nn - 3) : nn, idx = two ? (row === 0 ? i : i - 3) : i;
+          const x = cx + (idx - (inRow - 1) / 2) * 1.25, z = two ? (row === 0 ? -1.3 : 0.35) : -0.5;
+          box(0.95, 0.06, 0.5, mats.wood, x, y + 0.62, z);
+          box(0.05, 0.6, 0.42, mats.wood, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, mats.wood, x + 0.42, y + 0.3, z);
+          const screenCol = emp.working ? 0x38bdf8 : emp.pending ? 0x93c5fd : 0x334155;
+          const sm = new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: screenCol, emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
+          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; G.add(mon);
+          if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
+          person(emp, x, y, z - 0.45, colr, lit);
+        });
+      }
+      function roomHit(id, cx, cy, cz, w, h, dd, info) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+        m.position.set(cx, cy, cz); m.userData = { ...info, id };
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })); edges.visible = false; m.add(edges); m.userData.edges = edges;
+        G.add(m); hits.push(m); return m;
+      }
+
+      if (spec.lobby) {   // ground floor: lobby with the door to create a new office
+        const gy = floorShell(0);
+        box(2.2, 2.3, 0.06, new THREE.MeshPhysicalMaterial({ color: accent, transparent: true, opacity: 0.55, roughness: 0.1, depthWrite: false }), 0, gy + 1.15, RD / 2 - 0.3);
+        box(2.4, 0.1, 0.12, FM, 0, gy + 2.35, RD / 2 - 0.3);
+        const dl = sprite(labelTexture([d.labels.newOffice], { bg: 'rgba(15,23,42,.8)', w: 512, h: 128 }), 2.6, 0.25); dl.position.set(0, gy + 2.85, RD / 2 + 0.2); G.add(dl);
+        for (const sx of [-1, 1]) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 14), new THREE.MeshStandardMaterial({ color: 0x8b5e3c })); pot.position.set(sx * Math.min(2.1, W / 2 - 0.4), gy + 0.2, RD / 2 - 0.5); const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2f9e5a, roughness: 0.8 })); leaf.position.set(pot.position.x, gy + 0.75, RD / 2 - 0.5); leaf.castShadow = true; G.add(pot, leaf); }
+        roomHit('', 0, gy + 1.15, RD / 2 - 0.3, 2.4, 2.3, 0.8, { type: 'new', name: d.labels.newOffice, line: '' });
+      }
+
+      spec.offices.forEach((o, i) => {   // office floors: row 0 at the top, just under the penthouse
+        const row = Math.floor(i / COLS), col = i % COLS, floor = rows - row;
+        if (col === 0) floorShell(floor);
+        const y = baseY(floor) + SLAB, cx = -W / 2 + RW * (col + 0.5), colr = new THREE.Color(o.color || '#6366f1'), lit = !!o.open && !spec.dim;
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.22 : 0, roughness: 0.6 }));
+        plate.position.set(cx, y + 0.025, 0); plate.receiveShadow = true; G.add(plate);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.35 : 0.02, roughness: 0.8 }));
+        wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(wall);
+        if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); G.add(strip); }
+        if (col > 0) box(0.05, FH - SLAB, RD, FM, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
+        desks(o.team || [], cx, y, colr, lit);
+        const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), 2.6, 150 / 512);
+        lbl.position.set(cx, y + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(lbl);
+        if (lit) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.3, 0.14), new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.8 })); glow.position.set(cx, y + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(glow); }
+        roomHit(o.id, cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'office', name: o.name, line: `${o.employees} ${d.labels.employees} · ${o.open ? d.labels.open : d.labels.closed}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}` });
+      });
+      if (spec.free) for (let i = n; i < rows * COLS; i++) {   // empty places of the last floor
+        const col = i % COLS, y = baseY(rows - Math.floor(i / COLS)) + SLAB, cx = -W / 2 + RW * (col + 0.5);
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.4, RD - 0.4), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.1, side: THREE.DoubleSide })); f.rotation.x = -Math.PI / 2; f.position.set(cx, y + 0.03, 0); G.add(f);
+        const fl = sprite(labelTexture([d.labels.free], { bg: 'rgba(100,116,139,.55)', w: 512, h: 110 }), 2.2, 110 / 512); fl.position.set(cx, y + 1.4, RD / 2 - 0.5); G.add(fl);
+        roomHit('', cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'new', name: d.labels.newOffice, line: d.labels.free });
+      }
+      if (spec.pent) {   // management
+        const py = floorShell(rows + 1), pt = spec.pent;
+        const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.2 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
+        desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open);
+        const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);
+        roomHit('', 0, py + (FH - SLAB) / 2, 0, W - 0.2, FH - SLAB, RD - 0.1, { type: 'management', name: d.labels.management, line: `${(pt.team || []).length} ${d.labels.employees}` });
+      }
+
+      // roof
+      const top = baseY(rows + (spec.pent ? 2 : 1)), roofW = W + 0.6, roofD = RD + 0.6;
+      let roofTop = top;
+      if (spec.roof === 'gable') {
+        const h = Math.min(4.4, 1.5 + W * 0.24), sh = new THREE.Shape(); sh.moveTo(-roofW / 2 - 0.2, 0); sh.lineTo(roofW / 2 + 0.2, 0); sh.lineTo(0, h); sh.closePath();
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD + 0.6, bevelEnabled: false }); geo.translate(0, 0, -(roofD + 0.6) / 2);
+        const m = new THREE.Mesh(geo, mats.roof); m.position.y = top; m.castShadow = true; m.receiveShadow = true; G.add(m);
+        box(0.55, h * 0.9, 0.55, mats.slab, W / 2 - 0.9, top + h * 0.55, -RD / 4); roofTop = top + h;
+      } else if (spec.roof === 'pyramid') {
+        const h = 2.1, geo = new THREE.ConeGeometry(1, 1, 4); geo.rotateY(Math.PI / 4);
+        const m = new THREE.Mesh(geo, mats.roof); m.scale.set((RW + 0.8) / 2 / 0.7071, h, (RD + 0.8) / 2 / 0.7071); m.position.y = top + h / 2; m.castShadow = true; G.add(m); roofTop = top + h;
+      } else {
+        box(roofW, 0.34, roofD, mats.roof, 0, top + 0.17, 0); roofTop = top + 0.34;
+        if (spec.roof === 'saw') {
+          const cnt = Math.max(2, Math.round(W / 2.4)), tw = roofW / cnt, th = 1.15, sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(tw, 0); sh.lineTo(tw, th); sh.closePath();
+          for (let k = 0; k < cnt; k++) { const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD, bevelEnabled: false }); geo.translate(0, 0, -roofD / 2); const m = new THREE.Mesh(geo, mats.roof); m.position.set(-roofW / 2 + k * tw, top + 0.34, 0); m.castShadow = true; G.add(m); }
+          roofTop = top + 0.34 + th;
+        }
+        if (spec.antenna) {
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 8), FM); mast.position.set(W / 2 - 0.6, roofTop + 0.9, -RD / 2 + 0.8); G.add(mast);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })); bulb.position.set(W / 2 - 0.6, roofTop + 1.85, -RD / 2 + 0.8); G.add(bulb);
+          anim.push((t) => { bulb.material.color.setRGB(0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2.6)), 0.1, 0.1); });
+          roofTop += 2;
+        }
+      }
+      if (spec.sign) {
+        const onRoof = spec.roof === 'flat' || spec.roof === 'saw', sw = onRoof ? W * 0.86 : 3.6;
+        const tex = labelTexture([spec.sign.title, spec.sign.stats], { bg: spec.amber ? 'rgba(60,35,5,1)' : 'rgba(12,18,34,1)', w: 1024, h: 256 });
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(sw, sw * 0.25 < 1 ? 1 : sw * 0.25, 0.16), [FM, FM, FM, FM, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.9, color: (spec.amber ? new THREE.Color(0xf59e0b) : accent).clone().multiplyScalar(0.55) }), FM]);
+        if (onRoof) sign.position.set(0, top + 0.34 + 0.55, RD / 2 - 0.2);
+        else { sign.position.set(-W / 2 - sw / 2 - 0.6, 1.5, RD / 2 + 0.8); for (const lx of [-1, 1]) box(0.1, 1.2, 0.1, FM, sign.position.x + lx * (sw / 2 - 0.2), 0.6, sign.position.z); }
+        sign.castShadow = true; G.add(sign);
+      }
+      bounds.minX = Math.min(bounds.minX, spec.ox - W / 2 - 0.6); bounds.maxX = Math.max(bounds.maxX, spec.ox + W / 2 + 0.6);
+      bounds.minZ = Math.min(bounds.minZ, spec.oz - RD / 2 - 0.6); bounds.maxZ = Math.max(bounds.maxZ, spec.oz + RD / 2 + 0.6); bounds.maxY = Math.max(bounds.maxY, roofTop);
+      return G;
+    }
+
+    const pent = d.penthouse || { team: [], open: false }, sign = { title: d.name || 'Your company', stats: d.labels.stats };
+    if (shape === 'campus') {
+      const n = offices.length, gc = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 4, dx = RW + 3.6, dz = RD + 3.4, rowsC = Math.max(1, Math.ceil((n + 1) / gc));
+      building({ ox: 0, oz: -dz, cols: 1, offices: [], pent, lobby: false, roof: 'pyramid', sign, dim: false });   // management, at the back
+      offices.forEach((o, i) => { const c = i % gc, r = Math.floor(i / gc); building({ ox: (c - (gc - 1) / 2) * dx, oz: r * dz, cols: 1, offices: [o], pent: null, lobby: false, roof: 'pyramid' }); });
+      { const i = n, c = i % gc, r = Math.floor(i / gc), x = (c - (gc - 1) / 2) * dx, z = r * dz;   // a free plot: click to create a new office
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD * 0.8), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.16, side: THREE.DoubleSide })); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, z); group.add(pad);
+        const pl = sprite(labelTexture([d.labels.newOffice], { bg: 'rgba(15,23,42,.8)', w: 512, h: 128 }), 2.6, 0.25); pl.position.set(x, 1.6, z + 1); group.add(pl);
+        const hm = new THREE.Mesh(new THREE.BoxGeometry(RW, 2.2, RD * 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hm.position.set(x, 1.1, z); hm.userData = { type: 'new', id: '', name: d.labels.newOffice, line: '' };
+        const ed = new THREE.LineSegments(new THREE.EdgesGeometry(hm.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })); ed.visible = false; hm.add(ed); hm.userData.edges = ed; group.add(hm); hits.push(hm);
+        bounds.minX = Math.min(bounds.minX, x - RW / 2); bounds.maxX = Math.max(bounds.maxX, x + RW / 2); bounds.maxZ = Math.max(bounds.maxZ, z + RD / 2 + 0.6);
+        void rowsC; }
+    } else {
+      const COLS = shape === 'loft' ? Math.min(5, Math.max(1, offices.length)) : shape === 'house' ? Math.min(2, Math.max(1, offices.length)) : Math.min(3, Math.max(1, offices.length));
+      building({ ox: 0, oz: 0, cols: COLS, offices, pent, lobby: true, roof: shape === 'loft' ? 'saw' : shape === 'house' ? 'gable' : 'flat', sign, free: true, antenna: shape !== 'house', dim: false });
+    }
+    // buildings of other apps, linked to this one by a walkway
+    annexes.forEach((a) => {
+      const ox = bounds.maxX + 4.2 + RW / 2, gap0 = bounds.maxX;
+      const wk = new THREE.Mesh(new THREE.BoxGeometry(ox - RW / 2 - gap0 + 1, 0.12, 1.4), mats.amber); wk.position.set((gap0 + ox - RW / 2) / 2 - 0.5, 0.06, 0); wk.receiveShadow = true; group.add(wk);
+      building({ ox, oz: 0, cols: 1, offices: a.offices, pent: null, lobby: false, roof: 'flat', sign: { title: a.name, stats: a.stats }, amber: true, dim: !!a.offline });
+    });
+
+    // ground: soft light halo and shadow catcher (a lawn for the house and the campus)
+    const bw = bounds.maxX - bounds.minX, bd = bounds.maxZ - bounds.minZ, mxc = (bounds.minX + bounds.maxX) / 2, mzc = (bounds.minZ + bounds.maxZ) / 2, span = Math.max(bw, bd);
     const gc = document.createElement('canvas'); gc.width = gc.height = 256; { const x = gc.getContext('2d'), gr = x.createRadialGradient(128, 128, 10, 128, 128, 128), c = accent.clone(); gr.addColorStop(0, `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},.22)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); }
     const gt = new THREE.CanvasTexture(gc); gt.colorSpace = THREE.SRGBColorSpace;
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry((W + 10) * 2.2, (W + 10) * 2.2), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false }));
-    halo.rotation.x = -Math.PI / 2; halo.position.y = -0.03; group.add(halo);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(W * 4, W * 4), new THREE.ShadowMaterial({ opacity: dark ? 0.5 : 0.2 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; ground.receiveShadow = true; group.add(ground);
-
-    function floorShell(floor, label) {
-      const y = baseY(floor);
-      box(W + 0.3, SLAB, RD + 0.3, mats.slab, 0, y + SLAB / 2, 0);   // the slab under this floor
-      box(W, FH - SLAB, 0.06, mats.back, 0, y + SLAB + (FH - SLAB) / 2, -RD / 2);   // back wall
-      for (const sx of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(RD, FH - SLAB), mats.glassSide); g.rotation.y = Math.PI / 2; g.position.set(sx * W / 2, y + SLAB + (FH - SLAB) / 2, 0); group.add(g); }
-      const fg = new THREE.Mesh(new THREE.PlaneGeometry(W, FH - SLAB), mats.glass); fg.position.set(0, y + SLAB + (FH - SLAB) / 2, RD / 2); fg.renderOrder = 5; group.add(fg);   // front glass, drawn last
-      for (let i = 0; i <= COLS; i++) box(0.09, FH - SLAB, 0.09, mats.frame, -W / 2 + i * RW, y + SLAB + (FH - SLAB) / 2, RD / 2);   // mullions
-      box(W + 0.12, 0.1, 0.12, mats.frame, 0, y + FH, RD / 2);   // front beam
-      return y + SLAB;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(span * 1.9 + 14, span * 1.9 + 14), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2; halo.position.set(mxc, -0.03, mzc); group.add(halo);
+    if (shape === 'house' || shape === 'campus') {
+      const lawn = new THREE.Mesh(new THREE.CircleGeometry(span * 0.78 + 4, 64), new THREE.MeshStandardMaterial({ color: dark ? 0x2f6b40 : 0x6fbf7f, roughness: 1, transparent: true, opacity: 0.6 }));
+      lawn.rotation.x = -Math.PI / 2; lawn.position.set(mxc, -0.02, mzc); lawn.receiveShadow = true; group.add(lawn);
     }
-
-    function person(emp, x, y, z, colr, lit) {
-      const h = hash(emp.name || 'x'), body = mix(colr, '#ffffff', 0.25), sk = SKIN[h % SKIN.length], hr = HAIR[(h >> 4) % HAIR.length];
-      const dim = lit ? 1 : 0.55;
-      const g = new THREE.Group(); g.position.set(x, y, z);
-      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
-      g.add(torso, head, hair); group.add(g);
-      if (emp.working) anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; });
-    }
-
-    function desks(team, cx, y, colr, lit) {
-      const n = Math.min(team.length, 6), perRow = n > 3 ? 3 : n, two = n > 3;
-      team.slice(0, 6).forEach((emp, i) => {
-        const row = two ? (i < 3 ? 0 : 1) : 0, inRow = two ? (row === 0 ? Math.min(3, n) : n - 3) : n, idx = two ? (row === 0 ? i : i - 3) : i;
-        const x = cx + (idx - (inRow - 1) / 2) * 1.25, z = two ? (row === 0 ? -1.3 : 0.35) : -0.5;
-        box(0.95, 0.06, 0.5, mats.wood, x, y + 0.62, z);
-        box(0.05, 0.6, 0.42, mats.wood, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, mats.wood, x + 0.42, y + 0.3, z);
-        const screenCol = emp.working ? 0x38bdf8 : emp.pending ? 0x93c5fd : 0x334155;
-        const sm = new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: screenCol, emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
-        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; group.add(mon);
-        if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
-        person(emp, x, y, z - 0.45, colr, lit);
-      });
-    }
-
-    function roomHit(id, cx, cy, cz, w, h, dd, info) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-      m.position.set(cx, cy, cz); m.userData = { ...info, id };
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })); edges.visible = false; m.add(edges); m.userData.edges = edges;
-      group.add(m); hits.push(m); return m;
-    }
-
-    // ground floor: lobby with the door to create a new office
-    const gy = floorShell(0);
-    box(2.2, 2.3, 0.06, new THREE.MeshPhysicalMaterial({ color: accent, transparent: true, opacity: 0.55, roughness: 0.1, depthWrite: false }), 0, gy + 1.15, RD / 2 - 0.3);
-    box(2.4, 0.1, 0.12, mats.frame, 0, gy + 2.35, RD / 2 - 0.3);
-    const doorLbl = sprite(labelTexture([d.labels.newOffice], { bg: 'rgba(15,23,42,.8)', w: 512, h: 128 }), 2.6, 0.25); doorLbl.position.set(0, gy + 2.85, RD / 2 + 0.2); group.add(doorLbl);
-    for (const sx of [-1, 1]) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.4, 14), new THREE.MeshStandardMaterial({ color: 0x8b5e3c })); pot.position.set(sx * 2.1, gy + 0.2, RD / 2 - 0.5); const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshStandardMaterial({ color: 0x2f9e5a, roughness: 0.8 })); leaf.position.set(sx * 2.1, gy + 0.75, RD / 2 - 0.5); leaf.castShadow = true; group.add(pot, leaf); }
-    roomHit('', 0, gy + 1.15, RD / 2 - 0.3, 2.4, 2.3, 0.8, { type: 'new' });
-
-    // office floors: row 0 at the top (just under the penthouse)
-    offices.forEach((o, i) => {
-      const row = Math.floor(i / COLS), col = i % COLS, floor = rows - row;
-      if (col === 0) floorShell(floor);
-      const y = baseY(floor) + SLAB, cx = -W / 2 + RW * (col + 0.5), colr = new THREE.Color(o.color || '#6366f1'), lit = !!o.open;
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.22 : 0.0, roughness: 0.6 }));
-      plate.position.set(cx, y + 0.025, 0); plate.receiveShadow = true; group.add(plate);
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.35 : 0.02, roughness: 0.8 }));
-      wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); group.add(wall);
-      if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); group.add(strip); }
-      if (col > 0) box(0.05, FH - SLAB, RD, mats.frame, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
-      desks(o.team || [], cx, y, colr, lit);
-      const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), 2.6, 150 / 512);
-      lbl.position.set(cx, y + FH - SLAB - 0.4, RD / 2 + 0.15); group.add(lbl);
-      if (lit) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.3, 0.14), new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.8 })); glow.position.set(cx, y + FH - SLAB - 0.1, RD / 2 - 0.05); group.add(glow); }
-      roomHit(o.id, cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'office', name: o.name, line: `${o.employees} ${d.labels.employees} · ${o.open ? d.labels.open : d.labels.closed}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}` });
-    });
-    // empty places of the last floor
-    for (let i = offices.length; i < rows * COLS; i++) {
-      const col = i % COLS, y = baseY(rows - Math.floor(i / COLS)) + SLAB, cx = -W / 2 + RW * (col + 0.5);
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.4, RD - 0.4), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.1, side: THREE.DoubleSide })); f.rotation.x = -Math.PI / 2; f.position.set(cx, y + 0.03, 0); group.add(f);
-      const fl = sprite(labelTexture([d.labels.free], { bg: 'rgba(100,116,139,.55)', w: 512, h: 110 }), 2.2, 110 / 512); fl.position.set(cx, y + 1.4, RD / 2 - 0.5); group.add(fl);
-      roomHit('', cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'new', name: d.labels.newOffice, line: d.labels.free });
-    }
-
-    // penthouse: management
-    const py = floorShell(rows + 1), pc = accent, pt = d.penthouse || { team: [], open: false };
-    const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(pc, dark ? '#0f172a' : '#ffffff', 0.6), emissive: pc, emissiveIntensity: pt.open ? 0.2 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; group.add(pplate);
-    desks((pt.team || []).slice(0, 6), 0, py, pc, !!pt.open);
-    const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), 3.3, 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); group.add(pl);
-    roomHit('', 0, py + (FH - SLAB) / 2, 0, W - 0.2, FH - SLAB, RD - 0.1, { type: 'management', name: d.labels.management, line: `${(pt.team || []).length} ${d.labels.employees}` });
-
-    // roof, sign and antenna
-    const top = baseY(rows + 2);
-    const roof = box(W + 0.6, 0.34, RD + 0.6, new THREE.MeshStandardMaterial({ color: accent, roughness: 0.35, metalness: 0.2 }), 0, top + 0.17, 0);
-    const signTex = labelTexture([d.name || 'Your company', d.labels.stats], { bg: 'rgba(12,18,34,1)', w: 1024, h: 256 });
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(W * 0.86, 1.0, 0.16), [mats.frame, mats.frame, mats.frame, mats.frame, new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.9, color: accent.clone().multiplyScalar(0.55), transparent: false }), mats.frame]);
-    sign.position.set(0, top + 0.34 + 0.55, RD / 2 - 0.2); sign.castShadow = true; group.add(sign);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 8), mats.frame); mast.position.set(W / 2 - 0.6, top + 0.34 + 0.9, -RD / 2 + 0.8); group.add(mast);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })); bulb.position.set(W / 2 - 0.6, top + 0.34 + 1.85, -RD / 2 + 0.8); group.add(bulb);
-    anim.push((t) => { bulb.material.color.setRGB(0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2.6)), 0.1, 0.1); });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(span * 3 + 20, span * 3 + 20), new THREE.ShadowMaterial({ opacity: dark ? 0.5 : 0.2 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.set(mxc, -0.01, mzc); ground.receiveShadow = true; group.add(ground);
 
     scene.add(group);
-    sun.position.set(-W * 0.9, (rows + 2) * FH * 1.7, W * 1.2); sun.target.position.set(0, (rows + 2) * FH * 0.4, 0);
-    const sc = sun.shadow.camera, ext = Math.max(W, (rows + 2) * FH) * 1.3; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 120; sc.updateProjectionMatrix();
-    const old = view; view = { cx: 0, cy: (rows + 2) * FH * 0.46, cz: 0, dist: Math.max(W * 2.0, (rows + 2) * FH * 2.15) + 5 };
+    const H = Math.max(bounds.maxY, FH * 2);
+    sun.position.set(mxc - span * 0.9, H * 1.7 + 6, mzc + span * 1.2); sun.target.position.set(mxc, H * 0.4, mzc);
+    const sc = sun.shadow.camera, ext = Math.max(span, H) * 1.3 + 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
+    const old = view; view = { cx: mxc, cy: H * 0.46, cz: mzc, dist: Math.max(bw * 2.0, bd * 2.4, H * 2.15) + 5 };
     controls.minDistance = view.dist * 0.45; controls.maxDistance = view.dist * 1.8;
     if (first) resetView();   // first drawing only: later redraws keep the angle the owner chose
-    else if (Math.abs(old.cy - view.cy) > 0.01) controls.target.set(view.cx, view.cy, view.cz);
+    else if (Math.abs(old.cy - view.cy) > 0.01 || Math.abs(old.cx - view.cx) > 0.01) controls.target.set(view.cx, view.cy, view.cz);
   }
 
   function size() {
@@ -239,7 +299,7 @@ export function createOffice3D(host, handlers) {
   raf = requestAnimationFrame(loop);
 
   return {
-    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; },
+    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; if (host.offsetParent) renderer.render(scene, camera); },
     resetView() { resetView(); },
     resize: size,
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },

@@ -3161,7 +3161,7 @@ function syncView() {
   $('#offGrid').style.display = d3 ? 'none' : ''; $('#off3d').hidden = !d3; $('#b3reset').hidden = !d3; $('#b3hint').style.visibility = d3 ? '' : 'hidden';
   document.querySelectorAll('#b3bar [data-vw="2d"], #b3bar [data-vw="3d"]').forEach((b) => b.classList.toggle('on', b.dataset.vw === VIEW));
 }
-async function draw3D(offices, co, B) {
+async function draw3D(offices, co, B, remoteOffs = []) {
   try {
     if (!O3) {
       O3mod = O3mod || await import('/assets/office3d.js');
@@ -3170,9 +3170,12 @@ async function draw3D(offices, co, B) {
     const ti = treeIdx(offices), ordered = [...offices].sort((a, b) => ti.get(a.id) - ti.get(b.id));
     const cs = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const tm = (o) => (o.team || []).map((e) => ({ name: e.name, working: !!e.working, pending: e.pending || 0 }));
+    const mk = (o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' });
+    const annexes = [...new Set(remoteOffs.map((o) => o.remote_app || ''))].map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a); return { name: a, offline: os.every((o) => o.offline), stats: _t('{n} offices · {open} open', { n: os.length, open: os.filter((o) => o.open).length }), offices: os.map(mk) }; });
     O3.update({
+      shape: B.shape, annexes,
       name: CNAME || _t('Your company'), roof: B.roof || cs('--accent') || '#6366f1',
-      offices: ordered.map((o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' })),
+      offices: ordered.map(mk),
       penthouse: co ? { open: !!co.open, team: tm(co) } : { open: false, team: [] },
       labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
     });
@@ -3226,7 +3229,7 @@ async function renderOverview() {
   const annexes = remApps.map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a), off = os.every((o) => o.offline);
     return `<div class="b2-annex ${off ? 'off' : ''}" title="${esc(_t('Offices of another company: {app}', { app: a }))}"><div class="b2-bridge ${off ? 'off' : ''}"></div><div class="b2-tower"><div class="b2-roof"><div class="b2-sign"><i class="ph-bold ph-link"></i><b>${esc(a)}</b></div><span class="b2-stat">${off ? _t('unreachable') : _t('other company')}</span></div>
       <div class="b2-body">${os.map((o, k) => `<div class="b2-floor"><div class="b2-fn">${os.length - k}</div><div class="b2-rooms">${roomOf(o)}</div></div>`).join('')}</div><div class="b2-street"></div></div></div>`; }).join('');
-  if (VIEW === '3d' && await draw3D(offices, co, B)) { /* the 3D building is drawn */ }
+  if (VIEW === '3d' && await draw3D(offices, co, B, remoteOffs)) { /* the 3D building is drawn */ }
   else setList($('#offGrid'), `<div class="b2 b2-s-${B.shape}" style="--cols:${COLS}${B.roof ? `;--roof:${B.roof}` : ''}">${tower}${annexes}</div>`);
   document.querySelectorAll('#offGrid .entering').forEach((x) => x.classList.remove('entering'));
   let mail = [];
