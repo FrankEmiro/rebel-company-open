@@ -39,6 +39,10 @@ Poi:
 ## Cosa cambia su un server
 - Non c'è uno schermo: le finestre del terminale non si aprono e i pulsanti che aprono Finder o la finestra delle cartelle non funzionano. Scrivi invece il percorso della cartella.
 - Le cartelle dei progetti stanno **sul server**. Per metterci dei file usa `scp`, `git`, oppure chiedi a un dipendente di scaricarli.
+- **Niente browser per i dipendenti.** «Claude in Chrome» richiede un Chrome con l'estensione e i tuoi accessi: un server non li ha, quindi non funziona nulla che ne dipenda (social, siti dove sei collegato). Ricerca sul web e lettura di pagine non lo richiedono, e file, testi e codice funzionano come al solito. Gli strumenti collegati al tuo account Claude (posta, Drive) dipendono dal login di Claude fatto su quel server.
+- Per ora non si possono caricare o scaricare file dal browser (è un passo previsto).
+- I file scritti dai dipendenti stanno nella cartella di progetto dell'ufficio sul server (di norma `/home/rebel/Documents/Rebel Company`); i dati dell'app (dipendenti, messaggi, cassaforte, frase) sono in `/var/lib/rebel-company`.
+- Dietro un proxy (un tuo dominio con HTTPS) avvia l'app con `OFFICE_TRUST_PROXY=1`: altrimenti tutti i visitatori sembrano il proxy e cinque errori di chiunque bloccano l'accesso per tutti.
 - Le note vocali sono trascritte dal processore del server: lente su un server piccolo.
 
 ## Aggiornare e copia di sicurezza

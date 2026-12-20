@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.111.1
+- **Server mode: lock-out per visitor.** Behind a reverse proxy every visitor reached the app from the proxy's address, so five wrong passphrases from anyone locked the login for everybody. With `OFFICE_TRUST_PROXY=1` the address written by the proxy is used. Server guides now say what does not work on a server (no Chrome for the employees) and where the files are.
+
 ## 0.111.0
 - **Rebel Company on a server.** New setting `OFFICE_HOST`: with an address other than this computer the app listens there and shows a login page with an **access passphrase** (one owner; stored only as a scrypt hash; five wrong tries lock that address for 15 minutes; changing it logs everyone out). Without a passphrase it refuses to start. Calls made from the server itself (the employees' helper calls) need no login; requests forwarded by a proxy do. In server mode terminal windows are off and the folder picker says to write the path. `node bin/set-passphrase.js` sets the passphrase.
 - **One-command installer** for Ubuntu/Debian (`packaging/install-server.sh`, optional `--tailscale`): Node.js, a `rebel` user, Claude Code, the passphrase and a service that restarts by itself. Guide: `docs/RUN-ON-A-SERVER.md` (English) and `docs/USARE-SU-UN-SERVER.md` (Italian). The installer has not yet been run on a real server. Local use is unchanged.

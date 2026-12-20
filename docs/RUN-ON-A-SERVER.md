@@ -39,6 +39,10 @@ Then:
 ## What works differently on a server
 - There is no screen: terminal windows do not open, and the buttons that open Finder or a folder window do not work. Write the path of the folder instead.
 - Your projects' folders live **on the server**. To put files there use `scp`, `git`, or ask an employee to download them.
+- **No browser for the employees.** "Claude in Chrome" needs a Chrome with the extension and your logins: a server has none, so nothing that depends on it (social networks, sites where you are logged in) works there. Web search and reading pages do not need it, and files, texts and code work as usual. Connectors of your Claude account (mail, Drive) depend on the Claude login done on that server.
+- There is no upload or download of files from the browser yet (a planned step).
+- Files the employees write are in the office's project folder on the server (by default `/home/rebel/Documents/Rebel Company`); the app's own data (employees, messages, vault, passphrase) is in `/var/lib/rebel-company`.
+- Behind a reverse proxy (your own domain with HTTPS) start the app with `OFFICE_TRUST_PROXY=1`: otherwise every visitor looks like the proxy and five wrong tries from anyone lock the login for everybody.
 - Voice notes are transcribed on the server's processor: slow on a small server.
 
 ## Update and backup
