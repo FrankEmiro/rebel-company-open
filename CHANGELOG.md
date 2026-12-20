@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.110.0
+- **Wake-up diary, complete.** An employee with mail waiting is now explained also when he is held by a session open in a terminal or on the phone, when his Manager is switched off, and when the Claude account is at its limit (until the reset time). Before, these cases were silent.
+- **Reminder for open tasks.** A task left "in progress" by an employee who is idle and has had no news for 30 minutes (setting `task_nudge_min`, 0 = off) gets ONE reminder: continue it, or set review/blocked with a note. It is written in his activity log too.
+- **Same name, two Managers.** The organisation warnings now flag two offices whose Managers have the same name.
+
 ## 0.109.1
 - README (English and Italian): new home screenshot (a company with departments and divisions, light theme) and the promo video thumbnail now full width and in high quality.
 

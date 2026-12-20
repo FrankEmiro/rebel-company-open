@@ -1072,7 +1072,7 @@ const run = (sql, ...a) => prep(sql).run(...nz(a));
 const useDefaultEngine = (id) => { const m = defaultModel(); if (m) run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", m, id); };   // new employees start with the AI chosen in the guide
 const now = () => new Date().toISOString();
 
-const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_per_hour: '40', inbound: 'assistant', compact_at: '100000', stall_minutes: '20', idle_compact_min: '50', idle_compact_at: '60000', compact_notes: '1', standby_min: '5' };
+const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_per_hour: '40', inbound: 'assistant', compact_at: '100000', stall_minutes: '20', idle_compact_min: '50', idle_compact_at: '60000', compact_notes: '1', standby_min: '5', task_nudge_min: '30' };
 const getSetting = (k) => { const r = one('SELECT value FROM settings WHERE key=?', k); return r ? r.value : DEFAULTS[k]; };
 const setSetting = (k, v) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, String(v));
 const officeOpen = () => getSetting('office_open') === '1';
@@ -1952,13 +1952,18 @@ function noteWaiting(emp, why) {
 function tick() {
   try { nudgePhones(); } catch {}   // also with the office closed: the phone session runs on its own
   if (!officeOpen()) return;
-  if (Date.now() < pauseUntil) return;
+  if (Date.now() < pauseUntil) {   // account at its limit: nobody is woken, but the diary says why
+    const hm = new Date(pauseUntil).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    for (const e of all("SELECT e.* FROM employees e WHERE e.active=1 AND EXISTS (SELECT 1 FROM messages m WHERE m.to_name=e.name AND m.delivered=0)")) noteWaiting(e, 'the Claude account is at its limit until ' + hm);
+    return;
+  }
   const maxPar = Number(getSetting('max_parallel')) || 3;
   const maxHour = Number(getSetting('max_runs_per_hour')) || 40;
   const waiting = all("SELECT e.* FROM employees e WHERE e.active=1 AND COALESCE(e.hold,0)=0 AND EXISTS (SELECT 1 FROM messages m WHERE m.to_name=e.name AND m.delivered=0) ORDER BY e.sort");
-  const waitIds = new Set(waiting.filter((e) => !(e.admin && managerHeld())).map((e) => e.id));
+  const waitIds = new Set(waiting.map((e) => e.id));
+  for (const e of all("SELECT e.* FROM employees e WHERE e.active=1 AND COALESCE(e.hold,0)=1 AND EXISTS (SELECT 1 FROM messages m WHERE m.to_name=e.name AND m.delivered=0)")) { waitIds.add(e.id); noteWaiting(e, 'the session is open in a terminal or on the phone'); }
   for (const emp of waiting) {
-    if (emp.admin && managerHeld()) continue;   // Manager switched off: he does not wake up
+    if (emp.admin && managerHeld()) { noteWaiting(emp, 'the Manager is switched off'); continue; }   // Manager switched off: he does not wake up
     const busy = running.get(emp.id);
     if (busy) {
       noteWaiting(emp, 'he is still busy with a job');   // compacting while a message is waiting: work comes first, the compaction stops (nothing is lost) and is tried again after the job
@@ -1981,6 +1986,25 @@ function tick() {
   try { idleCompact(maxPar); } catch (err) { console.error('idle compact', err.message); }
 }
 const timer = setInterval(tick, 1500);
+// Open tasks = living employee: a task left in “doing” by an employee who is idle and has no news for a while gets ONE reminder (setting task_nudge_min, 0 = off).
+const taskNudged = new Map();   // task id -> updated_at already reminded
+setInterval(() => {
+  try {
+    const lim = Number(getSetting('task_nudge_min')) || 0;
+    if (!lim || !officeOpen() || Date.now() < pauseUntil) return;
+    for (const t of all("SELECT * FROM tasks WHERE status='doing' AND assignee<>''")) {
+      const emp = empByName(t.assignee);
+      if (!emp || !emp.active || emp.hold || running.has(emp.id) || (emp.admin && managerHeld())) continue;
+      const last = Date.parse(t.updated_at || t.ts) || 0, lastRun = Date.parse(emp.last_run_at) || 0;
+      if (Date.now() - Math.max(last, lastRun) < lim * 60e3) continue;
+      if (taskNudged.get(t.id) === (t.updated_at || t.ts)) continue;
+      if (one('SELECT 1 x FROM messages WHERE to_name=? AND delivered=0', emp.name)) continue;
+      taskNudged.set(t.id, t.updated_at || t.ts);
+      addEvent(emp.name, 'office', _t('Task #{id} is still open with no news for {n} minutes: reminder sent.', { id: t.id, n: lim }));
+      addMessage({ from: 'sistema', to: emp.name, text: _t('Reminder: task #{id} "{title}" is still in progress and there has been no news for {n} minutes. Continue it, or set it to review/blocked with a note saying where you are.', { id: t.id, title: t.title, n: lim }), task_id: t.id, kind: 'system' });
+    }
+  } catch (err) { console.error('task nudge', err.message); }
+}, 60000);
 // Watchdog: a job that shows no activity for a long time is almost always stuck on a command that never ends (a dev server run in the foreground):
 // it stays “working” and nobody can reach the employee. After the limit (setting stall_minutes, 0 = off) it is stopped and the queued messages are read at the next wake-up.
 setInterval(() => {
@@ -2865,6 +2889,7 @@ const taskCreate = (b, by) => {
     }
     if (m === 'POST' && p === '/api/settings') {
       for (const k of ['max_parallel', 'max_hops', 'max_runs_per_hour']) if (body[k] !== undefined) setSetting(k, Math.max(1, Math.min(500, Number(body[k]) || 1)));
+      if (body.task_nudge_min !== undefined) setSetting('task_nudge_min', Math.max(0, Math.min(1440, Number(body.task_nudge_min) || 0)));
       for (const [k, d] of [['org_max_operatives', 6], ['org_max_managers', 3]]) if (body[k] !== undefined) { const f = CFG_FILE, cfg = readJson(f, {}); cfg[k] = Math.max(1, Math.min(99, Math.floor(Number(body[k])) || d)); fs.writeFileSync(f, JSON.stringify(cfg, null, 1)); }
       if (['assistant', 'all', 'closed'].includes(body.inbound)) setSetting('inbound', body.inbound);
       if (body.claude_account !== undefined) { const a = String(body.claude_account || ''); if (!accKnown(a)) return send(res, 400, { error: _t('unknown Claude account') }); setSetting('claude_account', a); }
@@ -3962,6 +3987,9 @@ function orgWarnings() {
     if (!held && n > MAX_OP) add(o.id, _t('Office {name}: {n} operatives, a second Manager is needed or the office must be split', { name: o.meta.name, n }));
     if (o.managerOff() && !held) add(o.id, _t('Office {name}: the Manager is off and nobody above can take over', { name: o.meta.name }));
   }
+  const dirNames = new Map();   // two Managers with the same name in different offices: addresses and messages get confused
+  for (const o of all_) { const d = o.directory().employees.find((q) => q.director && q.active); if (d) { const k = d.name.toLowerCase(); if (!dirNames.has(k)) dirNames.set(k, []); dirNames.get(k).push(o); } }
+  for (const [, os] of dirNames) if (os.length > 1) for (const o of os) add(o.id, _t('Office {name}: its Manager has the same name as the Manager of {others}: rename one of them', { name: o.meta.name, others: os.filter((x) => x !== o).map((x) => x.meta.name).join(', ') }));
   for (const h of all_.filter((x) => all_.some((q) => q.meta.parent === x.id))) {
     const kids = all_.filter((q) => q.meta.parent === h.id), mgr = kids.filter((q) => !q.managerOff()).length;
     if (mgr > MAX_MG) add(h.id, _t('{level} {name}: {n} active Managers, the limit is {max}', { level: _t(levelOf(h.id) === 'division' ? 'Division' : 'Department'), name: h.meta.name, n: mgr, max: MAX_MG }));

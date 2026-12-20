@@ -2646,5 +2646,10 @@
   "Turn off for everyone": "Spegni per tutti",
   "Ask the Director to connect it": "Chiedi al Direttore di collegarlo",
   "Untick Freefall for every employee of every office? Employees with the full kit keep it: untick the full kit for them.": "Togliere Freefall a tutti i dipendenti di tutti gli uffici? Chi ha il kit completo lo mantiene: togli il kit completo a loro.",
-  "Done: {n} employees no longer have it.": "Fatto: {n} dipendenti non lo hanno più."
+  "Done: {n} employees no longer have it.": "Fatto: {n} dipendenti non lo hanno più.",
+  "the Manager is switched off": "il Manager è spento",
+  "the session is open in a terminal or on the phone": "la sessione è aperta in un terminale o sul telefono",
+  "Task #{id} is still open with no news for {n} minutes: reminder sent.": "Compito #{id} ancora aperto senza novità da {n} minuti: promemoria inviato.",
+  "Reminder: task #{id} \"{title}\" is still in progress and there has been no news for {n} minutes. Continue it, or set it to review/blocked with a note saying where you are.": "Promemoria: il compito #{id} «{title}» è ancora in corso e non ci sono novità da {n} minuti. Riprendilo, oppure mettilo in revisione/bloccato con una nota su a che punto sei.",
+  "Office {name}: its Manager has the same name as the Manager of {others}: rename one of them": "Ufficio {name}: il suo Manager ha lo stesso nome del Manager di {others}: cambia il nome a uno dei due"
 }
