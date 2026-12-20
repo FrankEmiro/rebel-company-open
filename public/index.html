@@ -1487,7 +1487,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
     <div id="offSection" class="navsec" data-sec="offices" style="display:none"><div class="nav-section" style="margin-top:16px">Offices <button class="btn btn-ghost btn-sm" id="btnNewOffice"><i class="ph-bold ph-plus"></i> New</button></div><div id="offList"></div></div>
     <div id="roomSection" class="navsec" data-sec="rooms"><div class="nav-section" style="margin-top:16px"><span title="Employees you put together without any Director: they write to each other directly">Temporary offices</span> <button class="btn btn-ghost btn-sm" id="btnNewRoom" title="New temporary office"><i class="ph-bold ph-timer compact-only"></i><i class="ph-bold ph-plus"></i> New</button></div><div id="roomList"></div></div>
   </div>
-  <div class="sidebar-agents"><button class="btn btn-secondary btn-sm" id="btnAgents" title="Export, import and exchange employees with linked companies"><i class="ph-bold ph-users-three"></i> <span>Employees</span><span class="nav-badge" id="agBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnProjHub" title="Your projects: export, import and exchange them with linked companies"><i class="ph-bold ph-flow-arrow"></i> <span>Projects</span><span class="nav-badge" id="pjBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnMods" title="Modules: ready-made skills, employees and projects, signed by their publisher"><i class="ph-bold ph-puzzle-piece"></i> <span>Modules</span></button><button class="btn btn-secondary btn-sm" id="btnVault" title="Credentials in one encrypted place"><i class="ph-bold ph-vault"></i> <span>Vault</span></button><button class="btn btn-secondary btn-sm" id="btnInvite" title="Invite a team member"><i class="ph-bold ph-user-plus"></i> <span>Collaborators</span></button><button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i> <span>Linked apps</span></button></div>
+  <div class="sidebar-agents"><button class="btn btn-secondary btn-sm" id="btnAgents" title="Export, import and exchange employees with linked companies"><i class="ph-bold ph-users-three"></i> <span>Employees</span><span class="nav-badge" id="agBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnProjHub" title="Your projects: export, import and exchange them with linked companies"><i class="ph-bold ph-flow-arrow"></i> <span>Projects</span><span class="nav-badge" id="pjBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnMods" title="Modules: ready-made skills, employees and projects, signed by their publisher"><i class="ph-bold ph-puzzle-piece"></i> <span>Modules</span></button><button class="btn btn-secondary btn-sm" id="btnFiles" title="Files of the office folder: browse, download, upload"><i class="ph-bold ph-folder-open"></i> <span>Files</span></button><button class="btn btn-secondary btn-sm" id="btnVault" title="Credentials in one encrypted place"><i class="ph-bold ph-vault"></i> <span>Vault</span></button><button class="btn btn-secondary btn-sm" id="btnInvite" title="Invite a team member"><i class="ph-bold ph-user-plus"></i> <span>Collaborators</span></button><button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i> <span>Linked apps</span></button></div>
   <div class="sidebar-user">
     <button class="btn btn-secondary btn-sm" id="btnSettings" style="flex:1" title="Settings"><i class="ph-bold ph-sliders-horizontal"></i> Settings</button>
         <button class="btn btn-secondary btn-sm" id="btnTheme" title="Light/dark theme"><i class="ph-bold ph-sun-dim"></i></button>
@@ -3603,6 +3603,45 @@ function vltWriteEnv() {
   };
 }
 $('#btnVault').onclick = () => openVault();
+// ── Files of the office folder: browse, download, upload (useful above all on a server, where there is no Finder) ──
+let FL = { path: '' };
+async function openFiles(rel) {
+  let j; try { j = await api('/api/files?path=' + encodeURIComponent(rel || '')); } catch { return; }
+  FL.path = j.path;
+  const sz = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(1) + ' GB';
+  const parts = j.path ? j.path.split('/') : [];
+  const crumbs = [`<a href="#" data-fp="">${esc(j.root)}</a>`].concat(parts.map((x, i) => `<a href="#" data-fp="${esc(parts.slice(0, i + 1).join('/'))}">${esc(x)}</a>`)).join(' / ');
+  const rows = j.items.map((x) => { const full = (j.path ? j.path + '/' : '') + x.name; return x.dir
+    ? `<div class="agopt" style="cursor:pointer" data-fp="${esc(full)}"><i class="ph-bold ph-folder"></i> <span style="flex:1">${esc(x.name)}</span></div>`
+    : `<div class="agopt"><i class="ph-bold ph-file"></i> <span style="flex:1;word-break:break-all">${esc(x.name)}</span><span class="note">${sz(x.size)}</span> <a class="btn btn-secondary btn-sm" href="/api/files/download?path=${encodeURIComponent(full)}&office=${encodeURIComponent(officeId)}" download title="${_t('Download')}"><i class="ph-bold ph-download-simple"></i></a></div>`; }).join('') || `<p class="note">${_t('This folder is empty.')}</p>`;
+  ag2(`<div class="modal-header"><h3><i class="ph-bold ph-folder-open"></i> ${_t('Files')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    <p class="note" style="margin-top:0">${crumbs}</p>
+    <div style="max-height:46vh;overflow:auto">${rows}</div>
+    <div id="flProg" class="note" style="margin-top:8px"></div></div>
+    <div class="modal-footer"><button class="btn btn-secondary" id="flNew"><i class="ph-bold ph-folder-plus"></i> ${_t('New folder')}</button><span class="sp"></span><input type="file" id="flUp" multiple hidden><button class="btn btn-primary" id="flUpB"><i class="ph-bold ph-upload-simple"></i> ${_t('Upload files')}</button></div>`);
+  document.querySelectorAll('#cAgent2 [data-fp]').forEach((a) => { a.onclick = (ev) => { ev.preventDefault(); openFiles(a.dataset.fp); }; });
+  $('#flNew').onclick = async () => { const n = prompt(_t('Name of the new folder')); if (!n) return; try { await api('/api/files/mkdir', 'POST', { path: FL.path, name: n }); } catch { return; } openFiles(FL.path); };
+  $('#flUpB').onclick = () => $('#flUp').click();
+  $('#flUp').onchange = async (ev) => {
+    const CH = 4 * 1024 * 1024; let okN = 0;
+    for (const f of ev.target.files) {
+      const id = Math.random().toString(36).slice(2, 12);
+      try {
+        for (let off = 0; off < f.size || off === 0; off += CH) {
+          const buf = new Uint8Array(await f.slice(off, off + CH).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+          $('#flProg').textContent = `${f.name}: ${Math.min(100, Math.round(((off + buf.length) / (f.size || 1)) * 100))}%`;
+          await api('/api/files/upload', 'POST', { path: FL.path, name: f.name, id, offset: off, data: btoa(bin), done: off + CH >= f.size });
+          if (off + CH >= f.size) break;
+        }
+        okN++;
+      } catch { break; }
+    }
+    if (okN) toast(_t('Uploaded {n} file(s).', { n: okN }), 'ok');
+    openFiles(FL.path);
+  };
+}
+$('#btnFiles').onclick = () => openFiles('');
+
 document.addEventListener('click', async (ev) => {   // cards in the chat: fill a requested credential, or allow an existing one
   const f = ev.target.closest('[data-vfill]'), a = ev.target.closest('[data-vallow]');
   if (f) { if (!VLT.data) await vltLoad(); vltEdit(f.dataset.vfill); }

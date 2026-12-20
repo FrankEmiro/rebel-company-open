@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.112.0
+- **Files from the browser.** New **Files** button: browse the office's project folder, download files, upload files (big ones in pieces of 4 MB, up to 2 GB; an existing file is never overwritten) and create folders. It never leaves the folder, ignores hidden files and the app's data folder, and does not follow links outside. It works locally too, and it is what a server needs because there is no Finder.
+
 ## 0.111.1
 - **Server mode: lock-out per visitor.** Behind a reverse proxy every visitor reached the app from the proxy's address, so five wrong passphrases from anyone locked the login for everybody. With `OFFICE_TRUST_PROXY=1` the address written by the proxy is used. Server guides now say what does not work on a server (no Chrome for the employees) and where the files are.
 

@@ -2876,6 +2876,77 @@ const taskCreate = (b, by) => {
       if (audio) transcriber.start(file);   // the transcript (.txt next to the audio) is prepared in the background
       return send(res, 200, { path: file, name: path.basename(file), size: buf.length, audio });
     }
+    // files of the office's project folder, from the browser: list, download, upload (in pieces), new folder. Never outside the folder, never hidden files or the app's own data folder
+    if (p === '/api/files' || p === '/api/files/download' || p === '/api/files/upload' || p === '/api/files/mkdir') {
+      const rootReal = (() => { try { return fs.realpathSync(meta.root); } catch { return null; } })();
+      if (!rootReal) return send(res, 404, { error: _t('the folder does not exist: {root}', { root: meta.root }) });
+      const dataReal = (() => { try { return fs.realpathSync(DATA); } catch { return path.resolve(DATA); } })();
+      const inside = (a, b) => a === b || a.startsWith(b + path.sep);
+      // rel → real path inside the office folder (or null); with mustExist false the last piece may be new
+      const safe = (rel, mustExist = true) => {
+        const parts = String(rel || '').split(/[\\/]+/).filter(Boolean);
+        if (parts.some((x) => x === '..' || x.startsWith('.') || x.includes('\0'))) return null;
+        const t = path.join(rootReal, ...parts);
+        let real; try { real = mustExist ? fs.realpathSync(t) : path.join(fs.realpathSync(path.dirname(t)), path.basename(t)); } catch { return null; }
+        if (!inside(real, rootReal) || inside(real, dataReal)) return null;
+        return real;
+      };
+      const relOf = (real) => path.relative(rootReal, real).split(path.sep).join('/');
+      const cleanName = (n) => String(n || '').normalize('NFC').replace(/[\\/\0:*?"<>|]+/g, '-').replace(/^\.+/, '').trim().slice(0, 120);
+      if (m === 'GET' && p === '/api/files') {
+        const dir = safe(url.searchParams.get('path'));
+        if (!dir) return send(res, 400, { error: _t('path not allowed') });
+        let st; try { st = fs.statSync(dir); } catch { return send(res, 404, { error: _t('not found') }); }
+        if (!st.isDirectory()) return send(res, 400, { error: _t('not a folder') });
+        let names = []; try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch { return send(res, 403, { error: _t('cannot read this folder') }); }
+        const items = [];
+        for (const d of names) {
+          if (d.name.startsWith('.')) continue;
+          const full = path.join(dir, d.name); let sx; try { sx = fs.statSync(full); } catch { continue; }
+          if (inside(fs.realpathSync(full), dataReal) || !inside(fs.realpathSync(full), rootReal)) continue;
+          items.push({ name: d.name, dir: sx.isDirectory(), size: sx.isDirectory() ? 0 : sx.size, mtime: sx.mtimeMs });
+          if (items.length >= 3000) break;
+        }
+        items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+        const rel = relOf(dir);
+        return send(res, 200, { path: rel, parent: rel ? rel.split('/').slice(0, -1).join('/') : null, root: path.basename(rootReal), items });
+      }
+      if (m === 'GET' && p === '/api/files/download') {
+        const f = safe(url.searchParams.get('path'));
+        let st; try { st = f && fs.statSync(f); } catch { st = null; }
+        if (!f || !st) return send(res, 404, { error: _t('not found') });
+        if (st.isDirectory()) return send(res, 400, { error: _t('this is a folder') });
+        res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': st.size, 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(f))}`, 'x-content-type-options': 'nosniff', 'cache-control': 'no-store' });
+        const rs = fs.createReadStream(f); rs.on('error', () => res.destroy()); res.on('close', () => rs.destroy()); rs.pipe(res); return;
+      }
+      if (m === 'POST' && p === '/api/files/mkdir') {
+        let b; try { b = await readBody(req, 1e4); } catch (err) { return send(res, 400, { error: err.message }); }
+        const parent = safe(b.path), name = cleanName(b.name);
+        if (!parent || !name) return send(res, 400, { error: _t('path not allowed') });
+        const target = path.join(parent, name);
+        if (fs.existsSync(target)) return send(res, 409, { error: _t('name already used') });
+        try { fs.mkdirSync(target); } catch { return send(res, 500, { error: _t('cannot create the folder') }); }
+        return send(res, 200, { ok: true, path: relOf(target) });
+      }
+      if (m === 'POST' && p === '/api/files/upload') {   // {path: folder, name, id, offset, data: base64 piece, done}: the pieces are put together in "<name>.part-<id>", renamed at the end; an existing file is never overwritten
+        let b; try { b = await readBody(req, 12e6); } catch (err) { return send(res, 413, { error: _t('file too large (maximum {mb} MB)', { mb: 8 }) }); }
+        const folder = safe(b.path), name = cleanName(b.name), id = String(b.id || '').replace(/[^\w-]/g, '').slice(0, 40);
+        if (!folder || !name || !id) return send(res, 400, { error: _t('path not allowed') });
+        let st; try { st = fs.statSync(folder); } catch { st = null; } if (!st || !st.isDirectory()) return send(res, 400, { error: _t('not a folder') });
+        const MAX = 2 * 1024 ** 3, part = path.join(folder, `.${name}.part-${id}`);
+        const buf = Buffer.from(String(b.data || ''), 'base64'), off = Number(b.offset) || 0;
+        if (off + buf.length > MAX) { try { fs.unlinkSync(part); } catch {} return send(res, 413, { error: _t('file too large (maximum {mb} MB)', { mb: 2048 }) }); }
+        try {
+          if (off === 0) fs.writeFileSync(part, buf);
+          else { if (!fs.existsSync(part) || fs.statSync(part).size !== off) return send(res, 409, { error: _t('upload out of order') }); fs.appendFileSync(part, buf); }
+        } catch { return send(res, 500, { error: _t('cannot write the file') }); }
+        if (!b.done) return send(res, 200, { ok: true });
+        const ext = path.extname(name), base = name.slice(0, name.length - ext.length); let target = path.join(folder, name), n = 1;
+        while (fs.existsSync(target)) target = path.join(folder, `${base}-${++n}${ext}`);
+        fs.renameSync(part, target);
+        return send(res, 200, { ok: true, done: true, name: path.basename(target), path: relOf(target), size: fs.statSync(target).size });
+      }
+    }
     if (m === 'GET' && p === '/api/transcript') {   // how the transcription of an audio attachment is going
       const f = String(url.searchParams.get('path') || '');
       const j = transcriber.state(f);

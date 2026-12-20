@@ -2661,5 +2661,19 @@
   "login required": "accesso richiesto",
   "Server mode needs an access passphrase first. Run:  node bin/set-passphrase.js": "La modalità server richiede prima una frase d'accesso. Esegui:  node bin/set-passphrase.js",
   "On a server there is no window to choose a folder: write the path of the folder.": "Su un server non c'è una finestra per scegliere la cartella: scrivi il percorso della cartella.",
-  "Rebel Company (server): listening on {HOST}:{PORT}, login required": "Rebel Company (server): in ascolto su {HOST}:{PORT}, accesso richiesto"
+  "Rebel Company (server): listening on {HOST}:{PORT}, login required": "Rebel Company (server): in ascolto su {HOST}:{PORT}, accesso richiesto",
+  "path not allowed": "percorso non consentito",
+  "cannot read this folder": "impossibile leggere questa cartella",
+  "this is a folder": "questa è una cartella",
+  "cannot create the folder": "impossibile creare la cartella",
+  "upload out of order": "caricamento fuori ordine",
+  "cannot write the file": "impossibile scrivere il file",
+  "Files": "File",
+  "Download": "Scarica",
+  "This folder is empty.": "Questa cartella è vuota.",
+  "New folder": "Nuova cartella",
+  "Upload files": "Carica file",
+  "Name of the new folder": "Nome della nuova cartella",
+  "Uploaded {n} file(s).": "Caricati {n} file.",
+  "Files of the office folder: browse, download, upload": "File della cartella dell'ufficio: sfoglia, scarica, carica"
 }
