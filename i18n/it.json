@@ -2713,5 +2713,11 @@
   "Wrong name or passphrase.": "Nome o frase errati.",
   "Automatic: a folder with the name of the office, inside the company folder": "Automatica: una cartella con il nome dell'ufficio, dentro la cartella dell'azienda",
   "Whole company": "Tutta l'azienda",
-  "temporary office": "ufficio temporaneo"
+  "temporary office": "ufficio temporaneo",
+  "Offices in the same folder": "Uffici nella stessa cartella",
+  "Some offices still work in the company folder itself: each one can have its own.": "Alcuni uffici lavorano ancora nella cartella azienda stessa: ognuno può avere la sua.",
+  "Nothing is moved and no file changes place: only the folder of the office changes (the folders that do not exist yet are created). The files linked to the board stay valid; the employees keep their conversations.": "Non si sposta niente e nessun file cambia posto: cambia solo la cartella dell'ufficio (quelle che non esistono ancora vengono create). I file collegati alla lavagna restano validi; i dipendenti tengono le loro conversazioni.",
+  "new folder": "cartella nuova",
+  "Give each office its folder": "Dai a ogni ufficio la sua cartella",
+  "Done: {n} offices have their own folder.": "Fatto: {n} uffici hanno la loro cartella."
 }

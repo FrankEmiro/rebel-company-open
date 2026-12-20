@@ -4768,6 +4768,11 @@ function kpCard(tip) {
     why = _t('With the folders of a project in one place you find things, copies of safety are simpler and your employees do not get lost. They stay separate folders: they only get a common one. You see the plan before anything moves, and you can undo.');
     body = tip.folders.map((x) => `<div class="kprow"><div>${esc(baseName(x.path))}<small>${esc(x.path)}</small><small>${x.empty ? _t('Empty folder') : x.used.length ? _t('Used by {who}', { who: esc(x.used.join(', ')) }) : _t('No employee works in it')}</small></div></div>`).join('');
     main = btn('tidy', _t('Put them together'), `data-id="${tip.id}"`, 'btn-primary') + btn('hide', _t('It is fine like this'), `data-id="${tip.id}"`);
+  } else if (tip.kind === 'officefolders') {
+    icon = 'folder-simple-user'; title = _t('Offices in the same folder'); text = _t('Some offices still work in the company folder itself: each one can have its own.');
+    why = _t('Nothing is moved and no file changes place: only the folder of the office changes (the folders that do not exist yet are created). The files linked to the board stay valid; the employees keep their conversations.');
+    body = tip.items.map((x) => `<div class="kprow"><div>${esc(x.name)}<small>${esc(x.from)} → ${esc(x.to)}${x.exists ? '' : ' · ' + _t('new folder')}</small></div></div>`).join('');
+    main = btn('ofapply', _t('Give each office its folder'), '', 'btn-primary');
   } else if (tip.kind === 'processes') {
     icon = 'plugs-connected'; title = _t('Programs left running'); text = _t('They have been listening for more than an hour, started from a working folder.');
     why = _t('Test servers that were never closed use memory and can hold a port. If one of these is meant to stay on, press Ignore.');
@@ -4856,6 +4861,7 @@ $('#cKeep').addEventListener('click', async (ev) => {
   if (b.tagName === 'BUTTON') ev.preventDefault();   // a button inside a label must not also tick the label
   try {
     if (['tidy', 'pick', 'plan', 'back', 'move', 'undo', 'cancel'].includes(act)) { await kpTidyAct(act, id, b); return; }
+    if (act === 'ofapply') { b.disabled = true; const r = await kpAct({ action: 'office-folders' }); toast(_t('Done: {n} offices have their own folder.', { n: r.offices.length }), 'ok'); await kpLoad(); return kpDraw(); }
     if (act === 'why') { KP.why[id] = !KP.why[id]; return kpDraw(); }
     if (act === 'more') { KP.all = true; return kpDraw(); }
     if (act === 'go') { const x = kpItem(id); if (x) kpGo(x); return; }
