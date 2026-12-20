@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.118.0
+- **The company building in 3D.** In the overview the building now has depth: glass sides, a floating sign and a soft shadow on the ground. Drag the background (or use the round buttons) to rotate it, double-click the background to reset, and it follows the pointer a little. A cube button switches back to the flat view. The view is remembered.
+
 ## 0.117.0
 - **Round Overview button.** A round button with the building icon sits before the subscription counters on every screen. One click takes you straight to the company overview, the building with its offices.
 

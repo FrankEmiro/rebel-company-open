@@ -2719,5 +2719,9 @@
   "Nothing is moved and no file changes place: only the folder of the office changes (the folders that do not exist yet are created). The files linked to the board stay valid; the employees keep their conversations.": "Non si sposta niente e nessun file cambia posto: cambia solo la cartella dell'ufficio (quelle che non esistono ancora vengono create). I file collegati alla lavagna restano validi; i dipendenti tengono le loro conversazioni.",
   "new folder": "cartella nuova",
   "Give each office its folder": "Dai a ogni ufficio la sua cartella",
-  "Done: {n} offices have their own folder.": "Fatto: {n} uffici hanno la loro cartella."
+  "Done: {n} offices have their own folder.": "Fatto: {n} uffici hanno la loro cartella.",
+ "Rotate left": "Ruota a sinistra",
+ "Rotate right": "Ruota a destra",
+ "Reset view": "Ripristina la vista",
+ "3D view": "Vista 3D"
 }
