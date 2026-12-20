@@ -55,3 +55,12 @@ You do not start from zero: in the app on your computer open **Settings → Move
 - Update: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nobody should be working).
 - Backup: copy `/var/lib/rebel-company` (database, vault, settings).
 - Log: `journalctl -u rebel-company -n 50`.
+
+## Team members on the server (Pro module "Team access")
+
+With the Pro module **Team access** installed, each person you invite signs in at the same address with **their own name and a passphrase that you create**. The login page then shows an extra *name* field (you leave it empty and use your own passphrase).
+
+- In the module's page you choose the offices and agents they see, read-only projects, folders and file types, and a limit of messages per day. They never see Settings, the vault, updates or other offices; the server refuses those requests, not only the screen.
+- The passphrase is generated for you and shown **once**. Hand it to the person yourself. If it is lost, make a new one: the old one and every open session stop working at once. You can also pause or remove a person at any time.
+- Five wrong passphrases lock that name (and that address) for 15 minutes. Everything they do is in the module's activity record.
+- Before giving people access to your Claude subscription, check Anthropic's terms for your plan: what your team members write is run with the Claude account of this server.

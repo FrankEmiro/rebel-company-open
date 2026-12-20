@@ -55,3 +55,12 @@ Non riparti da zero: nell'app sul tuo computer apri **Impostazioni → Sposta su
 - Aggiornare: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nessuno deve lavorare).
 - Copia di sicurezza: copia `/var/lib/rebel-company` (database, cassaforte, impostazioni).
 - Registro: `journalctl -u rebel-company -n 50`.
+
+## Collaboratori sul server (modulo Pro «Team access»)
+
+Con il modulo Pro **Team access** installato, ogni persona che inviti entra dallo stesso indirizzo con **il suo nome e una frase d'accesso che crei tu**. La pagina di accesso mostra un campo *nome* in più (tu lo lasci vuoto e usi la tua frase).
+
+- Nella pagina del modulo scegli gli uffici e gli agenti che vede, i progetti in sola lettura, le cartelle e i tipi di file, e un limite di messaggi al giorno. Non vede mai Impostazioni, cassaforte, aggiornamenti o altri uffici: il server rifiuta quelle richieste, non solo lo schermo.
+- La frase viene generata per te e la vedi **una sola volta**. Consegnala tu alla persona. Se la perde, ne crei una nuova: la vecchia e gli accessi aperti smettono subito di funzionare. Puoi anche mettere in pausa o rimuovere una persona quando vuoi.
+- Cinque frasi sbagliate bloccano quel nome (e quell'indirizzo) per 15 minuti. Tutto quello che fa è nel registro attività del modulo.
+- Prima di dare accesso al tuo abbonamento Claude, controlla i termini di Anthropic per il tuo piano: quello che scrivono i collaboratori viene eseguito con l'account Claude di questo server.
