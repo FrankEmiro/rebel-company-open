@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.129.0
+- **3D: much lighter on the processor and the graphics card.** Solid objects that look the same are fused into one (about 750 draw calls became about 320 on a big company), the shadow map is 4 times smaller and is redrawn only when the building or the sun changes, and when nothing moves and nobody touches it the building draws nothing at all.
+
 ## 0.128.0
 - **3D: the camera glides into the room you click**, then the office opens (the previous view is kept; no animation with reduced motion).
 - **3D: lighter on the computer.** After a few seconds without touching it the building redraws at 30 frames a second instead of 60, and it stops completely when scrolled out of view or in a hidden tab.

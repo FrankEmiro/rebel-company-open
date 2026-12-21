@@ -39,11 +39,35 @@ const sprite = (tex, width, ratio) => {
 };
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
+
+// Static solid meshes that share the same look are fused into one: hundreds of draw calls become a few dozen (less work for the processor and the graphics card)
+function mergeStatic(group, skip) {
+  group.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(), buckets = new Map(), used = [];
+  group.traverse((o) => {
+    if (!o.isMesh || o.userData.keep || skip.has(o) || o.renderOrder || Array.isArray(o.material)) return;
+    const m = o.material; if (m.transparent || m.map || m.emissiveMap || m.alphaMap || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial) return;
+    const g = o.geometry; if (!g.attributes.position || !g.attributes.normal) return;
+    const key = [m.type, m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, o.castShadow, o.receiveShadow].join('|');
+    let b = buckets.get(key); if (!b) buckets.set(key, b = { mat: m, meshes: [], cast: o.castShadow, recv: o.receiveShadow }); b.meshes.push(o);
+  });
+  for (const b of buckets.values()) {
+    if (b.meshes.length < 2) continue;
+    let n = 0; const parts = b.meshes.map((o) => { let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); n += g.attributes.position.count; return g; });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let at = 0;
+    for (const g of parts) { pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); at += g.attributes.position.count; g.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    const fused = new THREE.Mesh(geo, b.mat); fused.castShadow = b.cast; fused.receiveShadow = b.recv; group.add(fused);
+    for (const o of b.meshes) { o.parent.remove(o); o.geometry.dispose(); if (o.material !== b.mat) o.material.dispose(); }
+  }
+}
+
 export function createOffice3D(host, handlers) {
   const dark = (() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); const c = new THREE.Color(m || '#ffffff'); return (c.r + c.g + c.b) / 3 < 0.4; })();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });   // throws without WebGL: the caller falls back to 2D
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // the building does not move: the shadow map is redrawn only when the scene or the sun changes
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   host.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;outline:none;touch-action:none';
@@ -54,7 +78,7 @@ export function createOffice3D(host, handlers) {
   const hemi = new THREE.HemisphereLight(0xffffff, dark ? 0x334155 : 0x9aa7b8, dark ? 0.9 : 1.05);   // soft fill light: flatter, less contrast
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, dark ? 1.4 : 2.1);
-  sun.position.set(-10, 18, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+  sun.position.set(-10, 18, 14); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
 
   // wheel zooms only with ctrl/cmd (or a trackpad pinch): a plain scroll keeps scrolling the page
@@ -82,7 +106,7 @@ export function createOffice3D(host, handlers) {
   let sunC = null, skyP = { k: 1, x: 0.5, y: 0.7, night: false, warm: 0 };
   const COLD = new THREE.Color(0xa9b8ff), WARM = new THREE.Color(0xffa766), WHITE = new THREE.Color(0xffffff);
   function applySky() {
-    const p = skyP;
+    const p = skyP; renderer.shadowMap.needsUpdate = true;
     const lvl = p.night ? 0.3 : 0.12 + 0.88 * p.k;   // how much light the sun gives
     sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1);
     sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
@@ -142,13 +166,14 @@ export function createOffice3D(host, handlers) {
           ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; g.add(ring);
           const halo = new THREE.Mesh(new THREE.CircleGeometry(0.38, 28), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: 0.16, depthWrite: false }));
           halo.rotation.x = -Math.PI / 2; halo.position.y = 0.09; g.add(halo);
+          ring.userData.keep = true;
           if (emp.working) anim.push((t) => { ring.material.opacity = 0.75 + Math.sin(t * 3 + h) * 0.2; });
         }
         if (emp.working) {   // a speech bubble with moving dots over whoever is working
           const bub = sprite(bubbleTex(), 0.75, 1); bub.position.set(0, 1.75, 0); bub.renderOrder = 10; bub.material.depthTest = false; g.add(bub);
           anim.push((t) => { bub.position.y = 1.75 + Math.sin(t * 2.2 + h) * 0.04; });
         }
-        if (emp.working) anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; });
+        if (emp.working) { head.userData.keep = hair.userData.keep = true; anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; }); }
       }
       function desks(team, cx, y, colr, lit) {
         const nn = Math.min(team.length, 6), two = nn > 3;
@@ -159,7 +184,7 @@ export function createOffice3D(host, handlers) {
           box(0.05, 0.6, 0.42, mats.wood, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, mats.wood, x + 0.42, y + 0.3, z);
           const screenCol = emp.working ? 0x38bdf8 : emp.pending ? 0x93c5fd : 0x334155;
           const sm = new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: screenCol, emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
-          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; G.add(mon);
+          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; mon.userData.keep = true; G.add(mon);
           if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
           person(emp, x, y, z - 0.45, colr, lit);
         });
@@ -232,7 +257,7 @@ export function createOffice3D(host, handlers) {
         }
         if (spec.antenna) {
           const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.8, 8), FM); mast.position.set(W / 2 - 0.6, roofTop + 0.9, -RD / 2 + 0.8); G.add(mast);
-          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })); bulb.position.set(W / 2 - 0.6, roofTop + 1.85, -RD / 2 + 0.8); G.add(bulb);
+          const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 })); bulb.position.set(W / 2 - 0.6, roofTop + 1.85, -RD / 2 + 0.8); bulb.userData.keep = true; G.add(bulb);
           anim.push((t) => { bulb.material.color.setRGB(0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 2.6)), 0.1, 0.1); });
           roofTop += 2;
         }
@@ -312,12 +337,14 @@ export function createOffice3D(host, handlers) {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(span * 3 + 20, span * 3 + 20), new THREE.ShadowMaterial({ opacity: dark ? 0.5 : 0.2 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(mxc, -0.01, mzc); ground.receiveShadow = true; group.add(ground);
 
+    mergeStatic(group, new Set(hits));
     scene.add(group);
     const H = Math.max(bounds.maxY, FH * 2);
     sunC = { x: mxc, z: mzc, span, H }; sun.target.position.set(mxc, H * 0.4, mzc); applySky();
     const sc = sun.shadow.camera, ext = Math.max(span, H) * 1.3 + 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
     const old = view; view = { cx: mxc, cy: H * 0.46, cz: mzc, dist: Math.max(bw * 2.0, bd * 2.4, H * 2.15) + 5 };
     controls.minDistance = view.dist * 0.45; controls.maxDistance = view.dist * 1.8;
+    renderer.shadowMap.needsUpdate = true;
     if (first) resetView();   // first drawing only: later redraws keep the angle the owner chose
     else if (Math.abs(old.cy - view.cy) > 0.01 || Math.abs(old.cx - view.cx) > 0.01) controls.target.set(view.cx, view.cy, view.cz);
   }
@@ -326,7 +353,7 @@ export function createOffice3D(host, handlers) {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(size); ro.observe(host); size();
+  const ro = new ResizeObserver(() => { size(); dirty = true; }); ro.observe(host); size();
 
   function setHover(m, ev) {
     if (hover && hover !== m) { hover.userData.edges.visible = false; }
@@ -381,20 +408,23 @@ export function createOffice3D(host, handlers) {
     if (zoom) stepZoom(performance.now());
     else if (!down && ms - lastAct > 4000 && ms - lastDraw < 33) return;   // nobody is touching it: 30 frames a second are enough (less heat and battery)
     lastDraw = ms;
-    const t = ms / 1000; controls.update(); if (!still) for (const f of anim) f(t);
+    const t = ms / 1000, moved = controls.update(), idle = !down && !zoom && ms - lastAct > 4000;
+    if (idle && (still || !anim.length) && !moved && !dirty) return;   // nothing moves and nobody touches it: keep the last picture, zero work
+    dirty = false; if (!still) for (const f of anim) f(t);
     renderer.render(scene, camera);
   }
-  let visible = true, lastAct = 0, lastDraw = 0;
-  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }) : null; if (io) io.observe(host);
-  const act = () => { lastAct = performance.now(); };
+  let visible = true, lastAct = 0, lastDraw = 0, dirty = true;
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) dirty = true; }) : null; if (io) io.observe(host);
+  const act = () => { lastAct = performance.now(); dirty = true; };
   cv.addEventListener('pointermove', act); cv.addEventListener('pointerdown', act); cv.addEventListener('wheel', act, { passive: true });
   raf = requestAnimationFrame(loop);
 
   return {
-    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; if (host.offsetParent) renderer.render(scene, camera); },
+    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; dirty = true; if (host.offsetParent) renderer.render(scene, camera); },
     resetView() { resetView(); },
-    setSky(p) { skyP = Object.assign(skyP, p); applySky(); if (host.offsetParent) renderer.render(scene, camera); },
-    resize: size,
+    setSky(p) { skyP = Object.assign(skyP, p); applySky(); dirty = true; if (host.offsetParent) renderer.render(scene, camera); },
+    resize() { size(); dirty = true; },
+    stats() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures }; },
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },
   };
 }
