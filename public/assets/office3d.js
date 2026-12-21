@@ -62,6 +62,40 @@ function mergeStatic(group, skip) {
   }
 }
 
+// A box with softly rounded edges (catches the light like a real object); segments only near the edges keep it cheap
+function roundBox(w, h, d, r) {
+  r = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
+  const g = new THREE.BoxGeometry(w, h, d, 2, 2, 2), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
+  const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    // the middle row of vertices sits at 0: pull the edge rows in so that the corner turns into an arc
+    c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
+    const dir = v.clone().sub(c); if (dir.lengthSq() > 1e-9) { dir.normalize(); v.copy(c).addScaledVector(dir, r); n.setXYZ(i, dir.x, dir.y, dir.z); }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+}
+// A soft sky to reflect (glass, metal, shiny plastic): built once, from a small gradient scene
+function skyEnvironment(renderer, dark) {
+  const s = new THREE.Scene(), c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 128);
+  if (dark) { gr.addColorStop(0, '#1b2447'); gr.addColorStop(0.5, '#3a4a78'); gr.addColorStop(1, '#2a3040'); }
+  else { gr.addColorStop(0, '#6fb2f2'); gr.addColorStop(0.5, '#cfe6fb'); gr.addColorStop(0.55, '#ffeccc'); gr.addColorStop(1, '#8fae7a'); }
+  x.fillStyle = gr; x.fillRect(0, 0, 4, 128);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })));
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.04); pm.dispose(); tex.dispose();
+  return rt.texture;
+}
+let _blob = null;
+function blobTex() {   // a soft dark spot: the shadow where an object touches the floor
+  if (_blob) return _blob;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  _blob = new THREE.CanvasTexture(c); _blob.colorSpace = THREE.SRGBColorSpace; return _blob;
+}
+
 export function createOffice3D(host, handlers) {
   const dark = (() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); const c = new THREE.Color(m || '#ffffff'); return (c.r + c.g + c.b) / 3 < 0.4; })();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });   // throws without WebGL: the caller falls back to 2D
@@ -77,6 +111,7 @@ export function createOffice3D(host, handlers) {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 300);
   const hemi = new THREE.HemisphereLight(0xffffff, dark ? 0x334155 : 0x9aa7b8, dark ? 0.9 : 1.05);   // soft fill light: flatter, less contrast
   scene.add(hemi);
+  try { scene.environment = skyEnvironment(renderer, dark); scene.environmentIntensity = dark ? 0.35 : 0.4; } catch (e) { /* no reflections: still fine */ }
   const sun = new THREE.DirectionalLight(0xffffff, dark ? 1.4 : 2.1);
   sun.position.set(-10, 18, 14); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
@@ -119,7 +154,7 @@ export function createOffice3D(host, handlers) {
 
   function build(d, first) {
     if (group) freeGroup(group);
-    group = new THREE.Group(); hits = []; anim = []; hover = null;
+    group = new THREE.Group(); hits = []; anim = []; hover = null; const blobs = [];
     const accent = new THREE.Color(d.roof || d.accent || '#6366f1');
     const shape = ['loft', 'house', 'campus'].includes(d.shape) ? d.shape : 'tower';
     const offices = d.offices || [], annexes = d.annexes || [];
@@ -141,7 +176,8 @@ export function createOffice3D(host, handlers) {
       const COLS = spec.cols, n = spec.offices.length, rows = n ? Math.ceil(n / COLS) : 0, W = COLS * RW, off = spec.lobby ? 0 : 1;
       const baseY = (f) => (f - off) * FH, FM = spec.amber ? mats.amber : mats.frame;
       const G = new THREE.Group(); G.position.set(spec.ox, 0, spec.oz); group.add(G);
-      const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; G.add(o); return o; };
+      const blob = (x, y, z, w, dd, a) => blobs.push([spec.ox + x, y + 0.012, spec.oz + z, w, dd, a]);
+      const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(Math.min(w, h, dd) >= 0.05 && Math.max(w, h, dd) < 3 ? roundBox(w, h, dd, Math.min(0.035, Math.min(w, h, dd) * 0.3)) : new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; G.add(o); return o; };
 
       function floorShell(floor) {
         const y = baseY(floor), mid = y + SLAB + (FH - SLAB) / 2;
@@ -159,7 +195,7 @@ export function createOffice3D(host, handlers) {
         const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), emissive: body.clone(), emissiveIntensity: lit ? 0.45 : 0.1, roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), emissive: new THREE.Color(sk), emissiveIntensity: lit ? 0.3 : 0.05, roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), emissive: new THREE.Color(hr).lerp(new THREE.Color(0xffffff), 0.25), emissiveIntensity: lit ? 0.35 : 0.05, roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
-        g.add(torso, head, hair); G.add(g);
+        g.add(torso, head, hair); G.add(g); blob(x, y, z, 0.8, 0.8, 0.9);
         if (lit) {   // neon ring on the floor under whoever is in an open room
           const nc = new THREE.Color(colr).lerp(new THREE.Color(0xffffff), 0.12);
           const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.03, 8, 40), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: emp.working ? 0.95 : 0.6 }));
@@ -180,6 +216,7 @@ export function createOffice3D(host, handlers) {
         team.slice(0, 6).forEach((emp, i) => {
           const row = two ? (i < 3 ? 0 : 1) : 0, inRow = two ? (row === 0 ? 3 : nn - 3) : nn, idx = two ? (row === 0 ? i : i - 3) : i;
           const x = cx + (idx - (inRow - 1) / 2) * 1.25, z = two ? (row === 0 ? -1.3 : 0.35) : -0.5;
+          blob(x, y, z, 1.5, 1.0, 0.8);
           box(0.95, 0.06, 0.5, mats.wood, x, y + 0.62, z);
           box(0.05, 0.6, 0.42, mats.wood, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, mats.wood, x + 0.42, y + 0.3, z);
           const screenCol = emp.working ? 0x38bdf8 : emp.pending ? 0x93c5fd : 0x334155;
@@ -337,6 +374,12 @@ export function createOffice3D(host, handlers) {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(span * 3 + 20, span * 3 + 20), new THREE.ShadowMaterial({ opacity: dark ? 0.5 : 0.2 }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(mxc, -0.01, mzc); ground.receiveShadow = true; group.add(ground);
 
+    if (blobs.length) {   // all the soft floor shadows are one single mesh
+      const pos = [], uv = [], idx = [];
+      blobs.forEach(([x, y, z, w, dd, a], i) => { const hw = w / 2, hd = dd / 2; pos.push(x - hw, y, z - hd, x + hw, y, z - hd, x + hw, y, z + hd, x - hw, y, z + hd); uv.push(0, 0, 1, 0, 1, 1, 0, 1); idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); });
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx);
+      const bm = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, opacity: dark ? 0.7 : 0.55 })); bm.renderOrder = 1; bm.userData.keep = true; group.add(bm);
+    }
     mergeStatic(group, new Set(hits));
     scene.add(group);
     const H = Math.max(bounds.maxY, FH * 2);

@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.131.0
+- **3D: a more realistic look, same cost.** Furniture has softly rounded edges, glass and shiny parts reflect a soft sky, and people and desks cast a soft shadow on the floor (all the shadows are one single mesh).
+
 ## 0.130.0
 - **3D: even lighter.** The see-through parts (glows, floors, halos under people) are fused too: on a big company about 750 draw calls are now about 220. The picture is the same.
 
