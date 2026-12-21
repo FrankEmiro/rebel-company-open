@@ -27,7 +27,7 @@
   <img src="docs/screenshots/home-3d.png" alt="Rebel Company in daylight: the company as a 3D glass building in a landscape, with every office a room full of people at their desks, the list of offices on the left and the company board with sticky notes on the right" width="100%">
 </p>
 
-<p align="center"><a href="https://youtu.be/MwLVH9HUXvM"><img src="https://img.youtube.com/vi/MwLVH9HUXvM/maxresdefault.jpg" alt="Watch the Rebel Company promo video on YouTube" width="100%"></a><br><sub>▶ Watch the 2-minute video</sub></p>
+<p align="center"><a href="https://youtu.be/MwLVH9HUXvM"><img src="docs/video-play-en.jpg" alt="Watch the Rebel Company promo video on YouTube" width="100%"></a><br><sub>▶ Watch the 2-minute video</sub></p>
 
 <p align="center"><b>⭐ If Rebel Company saves you time, <a href="https://github.com/FrankEmiro/rebel-company-open">give it a star on GitHub</a>.</b> It takes two seconds and it is the best way to help others find it.</p>
 
@@ -94,6 +94,11 @@ Questions: **info@cyberrebellion.site**
 ### Your company as a 3D building
 Open offices are lit, people glow like neon at night, a speech bubble marks whoever is working and each room's sign shows its open tasks. Drag to rotate, click a room to go in.
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"></p>
+
+### A whiteboard for the work
+Tasks are sticky notes you can drag anywhere on a full-screen board. Pull a dot from one note onto another to link them ("this waits for that"), group notes in frames you can zoom into, and let the Director suggest links. Pick the Office style or the Detective cork board.
+<p align="center"><img src="docs/screenshots/board-wall.png" alt="The full-screen task board in the Office style: sticky notes with employee faces, arrows showing which task waits for which, and a frame called Booking page" width="100%"></p>
+<p align="center"><img src="docs/screenshots/board-wall-detective.png" alt="The same board in the Detective style: coloured notes pinned to a cork board with red string" width="100%"></p>
 
 ### You approve what matters
 The Director proposes, you decide: hiring, new tools and permissions arrive as a card with every detail.

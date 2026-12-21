@@ -27,7 +27,7 @@
   <img src="docs/screenshots/home-3d.png" alt="Rebel Company di giorno: l'azienda come un edificio 3D di vetro in un paesaggio, ogni ufficio una stanza con le persone alle scrivanie, la lista degli uffici a sinistra e la bacheca con i post-it a destra" width="100%">
 </p>
 
-<p align="center"><a href="https://youtu.be/1WmMKJSwdeA"><img src="https://img.youtube.com/vi/1WmMKJSwdeA/maxresdefault.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 2 minuti</sub></p>
+<p align="center"><a href="https://youtu.be/1WmMKJSwdeA"><img src="docs/video-play-it.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 2 minuti</sub></p>
 
 <p align="center"><b>⭐ Se Rebel Company ti fa risparmiare tempo, <a href="https://github.com/FrankEmiro/rebel-company-open">lascia una stella su GitHub</a>.</b> Ci vogliono due secondi ed è il modo migliore per aiutare altri a trovarlo.</p>
 
@@ -94,6 +94,11 @@ Domande: **info@cyberrebellion.site**
 ### La tua azienda come un edificio 3D
 Gli uffici aperti sono illuminati, di notte le persone brillano come neon, un fumetto indica chi sta lavorando e il cartellino di ogni stanza mostra i compiti aperti. Trascini per ruotare, clicchi una stanza per entrare.
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="L'azienda come un edificio 3D di vetro di notte: uffici illuminati con persone alle scrivanie, fumetti su chi lavora, compiti sui cartellini, in un paesaggio con alberi e colline" width="100%"></p>
+
+### Una lavagna per il lavoro
+I compiti sono post-it che trascini dove vuoi su una lavagna a tutto schermo. Tira il pallino di una nota su un'altra per collegarle ("questa aspetta quella"), raggruppa le note in cornici con zoom e fatti proporre i collegamenti dal Direttore. Scegli lo stile Ufficio o la bacheca Detective di sughero.
+<p align="center"><img src="docs/screenshots/board-wall.png" alt="La lavagna dei compiti a tutto schermo in stile Ufficio: post-it con i volti dei dipendenti, frecce che mostrano quale compito aspetta quale e una cornice chiamata Booking page" width="100%"></p>
+<p align="center"><img src="docs/screenshots/board-wall-detective.png" alt="La stessa lavagna in stile Detective: note colorate appuntate su una bacheca di sughero con filo rosso" width="100%"></p>
 
 ### Approvi tu ciò che conta
 Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano come una scheda con tutti i dettagli.
