@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.144.0
+- Daily usage limit (in new tokens) for each employee and for each office: a warning at 80%, then no new job starts until midnight and messages stay queued. A job already running is not cut.
+- Ready-made teams (marketing, software, customer support, research): hired in one click from the Hire window, with role, instructions and basic permissions.
+
 ## 0.143.0
 
 - Board: in the side board the Detective style no longer paints the brown cork background (too heavy); the cork stays on the wide wall.

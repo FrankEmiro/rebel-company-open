@@ -10,6 +10,7 @@ const readline = require('readline');
 require('./lib/nowindow');   // Windows: background programs never flash a console window (must come before the next line)
 const { spawn, execFile, execFileSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
+const TEAMS = require('./lib/teams');
 
 const PORT = Number(process.env.PORT) || 4377;
 // where the server listens: this computer only (default), or, on a server, the address given in OFFICE_HOST (then the login is mandatory)
@@ -1073,6 +1074,7 @@ try { db.exec('ALTER TABLE tasks ADD COLUMN room TEXT'); } catch {}   // a task 
 for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
 try { db.exec('ALTER TABLE runs_log ADD COLUMN cost REAL DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN pos INTEGER'); } catch {}
+try { db.exec('ALTER TABLE employees ADD COLUMN day_limit INTEGER DEFAULT 0'); } catch {}   // daily usage limit in new tokens, 0 = none
 db.exec('CREATE TABLE IF NOT EXISTS frames(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT DEFAULT \'\', x REAL, y REAL, w REAL, h REAL, color TEXT DEFAULT \'\')');   // the wall: titled frames that group notes
 for (const c of ['bx REAL', 'by REAL', "links TEXT DEFAULT '[]'"]) try { db.exec(`ALTER TABLE tasks ADD COLUMN ${c}`); } catch {}   // the wall: where the note sits, and its links to other notes ([{to, kind}])
 // Projects: a goal, ordered steps (tasks with project_id + step), rules of hand-over. When a step is finished the next one wakes by itself.
@@ -1097,7 +1099,7 @@ const run = (sql, ...a) => prep(sql).run(...nz(a));
 const useDefaultEngine = (id) => { const m = defaultModel(); if (m) run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", m, id); };   // new employees start with the AI chosen in the guide
 const now = () => new Date().toISOString();
 
-const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_per_hour: '40', inbound: 'assistant', compact_at: '100000', stall_minutes: '20', idle_compact_min: '50', idle_compact_at: '60000', compact_notes: '1', standby_min: '5', task_nudge_min: '30' };
+const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_per_hour: '40', inbound: 'assistant', compact_at: '100000', stall_minutes: '20', idle_compact_min: '50', idle_compact_at: '60000', compact_notes: '1', standby_min: '5', task_nudge_min: '30', day_limit: '0' };
 const getSetting = (k) => { const r = one('SELECT value FROM settings WHERE key=?', k); return r ? r.value : DEFAULTS[k]; };
 const setSetting = (k, v) => run('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', k, String(v));
 const officeOpen = () => getSetting('office_open') === '1';
@@ -1684,6 +1686,7 @@ function spawnOc(emp, msgs, ids, hops, fromUser, requeued, bin, model, list) {
     if (sid && sid !== emp.oc_session) run('UPDATE employees SET oc_session=?, oc_dir=? WHERE id=?', sid, cwd, emp.id);
     if (tok) run('UPDATE employees SET tokens=tokens+? WHERE id=?', tok, emp.id);
     if (tok || cost) run('INSERT INTO runs_log(ts,employee,tokens,d5,d7,cache_read,cache_new,ctx,gap_min,kind,cost) VALUES(?,?,?,?,?,?,?,?,?,?,?)', now(), emp.name, tok, 0, 0, 0, 0, lastCtx, info.gapMin, 'run', cost);
+    if (tok) checkLimits(emp);
     if (lastCtx) run('UPDATE employees SET ctx_tokens=? WHERE id=?', lastCtx, emp.id);
     const why = errEvent || errTail.replace(/\x1b\[[0-9;]*m/g, '').trim() || _t('exited with code {code}', { code });
     if (info.stopped) addMessage({ from: 'sistema', to: 'utente', text: info.stalled ? _t('{name} was stopped: no activity for {n} minutes (probably waiting for a command that never ends, such as a dev server). Messages written meanwhile are read at the next wake-up.', { name: emp.name, n: info.stalledMin }) : _t('{name} stopped by the owner.', { name: emp.name }), kind: 'system' });
@@ -1825,6 +1828,7 @@ function startRun(emp, requeued = false) {
     const tok = (u.input_tokens || 0) + (u.output_tokens || 0) + (u.cache_creation_input_tokens || 0); // “new” tokens: reading from the cache does not count
     if (tok) run('UPDATE employees SET tokens=tokens+? WHERE id=?', tok, emp.id);
     if (tok || info.d5 || info.d7) run('INSERT INTO runs_log(ts,employee,tokens,d5,d7,cache_read,cache_new,ctx,gap_min,kind) VALUES(?,?,?,?,?,?,?,?,?,?)', now(), emp.name, tok, info.d5, info.d7, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, info.ctx || 0, info.gapMin, 'run');
+    if (tok) checkLimits(emp);
     scanTouched(one('SELECT * FROM employees WHERE id=?', emp.id) || emp);   // before a later reset can lose the history
     if (info.ctx) run('UPDATE employees SET ctx_tokens=? WHERE id=?', info.ctx, emp.id);
     if (result && Array.isArray(result.permission_denials) && result.permission_denials.length) {
@@ -2000,6 +2004,29 @@ function noteWaiting(emp, why) {
   w.why = why; w.log = now;
   addEvent(emp.name, 'office', _t('Messages waiting for {n} minutes, not woken because {why}.', { n: mins, why: _t(why) }));
 }
+// Daily usage limit ("new" tokens, the same ones shown on every job): per employee and per office. Over the limit nobody is woken (messages
+// stay queued) until midnight or until the owner raises it; a job already running is not cut. The owner is told at 80% and at 100%, once a day.
+const tokenLimit = (v) => Math.max(0, Math.min(1e9, Math.round(Number(v) || 0)));
+const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
+const usedToday = (name) => (name === undefined ? one('SELECT COALESCE(SUM(tokens),0) t FROM runs_log WHERE ts>=?', dayStart()) : one('SELECT COALESCE(SUM(tokens),0) t FROM runs_log WHERE ts>=? AND employee=?', dayStart(), name)).t;
+function overLimit(emp) {
+  const own = Number(emp.day_limit) || 0, office = Number(getSetting('day_limit')) || 0;
+  return (own > 0 && usedToday(emp.name) >= own) || (office > 0 && usedToday() >= office);
+}
+function checkLimits(emp) {
+  const row = one('SELECT day_limit FROM employees WHERE id=?', emp.id);
+  const k = (n) => `${Math.round(n / 1000)}k`;
+  for (const [key, lim, used] of [[`e${emp.id}`, Number(row && row.day_limit) || 0, usedToday(emp.name)], ['office', Number(getSetting('day_limit')) || 0, usedToday()]]) {
+    if (!lim || used < lim * 0.8) continue;
+    const full = used >= lim, mark = `${dayStart()}|${lim}|${full ? 100 : 80}`;
+    if (getSetting(`lim_told_${key}`) === mark) continue;
+    setSetting(`lim_told_${key}`, mark);
+    const who = key === 'office' ? _t('This office') : emp.name;
+    addMessage({ from: 'sistema', to: 'utente', kind: 'system', text: full
+      ? _t('{who} reached the daily usage limit ({used} of {lim} tokens). No new jobs start until midnight; messages stay queued. To go on now, raise the limit.', { who, used: k(used), lim: k(lim) })
+      : _t('{who} is close to the daily usage limit: {used} of {lim} tokens.', { who, used: k(used), lim: k(lim) }) });
+  }
+}
 function tick() {
   try { nudgePhones(); } catch {}   // also with the office closed: the phone session runs on its own
   if (!officeOpen()) return;
@@ -2023,6 +2050,7 @@ function tick() {
     }
     if (liveTerminal(emp.session_id)) { noteWaiting(emp, 'the session is open in a terminal'); continue; }   // the session is open in a terminal: two people writing to the same file would ruin it, the messages stay queued
     if (externalBusy(emp)) { noteWaiting(emp, 'the session is in use in the terminal or from the phone'); continue; }   // session in use in the terminal or from the phone: wait for it to finish
+    if (overLimit(emp)) { noteWaiting(emp, 'the daily usage limit was reached'); checkLimits(emp); continue; }
     if (running.size >= maxPar) { noteWaiting(emp, 'all parallel slots are busy'); break; }
     if (runsLastHour() >= maxHour) {
       noteWaiting(emp, 'the hourly wake-up limit was reached');
@@ -2311,11 +2339,11 @@ const stateOf = () => {
     const { prompt, notes, pinned, ...light } = e;   // instructions and notes can be tens of KB: sent only when the profile opens (GET /api/employees/:id)
     const term = liveTerminal(e.session_id);
     return { ...light, avatar: avOut(e), terminal: term, phone_off: phoneOff(e, term), has_session: !!e.session_id, session_full: e.session_id, pending,
-      working: !!r, activity: r ? r.last : '', since: r ? r.started : null };
+      working: !!r, activity: r ? r.last : '', since: r ? r.started : null, used_today: usedToday(e.name) };
   });
   return {
     office: { open: officeOpen(), org_max_operatives: maxOperatives(), org_max_managers: maxManagers(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
-      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: rlOf(accIdOf(null)).at ? rlOf(accIdOf(null)) : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
+      max_runs_per_hour: Number(getSetting('max_runs_per_hour')), day_limit: Number(getSetting('day_limit')) || 0, used_today: usedToday(), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: rlOf(accIdOf(null)).at ? rlOf(accIdOf(null)) : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
     employees,
     tasks: all('SELECT * FROM tasks ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300'),
     frames: all('SELECT * FROM frames ORDER BY id'),
@@ -3041,6 +3069,7 @@ const taskCreate = (b, by) => {
     }
     if (m === 'POST' && p === '/api/settings') {
       for (const k of ['max_parallel', 'max_hops', 'max_runs_per_hour']) if (body[k] !== undefined) setSetting(k, Math.max(1, Math.min(500, Number(body[k]) || 1)));
+      if (body.day_limit !== undefined) setSetting('day_limit', tokenLimit(body.day_limit));
       if (body.task_nudge_min !== undefined) setSetting('task_nudge_min', Math.max(0, Math.min(1440, Number(body.task_nudge_min) || 0)));
       for (const [k, d] of [['org_max_operatives', 6], ['org_max_managers', 3]]) if (body[k] !== undefined) { const f = CFG_FILE, cfg = readJson(f, {}); cfg[k] = Math.max(1, Math.min(99, Math.floor(Number(body[k])) || d)); fs.writeFileSync(f, JSON.stringify(cfg, null, 1)); }
       if (['assistant', 'all', 'closed'].includes(body.inbound)) setSetting('inbound', body.inbound);
@@ -3137,10 +3166,27 @@ const taskCreate = (b, by) => {
         body.allowed_tools !== undefined ? body.allowed_tools : BASE_TOOLS.join(','), body.disallowed_tools !== undefined ? body.disallowed_tools : BASE_DENY.join(','),
         body.cwd || meta.root, body.color || '#c8503c', 99);
       if (EFFORTS.includes(body.effort)) run('UPDATE employees SET effort=? WHERE id=?', body.effort, r.lastInsertRowid);
+      if (body.day_limit !== undefined) run('UPDATE employees SET day_limit=? WHERE id=?', tokenLimit(body.day_limit), r.lastInsertRowid);
       if (body.engine === 'opencode') run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", String(body.oc_model || '').trim().slice(0, 120), r.lastInsertRowid);
       else if (body.engine === undefined) useDefaultEngine(r.lastInsertRowid);
       emit('employee', {});
       return send(res, 200, one('SELECT * FROM employees WHERE id=?', r.lastInsertRowid));
+    }
+    if (m === 'GET' && p === '/api/teams') return send(res, 200, TEAMS.list(LANG));
+    if (m === 'POST' && p === '/api/teams/hire') {   // a ready-made team: several employees with role and instructions, basic permissions; nobody is woken
+      const team = TEAMS.list(LANG).find((t) => t.id === String(body.team || ''));
+      if (!team) return send(res, 404, { error: _t('not found') });
+      const hired = team.members.map((mb) => {
+        let name = mb.name;
+        for (let n = 2; empByName(name) || RESERVED.includes(name.toLowerCase()); n++) name = `${mb.name} ${n}`;
+        const color = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6'][all('SELECT id FROM employees').length % 6];
+        const r = run('INSERT INTO employees(name,role,prompt,model,permission_mode,allowed_tools,disallowed_tools,cwd,color,sort) VALUES(?,?,?,?,?,?,?,?,?,?)',
+          name, mb.role, mb.prompt, 'sonnet', 'acceptEdits', BASE_TOOLS.join(','), BASE_DENY.join(','), meta.root, color, 99);
+        useDefaultEngine(r.lastInsertRowid);
+        return name;
+      });
+      emit('employee', {});
+      return send(res, 200, { hired });
     }
     const dirsOf = (e) => [e.cwd || meta.root, ...parseList(e.add_dirs)].filter((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
     const officeDirs = () => [meta.root, ...all('SELECT cwd, add_dirs FROM employees WHERE active=1').flatMap(dirsOf)];
@@ -3532,6 +3578,7 @@ const taskCreate = (b, by) => {
         if (body.account !== undefined) { body.account = String(body.account || ''); if (!accKnown(body.account)) return send(res, 400, { error: _t('unknown Claude account') }); }
         const f = ['role', 'prompt', 'model', 'effort', 'gender', 'engine', 'oc_model', 'permission_mode', 'allowed_tools', 'disallowed_tools', 'cwd', 'add_dirs', 'color', 'notes', 'pinned', 'account'];
         for (const k of f) if (body[k] !== undefined) run(`UPDATE employees SET ${k}=? WHERE id=?`, String(body[k]), id);
+        if (body.day_limit !== undefined) run('UPDATE employees SET day_limit=? WHERE id=?', tokenLimit(body.day_limit), id);
         if (body.active !== undefined) run('UPDATE employees SET active=? WHERE id=?', body.active ? 1 : 0, id);
         if (body.full_kit !== undefined) run('UPDATE employees SET full_kit=? WHERE id=?', body.full_kit ? 1 : 0, id);
         if (body.connections !== undefined) { const known = new Set(allConns()); run('UPDATE employees SET connections=? WHERE id=?', parseList(body.connections).filter((k) => known.has(k)).join(','), id); }

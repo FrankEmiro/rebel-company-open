@@ -5577,7 +5577,7 @@ function profileLayout(n, e) {
   const grp = (sel) => { const el = $(sel); return el ? el.closest('.form-group') : null; };
   const TABS = [
     ['id', 'user', _t('Identity'), ['#fName', '#fRole', '#fMoveBox', '#fGender', '#fVoiceBox', '#fColor', '#fActive']],
-    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fModel', '#fEffort', '#fCwd', '#fDirs']],
+    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
     ['tools', 'plugs-connected', _t('Tools'), ['#fKit', '#fToolsBox']],
     ['perm', 'shield-check', _t('Permissions'), ['#fPerm', '#fAllow', '#fDeny']],
     ...(n ? [] : [['mem', 'brain', _t('Memory'), ['#fPinned', '#fNotes']], ['sess', 'clock-counter-clockwise', _t('Session'), ['#fImport', '#fRuns']]]),
@@ -5592,7 +5592,8 @@ function profileLayout(n, e) {
   });
   const pane = (k) => panes.find((x) => x.dataset.pt === k);
   if (faceNote) pane('id').insertBefore(faceNote, grp('#fGender') ? grp('#fGender').nextSibling : null);
-  if ($('#fFromSess')) pane('id').prepend($('#fFromSess'));   // hire: the shortcut to hire from a session stays on top of the first tab
+  if ($('#fFromSess')) pane('id').prepend($('#fFromSess'));
+  const teamsBtn = $('#fTeams'); if (teamsBtn) { teamsBtn.onclick = openTeams; pane('id').prepend(teamsBtn); }   // hire: the shortcut to hire from a session stays on top of the first tab
   if ($('#fPermNote') && grp('#fPerm')) grp('#fPerm').after($('#fPermNote'));
   if (!n) {   // memory: fixed notes and notes side by side; danger zone at the bottom of Session
     const mg = document.createElement('div'); mg.className = 'memgrid'; [grp('#fPinned'), grp('#fNotes')].forEach((g) => g && mg.appendChild(g)); pane('mem').appendChild(mg);
@@ -5617,7 +5618,7 @@ function profileLayout(n, e) {
   seg('#fPerm', { acceptEdits: _t('Edits files'), default: _t('Only listed tools'), plan: _t('Read only'), bypassPermissions: _t('No checks') });
   if (!n) permVisual();
   // unsaved changes: compare with what was there when the window opened
-  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fModel', '#fPerm', '#fEffort', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
+  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
   const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '');
   let base = null; setTimeout(() => { base = snap(); }, 400);   // after the tools list has loaded
   EMPDIRTY = () => base !== null && snap() !== base;
@@ -5647,12 +5648,25 @@ function permVisual() {
   A.addEventListener('input', draw); D.addEventListener('input', draw);
   draw();
 }
+async function openTeams() {
+  const teams = await api('/api/teams');
+  $('#cEmp').innerHTML = `<div class="modal-header"><h3>${_t('Ready-made teams')}</h3><button class="modal-close" data-close>×</button></div>
+    <div class="modal-body"><div class="note">${_t('They join this office with basic permissions. Nothing starts until you write to them; you can change every instruction later.')}</div>
+    ${teams.map((t) => `<div class="form-group" style="border:1px solid var(--border);border-radius:10px;padding:12px"><label>${esc(t.name)}</label><div class="note">${esc(t.about)}</div>
+      <ul style="margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.5">${t.members.map((mb) => `<li><b>${esc(mb.name)}</b> · ${esc(mb.role)}</li>`).join('')}</ul>
+      <button type="button" class="btn btn-primary btn-sm" data-team="${esc(t.id)}" style="align-self:flex-start">${_t('Hire this team')}</button></div>`).join('')}</div>`;
+  $('#cEmp').querySelectorAll('[data-team]').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { const j = await api('/api/teams/hire', 'POST', { team: b.dataset.team }); toast(_t('Hired: {names}', { names: j.hired.join(', ') }), 'ok'); closeModals(); await loadState(); } catch { b.disabled = false; }
+  }; });
+}
 function openEmp(e) {
   if (e && e.id && e.prompt === undefined) { api(`/api/employees/${e.id}`).then((full) => openEmp({ ...e, ...full })).catch(() => {}); return; }   // the list carries a light record
   const n = !e; e = e || { id: 0, name: '', role: '', prompt: '', model: 'sonnet', permission_mode: 'acceptEdits', allowed_tools: '', disallowed_tools: '', cwd: S.office.project_root, color: COLORS[S.employees.length % COLORS.length], active: 1, notes: '' };
   const so = (v, list) => list.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
   $('#cEmp').innerHTML = `<div class="modal-header">${n ? '' : `<button type="button" class="pface" id="fFaceBtn" title="${_t('Customize face…')}">${face(e, 52, false)}<span class="pface-ed"><i class="ph-bold ph-pencil-simple"></i></span></button>`}<div style="flex:1;min-width:0"><h3>${n ? _t('Hire an employee') : esc(e.name)}</h3>${n ? '' : `<div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.role || '')} · ${esc(stateTxt(e))}</div>`}</div><button class="modal-close" data-close>×</button></div>
     <div class="modal-body">
+    ${n ? `<button type="button" class="fromsess" id="fTeams"><i class="ph-bold ph-users-three"></i><span><b>${_t('A ready-made team')}</b><br><span class="note">${_t('Marketing, software, customer support or research: hired in one click, with their instructions.')}</span></span></button>` : ''}
     ${n ? `<button type="button" class="fromsess" id="fFromSess"><i class="ph-bold ph-terminal-window"></i><span><b>${_t('From a Claude Code session')}</b><br><span class="note">${_t('Bring in a chat you already have: no role or instructions to write, it carries on as it is and can talk with everyone.')}</span></span><i class="ph-bold ph-caret-right"></i></button>` : ''}
     <div class="form-grid"><div class="form-group"><label>${_t('Name')}</label><input id="fName" value="${esc(e.name)}"></div><div class="form-group"><label>${_t('Role')}</label><input id="fRole" value="${esc(e.role)}"></div></div>
     ${n ? '' : `<div class="form-group" id="fMoveBox"><label>${_t('Move to another office')}</label><div style="display:flex;gap:8px"><select id="fMoveTo" style="flex:1"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="fMoveBtn">${_t('Move')}</button></div>
@@ -5675,6 +5689,8 @@ function openEmp(e) {
     <div class="note" id="fPermNote" style="margin:-6px 0 14px">${_t('acceptEdits = edits files without asking. default = only the tools listed below. plan = read-only. bypassPermissions = no checks: not recommended.')}</div>
     <div class="form-group"><label>${_t('Effort (how much they think before answering)')}</label><select id="fEffort">${[['', _t('Automatic (the model\'s default)')], ['low', _t('Low: quick and cheap')], ['medium', _t('Medium')], ['high', _t('High: for complex work')], ['xhigh', _t('Very high: slow and expensive')]].map(([v, l]) => `<option value="${v}" ${(e.effort || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="note">${_t('Lower effort uses fewer tokens: good for simple roles (routing, summaries, checks). Keep medium or high for development and analysis.')}</span></div>
+    <div class="form-group"><label>${_t('Daily usage limit (thousands of tokens, 0 = none)')}</label><input id="fDay" type="number" min="0" step="10" value="${Math.round((e.day_limit || 0) / 1000)}">
+      <span class="note">${n ? '' : _t('Used today: {n}k.', { n: Math.round((e.used_today || 0) / 1000) }) + ' '}${_t('At 80% you are warned; at the limit no new job starts until midnight. A job already running is not cut.')}</span></div>
     <div class="form-group"><label>${_t('Working folder')}</label><div style="display:flex;gap:8px"><input id="fCwd" value="${esc(e.cwd)}"><button class="btn btn-secondary" id="fPick" type="button"><i class="ph-bold ph-folder-open"></i> ${_t('Browse…')}</button></div><span class="note">${_t('If you change it, the session starts again from scratch (sessions are tied to the folder).')}</span></div>
     ${n ? '' : `<div class="form-group"><label>${_t('Claude Code session')}</label>
       <div class="note">${e.has_session ? `${_t('Current:')} <code>${esc(e.session_full)}</code>${e.fork_next ? _t(' · <b>imported as a copy</b>: at the first wake-up it becomes a new session of its own') : ''}` : _t('New: starts from scratch at the first message.')}</div>
@@ -5927,7 +5943,7 @@ function openEmp(e) {
     else { b.allowed_tools = $('#fAllow').value; b.disallowed_tools = $('#fDeny').value; b.notes = $('#fNotes').value; b.pinned = $('#fPinned').value; }
     if ($('#fToolsBox') && $('#fToolsBox').getSkills) { b.skills = $('#fToolsBox').getSkills(); b.connections = $('#fToolsBox').getConnections(); }
     if ($('#fAcc') && $('#fAcc').dataset.ok) b.account = $('#fAcc').value;
-    b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim();
+    b.day_limit = Number($('#fDay').value) * 1000; b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim();
     if (b.engine === 'opencode' && !b.oc_model) { toast(_t('Write the model id for OpenCode.'), 'error'); return; }
     if (n) { const c = await api('/api/employees', 'POST', b); sel = c.id; } else await api(`/api/employees/${e.id}`, 'PUT', b);
     EMPDIRTY = null; closeModals(); await loadState(); loadTab();
@@ -6037,6 +6053,8 @@ function openSettings() {
     <div class="form-grid"><div class="form-group"><label>${_t('Employees working at the same time (max)')}</label><input id="sPar" type="number" min="1" max="10" value="${o.max_parallel}"></div>
     <div class="form-group"><label>${_t('Maximum steps in a chain of messages')}</label><input id="sHops" type="number" min="1" max="30" value="${o.max_hops}"></div></div>
     <div class="form-group"><label>${_t('Maximum wake-ups per hour (brake on usage)')}</label><input id="sHour" type="number" min="1" max="500" value="${o.max_runs_per_hour}"></div>
+    <div class="form-group"><label>${_t('Daily usage limit of the office (thousands of tokens, 0 = none)')}</label><input id="sDay" type="number" min="0" step="50" value="${Math.round((o.day_limit || 0) / 1000)}">
+      <span class="note">${_t('Used today: {n}k.', { n: Math.round((o.used_today || 0) / 1000) })} ${_t('At 80% you are warned; at the limit no new job starts until midnight. A job already running is not cut.')}</span></div>
     <div class="form-group"><label>${_t('Organisation: operatives per Manager before a warning')}</label><input id="sOrgOp" type="number" min="1" max="99" value="${o.org_max_operatives || 6}"></div>
     <div class="form-group"><label>${_t('Organisation: active Managers per Director before a warning')}</label><input id="sOrgMg" type="number" min="1" max="99" value="${o.org_max_managers || 3}"></div>
     <div class="form-group"><label>${_t('Claude account of this office')}</label>
@@ -6136,7 +6154,7 @@ function openSettings() {
     $('#sAcc').innerHTML = `<option value="">${_t('Main account')}${j.main.email ? ' · ' + esc(j.main.email) : ''}</option>` + j.accounts.map((a) => `<option value="${a.id}" ${a.id === j.office ? 'selected' : ''}>${esc(a.name)}${a.email ? ' · ' + esc(a.email) : ''}</option>`).join('');
   }).catch(() => {});
   $('#sAccManage').onclick = () => openAccounts();
-  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, org_max_operatives: $('#sOrgOp').value, org_max_managers: $('#sOrgMg').value, inbound: $('#sIn').value, ...(accLoaded ? { claude_account: $('#sAcc').value } : {}) }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
+  $('#sSave').onclick = async () => { await api('/api/settings', 'POST', { max_parallel: $('#sPar').value, max_hops: $('#sHops').value, max_runs_per_hour: $('#sHour').value, day_limit: Number($('#sDay').value) * 1000, org_max_operatives: $('#sOrgOp').value, org_max_managers: $('#sOrgMg').value, inbound: $('#sIn').value, ...(accLoaded ? { claude_account: $('#sAcc').value } : {}) }); const cn = $('#sCoName').value.trim(); if (cn !== CNAME) { await api('/api/company', 'POST', { name: cn }); location.reload(); return; } if ($('#sLang').value !== LANG) { await api('/api/lang', 'POST', { lang: $('#sLang').value }); location.reload(); return; } closeModals(); loadState(); };
 }
 
 // ── Claude accounts: several sign-ins on the same computer ──

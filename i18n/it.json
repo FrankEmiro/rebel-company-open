@@ -2772,5 +2772,19 @@
  "Click the dashed orange lines (?) to accept or dismiss each suggestion.": "Clicca le linee arancioni tratteggiate (?) per accettare o scartare ogni proposta.",
  "Asked {name}: the suggestions appear on the wall as dashed orange lines.": "Chiesto a {name}: le proposte compaiono sul muro come linee arancioni tratteggiate.",
  "Look at the open tasks on the board (task list). Where one task clearly depends on another, or holds it up, propose the link with: task link A depends B --suggest \"short reason\" (A waits for B). Only real dependencies, at most 8; do not create or change tasks. The owner confirms each one on the wall. Answer with one short line when you are done.": "Guarda i compiti aperti sulla lavagna (task list). Dove un compito dipende chiaramente da un altro, o lo blocca, proponi il collegamento con: task link A depends B --suggest \"breve motivo\" (A aspetta B). Solo dipendenze vere, al massimo 8; non creare né modificare compiti. Il titolare conferma ogni proposta sul muro. Rispondi con una riga breve quando hai finito.",
- "If it waits for another task: task link {id} depends N (or add --after N when creating).": "Se aspetta un altro compito: task link {id} depends N (oppure aggiungi --after N quando lo crei)."
+ "If it waits for another task: task link {id} depends N (or add --after N when creating).": "Se aspetta un altro compito: task link {id} depends N (oppure aggiungi --after N quando lo crei).",
+ "the daily usage limit was reached": "è stato raggiunto il limite di consumo giornaliero",
+ "This office": "Questo ufficio",
+ "{who} reached the daily usage limit ({used} of {lim} tokens). No new jobs start until midnight; messages stay queued. To go on now, raise the limit.": "{who} ha raggiunto il limite di consumo giornaliero ({used} di {lim} token). Fino a mezzanotte non partono nuovi lavori; i messaggi restano in coda. Per continuare subito, alza il limite.",
+ "{who} is close to the daily usage limit: {used} of {lim} tokens.": "{who} è vicino al limite di consumo giornaliero: {used} di {lim} token.",
+ "Daily usage limit (thousands of tokens, 0 = none)": "Limite di consumo giornaliero (migliaia di token, 0 = nessuno)",
+ "Daily usage limit of the office (thousands of tokens, 0 = none)": "Limite di consumo giornaliero dell'ufficio (migliaia di token, 0 = nessuno)",
+ "Used today: {n}k.": "Consumati oggi: {n}k.",
+ "At 80% you are warned; at the limit no new job starts until midnight. A job already running is not cut.": "All'80% ricevi un avviso; al limite non parte nessun nuovo lavoro fino a mezzanotte. Un lavoro già in corso non viene interrotto.",
+ "A ready-made team": "Una squadra pronta",
+ "Marketing, software, customer support or research: hired in one click, with their instructions.": "Marketing, software, assistenza clienti o ricerca: assunti con un clic, con le loro istruzioni.",
+ "Ready-made teams": "Squadre pronte",
+ "They join this office with basic permissions. Nothing starts until you write to them; you can change every instruction later.": "Entrano in questo ufficio con i permessi di base. Non parte nulla finché non scrivi loro; puoi cambiare tutte le istruzioni quando vuoi.",
+ "Hire this team": "Assumi questa squadra",
+ "Hired: {names}": "Assunti: {names}"
 }
