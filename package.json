@@ -1,6 +1,6 @@
 {
   "name": "rebel-company",
-  "version": "0.136.0",
+  "version": "0.137.0",
   "description": "Rebel Company: run your company with AI agents, comfortably and with no lock-in. Persistent AI employees, offices, approvals and a task board; Claude Code or any OpenRouter model.",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

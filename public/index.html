@@ -3212,7 +3212,7 @@ function applySky() {
   for (const el of box) {
     if (!el) continue; const st = el.style;
     st.setProperty('--sky-top', s.top); st.setProperty('--sky-bot', s.bot);
-    st.setProperty('--orb-x', (8 + s.x * 84) + '%'); st.setProperty('--orb-y', (74 - s.y * 58) + '%');
+    st.setProperty('--orb-x', (6 + s.x * 88) + '%'); st.setProperty('--orb-y', (66 - s.y * 60) + '%');
     st.setProperty('--orb-col', s.day ? (s.warm > 0.3 ? '#ffb36b' : '#fde68a') : '#e5e7eb'); st.setProperty('--stars', s.stars);
   }
   if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm });

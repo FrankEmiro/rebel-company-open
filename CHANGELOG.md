@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.137.0
+- **3D: sun, hover and labels.** The sun now travels higher in the sky and no longer hides behind the company sign at noon. The room under the mouse is highlighted with a soft glow as well as its outline. Room labels and speech bubbles are drawn in a second pass on top of everything, so nothing in the building can cover them.
+
 ## 0.136.0
 - **3D: less repetition in the offices.** Desks come in seven wood tones (oak, walnut, maple, grey laminate…), monitors have different frame colours, screen tints and little pictures (code, chart, text, terminal, dashboard), shirts and chairs lean towards different colours, people differ a little in height and every desk sits slightly off its row. Same sizes, only colours and textures: no extra draw calls.
 

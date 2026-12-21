@@ -39,8 +39,9 @@ function labelTexture(lines, { fg = '#fff', bg = 'rgba(15,23,42,.78)', w = 512, 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const sprite = (tex, width, ratio) => {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  s.scale.set(width, width * ratio, 1); return s;
+  // labels and bubbles live on layer 1 and are drawn in a second pass after the depth buffer is cleared: nothing in the scene can ever cover them
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  s.layers.set(1); s.renderOrder = 10; s.scale.set(width, width * ratio, 1); return s;
 };
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
@@ -236,6 +237,8 @@ export function createOffice3D(host, handlers) {
 
   let group = null, hits = [], anim = [], sig = '', view = { cx: 0, cy: 3, cz: 0, dist: 20 };
   let hover = null, raf = 0, disposed = false, down = null;
+  renderer.autoClear = false;
+  function draw() { renderer.clear(); camera.layers.set(0); renderer.render(scene, camera); renderer.clearDepth(); camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0); }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
   function freeGroup(g) {
@@ -550,11 +553,11 @@ export function createOffice3D(host, handlers) {
   const ro = new ResizeObserver(() => { size(); dirty = true; }); ro.observe(host); size();
 
   function setHover(m, ev) {
-    if (hover && hover !== m) { hover.userData.edges.visible = false; }
+    if (hover && hover !== m) { hover.userData.edges.visible = false; hover.material.opacity = 0; }
     hover = m;
-    if (m) { m.userData.edges.visible = true; tip.hidden = false; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = m.userData.name || ''; const s = document.createElement('span'); s.textContent = m.userData.line || ''; tip.append(b, s); const r = host.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 190) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; }
+    if (m) { m.userData.edges.visible = true; m.material.color.set(0xffffff); m.material.opacity = 0.2;  tip.hidden = false; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = m.userData.name || ''; const s = document.createElement('span'); s.textContent = m.userData.line || ''; tip.append(b, s); const r = host.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 190) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; }
     else tip.hidden = true;
-    renderer.domElement.style.cursor = m ? 'pointer' : 'grab';
+    renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; dirty = true;
   }
   function pick(ev) {
     const r = renderer.domElement.getBoundingClientRect();
@@ -605,7 +608,7 @@ export function createOffice3D(host, handlers) {
     const t = ms / 1000, moved = controls.update(), idle = !down && !zoom && ms - lastAct > 4000;
     if (idle && (still || !anim.length) && !moved && !dirty) return;   // nothing moves and nobody touches it: keep the last picture, zero work
     dirty = false; if (!still) for (const f of anim) f(t);
-    renderer.render(scene, camera);
+    draw();
   }
   let visible = true, lastAct = 0, lastDraw = 0, dirty = true;
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) dirty = true; }) : null; if (io) io.observe(host);
@@ -614,9 +617,9 @@ export function createOffice3D(host, handlers) {
   raf = requestAnimationFrame(loop);
 
   return {
-    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; dirty = true; if (host.offsetParent) renderer.render(scene, camera); },
+    update(d) { const s = JSON.stringify(d); if (s === sig) return; build(d, !sig); sig = s; dirty = true; if (host.offsetParent) draw(); },
     resetView() { resetView(); },
-    setSky(p) { skyP = Object.assign(skyP, p); applySky(); dirty = true; if (host.offsetParent) renderer.render(scene, camera); },
+    setSky(p) { skyP = Object.assign(skyP, p); applySky(); dirty = true; if (host.offsetParent) draw(); },
     resize() { size(); dirty = true; },
     stats() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures }; },
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); if (group) freeGroup(group); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); },
