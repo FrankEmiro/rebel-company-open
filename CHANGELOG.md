@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.134.0
+- **3D: real-looking materials.** Floors look like wooden planks, walls like plaster, slabs like concrete, desks and shelves have wood grain and the chair cushions a woven cloth. The textures are small pictures (128-256 px) drawn by the code once, so nothing is downloaded and the draw calls stay the same (235 on a company with 11 offices): textured surfaces are still fused.
+
 ## 0.133.0
 - **3D: chairs, plants and bookshelves.** Every office room now has chairs at the desks, a plant in a corner and, when the team is small, a bookshelf with books and a mug. The pieces were modelled in Blockbench (source in `assets-src/furniture.bbmodel`), are read from a small module and fused like the rest, so the cost stays low (about 235 draw calls on a company with 11 offices).
 

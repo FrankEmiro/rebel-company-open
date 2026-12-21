@@ -41,23 +41,65 @@ const sprite = (tex, width, ratio) => {
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 
 
+// Small procedural textures (drawn once, shared, 128-256 px): they add grain and weave to the materials without any file to download
+const _tx = {};
+function procTex(kind) {
+  if (_tx[kind]) return _tx[kind];
+  const N = kind === 'wood' || kind === 'floor' ? 256 : 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'); let seed = hash(kind) || 1; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0) / 4294967296);
+  const dots = (n, a, sz = 1) => { for (let i = 0; i < n; i++) { x.fillStyle = rnd() < 0.5 ? `rgba(0,0,0,${a * rnd()})` : `rgba(255,255,255,${a * rnd()})`; x.fillRect(rnd() * N, rnd() * N, sz, sz); } };
+  if (kind === 'wood') {   // grain running along x, seamless in both directions
+    x.fillStyle = '#eeeeee'; x.fillRect(0, 0, N, N);
+    for (let i = 0; i < 60; i++) { const y0 = rnd() * N, amp = 1 + rnd() * 3, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.28; x.strokeStyle = `rgba(60,30,0,${0.05 + rnd() * 0.09})`; x.lineWidth = 0.6 + rnd() * 1.4; x.beginPath(); for (let t = 0; t <= N; t += 8) { const yy = y0 + Math.sin(t / N * 6.2832 * f + ph) * amp; t ? x.lineTo(t, yy) : x.moveTo(t, yy); } x.stroke(); }
+  } else if (kind === 'floor') {   // wooden planks: 4 rows, staggered seams, a slightly different tone for each plank
+    x.fillStyle = '#f0f0f0'; x.fillRect(0, 0, N, N); const h = N / 4;
+    for (let r = 0; r < 4; r++) {
+      const cut = rnd() * N; for (const [a, b] of [[0, cut], [cut, N]]) { x.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + rnd() * 0.05})`; x.fillRect(a, r * h, b - a, h); }
+      x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, r * h, N, 1.5); x.fillRect(cut, r * h, 1.5, h); x.fillRect(0, r * h, 1.5, h);
+      for (let i = 0; i < 7; i++) { x.strokeStyle = `rgba(60,30,0,${0.04 + rnd() * 0.05})`; x.lineWidth = 0.8; const yy = r * h + 4 + rnd() * (h - 8); x.beginPath(); x.moveTo(0, yy); x.lineTo(N, yy + (rnd() - 0.5) * 2); x.stroke(); }
+    }
+  } else if (kind === 'fabric') {   // woven cloth
+    x.fillStyle = '#ececec'; x.fillRect(0, 0, N, N);
+    for (let i = 0; i < N; i += 2) { x.fillStyle = 'rgba(0,0,0,0.09)'; x.fillRect(i, 0, 1, N); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(0, i, N, 1); }
+    dots(500, 0.08);
+  } else if (kind === 'concrete') {
+    x.fillStyle = '#e8e8e8'; x.fillRect(0, 0, N, N); dots(2600, 0.1); dots(60, 0.18, 2);
+  } else {   // plaster
+    x.fillStyle = '#f3f3f3'; x.fillRect(0, 0, N, N); dots(1400, 0.06); dots(30, 0.08, 3);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData.shared = true;
+  return (_tx[kind] = t);
+}
+// planar UVs by the dominant face direction, in world units (s = size of one tile): the texture keeps its scale on any box and survives fusing
+function uvBox(geo, ox, oy, oz, s) {
+  const p = geo.attributes.position, nr = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const X = p.getX(i) + ox, Y = p.getY(i) + oy, Z = p.getZ(i) + oz, ax = Math.abs(nr.getX(i)), ay = Math.abs(nr.getY(i)), az = Math.abs(nr.getZ(i));
+    let u, v; if (ay >= ax && ay >= az) { u = X; v = Z; } else if (az >= ax) { u = X; v = Y; } else { u = Z; v = Y; }
+    uv[i * 2] = u / s; uv[i * 2 + 1] = v / s;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
+}
+const texMat = (kind, s, params) => { const m = new THREE.MeshStandardMaterial({ map: procTex(kind), ...params }); m.userData.s = s; return m; };
+const texFit = (o) => { if (o.material.map && o.material.userData.s) uvBox(o.geometry, o.position.x, o.position.y, o.position.z, o.material.userData.s); return o; };
+
 // Static solid meshes that share the same look are fused into one: hundreds of draw calls become a few dozen (less work for the processor and the graphics card)
 function mergeStatic(group, skip) {
   group.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(), buckets = new Map(), used = [];
   group.traverse((o) => {
     if (!o.isMesh || o.userData.keep || skip.has(o) || o.renderOrder || Array.isArray(o.material)) return;
-    const m = o.material; if (m.map || m.emissiveMap || m.alphaMap || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial) return;
-    const g = o.geometry; if (!g.attributes.position || !g.attributes.normal) return;
-    const key = [m.type, m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, m.transparent, m.opacity, m.depthWrite, o.castShadow, o.receiveShadow].join('|');
+    const m = o.material; if (m.emissiveMap || m.alphaMap || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial) return;
+    const g = o.geometry; if (!g.attributes.position || !g.attributes.normal || (m.map && !g.attributes.uv)) return;
+    const key = [m.type, m.map ? m.map.uuid : 0, m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, m.transparent, m.opacity, m.depthWrite, o.castShadow, o.receiveShadow].join('|');
     let b = buckets.get(key); if (!b) buckets.set(key, b = { mat: m, meshes: [], cast: o.castShadow, recv: o.receiveShadow }); b.meshes.push(o);
   });
   for (const b of buckets.values()) {
     if (b.meshes.length < 2) continue;
     let n = 0; const parts = b.meshes.map((o) => { let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); n += g.attributes.position.count; return g; });
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let at = 0;
-    for (const g of parts) { pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); at += g.attributes.position.count; g.dispose(); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    const tx = !!b.mat.map, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uvs = tx ? new Float32Array(n * 2) : null; let at = 0;
+    for (const g of parts) { pos.set(g.attributes.position.array, at * 3); nor.set(g.attributes.normal.array, at * 3); if (tx) uvs.set(g.attributes.uv.array, at * 2); at += g.attributes.position.count; g.dispose(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (tx) geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     const fused = new THREE.Mesh(geo, b.mat); fused.castShadow = b.cast; fused.receiveShadow = b.recv; group.add(fused);
     for (const o of b.meshes) { o.parent.remove(o); o.geometry.dispose(); if (o.material !== b.mat) o.material.dispose(); }
   }
@@ -128,7 +170,7 @@ export function createOffice3D(host, handlers) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
   function freeGroup(g) {
-    g.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (m.map) m.map.dispose(); m.dispose(); } });
+    g.traverse((o) => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (m.map && !m.map.userData.shared) m.map.dispose(); m.dispose(); } });
     scene.remove(g);
   }
 
@@ -161,13 +203,13 @@ export function createOffice3D(host, handlers) {
     const offices = d.offices || [], annexes = d.annexes || [];
     const concrete = dark ? 0x2b3140 : 0xe8ecf2, frame = dark ? 0x64748b : 0xc4ccd8;
     const mats = {
-      slab: new THREE.MeshStandardMaterial({ color: shape === 'loft' ? (dark ? 0x6b3426 : 0xb35a3f) : concrete, roughness: 0.85 }),
+      slab: texMat('concrete', 2, { color: shape === 'loft' ? (dark ? 0x6b3426 : 0xb35a3f) : concrete, roughness: 0.85 }),
       frame: new THREE.MeshStandardMaterial({ color: frame, roughness: 0.75, metalness: 0.05 }),
       amber: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.7, metalness: 0.05 }),
       glass: new THREE.MeshPhysicalMaterial({ color: dark ? 0x7aa7d8 : 0xb9dcff, transparent: true, opacity: dark ? 0.16 : 0.2, roughness: 0.3, metalness: 0, clearcoat: 0.3, depthWrite: false, side: THREE.DoubleSide }),
       glassSide: new THREE.MeshBasicMaterial({ color: dark ? 0x5b86b8 : 0x9cc5ee, transparent: true, opacity: dark ? 0.16 : 0.18, depthWrite: false, side: THREE.DoubleSide }),
-      back: new THREE.MeshStandardMaterial({ color: dark ? 0x141a28 : 0xdde3ee, roughness: 0.9 }),
-      wood: new THREE.MeshStandardMaterial({ color: 0x9a7b5a, roughness: 0.7 }),
+      back: texMat('plaster', 2, { color: dark ? 0x141a28 : 0xdde3ee, roughness: 0.9 }),
+      wood: texMat('wood', 0.9, { color: 0x9a7b5a, roughness: 0.7 }),
       roof: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.8, metalness: 0 }),
     };
     const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
@@ -178,7 +220,7 @@ export function createOffice3D(host, handlers) {
       const baseY = (f) => (f - off) * FH, FM = spec.amber ? mats.amber : mats.frame;
       const G = new THREE.Group(); G.position.set(spec.ox, 0, spec.oz); group.add(G);
       const blob = (x, y, z, w, dd, a) => blobs.push([spec.ox + x, y + 0.012, spec.oz + z, w, dd, a]);
-      const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(Math.min(w, h, dd) >= 0.05 && Math.max(w, h, dd) < 3 ? roundBox(w, h, dd, Math.min(0.035, Math.min(w, h, dd) * 0.3)) : new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; G.add(o); return o; };
+      const box = (w, h, dd, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(Math.min(w, h, dd) >= 0.05 && Math.max(w, h, dd) < 3 ? roundBox(w, h, dd, Math.min(0.035, Math.min(w, h, dd) * 0.3)) : new THREE.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); texFit(o); o.castShadow = shadow; o.receiveShadow = true; G.add(o); return o; };
 
       function floorShell(floor) {
         const y = baseY(floor), mid = y + SLAB + (FH - SLAB) / 2;
@@ -216,20 +258,21 @@ export function createOffice3D(host, handlers) {
       const BOOKS = [0xc2410c, 0x1d4ed8, 0x15803d, 0x7e22ce, 0xb91c1c, 0x0e7490, 0xca8a04, 0x475569];
       function fmat(kind, part, colr) {
         const c = mats._f || (mats._f = {});
-        let key, col, rough = 0.75, metal = 0;
-        if (kind === 'chair') { if (part === 'cushion' || part === 'back') { col = mix(colr, '#1e293b', 0.35).getHex(); key = 'cf' + col; } else { col = 0x334155; metal = 0.3; key = 'cm'; } }
+        let key, col, rough = 0.75, metal = 0, tk = '', ts = 1;
+        if (kind === 'chair') { if (part === 'cushion' || part === 'back') { col = mix(colr, '#1e293b', 0.35).getHex(); key = 'cf' + col; tk = 'fabric'; ts = 0.25; } else { col = 0x334155; metal = 0.3; key = 'cm'; } }
         else if (kind === 'plant') { col = part === 'pot' || part === 'rim' ? 0xc2704a : part === 'soil' ? 0x3b2a20 : part === 'stem' ? 0x3f7d4a : 0x2f9e5a; key = 'p' + col; }
         else if (part.startsWith('book')) { col = BOOKS[(parseInt(part.slice(5), 10) || 0) % BOOKS.length]; key = 'b' + col; }
         else if (part === 'mug') { col = 0xf1f5f9; key = 'mug'; }
-        else { col = dark ? 0x7a6247 : 0xb08d63; key = 'sw'; }
-        return c[key] || (c[key] = new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: metal }));
+        else { col = dark ? 0x7a6247 : 0xb08d63; key = 'sw'; tk = 'wood'; ts = 0.9; }
+        return c[key] || (c[key] = tk ? texMat(tk, ts, { color: col, roughness: rough, metalness: metal }) : new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: metal }));
       }
       function furniture(kind, x, y, z, rotY, sc, colr) {
         const S = 0.04 * sc, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY;
         for (const [name, x0, y0, z0, x1, y1, z1, ox, oy, oz, rx, ry, rz] of FURNITURE[kind]) {
           const part = name.replace(/^.*\./, ''), geo = new THREE.BoxGeometry((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S);
           geo.translate(((x0 + x1) / 2 - ox) * S, ((y0 + y1) / 2 - oy) * S, ((z0 + z1) / 2 - oz) * S);
-          const m = new THREE.Mesh(geo, fmat(kind, part, colr)); m.position.set(ox * S, oy * S, oz * S); m.rotation.set(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'ZYX');
+          const m = new THREE.Mesh(geo, fmat(kind, part, colr)); if (m.material.map) uvBox(geo, 0, 0, 0, m.material.userData.s);
+          m.position.set(ox * S, oy * S, oz * S); m.rotation.set(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'ZYX');
           m.castShadow = true; m.receiveShadow = true; g.add(m);
         }
         G.add(g); return g;
@@ -275,10 +318,10 @@ export function createOffice3D(host, handlers) {
         const row = Math.floor(i / COLS), col = i % COLS, floor = rows - row;
         if (col === 0) floorShell(floor);
         const y = baseY(floor) + SLAB, cx = -W / 2 + RW * (col + 0.5), colr = new THREE.Color(o.color || '#6366f1'), lit = !!o.open && !spec.dim;
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.5 : 0, roughness: 0.6 }));
-        plate.position.set(cx, y + 0.025, 0); plate.receiveShadow = true; G.add(plate);
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.75 : 0.02, roughness: 0.8 }));
-        wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(wall);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.05, RD - 0.12), texMat('floor', 2.4, { color: mix(colr, dark ? '#0f172a' : '#ffffff', lit ? 0.55 : 0.8), emissive: colr, emissiveIntensity: lit ? 0.5 : 0, roughness: 0.6 }));
+        plate.position.set(cx, y + 0.025, 0); texFit(plate); plate.receiveShadow = true; G.add(plate);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, FH - SLAB - 0.15, 0.05), texMat('plaster', 2, { color: mix(colr, dark ? '#0b1020' : '#ffffff', lit ? 0.62 : 0.84), emissive: colr, emissiveIntensity: lit ? 0.75 : 0.02, roughness: 0.8 }));
+        wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); texFit(wall); G.add(wall);
         if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); G.add(strip); }
         if (col > 0) box(0.05, FH - SLAB, RD, FM, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
         desks(o.team || [], cx, y, colr, lit); decor((o.team || []).slice(0, 6), cx, y, RW / 2 - 0.1, colr);
@@ -295,8 +338,8 @@ export function createOffice3D(host, handlers) {
       }
       if (spec.pent) {   // management
         const py = floorShell(rows + 1), pt = spec.pent;
-        const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.5 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
-        const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.75 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(pwall);
+        const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), texMat('floor', 2.4, { color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.5 : 0 })); pplate.position.set(0, py + 0.025, 0); texFit(pplate); pplate.receiveShadow = true; G.add(pplate);
+        const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), texMat('plaster', 2, { color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.75 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); texFit(pwall); G.add(pwall);
         if (pt.open) { const pglow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, 0.14), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.8 })); pglow.position.set(0, py + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(pglow); }
         desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open); decor((pt.team || []).slice(0, 6), 0, py, W / 2 - 0.2, accent);
         const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);
