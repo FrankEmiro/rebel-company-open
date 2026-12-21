@@ -152,8 +152,8 @@ function ocEnv() {
 const localUrl = () => String(readJson(CFG_FILE, {}).local_url || '');
 // The AI new employees start with, chosen in the first-run guide ('' = Claude Code)
 // employees that do not run on Claude Code: no Claude session, terminal, phone, slash commands or compaction
-const otherEngine = (e) => e.engine === 'opencode' || e.engine === 'antigravity';
-const ENGINES = ['claude', 'opencode', 'antigravity'];
+const otherEngine = (e) => e.engine === 'opencode' || e.engine === 'antigravity' || e.engine === 'codex';
+const ENGINES = ['claude', 'opencode', 'antigravity', 'codex'];
 const defaultModel = () => String((readJson(CFG_FILE, {}).engine_default || {}).oc_model || '');
 async function localModels(url) {
   const r = await fetch(`${url}/models`, { signal: AbortSignal.timeout(5000) });
@@ -447,6 +447,7 @@ const vault = require('./lib/vault')({ DATA });
 const installOpenCode = require('./lib/oc-install');
 const WK = require('./lib/worked');
 const AGY = require('./lib/antigravity');
+const CODEX = require('./lib/codex');
 const VAULT_RESERVED = /^(PATH|HOME|USER|SHELL|TMPDIR|NODE_OPTIONS|NODE_PATH|LANG|PWD|OFFICE_.*|CLAUDE.*|ANTHROPIC_.*)$/i;
 const vaultEnv = (oid, id) => { try { return Object.fromEntries(Object.entries(vault.envFor(oid, id)).filter(([k]) => !VAULT_RESERVED.test(k))); } catch { return {}; } };
 const VERSION = (() => { try { return String(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'); } catch { return '0.0.0'; } })();
@@ -1074,7 +1075,7 @@ try { db.exec("ALTER TABLE tasks ADD COLUMN files TEXT DEFAULT '[]'"); } catch {
 try { db.exec("ALTER TABLE employees ADD COLUMN ctx_hash TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE tasks ADD COLUMN color TEXT DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN room TEXT'); } catch {}   // a task born in a temporary office: it is on its board too
-for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''", "agy_model TEXT DEFAULT ''", "agy_session TEXT DEFAULT ''", "agy_dir TEXT DEFAULT ''", "agy_hash TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
+for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''", "agy_model TEXT DEFAULT ''", "agy_session TEXT DEFAULT ''", "agy_dir TEXT DEFAULT ''", "agy_hash TEXT DEFAULT ''", "codex_model TEXT DEFAULT ''", "codex_session TEXT DEFAULT ''", "codex_dir TEXT DEFAULT ''", "codex_hash TEXT DEFAULT ''", "codex_used TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
 try { db.exec('ALTER TABLE runs_log ADD COLUMN cost REAL DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN pos INTEGER'); } catch {}
 try { db.exec('ALTER TABLE employees ADD COLUMN day_limit INTEGER DEFAULT 0'); } catch {}   // daily usage limit in new tokens, 0 = none
@@ -1787,6 +1788,90 @@ function startAgyRun(emp, msgs, ids, hops, fromUser, requeued) {
   });
 }
 
+// ───────── Codex engine: employees that run on OpenAI's `codex`, with the ChatGPT account the owner signed in with ─────────
+// One process per wake-up, the conversation is resumed with its id. See lib/codex.js.
+function startCodexRun(emp, msgs, ids, hops, fromUser, requeued) {
+  const stop = (why) => { addEvent(emp.name, 'error', why); addMessage({ from: 'sistema', to: 'utente', text: _t('{name} could not start: {why}', { name: emp.name, why }), kind: 'system' }); setStatus(emp, 'idle'); };
+  const bin = CODEX.bin();
+  if (!bin) return stop(_t('Codex is not installed. Settings → Codex (OpenAI) says how to install it.'));
+  const cwd = emp.cwd && fs.existsSync(emp.cwd) ? emp.cwd : meta.root;
+  if (emp.codex_session && emp.codex_dir !== cwd) { run("UPDATE employees SET codex_session='', ctx_hash='' WHERE id=?", emp.id); emp.codex_session = ''; emp.ctx_hash = ''; }
+  const system = systemPrompt(emp) + '\n' + _t('- You run through Codex, not Claude Code. Your working folder is {cwd}. A sandbox enforces your permissions: what it refuses is not allowed, so do not try other ways around it, say what you could not do.', { cwd });
+  const hash = crypto.createHash('sha1').update(system).digest('hex');
+  const home = path.join(DATA, 'codex', `${OID}-${emp.id}`);
+  const allowed = parseList(emp.allowed_tools), edit = ['acceptEdits', 'bypassPermissions'].includes(emp.permission_mode);
+  try { CODEX.writeHome(home, { system, edit, folders: [cwd, ...parseList(emp.add_dirs)].filter(Boolean), denied: parseList(emp.disallowed_tools), internet: allowed.includes('Bash') || allowed.includes('WebFetch'), web: allowed.includes('WebSearch') || allowed.includes('WebFetch'), effort: emp.effort }); }
+  catch (err) { return stop(err.message); }
+  let prompt = buildPrompt({ ...emp, session_id: emp.codex_session }, msgs);
+  if (emp.codex_session && emp.codex_hash !== hash) prompt = _t('YOUR INSTRUCTIONS HAVE CHANGED (they replace the earlier ones):\n{system}\n\n{prompt}', { system, prompt });
+  const child = spawn(bin, CODEX.args({ model: emp.codex_model, session: emp.codex_session }), { cwd, stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, ...vaultEnv(OID, emp.id), CODEX_HOME: home, PATH: EMP_PATH, OFFICE_URL: `http://127.0.0.1:${PORT}`, OFFICE_TOKEN: TOK, OFFICE_ID: OID, OFFICE_EMPLOYEE: emp.name, OFFICE_HOPS: String(hops) } });
+  child.stdin.on('error', () => {});
+  child.stdin.end(prompt);
+  const info = { child, fork: false, codex: true, acc: '', started: Date.now(), last: _t('starting…'), msgIds: ids, hops, requeued, stopped: false, room: msgs.map((m) => m.room).find(Boolean) || null, boardRoom: msgs.length && msgs.every((m) => m.room && m.room === msgs[0].room) ? msgs[0].room : null, d5: 0, d7: 0, ctx: 0, gapMin: emp.last_run_at ? Math.round((Date.now() - Date.parse(emp.last_run_at)) / 60e3) : -1 };
+  activeRuns.add(info); running.set(emp.id, info);
+  run('UPDATE employees SET last_run_at=?, runs=runs+1 WHERE id=?', now(), emp.id);
+  setStatus(emp, 'working');
+  addEvent(emp.name, 'start', _t('Wake-up: {length} message(s) from {join}', { length: msgs.length, join: [...new Set(msgs.map((m) => m.from_name))].join(', ') }));
+  let buf = '', errTail = '', sid = '', text = '', usage = null, failed = '', done = false;
+  child.stdout.on('data', (d) => {
+    buf += d; let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      let e; try { e = JSON.parse(line); } catch { continue; }
+      info.lastAct = Date.now();
+      if (e.type === 'thread.started') sid = e.thread_id || sid;
+      else if (e.type === 'turn.completed') { done = true; usage = e.usage || null; }
+      else if (e.type === 'turn.failed') failed = (e.error && e.error.message) || failed;
+      else if (e.type === 'error') failed = e.message || failed;
+      else if (e.type === 'item.completed' && e.item) {
+        if (e.item.type === 'agent_message') { text = String(e.item.text || ''); continue; }
+        const t = CODEX.step(e.item);
+        if (!t) continue;
+        for (const file of t.written) noteTouched(emp, 'write', { filePath: file }, info.boardRoom, true);
+        info.last = `${t.name}: ${t.brief.slice(0, 90)}`; addEvent(emp.name, 'tool', `${t.name} ${t.brief.slice(0, 300)}${t.error ? ` — ${t.error.slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
+      }
+    }
+  });
+  child.stderr.on('data', (d) => { errTail = (errTail + d).slice(-1500); });
+  child.on('error', (err) => { errTail += `\n${err.message}`; });
+  child.on('close', (code) => {
+    running.delete(emp.id); activeRuns.delete(info); lastEnd.set(emp.id, Date.now());
+    const secs = Math.round((Date.now() - info.started) / 1000), ok = done && code === 0 && !!text.trim();
+    text = text.trim();
+    // the usage counts the whole conversation: what this wake-up spent is the difference from the previous one
+    let tok = 0, cached = 0;
+    if (usage && sid) {
+      let before = {}; try { before = JSON.parse(emp.codex_used || '{}'); } catch {}
+      if (before.id !== sid) before = {};
+      cached = Math.max(0, (usage.cached_input_tokens || 0) - (before.cached || 0));
+      tok = Math.max(0, (usage.input_tokens || 0) - (before.input || 0) - cached) + Math.max(0, (usage.output_tokens || 0) - (before.output || 0));
+      run('UPDATE employees SET codex_used=? WHERE id=?', JSON.stringify({ id: sid, input: usage.input_tokens || 0, cached: usage.cached_input_tokens || 0, output: usage.output_tokens || 0 }), emp.id);
+    }
+    if (sid && ok) run('UPDATE employees SET codex_session=?, codex_dir=?, codex_hash=? WHERE id=?', sid, cwd, hash, emp.id);
+    if (tok) run('UPDATE employees SET tokens=tokens+?, ctx_tokens=0 WHERE id=?', tok, emp.id);
+    if (tok) run('INSERT INTO runs_log(ts,employee,tokens,d5,d7,cache_read,cache_new,ctx,gap_min,kind,cost) VALUES(?,?,?,?,?,?,?,?,?,?,?)', now(), emp.name, tok, 0, 0, cached, 0, 0, info.gapMin, 'run', 0);
+    if (tok) checkLimits(emp);
+    let why = failed || errTail.replace(/\x1b\[[0-9;]*m/g, '').trim() || _t('exited with code {code}', { code });
+    if (/not logged in|401 unauthorized|refresh token/i.test(why)) why = _t('Codex is not signed in: run “codex login” in the Terminal on this computer.');
+    if (info.stopped) addMessage({ from: 'sistema', to: 'utente', text: info.stalled ? _t('{name} was stopped: no activity for {n} minutes (probably waiting for a command that never ends, such as a dev server). Messages written meanwhile are read at the next wake-up.', { name: emp.name, n: info.stalledMin }) : _t('{name} stopped by the owner.', { name: emp.name }), kind: 'system' });
+    else if (!ok && !requeued && emp.codex_session && /no rollout found/i.test(why)) {
+      run("UPDATE employees SET codex_session='', ctx_hash='' WHERE id=?", emp.id);
+      db.exec(`UPDATE messages SET delivered=0 WHERE id IN (${ids.join(',')})`);
+      addEvent(emp.name, 'error', _t('Session not found: starting a new one (the notes stay).'));
+    } else if (!ok) {
+      run("UPDATE employees SET ctx_hash='' WHERE id=?", emp.id);   // notes and board may not have arrived
+      addEvent(emp.name, 'error', String(why).slice(0, 600));
+      addMessage({ from: 'sistema', to: 'utente', text: _t('{name}: job failed. {slice}', { name: emp.name, slice: String(why).slice(0, 500) }), kind: 'system' });
+    } else {
+      addEvent(emp.name, 'done', _t('Finished in {secs}s{v}', { secs, v: tok ? _t(' · {n} tokens', { n: tok.toLocaleString(LANG === 'it' ? 'it-IT' : 'en-US') }) : '' }));
+      addMessage({ from: emp.name, to: 'utente', text, kind: fromUser ? 'chat' : 'report', room: info.room }); if (!fromUser) autoReport(emp, msgs, text, info);
+      if (secs >= 60) notify({ kind: 'news', type: 'agent', key: `agent:${OID}:${emp.id}`, office: OID, emp: emp.id, title: _t('{name} has finished a job', { name: emp.name }), body: text.replace(/\s+/g, ' ') });
+    }
+    setStatus(emp, 'idle');
+  });
+}
+
 // Asks Claude Code for the list of commands: it starts like a wake-up (same kit), and is stopped as soon as it has announced
 // its commands (the first line), before anything is sent to the model: no tokens used. Cached per employee and kit.
 const cmdCache = new Map();
@@ -1830,6 +1915,7 @@ function startRun(emp, requeued = false) {
   const fromUser = msgs.some((m) => m.from_name === 'utente');
   if (emp.engine === 'opencode') return startOcRun(emp, msgs, ids, hops, fromUser, requeued);
   if (emp.engine === 'antigravity') return startAgyRun(emp, msgs, ids, hops, fromUser, requeued);
+  if (emp.engine === 'codex') return startCodexRun(emp, msgs, ids, hops, fromUser, requeued);
   try { resolveNeeds(emp); } catch {}
   const firstRun = !emp.session_id;
   const sid = emp.session_id || crypto.randomUUID();
@@ -2051,7 +2137,7 @@ function maybeCompact(empId, ctx, why = 'size') {
 function idleCompact(maxPar) {
   const mins = Math.min(55, Number(getSetting('idle_compact_min')) || 0), at = Number(getSetting('idle_compact_at')) || 0;
   if (!mins || !at) return;
-  for (const emp of all("SELECT * FROM employees WHERE active=1 AND COALESCE(hold,0)=0 AND COALESCE(engine,'claude') NOT IN ('opencode','antigravity') AND session_id<>'' AND ctx_tokens>=?", at)) {
+  for (const emp of all("SELECT * FROM employees WHERE active=1 AND COALESCE(hold,0)=0 AND COALESCE(engine,'claude') NOT IN ('opencode','antigravity','codex') AND session_id<>'' AND ctx_tokens>=?", at)) {
     if (running.size >= maxPar) return;
     const end = lastEnd.get(emp.id);
     if (!end || running.has(emp.id) || cacheTtl.get(emp.id) === '5m') continue;   // no job seen since the app started, or a 5-minute cache (already expired): nothing to save
@@ -2242,7 +2328,7 @@ function stopEmployee(id) {
   const info = running.get(id);
   if (!info) return false;
   info.stopped = true;
-  if ((info.oc || info.agy) && info.child.pid) stopTree(info.child); else info.child.kill('SIGTERM');
+  if ((info.oc || info.agy || info.codex) && info.child.pid) stopTree(info.child); else info.child.kill('SIGTERM');
   setTimeout(() => { try { info.child.kill('SIGKILL'); } catch {} }, 4000);
   return true;
 }
@@ -3250,6 +3336,7 @@ const taskCreate = (b, by) => {
       if (EFFORTS.includes(body.effort)) run('UPDATE employees SET effort=? WHERE id=?', body.effort, r.lastInsertRowid);
       if (body.day_limit !== undefined) run('UPDATE employees SET day_limit=? WHERE id=?', tokenLimit(body.day_limit), r.lastInsertRowid);
       if (body.engine === 'opencode') run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", String(body.oc_model || '').trim().slice(0, 120), r.lastInsertRowid);
+      else if (body.engine === 'codex') run("UPDATE employees SET engine='codex', codex_model=? WHERE id=?", String(body.codex_model || '').trim().slice(0, 120), r.lastInsertRowid);
       else if (body.engine === 'antigravity') run("UPDATE employees SET engine='antigravity', agy_model=? WHERE id=?", String(body.agy_model || '').trim().slice(0, 120), r.lastInsertRowid);
       else if (body.engine === undefined) useDefaultEngine(r.lastInsertRowid);
       emit('employee', {});
@@ -3629,7 +3716,7 @@ const taskCreate = (b, by) => {
       }
       if (m === 'POST' && mm[2] === 'reset-session') {
         if (running.has(id)) return send(res, 409, { error: _t('is working: stop them first') });
-        run("UPDATE employees SET session_id=NULL, fork_next=0, ctx_hash='', oc_session='', agy_session='' WHERE id=?", id);
+        run("UPDATE employees SET session_id=NULL, fork_next=0, ctx_hash='', oc_session='', agy_session='', codex_session='' WHERE id=?", id);
         addEvent(emp.name, 'office', _t('Session reset (the notes stay)'));
         emit('employee', { id });
         return send(res, 200, { ok: true });
@@ -3643,9 +3730,10 @@ const taskCreate = (b, by) => {
         if (body.avatar !== undefined) { const av = cleanAvatar(body.avatar); if (av === null) return send(res, 400, { error: _t('invalid avatar options') }); avDrop(id); run('UPDATE employees SET avatar=? WHERE id=?', av, id); }
         if (body.oc_model !== undefined) body.oc_model = String(body.oc_model).trim().slice(0, 120);
         if (body.agy_model !== undefined) body.agy_model = String(body.agy_model).trim().slice(0, 120);
+        if (body.codex_model !== undefined) body.codex_model = String(body.codex_model).trim().slice(0, 120);
         if (body.engine !== undefined && body.engine !== (emp.engine || 'claude')) run("UPDATE employees SET ctx_hash='' WHERE id=?", id);   // the new engine has not seen notes and board
         if (body.account !== undefined) { body.account = String(body.account || ''); if (!accKnown(body.account)) return send(res, 400, { error: _t('unknown Claude account') }); }
-        const f = ['role', 'prompt', 'model', 'effort', 'gender', 'engine', 'oc_model', 'agy_model', 'permission_mode', 'allowed_tools', 'disallowed_tools', 'cwd', 'add_dirs', 'color', 'notes', 'pinned', 'account'];
+        const f = ['role', 'prompt', 'model', 'effort', 'gender', 'engine', 'oc_model', 'agy_model', 'codex_model', 'permission_mode', 'allowed_tools', 'disallowed_tools', 'cwd', 'add_dirs', 'color', 'notes', 'pinned', 'account'];
         for (const k of f) if (body[k] !== undefined) run(`UPDATE employees SET ${k}=? WHERE id=?`, String(body[k]), id);
         if (body.day_limit !== undefined) run('UPDATE employees SET day_limit=? WHERE id=?', tokenLimit(body.day_limit), id);
         if (body.active !== undefined) run('UPDATE employees SET active=? WHERE id=?', body.active ? 1 : 0, id);
@@ -4050,7 +4138,7 @@ const taskCreate = (b, by) => {
       const fields = { role: String(e.role).slice(0, 200), prompt: String(e.prompt || ''), model: ['sonnet', 'opus', 'haiku'].includes(e.model) ? e.model : 'sonnet',
         permission_mode: AP.PERMS.includes(e.permission_mode) ? e.permission_mode : 'acceptEdits', allowed_tools: String(e.allowed_tools || BASE_TOOLS.join(',')), disallowed_tools: String(e.disallowed_tools ?? BASE_DENY.join(',')),
         effort: EFFORTS.includes(e.effort) ? e.effort : '', full_kit: e.full_kit ? 1 : 0, skills: o.skills.join(','), connections: o.connections.join(','), agent_needs: o.needs && o.needs.count ? JSON.stringify({ skills: o.needs.skills, connections: o.needs.connections, from: o.needs.from }) : '',
-        engine: ENGINES.includes(e.engine) ? e.engine : 'claude', oc_model: String(e.oc_model || '').slice(0, 120), agy_model: String(e.agy_model || '').slice(0, 120), gender: ['m', 'f'].includes(e.gender) ? e.gender : '', color: /^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : '#c8503c' };
+        engine: ENGINES.includes(e.engine) ? e.engine : 'claude', oc_model: String(e.oc_model || '').slice(0, 120), agy_model: String(e.agy_model || '').slice(0, 120), codex_model: String(e.codex_model || '').slice(0, 120), gender: ['m', 'f'].includes(e.gender) ? e.gender : '', color: /^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : '#c8503c' };
       let id;
       if (o.mode === 'update') {   // a newer version of an employee already here: the brain changes, memory and conversation stay
         const cur = one('SELECT * FROM employees WHERE id=?', Number(o.target)); if (!cur) throw new Error(_t('not found'));
@@ -4066,7 +4154,7 @@ const taskCreate = (b, by) => {
         const r = run('INSERT INTO employees(name,role,prompt,model,permission_mode,allowed_tools,disallowed_tools,cwd,color,sort) VALUES(?,?,?,?,?,?,?,?,?,?)',
           name, fields.role, fields.prompt, fields.model, fields.permission_mode, fields.allowed_tools, fields.disallowed_tools, o.cwd && fs.existsSync(o.cwd) ? o.cwd : meta.root, fields.color, 99);
         id = Number(r.lastInsertRowid);
-        run('UPDATE employees SET effort=?, full_kit=?, skills=?, connections=?, engine=?, oc_model=?, agy_model=?, gender=?, pinned=?, notes=?, agent_needs=? WHERE id=?', fields.effort, fields.full_kit, fields.skills, fields.connections, fields.engine, fields.oc_model, fields.agy_model, fields.gender, String(e.pinned || ''), String(e.notes || ''), fields.agent_needs, id);
+        run('UPDATE employees SET effort=?, full_kit=?, skills=?, connections=?, engine=?, oc_model=?, agy_model=?, codex_model=?, gender=?, pinned=?, notes=?, agent_needs=? WHERE id=?', fields.effort, fields.full_kit, fields.skills, fields.connections, fields.engine, fields.oc_model, fields.agy_model, fields.codex_model, fields.gender, String(e.pinned || ''), String(e.notes || ''), fields.agent_needs, id);
         if (fields.engine === 'claude') useDefaultEngine(id);
         addEvent(name, 'office', _t('Joined from a .rebel-agent file{v}', { v: pkg.meta.author && pkg.meta.author.name ? _t(' by {a}', { a: pkg.meta.author.name }) : '' }));
       }
@@ -4821,6 +4909,7 @@ const requestHandler = async (req, res) => {
       }
       return send(res, 200, await runView(sess, 120e3));
     }
+    if (p === '/api/codex' && m === 'GET') return send(res, 200, await CODEX.status(url.searchParams.has('fresh')));
     if (p === '/api/antigravity' && m === 'GET') return send(res, 200, await AGY.status(url.searchParams.has('fresh')));
     // ---- other models through OpenCode (OpenRouter key kept only here, never sent to the page)
     if (p === '/api/openrouter' && m === 'GET') {

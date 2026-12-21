@@ -2807,5 +2807,14 @@
  "Google's program for the terminal, with your Google account (a free plan with a weekly quota exists). Install it from antigravity.google, run “agy login” in the Terminal, then choose the engine Antigravity in an employee's profile. Rebel Company never sees your password.": "Il programma di Google per il terminale, con il tuo account Google (esiste un piano gratuito con quota settimanale). Installalo da antigravity.google, lancia “agy login” nel Terminale, poi scegli il motore Antigravity nel profilo di un dipendente. Rebel Company non vede mai la tua password.",
  "Not installed.": "Non installato.",
  "Version {v} installed, signed in.": "Versione {v} installata, collegata.",
- "Version {v} installed, not signed in: run “agy login” in the Terminal.": "Versione {v} installata, non collegata: lancia “agy login” nel Terminale."
+ "Version {v} installed, not signed in: run “agy login” in the Terminal.": "Versione {v} installata, non collegata: lancia “agy login” nel Terminale.",
+ "Codex is not installed. Settings → Codex (OpenAI) says how to install it.": "Codex non è installato. In Impostazioni → Codex (OpenAI) trovi come installarlo.",
+ "- You run through Codex, not Claude Code. Your working folder is {cwd}. A sandbox enforces your permissions: what it refuses is not allowed, so do not try other ways around it, say what you could not do.": "- Lavori tramite Codex, non Claude Code. La tua cartella di lavoro è {cwd}. Una sandbox fa rispettare i tuoi permessi: ciò che rifiuta non è consentito, quindi non cercare altre strade e di' cosa non hai potuto fare.",
+ "Codex is not signed in: run “codex login” in the Terminal on this computer.": "Codex non è collegato: lancia “codex login” nel Terminale di questo computer.",
+ "Codex (your ChatGPT account)": "Codex (il tuo account ChatGPT)",
+ "Codex model (empty = its default)": "Modello di Codex (vuoto = quello predefinito)",
+ "Codex (OpenAI)": "Codex (OpenAI)",
+ "OpenAI's program for the terminal, with your ChatGPT account (also the free one, with limited use). Install it from chatgpt.com/codex, run “codex login” in the Terminal, then choose the engine Codex in an employee's profile. Rebel Company never sees your password.": "Il programma di OpenAI per il terminale, con il tuo account ChatGPT (anche quello gratuito, con uso limitato). Installalo da chatgpt.com/codex, lancia “codex login” nel Terminale, poi scegli il motore Codex nel profilo di un dipendente. Rebel Company non vede mai la tua password.",
+ "Version {v} installed, not signed in: run “codex login” in the Terminal.": "Versione {v} installata, non collegata: lancia “codex login” nel Terminale.",
+ "Uses the ChatGPT account signed in on this computer and its limits. What the employee reads or writes is sent to OpenAI: do not use it for confidential data. Connected tools and skills are not available on this engine yet.": "Usa l'account ChatGPT collegato su questo computer e i suoi limiti. Ciò che il dipendente legge o scrive viene inviato a OpenAI: non usarlo per dati riservati. Strumenti collegati e skill non sono ancora disponibili su questo motore."
 }

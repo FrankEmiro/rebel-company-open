@@ -1756,7 +1756,7 @@ const setupGet = (fresh) => fetch('/api/setup' + (fresh ? '?fresh=1' : '')).then
 const setupPost = async (body) => { SETUP = await api('/api/setup', 'POST', body); setupDraw(); };
 let ocBusy = false;
 // employees that do not run on Claude Code (no phone, no /commands)
-const otherEngine = (e) => e.engine === 'opencode' || e.engine === 'antigravity';
+const otherEngine = (e) => e.engine === 'opencode' || e.engine === 'antigravity' || e.engine === 'codex';
 function setupDraw() {
   const s = SETUP; if (!s) return;
   $('#btnSetup').hidden = s.ready && !s.fresh;
@@ -3697,7 +3697,7 @@ async function agPreview(src) {
   const perm = { acceptEdits: _t('Edits files'), default: _t('Only listed tools'), plan: _t('Read only'), bypassPermissions: _t('No checks') }[i.permission_mode] || i.permission_mode;
   ag2(`<div class="modal-header">${agFace({ name: i.name, avatar: i.avatar, gender: i.gender, color: i.color, id: 0 }, 44)}<div style="min-width:0"><h3 style="margin:0">${esc(i.name)} <span class="agtag ver">v${i.version}</span></h3><div class="note" style="margin:2px 0 0">${esc(i.role)}</div></div><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${sig}${i.fingerprint ? `<code style="font-size:11px" title="${esc(_t('Code of the author\'s signature'))}">${esc(i.fingerprint)}</code>` : ''}${i.based_on ? `<span class="agtag">${_t('based on {a}', { a: esc(i.based_on) })}</span>` : ''}</div>
-    <div class="agsec"><b><i class="ph-bold ph-brain"></i> ${_t('How they work')}</b><ul><li>${_t('Model')}: <b>${esc(i.engine === 'opencode' ? 'OpenCode' : i.engine === 'antigravity' ? 'Antigravity' : i.model)}</b>${i.effort ? ` · ${_t('effort')} ${esc(i.effort)}` : ''}</li><li>${_t('Permissions')}: <b class="${i.risky ? 'agrisk' : ''}">${esc(perm)}</b>${i.risky ? ` — ${_t('no checks at all: accept only if you trust the author')}` : ''}</li>
+    <div class="agsec"><b><i class="ph-bold ph-brain"></i> ${_t('How they work')}</b><ul><li>${_t('Model')}: <b>${esc(i.engine === 'opencode' ? 'OpenCode' : i.engine === 'antigravity' ? 'Antigravity' : i.engine === 'codex' ? 'Codex' : i.model)}</b>${i.effort ? ` · ${_t('effort')} ${esc(i.effort)}` : ''}</li><li>${_t('Permissions')}: <b class="${i.risky ? 'agrisk' : ''}">${esc(perm)}</b>${i.risky ? ` — ${_t('no checks at all: accept only if you trust the author')}` : ''}</li>
       <li>${_t('Instructions')}: ${_t('{n} characters', { n: i.prompt_chars.toLocaleString(LOCALE) })} <details style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--accent)">${_t('read the start')}</summary><pre style="white-space:pre-wrap;font-size:11.5px;max-height:160px;overflow:auto">${esc(i.prompt_head)}</pre></details></li>
       <li>${_t('Memory')}: ${i.pinned ? _t('fixed notes') : ''}${i.pinned && i.notes ? ' + ' : ''}${i.notes ? _t('notes') : ''}${!i.pinned && !i.notes ? _t('none') : ''} · ${_t('no conversation')}</li></ul></div>
     <div class="agsec"><b><i class="ph-bold ph-lightning"></i> ${_t('Skills')}</b><ul>${i.skills.map((k) => `<li><span class="ok">＋</span> <b>${esc(k.name)}</b> <span class="note" style="margin:0">${esc(k.description)}</span></li>`).join('') || `<li class="note" style="margin:0">${_t('No skills of their own')}</li>`}
@@ -5630,7 +5630,7 @@ function profileLayout(n, e) {
   const grp = (sel) => { const el = $(sel); return el ? el.closest('.form-group') : null; };
   const TABS = [
     ['id', 'user', _t('Identity'), ['#fName', '#fRole', '#fMoveBox', '#fGender', '#fVoiceBox', '#fColor', '#fActive']],
-    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
+    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
     ['tools', 'plugs-connected', _t('Tools'), ['#fKit', '#fToolsBox']],
     ['perm', 'shield-check', _t('Permissions'), ['#fPerm', '#fAllow', '#fDeny']],
     ...(n ? [] : [['mem', 'brain', _t('Memory'), ['#fPinned', '#fNotes']], ['sess', 'clock-counter-clockwise', _t('Session'), ['#fImport', '#fRuns']]]),
@@ -5670,7 +5670,7 @@ function profileLayout(n, e) {
   seg('#fPerm', { acceptEdits: _t('Edits files'), default: _t('Only listed tools'), plan: _t('Read only'), bypassPermissions: _t('No checks') });
   if (!n) permVisual();
   // unsaved changes: compare with what was there when the window opened
-  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
+  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
   const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '');
   let base = null; setTimeout(() => { base = snap(); }, 400);   // after the tools list has loaded
   EMPDIRTY = () => base !== null && snap() !== base;
@@ -5718,7 +5718,9 @@ function openEmp(e) {
       <span class="note">${_t('Saved in this browser only: the available voices differ from one computer to another. Automatic follows the Face gender above.')}</span></div>`}
     <div class="note" style="margin:-6px 0 14px">${n ? _t('The face is generated automatically from the name.') : _t('The face is generated from the name until you customize it: after that it stays the same even if you rename them.')}</div>
     <div class="form-group"><label>${_t('Instructions (how they work, what they are responsible for)')}</label><textarea id="fPrompt">${esc(e.prompt)}</textarea></div>
-    <div class="form-group"><label>${_t('Engine')}</label><select id="fEngine"><option value="claude" ${(e.engine || 'claude') === 'claude' ? 'selected' : ''}>${_t('Claude Code (your Claude subscription)')}</option><option value="opencode" ${e.engine === 'opencode' ? 'selected' : ''}>${_t('OpenCode (other models: OpenRouter or your computer)')}</option><option value="antigravity" ${e.engine === 'antigravity' ? 'selected' : ''}>${_t('Antigravity (your Google account)')}</option></select></div>
+    <div class="form-group"><label>${_t('Engine')}</label><select id="fEngine"><option value="claude" ${(e.engine || 'claude') === 'claude' ? 'selected' : ''}>${_t('Claude Code (your Claude subscription)')}</option><option value="opencode" ${e.engine === 'opencode' ? 'selected' : ''}>${_t('OpenCode (other models: OpenRouter or your computer)')}</option><option value="antigravity" ${e.engine === 'antigravity' ? 'selected' : ''}>${_t('Antigravity (your Google account)')}</option><option value="codex" ${e.engine === 'codex' ? 'selected' : ''}>${_t('Codex (your ChatGPT account)')}</option></select></div>
+    <div class="form-group" id="fCodexBox"><label>${_t('Codex model (empty = its default)')}</label><input id="fCodexModel" list="codexModels" value="${esc(e.codex_model || '')}"><datalist id="codexModels"></datalist>
+      <span class="note">${_t('Uses the ChatGPT account signed in on this computer and its limits. What the employee reads or writes is sent to OpenAI: do not use it for confidential data. Connected tools and skills are not available on this engine yet.')}</span></div>
     <div class="form-group" id="fAgyBox"><label>${_t('Antigravity model (empty = its default)')}</label><input id="fAgyModel" list="agyModels" value="${esc(e.agy_model || '')}"><datalist id="agyModels"></datalist>
       <span class="note">${_t('Uses the Google account signed in on this computer and its weekly quota. What the employee reads or writes is sent to Google: do not use it for confidential data. Connected tools and skills are not available on this engine yet.')}</span></div>
     <div class="form-group" id="fOcBox"><label>${_t('Model (OpenRouter id or local model)')}</label><input id="fOcModel" list="ocModels" value="${esc(e.oc_model || '')}" placeholder="${_t('e.g. provider/model-name')}"><datalist id="ocModels"></datalist>
@@ -5754,11 +5756,13 @@ function openEmp(e) {
   profileLayout(n, e);
   $('#mEmp').classList.add('open');
   const engSync = () => {
-    const agy = $('#fEngine').value === 'antigravity', ocOnly = $('#fEngine').value === 'opencode', oc = ocOnly || agy;   // oc = not Claude Code
+    const agy = $('#fEngine').value === 'antigravity', ocOnly = $('#fEngine').value === 'opencode', codex = $('#fEngine').value === 'codex', oc = ocOnly || agy || codex;   // oc = not Claude Code
     // #fKit stays hidden: the Light / Full cards drive it
     for (const sel_ of ['#fModel', '#fEffort', '#fToolsBox', '#fImport']) { const el = $(sel_); const g = el && el.closest('.form-group'); if (g) g.style.display = oc ? 'none' : ''; }
     $('#fOcBox').style.display = ocOnly ? '' : 'none';
     $('#fAgyBox').style.display = agy ? '' : 'none';
+    $('#fCodexBox').style.display = codex ? '' : 'none';
+    if (codex && !$('#codexModels').children.length) api('/api/codex').then((j) => { $('#codexModels').innerHTML = (j.models || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
     if (agy && !$('#agyModels').children.length) api('/api/antigravity').then((j) => { $('#agyModels').innerHTML = (j.models || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
     if (ocOnly && !$('#ocModels').children.length) api('/api/opencode/models').then((l) => { $('#ocModels').innerHTML = (l || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
   };
@@ -5986,7 +5990,7 @@ function openEmp(e) {
     else { b.allowed_tools = $('#fAllow').value; b.disallowed_tools = $('#fDeny').value; b.notes = $('#fNotes').value; b.pinned = $('#fPinned').value; }
     if ($('#fToolsBox') && $('#fToolsBox').getSkills) { b.skills = $('#fToolsBox').getSkills(); b.connections = $('#fToolsBox').getConnections(); }
     if ($('#fAcc') && $('#fAcc').dataset.ok) b.account = $('#fAcc').value;
-    b.day_limit = Number($('#fDay').value) * 1000; b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim(); b.agy_model = $('#fAgyModel').value.trim();
+    b.day_limit = Number($('#fDay').value) * 1000; b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim(); b.agy_model = $('#fAgyModel').value.trim(); b.codex_model = $('#fCodexModel').value.trim();
     if (b.engine === 'opencode' && !b.oc_model) { toast(_t('Write the model id for OpenCode.'), 'error'); return; }
     if (n) { const c = await api('/api/employees', 'POST', b); sel = c.id; } else await api(`/api/employees/${e.id}`, 'PUT', b);
     EMPDIRTY = null; closeModals(); await loadState(); loadTab();
@@ -6122,6 +6126,10 @@ function openSettings() {
         <button class="btn btn-secondary btn-sm" id="orSave" type="button">${_t('Save key')}</button><button class="btn btn-ghost btn-sm" id="orTest" type="button">${_t('Test')}</button><button class="btn btn-ghost btn-sm" id="orDel" type="button">${_t('Remove')}</button></div>
       <div style="margin-top:8px"><button class="btn btn-secondary btn-sm" id="ocInstall" type="button" hidden>${_t('Install OpenCode')}</button></div>
       <span class="note">${_t('Employees on OpenCode with an OpenRouter model run on the model you choose with this key, outside your Claude subscription (you pay OpenRouter per use). The key stays on this computer and is never shown again. What they read is sent to OpenRouter and the model\'s provider.')}</span></div>
+    <div class="form-group"><label>${_t('Codex (OpenAI)')}</label>
+      <div class="note" id="codexStatus" style="margin-bottom:8px">…</div>
+      <button class="btn btn-ghost btn-sm" id="codexCheck" type="button">${_t('Check again')}</button>
+      <span class="note">${_t('OpenAI\'s program for the terminal, with your ChatGPT account (also the free one, with limited use). Install it from chatgpt.com/codex, run “codex login” in the Terminal, then choose the engine Codex in an employee\'s profile. Rebel Company never sees your password.')}</span></div>
     <div class="form-group"><label>${_t('Antigravity (Google)')}</label>
       <div class="note" id="agyStatus" style="margin-bottom:8px">…</div>
       <button class="btn btn-ghost btn-sm" id="agyCheck" type="button">${_t('Check again')}</button>
@@ -6163,6 +6171,11 @@ function openSettings() {
     const j = await fetch('/api/antigravity' + (fresh ? '?fresh=1' : '')).then((r) => r.json()).catch(() => null); if (!j || !$('#agyStatus')) return;
     $('#agyStatus').textContent = !j.installed ? _t('Not installed.') : j.signed_in ? _t('Version {v} installed, signed in.', { v: j.version }) : _t('Version {v} installed, not signed in: run “agy login” in the Terminal.', { v: j.version });
   };
+  const codexLoad = async (fresh) => {
+    const j = await fetch('/api/codex' + (fresh ? '?fresh=1' : '')).then((r) => r.json()).catch(() => null); if (!j || !$('#codexStatus')) return;
+    $('#codexStatus').textContent = !j.installed ? _t('Not installed.') : j.signed_in ? _t('Version {v} installed, signed in.', { v: j.version }) : _t('Version {v} installed, not signed in: run “codex login” in the Terminal.', { v: j.version });
+  };
+  codexLoad(); $('#codexCheck').onclick = () => { $('#codexStatus').textContent = '…'; codexLoad(true); };
   agyLoad(); $('#agyCheck').onclick = () => { $('#agyStatus').textContent = '…'; agyLoad(true); };
   $('#orSave').onclick = async () => { const k = $('#orKey').value.trim(); if (!k) return; try { await api('/api/openrouter', 'POST', { key: k }); $('#orKey').value = ''; toast(_t('Key saved.'), 'ok'); orLoad(); } catch {} };
   $('#orDel').onclick = async () => { await api('/api/openrouter', 'POST', { remove: true }); toast(_t('Key removed.'), 'ok'); orLoad(); };
