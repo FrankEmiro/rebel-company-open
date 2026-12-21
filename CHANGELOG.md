@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.139.0
+
+- 2D building: calmer, more professional look. Neutral rooms with a thin stripe in the office colour, smaller overlapping faces (a pulsing ring shows who is working), no window decoration.
+
 ## 0.138.0
 
 - 3D: the room under the mouse now glows in the colour of its office (visible in light mode too), instead of plain white.

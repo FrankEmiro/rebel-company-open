@@ -1492,6 +1492,24 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 #offGrid::after, #off3d::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--stars, 0); background: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 42%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 44% 12%, #fff 50%, transparent), radial-gradient(1px 1px at 61% 30%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 78% 14%, #fff 50%, transparent), radial-gradient(1px 1px at 90% 38%, #fff 50%, transparent), radial-gradient(1px 1px at 36% 26%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 70% 48%, #fff 50%, transparent); transition: opacity 2s; }
 .o3-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 2px; max-width: 180px; }
 .o3-tip span { color: var(--muted); }
+
+/* ── 2D building, calmer and more professional: neutral rooms with a thin colour stripe, small overlapping faces, no window decoration ── */
+.b2-room { background: var(--facade); box-shadow: inset 3px 0 0 var(--rc); min-height: 150px; }
+.b2-room:hover { box-shadow: var(--sh-3), inset 3px 0 0 var(--rc), 0 0 0 1px color-mix(in srgb, var(--rc) 60%, transparent); }
+.b2-wins, .b2-room.b2-pent .b2-wins { display: none; }
+.b2-rhead { padding-top: 14px; }
+.b2-desks { min-height: 56px; justify-content: flex-start; gap: 0; padding: 8px 14px 0 22px; }
+.b2-seat { width: 34px; padding-left: 0; transition: transform .15s var(--ease); }
+.b2-seat:hover { transform: translateY(-3px); z-index: 3; }
+.b2-seat .face { width: 40px !important; height: 40px !important; }
+.b2-seat .face img, .b2-seat .face .ini { border-width: 2.5px; }
+.b2-desk { display: none; }
+.b2-seat.b2-busy .face img, .b2-seat.b2-busy .face .ini { box-shadow: 0 0 0 2px #38bdf8, 0 0 10px rgba(56,189,248,.7); animation: facePulse 1.6s ease-in-out infinite; }
+@keyframes facePulse { 50% { box-shadow: 0 0 0 2px #38bdf8, 0 0 3px rgba(56,189,248,.3); } }
+.b2-seat.b2-msg .face img, .b2-seat.b2-msg .face .ini { box-shadow: 0 0 0 2px #93c5fd; }
+.b2-more { padding: 0 0 0 14px; }
+.b2-meta { padding-top: 8px; }
+.b2-ph .b2-room { background: var(--facade); }
 </style>
 </head>
 <body>
