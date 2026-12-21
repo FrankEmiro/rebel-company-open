@@ -1539,6 +1539,10 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .board.bs-office .addtask { background: var(--surface); border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 12px; }
 .board-h .bhbtn { border: 0; background: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
 .board-h .bhbtn:hover { background: var(--surface2); color: var(--text); }
+.board.bs-detective > .board-h { background: #7a5230; color: #fff; border-radius: 0; }
+.board.bs-detective > .scroll { background-color: #a9794a; background-image: radial-gradient(rgba(60,35,10,.22) 1px, transparent 1.6px), radial-gradient(rgba(255,235,200,.16) 1px, transparent 1.6px); background-size: 14px 14px, 23px 23px; box-shadow: inset 0 0 30px rgba(60,35,10,.35); }
+.board.bs-detective .tgroup { color: #fff; border-bottom-color: rgba(255,255,255,.45); }
+.board.bs-detective .empty { color: #fff; }
 .pmenu { position: fixed; z-index: 1100; min-width: 190px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-3); padding: 5px; font-size: 13px; }
 .pmenu button { display: flex; width: 100%; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .pmenu button:hover { background: var(--surface2); } .pmenu button.on { color: var(--accent); font-weight: 600; } .pmenu button i { font-size: 16px; color: var(--muted); } .pmenu button.on i { color: var(--accent); }
@@ -1669,7 +1673,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
       </div>
     </div>
     <div class="board">
-      <div class="board-h"><i class="ph-bold ph-chalkboard bhi"></i> <button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button class="bhbtn" id="btnWall" type="button" title="Open the board wide" style="margin-left:auto"><i class="ph-bold ph-arrows-out-simple"></i></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
+      <div class="board-h"><i class="ph-bold ph-chalkboard bhi"></i> <button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button class="bhbtn" id="btnWall" type="button" title="Open the board wide" style="margin-left:auto"><i class="ph-bold ph-arrows-out-simple"></i></button><button class="bhbtn" id="btnBStyle" type="button" title="Board style"><i class="ph-bold ph-paint-brush"></i></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
       <div class="bsum" id="bSum"></div>
       <div class="scroll" id="tasks"></div>
       <div class="scroll" id="folders" hidden></div>
@@ -4917,6 +4921,7 @@ function styleMenu(btn) {
   popMenu(r.left, r.bottom + 6, [{ head: _t('Board style') }, ...Object.entries(BSTYLES).map(([k, v]) => ({ label: v, icon: k === 'office' ? 'briefcase' : 'push-pin', on: BSTYLE === k, fn: () => { BSTYLE = k; try { localStorage.setItem('board-style', k); } catch {} applyBStyle(); WALL.sig = ''; renderWall(); } }))]);
 }
 $('#wlStyle').onclick = (ev) => styleMenu(ev.currentTarget);
+$('#btnBStyle').onclick = (ev) => styleMenu(ev.currentTarget);
 applyBStyle();
 
 const WC = { w: 236, cw: 276, ch: 150 };

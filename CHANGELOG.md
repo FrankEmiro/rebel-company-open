@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.141.0
+
+- Board: the style button (Office / Detective) is now also in the side board, not only in the wide wall. Detective in the side board shows the cork look.
+
 ## 0.140.0
 
 - Board: new **Office** style for the notes (clean cards with a thin colour stripe). The old chalkboard look stays as the **Detective** style (cork board, paper notes, pins, red string); the style is chosen from the wall.
