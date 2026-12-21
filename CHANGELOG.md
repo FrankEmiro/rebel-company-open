@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.130.0
+- **3D: even lighter.** The see-through parts (glows, floors, halos under people) are fused too: on a big company about 750 draw calls are now about 220. The picture is the same.
+
 ## 0.129.0
 - **3D: much lighter on the processor and the graphics card.** Solid objects that look the same are fused into one (about 750 draw calls became about 320 on a big company), the shadow map is 4 times smaller and is redrawn only when the building or the sun changes, and when nothing moves and nobody touches it the building draws nothing at all.
 

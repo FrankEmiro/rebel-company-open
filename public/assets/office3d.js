@@ -46,9 +46,9 @@ function mergeStatic(group, skip) {
   const inv = new THREE.Matrix4().copy(group.matrixWorld).invert(), buckets = new Map(), used = [];
   group.traverse((o) => {
     if (!o.isMesh || o.userData.keep || skip.has(o) || o.renderOrder || Array.isArray(o.material)) return;
-    const m = o.material; if (m.transparent || m.map || m.emissiveMap || m.alphaMap || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial) return;
+    const m = o.material; if (m.map || m.emissiveMap || m.alphaMap || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.isMeshPhysicalMaterial) return;
     const g = o.geometry; if (!g.attributes.position || !g.attributes.normal) return;
-    const key = [m.type, m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, o.castShadow, o.receiveShadow].join('|');
+    const key = [m.type, m.color.getHex(), m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, m.transparent, m.opacity, m.depthWrite, o.castShadow, o.receiveShadow].join('|');
     let b = buckets.get(key); if (!b) buckets.set(key, b = { mat: m, meshes: [], cast: o.castShadow, recv: o.receiveShadow }); b.meshes.push(o);
   });
   for (const b of buckets.values()) {
@@ -166,7 +166,7 @@ export function createOffice3D(host, handlers) {
           ring.rotation.x = Math.PI / 2; ring.position.y = 0.1; g.add(ring);
           const halo = new THREE.Mesh(new THREE.CircleGeometry(0.38, 28), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: 0.16, depthWrite: false }));
           halo.rotation.x = -Math.PI / 2; halo.position.y = 0.09; g.add(halo);
-          ring.userData.keep = true;
+          ring.userData.keep = !!emp.working;
           if (emp.working) anim.push((t) => { ring.material.opacity = 0.75 + Math.sin(t * 3 + h) * 0.2; });
         }
         if (emp.working) {   // a speech bubble with moving dots over whoever is working
