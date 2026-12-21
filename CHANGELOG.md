@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.140.0
+
+- Board: new **Office** style for the notes (clean cards with a thin colour stripe). The old chalkboard look stays as the **Detective** style (cork board, paper notes, pins, red string); the style is chosen from the wall.
+- Board wall: the board opens wide (button next to the title). Notes can be placed freely (drag), the view pans and zooms (Ctrl/Cmd + scroll), notes can be linked by pulling the dot of a note onto another: "first this, then that", "this blocks that", or just linked. A note that waits for an unfinished one shows "Waits for #n".
+- Board wall: **Arrange** puts the notes in order by status, person, links or in a grid; quick note field; "Show done"; click a note to open it (person, status, notes, delete). Positions and links are saved in the office.
+- Server: tasks get a place (`bx`, `by`) and links; moving or linking a note does not change its "last updated" time.
+
 ## 0.139.0
 
 - 2D building: calmer, more professional look. Neutral rooms with a thin stripe in the office colour, smaller overlapping faces (a pulsing ring shows who is working), no window decoration.

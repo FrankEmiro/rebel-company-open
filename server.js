@@ -1073,6 +1073,7 @@ try { db.exec('ALTER TABLE tasks ADD COLUMN room TEXT'); } catch {}   // a task 
 for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
 try { db.exec('ALTER TABLE runs_log ADD COLUMN cost REAL DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN pos INTEGER'); } catch {}
+for (const c of ['bx REAL', 'by REAL', "links TEXT DEFAULT '[]'"]) try { db.exec(`ALTER TABLE tasks ADD COLUMN ${c}`); } catch {}   // the wall: where the note sits, and its links to other notes ([{to, kind}])
 // Projects: a goal, ordered steps (tasks with project_id + step), rules of hand-over. When a step is finished the next one wakes by itself.
 db.exec(`CREATE TABLE IF NOT EXISTS projects(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, goal TEXT DEFAULT '', rules TEXT DEFAULT '', folder TEXT DEFAULT '',
@@ -2321,9 +2322,15 @@ const stateOf = () => {
   };
 };
 
+const normLinks = (v, self) => { const out = [], seen = new Set(); for (const l of Array.isArray(v) ? v : []) { const to = Number(l && l.to), kind = ['depends', 'blocks', 'related'].includes(l && l.kind) ? l.kind : 'related'; if (!Number.isInteger(to) || to === self || seen.has(to + kind)) continue; seen.add(to + kind); out.push({ to, kind }); if (out.length >= 40) break; } return JSON.stringify(out); };
 const taskPatch = (id, b) => {
   const t = one('SELECT * FROM tasks WHERE id=?', id);
   if (!t) return null;
+  if (Object.keys(b).every((k) => ['bx', 'by', 'links'].includes(k))) {   // only the wall (place, links): the note itself did not change, so its “last updated” stays
+    if (b.bx !== undefined && b.by !== undefined) { const x = Number(b.bx), y = Number(b.by); if (Number.isFinite(x) && Number.isFinite(y)) run('UPDATE tasks SET bx=?, by=? WHERE id=?', Math.max(-20000, Math.min(20000, Math.round(x))), Math.max(-20000, Math.min(20000, Math.round(y))), id); }
+    if (b.links !== undefined) run('UPDATE tasks SET links=? WHERE id=?', normLinks(b.links, id), id);
+    const o = one('SELECT * FROM tasks WHERE id=?', id); emit('task', { task: o }); return o;
+  }
   const st = ['todo', 'doing', 'review', 'done', 'blocked'].includes(b.status) ? b.status : t.status;
   run('UPDATE tasks SET title=?, description=?, status=?, assignee=?, notes=?, updated_at=? WHERE id=?',
     b.title !== undefined ? String(b.title).slice(0, 300) : t.title,
@@ -2331,6 +2338,8 @@ const taskPatch = (id, b) => {
     b.assignee !== undefined ? String(b.assignee) : t.assignee,
     b.note ? `${t.notes ? `${t.notes}\n` : ''}${now().slice(0, 16).replace('T', ' ')} ${b.by || 'utente'}: ${b.note}` : (b.notes !== undefined ? String(b.notes) : t.notes),
     now(), id);
+  if (b.bx !== undefined && b.by !== undefined) { const x = Number(b.bx), y = Number(b.by); if (Number.isFinite(x) && Number.isFinite(y)) run('UPDATE tasks SET bx=?, by=? WHERE id=?', Math.max(-20000, Math.min(20000, Math.round(x))), Math.max(-20000, Math.min(20000, Math.round(y))), id); }
+  if (b.links !== undefined) run('UPDATE tasks SET links=? WHERE id=?', normLinks(b.links, id), id);
   if (b.color !== undefined) run('UPDATE tasks SET color=? WHERE id=?', /^#[0-9a-f]{6}$/i.test(String(b.color)) ? String(b.color).toLowerCase() : '', id);   // a note's own color ('' = the status color)
   // linked files: explicit (--files) and those quoted in backticks in the notes, if they really exist in the project
   if (b.files !== undefined || b.files_set !== undefined || b.note || b.description) {
@@ -3645,6 +3654,11 @@ const taskCreate = (b, by) => {
         if (dg) addMessage({ from: 'utente', to: dg.name, text: _t('New company task #{id}: {title}{v}{v2}', { id: t.id, title: t.title, v: t.assignee ? _t(' (for the office {assignee})', { assignee: t.assignee }) : '', v2: t.description ? `\n${t.description}` : '' }), task_id: t.id });
       } else if (t.assignee && empByName(t.assignee)) addMessage({ from: 'utente', to: t.assignee, text: _t('New task #{id}: {title}{v}', { id: t.id, title: t.title, v: t.description ? `\n${t.description}` : '' }), task_id: t.id, room: body.room });
       return send(res, 200, t);
+    }
+    if (m === 'POST' && p === '/api/tasks/layout') {   // the wall: positions of many notes at once (arrange)
+      for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 400)) { const id = Number(it && it.id), x = Number(it && it.bx), y = Number(it && it.by); if (Number.isInteger(id) && Number.isFinite(x) && Number.isFinite(y)) run('UPDATE tasks SET bx=?, by=? WHERE id=?', Math.max(-20000, Math.min(20000, Math.round(x))), Math.max(-20000, Math.min(20000, Math.round(y))), id); }
+      emit('task', {});
+      return send(res, 200, { ok: true });
     }
     if (m === 'POST' && p === '/api/tasks/reorder') {   // manual order of the notes: the ids come in the order they are shown (top first)
       const ids = (Array.isArray(body.ids) ? body.ids : []).map(Number).filter((x) => Number.isInteger(x));

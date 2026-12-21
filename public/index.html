@@ -1510,6 +1510,98 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .b2-more { padding: 0 0 0 14px; }
 .b2-meta { padding-top: 8px; }
 .b2-ph .b2-room { background: var(--facade); }
+
+/* ── BOARD, “Office” style (default): clean cards, a thin colour stripe, no tilt. The old chalkboard look stays as the “Detective” style ── */
+.board.bs-office { --bd-bg: var(--surface); --bd-ink: var(--text); --bd-mute: var(--muted); --bd-line: var(--border); --bd-frame: var(--surface); --bd-frame2: var(--surface); padding: 0; border-left: 1px solid var(--border); background: var(--surface); }
+.board.bs-office > .board-h { font-family: inherit; font-size: 14px; font-weight: 650; letter-spacing: 0; border-radius: 0; box-shadow: none; padding: 14px 16px 8px; }
+.board.bs-office > .scroll { background-image: none; box-shadow: none; padding: 4px 12px 14px; }
+.board.bs-office .tgroup { font-family: inherit; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 0; margin: 14px 4px 2px; padding: 0; }
+.board.bs-office .tgroup .tgn { background: var(--surface2); color: var(--muted); font-weight: 600; }
+.board.bs-office .task { margin: 8px 0; padding: 12px 12px 10px 18px; border-radius: 12px; background: var(--surface2); color: var(--text); --note-ink: var(--text); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(15,23,42,.06); transform: none; transition: box-shadow .18s var(--ease), border-color .18s, transform .18s var(--ease); }
+.board.bs-office .task:nth-of-type(even) { transform: none; }
+.board.bs-office .task::before { top: 11px; bottom: 11px; left: 0; width: 4px; height: auto; margin: 0; border-radius: 0 4px 4px 0; background: var(--note); box-shadow: none; }
+[data-theme="light"] .board.bs-office .task { background: var(--surface2); }
+.board.bs-office .task:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--note) 70%, var(--border)); box-shadow: var(--sh-2); }
+.board.bs-office .task .tt { font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+.board.bs-office .task .nt { font-family: inherit; font-size: 12.5px; color: var(--muted); }
+.board.bs-office .task select { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.board.bs-office .task .btn-ghost { color: var(--muted); } .board.bs-office .task .btn-ghost:hover { color: var(--error); background: var(--surface); }
+.board.bs-office .task .tf { background: var(--surface); border-color: var(--border); color: var(--text); } .board.bs-office .task .tf b, .board.bs-office .task .tf a.fref { color: var(--text); }
+.board.bs-office .task .face img, .board.bs-office .task .face .ini { border-color: var(--surface2); }
+.board.bs-office .task .grip { color: var(--muted); }
+.board.bs-office .task .pal { background: var(--surface); } .board.bs-office .task .pal i { color: #2b2a22; }
+.board.bs-office .task[data-st="done"] { opacity: .65; }
+.board.bs-office .task[data-st="done"] .tt { text-decoration-thickness: 1px; }
+.board.bs-office .task::after, .board.bs-office .addtask::before, .board.bs-office .addtask::after { display: none; }
+.board.bs-office .empty { font-family: inherit; font-size: 14px; }
+.board.bs-office .bprogt, .board.bs-office .bchip { font-family: inherit; }
+.board.bs-office .bprog i { background: var(--c-done, #bfe3bd); }
+.board.bs-office .addtask { background: var(--surface); border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 12px; }
+.board-h .bhbtn { border: 0; background: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+.board-h .bhbtn:hover { background: var(--surface2); color: var(--text); }
+.pmenu { position: fixed; z-index: 1100; min-width: 190px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-3); padding: 5px; font-size: 13px; }
+.pmenu button { display: flex; width: 100%; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.pmenu button:hover { background: var(--surface2); } .pmenu button.on { color: var(--accent); font-weight: 600; } .pmenu button i { font-size: 16px; color: var(--muted); } .pmenu button.on i { color: var(--accent); }
+.pmenu .ph { padding: 6px 10px 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+
+/* ── WALL: the board opened wide, notes placed freely and joined with links ── */
+#wall { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+#wall[hidden] { display: none; }
+#wall { --c-todo: #b9d7f0; --c-doing: #f3e6a0; --c-review: #f0cfa3; --c-blocked: #f0b3b3; --c-done: #bfe3bd; }
+.wl-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.wl-bar .wl-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-right: 6px; }
+.wl-bar .wl-title small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.wl-bar .wb { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.wl-bar .wb:hover { border-color: var(--accent); } .wl-bar .wb.on { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.wl-bar .wb.ic { padding: 0; width: 34px; justify-content: center; font-size: 16px; }
+.wl-bar .wl-new { flex: 1 1 200px; max-width: 320px; height: 34px; }
+.wl-bar .wl-sp { flex: 1; }
+.wl-zoom { display: inline-flex; align-items: center; gap: 2px; } .wl-zoom span { min-width: 44px; text-align: center; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#wlStage { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background-color: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1px, transparent 1.4px); background-size: 24px 24px; user-select: none; }
+#wlStage.panning { cursor: grabbing; }
+#wlWorld { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+.wl-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.wl-svg .lk { fill: none; stroke-width: 2; stroke-linecap: round; }
+.wl-svg .lk-depends { stroke: var(--accent); } .wl-svg .lk-blocks { stroke: var(--error); } .wl-svg .lk-related { stroke: var(--muted); stroke-dasharray: 5 6; }
+.wl-svg .lk-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; cursor: pointer; }
+.wl-svg .lk-hit:hover + .lk, .wl-svg .lk.hot { stroke-width: 3.5; }
+.wl-svg .lk-tmp { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 5; }
+#mkD path { fill: var(--accent); } #mkB path { fill: var(--error); }
+.wc { position: absolute; width: 236px; padding: 11px 12px 10px 16px; border-radius: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--sh-1); cursor: grab; transition: box-shadow .15s, border-color .15s; --note: var(--c-todo); }
+.wc[data-st="doing"] { --note: var(--c-doing); } .wc[data-st="review"] { --note: var(--c-review); } .wc[data-st="blocked"] { --note: var(--c-blocked); } .wc[data-st="done"] { --note: var(--c-done); }
+.wc::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--note); }
+.wc:hover { box-shadow: var(--sh-2); z-index: 5; } .wc.drag { box-shadow: var(--sh-3); z-index: 20; cursor: grabbing; } .wc.tgt { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wc[data-st="done"] { opacity: .72; } .wc[data-st="done"] .wc-t { text-decoration: line-through; text-decoration-thickness: 1px; }
+.wc-h { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); }
+.wc-st { padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, var(--note) 38%, var(--surface2)); color: var(--text); font-weight: 600; }
+.wc-face { margin-left: auto; }
+.wc-t { margin-top: 6px; font-size: 13.5px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wc.open .wc-t { -webkit-line-clamp: unset; display: block; }
+.wc-w { margin-top: 7px; font-size: 11.5px; color: #b45309; display: flex; align-items: center; gap: 5px; } [data-theme="dark"] .wc-w { color: #fbbf24; }
+.wc-f { margin-top: 5px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.wc-x { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; cursor: default; }
+.wc-x .row { display: flex; gap: 6px; } .wc-x select { flex: 1; min-width: 0; padding: 4px 6px; font-size: 12px; border-radius: 6px; }
+.wc-x .nt { white-space: pre-wrap; font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; }
+.wc-link { position: absolute; right: -10px; top: 50%; margin-top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); display: grid; place-items: center; font-size: 11px; cursor: crosshair; opacity: 0; transform: scale(.7); transition: opacity .15s, transform .15s; box-shadow: var(--sh-1); }
+.wc:hover .wc-link, .wc.tgt .wc-link { opacity: 1; transform: scale(1); }
+.wc-pin { display: none; }
+.wl-empty[hidden] { display: none; }
+.wl-hint { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px; pointer-events: none; }
+.wl-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; text-align: center; }
+.wl-anim .wc { transition: left .5s var(--ease), top .5s var(--ease), box-shadow .15s; }
+@media (prefers-reduced-motion: reduce) { .wl-anim .wc { transition: none; } }
+/* Detective style: a cork board, paper notes with a pin, red string */
+#wall.bs-detective #wlStage { background-color: #a9794a; background-image: radial-gradient(rgba(60,35,10,.22) 1px, transparent 1.6px), radial-gradient(rgba(255,235,200,.16) 1px, transparent 1.6px); background-size: 14px 14px, 23px 23px; }
+#wall.bs-detective .wc { background: var(--note); color: #2b2a22; border: 0; border-radius: 3px; padding: 18px 12px 12px; box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 8px 14px rgba(0,0,0,.3); transform: rotate(var(--rot, 0deg)); }
+#wall.bs-detective .wc::before { display: none; }
+#wall.bs-detective .wc-pin { display: block; position: absolute; top: -6px; left: 50%; margin-left: -7px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80, #d32f2f 65%); box-shadow: 0 2px 3px rgba(0,0,0,.4); }
+#wall.bs-detective .wc-h { color: rgba(43,42,34,.7); } #wall.bs-detective .wc-st { background: rgba(255,255,255,.55); color: #2b2a22; }
+#wall.bs-detective .wc-t { font-family: var(--hand, "Bradley Hand", "Marker Felt", cursive); font-size: 16px; font-weight: 700; }
+#wall.bs-detective .wc-x select { background: rgba(255,255,255,.6); color: #2b2a22; border: 1px solid rgba(0,0,0,.2); } #wall.bs-detective .wc-x .nt, #wall.bs-detective .wc-f { color: rgba(43,42,34,.8); } #wall.bs-detective .wc-w { color: #7c2d12; }
+#wall.bs-detective .wl-svg .lk { stroke: #b91c1c; stroke-width: 2.6; stroke-dasharray: none; } #wall.bs-detective .wl-svg .lk-related { stroke-dasharray: 2 5; }
+#wall.bs-detective #mkD path, #wall.bs-detective #mkB path { fill: #b91c1c; }
+#wall.bs-detective .wc-link { background: #b91c1c; }
+#wall.bs-detective .wl-hint { color: #fff; background: rgba(60,35,10,.7); border-color: transparent; }
 </style>
 </head>
 <body>
@@ -1577,7 +1669,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
       </div>
     </div>
     <div class="board">
-      <div class="board-h"><i class="ph-bold ph-chalkboard bhi"></i> <button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board" style="margin-left:auto"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
+      <div class="board-h"><i class="ph-bold ph-chalkboard bhi"></i> <button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button class="bhbtn" id="btnWall" type="button" title="Open the board wide" style="margin-left:auto"><i class="ph-bold ph-arrows-out-simple"></i></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
       <div class="bsum" id="bSum"></div>
       <div class="scroll" id="tasks"></div>
       <div class="scroll" id="folders" hidden></div>
@@ -1589,6 +1681,19 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
   </div>
 </div>
 
+</div>
+<div id="wall" hidden>
+  <div class="wl-bar">
+    <b class="wl-title"><i class="ph-bold ph-chalkboard"></i> <span>Board</span> <small id="wlCount"></small></b>
+    <input class="wl-new" id="wlNew" placeholder="New note… (Enter)">
+    <button class="wb" id="wlArr" type="button"><i class="ph-bold ph-magic-wand"></i> Arrange</button>
+    <button class="wb" id="wlDone" type="button"><i class="ph-bold ph-check-circle"></i> Show done</button>
+    <span class="wl-sp"></span>
+    <span class="wl-zoom"><button class="wb ic" id="wlZout" type="button" title="Zoom out"><i class="ph-bold ph-minus"></i></button><span id="wlPct">100%</span><button class="wb ic" id="wlZin" type="button" title="Zoom in"><i class="ph-bold ph-plus"></i></button><button class="wb ic" id="wlFit" type="button" title="Fit everything"><i class="ph-bold ph-corners-out"></i></button></span>
+    <button class="wb ic" id="wlStyle" type="button" title="Board style"><i class="ph-bold ph-paint-brush-broad"></i></button>
+    <button class="wb ic" id="wlClose" type="button" title="Close (Esc)"><i class="ph-bold ph-x"></i></button>
+  </div>
+  <div id="wlStage"><div id="wlWorld"></div><div class="wl-empty" id="wlEmpty" hidden>No notes yet. Type a title above and press Enter.</div><div class="wl-hint">Drag the notes · pull the dot of a note onto another to link them · Ctrl/Cmd + scroll to zoom</div></div>
 </div>
 <div class="modal-overlay" id="mEmp"><div class="modal" id="cEmp"></div></div>
 <div class="modal-overlay" id="mSet"><div class="modal" id="cSet"></div></div>
@@ -2662,7 +2767,7 @@ function taskFiles(t) {
 }
 const NOTE_KEYS = ['todo', 'doing', 'review', 'blocked', 'done'], NOTE_DEFAULT = { todo: '#b9d7f0', doing: '#f3e6a0', review: '#f0cfa3', blocked: '#f0b3b3', done: '#bfe3bd' };
 function noteColors() { try { return { ...NOTE_DEFAULT, ...JSON.parse(localStorage.getItem('noteColors') || '{}') }; } catch { return { ...NOTE_DEFAULT }; } }
-function applyNoteColors() { const c = noteColors(), b = document.querySelector('.board'); if (b) for (const k of NOTE_KEYS) b.style.setProperty(`--c-${k}`, c[k]); }
+function applyNoteColors() { const c = noteColors(); for (const b of [document.querySelector('.board'), document.querySelector('#wall')]) if (b) for (const k of NOTE_KEYS) b.style.setProperty(`--c-${k}`, c[k]); }
 const NOTE_PALETTE = ['#f3e6a0', '#f4b8d1', '#b9d7f0', '#bfe3bd', '#f0cfa3', '#d4c1ec', '#f0b3b3', '#e4e4de'];   // the usual sticky-note colors
 // board view: filters (status, person) and the groups the owner closed (remembered in this browser)
 const BF = { st: '', who: '' };
@@ -2719,6 +2824,8 @@ function renderTasks() {
   html = pcards + html;
   setH($('#tasks'), html || `<div class="empty bempty"><svg viewBox="0 0 120 80" width="120" height="80" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 18h46l12 12v34H22z" stroke-dasharray="3 4"/><path d="M68 18v12h12"/><path d="M32 40h30M32 50h22"/><path d="M92 58l14-26M101 31l5 2-1 5" /><circle cx="96" cy="66" r="2"/></svg><br>${rc ? _t('No tasks in this temporary office yet.') : _t('No tasks.')}<br>${_t('You or the employees create them.')}${rc ? '' : proHint('scheduled', 'Pro: tasks that wake an employee by themselves, at the time you choose.')}</div>`);
   openIds.forEach((id) => { const n = $(`.task[data-id="${id}"] .nt`); if (n) n.hidden = false; });
+  { const bw = $('#btnWall'); if (bw) bw.hidden = !!rc; }
+  if (WALL.on) renderWall();
 }
 
 // ── temporary office: the owner is in it only when they got to the member from the temporary office (the room is in the address). The same person picked from the side list or their office is shown as usual: they can be in more than one temporary office. ──
@@ -4788,6 +4895,212 @@ $('#tasks').addEventListener('change', async (ev) => {
   if (a === 'assignee') await apiOff(cardOffice(c), `/api/tasks/${c.dataset.id}`, 'PUT', { assignee: ev.target.value });
   loadState(); loadRoomBoard();
 });
+
+// ── Wall: the board opened wide. Notes sit where the owner puts them and can be joined with links; two styles (Office, Detective) ──
+var WALL = { on: false, v: { x: 80, y: 80, k: 1 }, open: new Set(), done: false, busy: false, sig: '', drag: null, saved: false };
+try { const v = JSON.parse(localStorage.getItem('wall-view') || 'null'); if (v && isFinite(v.x) && isFinite(v.y) && isFinite(v.k)) { WALL.v = v; WALL.saved = true; } } catch {}
+const BSTYLES = { office: _t('Office'), detective: _t('Detective') };
+let BSTYLE = (() => { try { const s = localStorage.getItem('board-style'); return BSTYLES[s] ? s : 'office'; } catch { return 'office'; } })();
+function applyBStyle() { for (const e of [document.querySelector('.board'), $('#wall')]) if (e) { e.classList.toggle('bs-office', BSTYLE === 'office'); e.classList.toggle('bs-detective', BSTYLE === 'detective'); } }
+function popMenu(x, y, items) {
+  document.querySelectorAll('.pmenu').forEach((m) => m.remove());
+  const m = document.createElement('div'); m.className = 'pmenu';
+  m.innerHTML = items.map((it, i) => it.head ? `<div class="ph">${esc(it.head)}</div>` : `<button type="button" data-i="${i}" class="${it.on ? 'on' : ''}"><i class="ph-bold ph-${it.icon || 'dot'}"></i>${esc(it.label)}</button>`).join('');
+  document.body.append(m);
+  const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px';
+  const off = (ev) => { if (ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev.type === 'pointerdown' && m.contains(ev.target)) return; m.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); };
+  m.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-i]'); if (!b) return; m.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', off, true); items[Number(b.dataset.i)].fn(); });
+  setTimeout(() => { document.addEventListener('pointerdown', off, true); document.addEventListener('keydown', off, true); }, 0);
+}
+function styleMenu(btn) {
+  const r = btn.getBoundingClientRect();
+  popMenu(r.left, r.bottom + 6, [{ head: _t('Board style') }, ...Object.entries(BSTYLES).map(([k, v]) => ({ label: v, icon: k === 'office' ? 'briefcase' : 'push-pin', on: BSTYLE === k, fn: () => { BSTYLE = k; try { localStorage.setItem('board-style', k); } catch {} applyBStyle(); WALL.sig = ''; renderWall(); } }))]);
+}
+$('#wlStyle').onclick = (ev) => styleMenu(ev.currentTarget);
+applyBStyle();
+
+const WC = { w: 236, cw: 276, ch: 150 };
+const tLinks = (t) => { try { const a = JSON.parse(t.links || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+const wallItems = () => (S.tasks || []).filter((t) => !t.project_id && (WALL.done || t.status !== 'done'));
+const wallById = (id) => (S.tasks || []).find((t) => t.id === Number(id));
+// a link is stored on one note: depends = “this waits for that”, blocks = “this holds that up”, related = just joined. Drawn as an arrow from the one that comes first.
+function wallEdges(ids) {
+  const out = [];
+  for (const t of S.tasks || []) for (const l of tLinks(t)) {
+    if (!ids.has(t.id) || !ids.has(l.to)) continue;
+    out.push(l.kind === 'depends' ? { from: l.to, to: t.id, kind: 'depends', src: t.id, at: l.to } : { from: t.id, to: l.to, kind: l.kind === 'blocks' ? 'blocks' : 'related', src: t.id, at: l.to });
+  }
+  return out;
+}
+function waitingOn(t) {
+  const w = [];
+  for (const l of tLinks(t)) if (l.kind === 'depends') { const o = wallById(l.to); if (o && o.status !== 'done') w.push(o.id); }
+  for (const o of S.tasks || []) if (o.status !== 'done' && tLinks(o).some((l) => l.kind === 'blocks' && l.to === t.id)) w.push(o.id);
+  return [...new Set(w)];
+}
+const wallSave = (id, body) => api(`/api/tasks/${id}`, 'PUT', body).catch(() => {});
+// notes that were never placed go in columns by status, below what is already there
+function placeNew(items) {
+  const fresh = items.filter((t) => t.bx == null || t.by == null); if (!fresh.length) return;
+  const placed = items.filter((t) => t.bx != null && t.by != null);
+  const y0 = placed.length ? Math.max(...placed.map((t) => t.by)) + WC.ch + 60 : 0, order = ['todo', 'doing', 'review', 'blocked', 'done'], upd = [];
+  order.forEach((st, c) => fresh.filter((t) => t.status === st).sort((a, b) => (b.pos ?? b.id) - (a.pos ?? a.id)).forEach((t, r) => { t.bx = c * WC.cw; t.by = y0 + r * WC.ch; upd.push({ id: t.id, bx: t.bx, by: t.by }); }));
+  api('/api/tasks/layout', 'POST', { items: upd }).catch(() => {});
+}
+function wallNames() { return isCo() ? [_t('Management'), ...OFFS.filter((o) => !o.company).map((o) => o.name)] : S.employees.map((e) => e.name); }
+function wallCard(t) {
+  const a = empN(t.assignee), open = WALL.open.has(t.id), w = waitingOn(t); let nf = 0; try { nf = JSON.parse(t.files || '[]').length; } catch {}
+  const color = /^#[0-9a-f]{6}$/i.test(t.color || '') ? `;--note:${t.color}` : '';
+  const x = open ? `<div class="wc-x"><div class="row"><select data-wa="assignee"><option value="">${_t('— nobody —')}</option>${wallNames().map((n) => `<option ${n === t.assignee ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><select data-wa="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>${t.description || t.notes ? `<div class="nt">${esc(t.description)}${t.notes ? `\n\n${esc(t.notes)}` : ''}</div>` : ''}<div class="row"><button type="button" class="btn btn-ghost btn-sm" data-wa="del"><i class="ph-bold ph-trash"></i> ${_t('Delete')}</button></div></div>` : '';
+  return `<div class="wc${open ? ' open' : ''}" data-id="${t.id}" data-st="${esc(t.status)}" style="left:${t.bx}px;top:${t.by}px;--rot:${((t.id % 5) - 2) * 0.9}deg${color}"><span class="wc-pin"></span><div class="wc-h"><span>#${t.id}</span><span class="wc-st">${esc(STATUS[t.status] || t.status)}</span>${a ? `<span class="wc-face" title="${esc(a.name)}">${face(a, 22, false)}</span>` : t.assignee ? `<span class="wc-face">${esc(t.assignee)}</span>` : ''}</div><div class="wc-t">${esc(t.title)}</div>${w.length ? `<div class="wc-w"><i class="ph-bold ph-hourglass-medium"></i> ${_t('Waits for')} ${w.map((i) => '#' + i).join(', ')}</div>` : ''}${nf ? `<div class="wc-f"><i class="ph-bold ph-paperclip"></i> ${nf}</div>` : ''}${x}<span class="wc-link" title="${esc(_t('Drag onto another note to link them'))}"><i class="ph-bold ph-link-simple"></i></span></div>`;
+}
+function wallApplyView() {
+  const v = WALL.v, st = $('#wlStage');
+  $('#wlWorld').style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`;
+  st.style.backgroundPosition = `${v.x}px ${v.y}px`; st.style.backgroundSize = `${24 * v.k}px ${24 * v.k}px`;
+  $('#wlPct').textContent = Math.round(v.k * 100) + '%';
+}
+const wallStageSize = () => { const r = $('#wlStage').getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, t: r.top }; };
+function wallZoom(f, cx, cy) {
+  const s = wallStageSize(), v = WALL.v, k = Math.max(0.25, Math.min(2, v.k * f)); if (cx === undefined) { cx = s.w / 2; cy = s.h / 2; }
+  v.x = cx - ((cx - v.x) / v.k) * k; v.y = cy - ((cy - v.y) / v.k) * k; v.k = k; wallApplyView(); wallKeepView();
+}
+function wallKeepView() { WALL.saved = true; try { localStorage.setItem('wall-view', JSON.stringify(WALL.v)); } catch {} }
+function wallFit() {
+  const it = wallItems().filter((t) => t.bx != null), s = wallStageSize(); if (!it.length) return;
+  const x0 = Math.min(...it.map((t) => t.bx)), y0 = Math.min(...it.map((t) => t.by)), x1 = Math.max(...it.map((t) => t.bx)) + WC.w, y1 = Math.max(...it.map((t) => t.by)) + 130;
+  const k = Math.max(0.25, Math.min(1.1, (s.w - 120) / (x1 - x0), (s.h - 140) / (y1 - y0)));
+  WALL.v = { k, x: (s.w - (x1 - x0) * k) / 2 - x0 * k, y: (s.h - (y1 - y0) * k) / 2 - y0 * k + 10 }; wallApplyView(); wallKeepView();
+}
+function wallAnchor(el) { return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
+function wallPath(A, B) {
+  const ac = { x: A.x + A.w / 2, y: A.y + A.h / 2 }, bc = { x: B.x + B.w / 2, y: B.y + B.h / 2 }, dx = bc.x - ac.x, dy = bc.y - ac.y;
+  const o = Math.max(40, Math.min(170, Math.hypot(dx, dy) / 2.2));
+  if (Math.abs(dx) * 0.7 >= Math.abs(dy)) { const sx = dx >= 0 ? 1 : -1, p1 = { x: dx >= 0 ? A.x + A.w : A.x, y: ac.y }, p2 = { x: dx >= 0 ? B.x : B.x + B.w, y: bc.y }; return `M${p1.x} ${p1.y}C${p1.x + sx * o} ${p1.y} ${p2.x - sx * o} ${p2.y} ${p2.x} ${p2.y}`; }
+  const sy = dy >= 0 ? 1 : -1, p1 = { x: ac.x, y: dy >= 0 ? A.y + A.h : A.y }, p2 = { x: bc.x, y: dy >= 0 ? B.y : B.y + B.h }; return `M${p1.x} ${p1.y}C${p1.x} ${p1.y + sy * o} ${p2.x} ${p2.y - sy * o} ${p2.x} ${p2.y}`;
+}
+function wallDraw() {
+  const g = $('#wlLinks'); if (!g) return;
+  const ids = new Set(wallItems().map((t) => t.id)), world = $('#wlWorld'), det = BSTYLE === 'detective'; let h = '';
+  for (const e of wallEdges(ids)) {
+    const a = world.querySelector(`.wc[data-id="${e.from}"]`), b = world.querySelector(`.wc[data-id="${e.to}"]`); if (!a || !b) continue;
+    const d = wallPath(wallAnchor(a), wallAnchor(b)), mk = e.kind === 'depends' ? 'url(#mkD)' : e.kind === 'blocks' ? 'url(#mkB)' : '';
+    const tip = e.kind === 'depends' ? _t('#{b} waits for #{a}', { a: e.from, b: e.to }) : e.kind === 'blocks' ? _t('#{a} blocks #{b}', { a: e.from, b: e.to }) : _t('#{a} and #{b} are linked', { a: e.from, b: e.to });
+    h += `<path class="lk-hit" d="${d}" data-lk="${e.src}:${e.at}:${e.kind}"><title>${esc(tip)}</title></path><path class="lk lk-${e.kind}" d="${d}"${mk ? ` marker-end="${mk}"` : ''}/>`;
+  }
+  g.innerHTML = h;
+  void det;
+}
+function renderWall() {
+  if (!WALL.on) return;
+  if (WALL.drag) { WALL.again = true; return; }
+  const items = wallItems(); placeNew(items);
+  const sig = JSON.stringify([items.map((t) => [t.id, t.title, t.status, t.assignee, t.bx, t.by, t.color, t.links, t.files, WALL.open.has(t.id) ? [t.description, t.notes] : 0]), (S.tasks || []).map((t) => t.links + t.status), BSTYLE, WALL.done, (S.employees || []).length]);
+  if (sig === WALL.sig) return; WALL.sig = sig;
+  $('#wlWorld').innerHTML = `<svg class="wl-svg" width="1" height="1"><defs><marker id="mkD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker><marker id="mkB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g id="wlLinks"></g><path class="lk-tmp" id="wlTmp" d=""/></svg>` + items.map(wallCard).join('');
+  $('#wlCount').textContent = _t('{n} notes', { n: items.length });
+  $('#wlEmpty').hidden = items.length > 0; $('#wlDone').classList.toggle('on', WALL.done);
+  wallDraw();
+}
+function wallOpen() {
+  if (roomCtx()) return;
+  WALL.on = true; $('#wall').hidden = false; document.body.style.overflow = 'hidden'; applyBStyle(); applyNoteColors(); WALL.sig = '';
+  renderWall(); if (WALL.saved) wallApplyView(); else { wallFit(); }
+}
+function wallClose() { WALL.on = false; WALL.drag = null; $('#wall').hidden = true; document.body.style.overflow = ''; document.querySelectorAll('.pmenu').forEach((m) => m.remove()); }
+$('#btnWall').onclick = wallOpen; $('#wlClose').onclick = wallClose;
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && WALL.on && !document.querySelector('.pmenu') && !ev.target.closest('input,select,textarea')) wallClose(); });
+$('#wlZin').onclick = () => wallZoom(1.2); $('#wlZout').onclick = () => wallZoom(1 / 1.2); $('#wlFit').onclick = wallFit;
+$('#wlDone').onclick = () => { WALL.done = !WALL.done; WALL.sig = ''; renderWall(); };
+// arrange: the notes glide to a logical order (status, person, dependencies, grid)
+function wallArrange(mode) {
+  const items = wallItems().slice(), pos = new Map(), byOrder = (a, b) => (b.pos ?? b.id) - (a.pos ?? a.id);
+  const cols = (groups) => groups.forEach((g, c) => g.sort(byOrder).forEach((t, r) => pos.set(t.id, [c * WC.cw, r * WC.ch])));
+  if (mode === 'status') cols(['todo', 'doing', 'review', 'blocked', 'done'].map((st) => items.filter((t) => t.status === st)).filter((g) => g.length));
+  else if (mode === 'who') { const m = new Map(); for (const t of items) { const k = t.assignee || ''; if (!m.has(k)) m.set(k, []); m.get(k).push(t); } cols([...m.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length).map((e) => e[1])); }
+  else if (mode === 'deps') {
+    const ids = new Set(items.map((t) => t.id)), ed = wallEdges(ids).filter((e) => e.kind !== 'related'), lvl = new Map(items.map((t) => [t.id, 0])), linked = new Set();
+    ed.forEach((e) => { linked.add(e.from); linked.add(e.to); });
+    for (let i = 0; i < items.length; i++) { let ch = false; for (const e of ed) if (lvl.get(e.to) < lvl.get(e.from) + 1 && lvl.get(e.from) < items.length) { lvl.set(e.to, lvl.get(e.from) + 1); ch = true; } if (!ch) break; }
+    const L = items.filter((t) => linked.has(t.id)), free = items.filter((t) => !linked.has(t.id)).sort(byOrder), mx = L.length ? Math.max(...L.map((t) => lvl.get(t.id))) : -1;
+    for (let c = 0; c <= mx; c++) L.filter((t) => lvl.get(t.id) === c).sort(byOrder).forEach((t, r) => pos.set(t.id, [c * WC.cw, r * WC.ch]));
+    const rows = L.length ? Math.max(...Array.from({ length: mx + 1 }, (_, c) => L.filter((t) => lvl.get(t.id) === c).length)) : 0, per = Math.max(3, mx + 1);
+    free.forEach((t, i) => pos.set(t.id, [(i % per) * WC.cw, (rows + 0.6 + Math.floor(i / per)) * WC.ch]));
+  } else { const n = Math.max(1, Math.ceil(Math.sqrt(items.length * 1.5))); items.sort((a, b) => a.id - b.id).forEach((t, i) => pos.set(t.id, [(i % n) * WC.cw, Math.floor(i / n) * WC.ch])); }
+  const upd = [], world = $('#wlWorld'); world.classList.add('wl-anim');
+  for (const t of items) { const p = pos.get(t.id); if (!p) continue; t.bx = p[0]; t.by = p[1]; upd.push({ id: t.id, bx: p[0], by: p[1] }); const el = world.querySelector(`.wc[data-id="${t.id}"]`); if (el) { el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; } }
+  api('/api/tasks/layout', 'POST', { items: upd }).catch(() => {});
+  const t0 = performance.now(); const tick = () => { wallDraw(); if (performance.now() - t0 < 560) requestAnimationFrame(tick); else world.classList.remove('wl-anim'); }; tick();
+  WALL.sig = ''; setTimeout(wallFit, 80);
+}
+$('#wlArr').onclick = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); popMenu(r.left, r.bottom + 6, [{ head: _t('Arrange the notes') }, { label: _t('By status'), icon: 'columns', fn: () => wallArrange('status') }, { label: _t('By person'), icon: 'users-three', fn: () => wallArrange('who') }, { label: _t('By links (what comes first)'), icon: 'flow-arrow', fn: () => wallArrange('deps') }, { label: _t('In a grid'), icon: 'grid-four', fn: () => wallArrange('grid') }]); };
+$('#wlNew').addEventListener('keydown', async (ev) => {
+  if (ev.key !== 'Enter') return; const title = ev.target.value.trim(); if (!title) return; ev.target.value = '';
+  try { const t = await api('/api/tasks', 'POST', { title, assignee: '' }); const s = wallStageSize(), v = WALL.v; if (t && t.id) await wallSave(t.id, { bx: Math.round((s.w / 2 - v.x) / v.k - WC.w / 2), by: Math.round((s.h / 2 - v.y) / v.k - 40) }); WALL.sig = ''; loadState(); } catch {}
+});
+// pointer work on the stage: drag a note, pan the background, draw a link from the little dot of a note to another note
+{
+  const st = $('#wlStage'), world = $('#wlWorld');
+  const toWorld = (ev) => { const s = wallStageSize(), v = WALL.v; return { x: (ev.clientX - s.l - v.x) / v.k, y: (ev.clientY - s.t - v.y) / v.k }; };
+  st.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0 || ev.target.closest('select,button,input,textarea,a,.wc-x')) return;
+    const card = ev.target.closest('.wc'), t = card ? wallById(card.dataset.id) : null;
+    document.querySelectorAll('.pmenu').forEach((m) => m.remove());
+    if (card && ev.target.closest('.wc-link')) WALL.drag = { type: 'link', id: t.id, el: card };
+    else if (card) WALL.drag = { type: 'card', id: t.id, el: card, sx: ev.clientX, sy: ev.clientY, ox: t.bx, oy: t.by, moved: false };
+    else if (ev.target.closest('.lk-hit')) return;
+    else { WALL.drag = { type: 'pan', sx: ev.clientX, sy: ev.clientY, vx: WALL.v.x, vy: WALL.v.y }; st.classList.add('panning'); }
+    try { st.setPointerCapture(ev.pointerId); } catch {}
+    ev.preventDefault();
+  });
+  st.addEventListener('pointermove', (ev) => {
+    const d = WALL.drag; if (!d) return;
+    if (d.type === 'pan') { WALL.v.x = d.vx + ev.clientX - d.sx; WALL.v.y = d.vy + ev.clientY - d.sy; wallApplyView(); }
+    else if (d.type === 'card') {
+      const dx = ev.clientX - d.sx, dy = ev.clientY - d.sy; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; d.el.classList.add('drag');
+      const t = wallById(d.id); t.bx = Math.round(d.ox + dx / WALL.v.k); t.by = Math.round(d.oy + dy / WALL.v.k); d.el.style.left = t.bx + 'px'; d.el.style.top = t.by + 'px'; wallDraw();
+    } else if (d.type === 'link') {
+      const a = wallAnchor(d.el), p = toWorld(ev), tgt = document.elementFromPoint(ev.clientX, ev.clientY), tc = tgt && tgt.closest ? tgt.closest('.wc') : null;
+      world.querySelectorAll('.wc.tgt').forEach((e) => e.classList.remove('tgt')); if (tc && tc !== d.el) tc.classList.add('tgt');
+      $('#wlTmp').setAttribute('d', wallPath(a, { x: p.x - 2, y: p.y - 2, w: 4, h: 4 }));
+    }
+  });
+  const end = async (ev) => {
+    const d = WALL.drag; if (!d) return; WALL.drag = null; st.classList.remove('panning');
+    world.querySelectorAll('.wc.tgt').forEach((e) => e.classList.remove('tgt')); const tmp = $('#wlTmp'); if (tmp) tmp.setAttribute('d', '');
+    if (d.type === 'pan') wallKeepView();
+    else if (d.type === 'card') {
+      d.el.classList.remove('drag');
+      if (d.moved) { const t = wallById(d.id); await wallSave(d.id, { bx: t.bx, by: t.by }); WALL.sig = ''; }
+      else { WALL.open.has(d.id) ? WALL.open.delete(d.id) : WALL.open.add(d.id); WALL.sig = ''; renderWall(); }
+    } else if (d.type === 'link') {
+      const tgt = document.elementFromPoint(ev.clientX, ev.clientY), tc = tgt && tgt.closest ? tgt.closest('.wc') : null;
+      if (tc && Number(tc.dataset.id) !== d.id) {
+        const a = d.id, b = Number(tc.dataset.id), add = (src, to, kind) => { const s = wallById(src); const ls = tLinks(s).filter((l) => !(l.to === to)); ls.push({ to, kind }); s.links = JSON.stringify(ls); return wallSave(src, { links: ls }).then(() => { WALL.sig = ''; renderWall(); }); };
+        popMenu(ev.clientX, ev.clientY, [{ head: _t('Link #{a} and #{b}', { a, b }) }, { label: _t('Do #{a} first, then #{b}', { a, b }), icon: 'arrow-right', fn: () => add(b, a, 'depends') }, { label: _t('#{a} blocks #{b}', { a, b }), icon: 'prohibit', fn: () => add(a, b, 'blocks') }, { label: _t('Just linked'), icon: 'link-simple', fn: () => add(a, b, 'related') }]);
+      }
+    }
+    if (WALL.again) { WALL.again = false; renderWall(); }
+  };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    if (ev.ctrlKey || ev.metaKey) { const s = wallStageSize(); wallZoom(Math.exp(-ev.deltaY * 0.01), ev.clientX - s.l, ev.clientY - s.t); }
+    else { WALL.v.x -= ev.deltaX; WALL.v.y -= ev.deltaY; wallApplyView(); wallKeepView(); }
+  }, { passive: false });
+  st.addEventListener('click', (ev) => {   // a click on a link: remove it
+    const h = ev.target.closest('.lk-hit'); if (!h) return; const [src, to, kind] = h.dataset.lk.split(':');
+    popMenu(ev.clientX, ev.clientY, [{ label: _t('Remove the link'), icon: 'trash', fn: async () => { const s = wallById(src); const ls = tLinks(s).filter((l) => !(l.to === Number(to) && l.kind === kind)); s.links = JSON.stringify(ls); await wallSave(Number(src), { links: ls }); WALL.sig = ''; renderWall(); } }]);
+  });
+  st.addEventListener('change', async (ev) => {
+    const c = ev.target.closest('.wc'), a = ev.target.dataset && ev.target.dataset.wa; if (!c || !a || a === 'del') return;
+    await api(`/api/tasks/${c.dataset.id}`, 'PUT', { [a]: ev.target.value }).catch(() => {}); loadState();
+  });
+  st.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-wa="del"]'); if (!b) return; const c = b.closest('.wc');
+    if (confirm(_t('Delete the task?'))) { await api(`/api/tasks/${c.dataset.id}`, 'DELETE').catch(() => {}); WALL.open.delete(Number(c.dataset.id)); WALL.sig = ''; loadState(); }
+  });
+}
 
 // ── schede ──
 const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6'];
