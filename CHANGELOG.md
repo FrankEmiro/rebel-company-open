@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.138.0
+
+- 3D: the room under the mouse now glows in the colour of its office (visible in light mode too), instead of plain white.
+- 3D: fixed the flash of the far view while an office is opening; the previous view comes back only after the overview is hidden.
+
 ## 0.137.0
 - **3D: sun, hover and labels.** The sun now travels higher in the sky and no longer hides behind the company sign at noon. The room under the mouse is highlighted with a soft glow as well as its outline. Room labels and speech bubbles are drawn in a second pass on top of everything, so nothing in the building can cover them.
 

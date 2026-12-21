@@ -375,7 +375,7 @@ export function createOffice3D(host, handlers) {
       }
       function roomHit(id, cx, cy, cz, w, h, dd, info) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-        m.position.set(cx, cy, cz); m.userData = { ...info, id };
+        m.position.set(cx, cy, cz); m.userData = { hc: accent, ...info, id };
         const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })); edges.visible = false; m.add(edges); m.userData.edges = edges;
         G.add(m); hits.push(m); return m;
       }
@@ -403,7 +403,7 @@ export function createOffice3D(host, handlers) {
         const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`].concat(o.tasks ? [`${o.tasks} ${d.labels.tasks}`] : []), { bg: 'rgba(15,23,42,.82)', w: 512, h: o.tasks ? 190 : 150 }), 2.6, (o.tasks ? 190 : 150) / 512);
         lbl.position.set(cx, y + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(lbl);
         if (lit) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.3, 0.14), new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.8 })); glow.position.set(cx, y + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(glow); }
-        roomHit(o.id, cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'office', name: o.name, line: `${o.employees} ${d.labels.employees} · ${o.open ? d.labels.open : d.labels.closed}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}` });
+        roomHit(o.id, cx, y + (FH - SLAB) / 2, 0, RW - 0.1, FH - SLAB, RD - 0.1, { type: 'office', hc: colr, name: o.name, line: `${o.employees} ${d.labels.employees} · ${o.open ? d.labels.open : d.labels.closed}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}` });
       });
       if (spec.free) for (let i = n; i < rows * COLS; i++) {   // empty places of the last floor
         const col = i % COLS, y = baseY(rows - Math.floor(i / COLS)) + SLAB, cx = -W / 2 + RW * (col + 0.5);
@@ -474,7 +474,7 @@ export function createOffice3D(host, handlers) {
       { const i = n, c = i % gc, r = Math.floor(i / gc), x = (c - (gc - 1) / 2) * dx, z = r * dz;   // a free plot: click to create a new office
         const pad = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD * 0.8), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.16, side: THREE.DoubleSide })); pad.rotation.x = -Math.PI / 2; pad.position.set(x, 0.05, z); group.add(pad);
         const pl = sprite(labelTexture([d.labels.newOffice], { bg: 'rgba(15,23,42,.8)', w: 512, h: 128 }), 2.6, 0.25); pl.position.set(x, 1.6, z + 1); group.add(pl);
-        const hm = new THREE.Mesh(new THREE.BoxGeometry(RW, 2.2, RD * 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hm.position.set(x, 1.1, z); hm.userData = { type: 'new', id: '', name: d.labels.newOffice, line: '' };
+        const hm = new THREE.Mesh(new THREE.BoxGeometry(RW, 2.2, RD * 0.8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hm.position.set(x, 1.1, z); hm.userData = { hc: accent, type: 'new', id: '', name: d.labels.newOffice, line: '' };
         const ed = new THREE.LineSegments(new THREE.EdgesGeometry(hm.geometry), new THREE.LineBasicMaterial({ color: 0xffffff })); ed.visible = false; hm.add(ed); hm.userData.edges = ed; group.add(hm); hits.push(hm);
         bounds.minX = Math.min(bounds.minX, x - RW / 2); bounds.maxX = Math.max(bounds.maxX, x + RW / 2); bounds.maxZ = Math.max(bounds.maxZ, z + RD / 2 + 0.6);
         void rowsC; }
@@ -554,8 +554,9 @@ export function createOffice3D(host, handlers) {
 
   function setHover(m, ev) {
     if (hover && hover !== m) { hover.userData.edges.visible = false; hover.material.opacity = 0; }
+    const hc = m && (m.userData.hc || null);
     hover = m;
-    if (m) { m.userData.edges.visible = true; m.material.color.set(0xffffff); m.material.opacity = 0.2;  tip.hidden = false; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = m.userData.name || ''; const s = document.createElement('span'); s.textContent = m.userData.line || ''; tip.append(b, s); const r = host.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 190) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; }
+    if (m) { m.userData.edges.visible = true; if (hc) { m.material.color.copy(hc); m.userData.edges.material.color.copy(hc); } m.material.opacity = 0.38;  tip.hidden = false; tip.innerHTML = ''; const b = document.createElement('b'); b.textContent = m.userData.name || ''; const s = document.createElement('span'); s.textContent = m.userData.line || ''; tip.append(b, s); const r = host.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 190) + 'px'; tip.style.top = (ev.clientY - r.top + 14) + 'px'; }
     else tip.hidden = true;
     renderer.domElement.style.cursor = m ? 'pointer' : 'grab'; dirty = true;
   }
@@ -591,7 +592,10 @@ export function createOffice3D(host, handlers) {
     cv.style.opacity = String(1 - 0.35 * e);
     if (k < 1) return;
     zoom = null; z.go();
-    setTimeout(() => { camera.position.copy(z.p0); controls.target.copy(z.t0); controls.minDistance = z.minD; controls.enabled = true; cv.style.opacity = ''; }, 250);
+    // the old view comes back only once the overview is hidden (the office has opened), so the far view never flashes in between
+    const back = () => { camera.position.copy(z.p0); controls.target.copy(z.t0); controls.minDistance = z.minD; controls.enabled = true; cv.style.opacity = ''; dirty = true; };
+    const t0 = performance.now(), poll = () => { if (!host.offsetParent || performance.now() - t0 > 2500) back(); else setTimeout(poll, 80); };
+    setTimeout(poll, 120);
   }
   const onLeave = () => { down = null; setHover(null); };
   const cv = renderer.domElement;
