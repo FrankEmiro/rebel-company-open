@@ -45,19 +45,35 @@ const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const _tx = {};
 function procTex(kind) {
   if (_tx[kind]) return _tx[kind];
-  const N = kind === 'wood' || kind === 'floor' ? 256 : 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const N = kind === 'wood' || kind === 'floor' || kind === 'tiles' ? 256 : 128, c = document.createElement('canvas'); c.width = c.height = N;
   const x = c.getContext('2d'); let seed = hash(kind) || 1; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0) / 4294967296);
   const dots = (n, a, sz = 1) => { for (let i = 0; i < n; i++) { x.fillStyle = rnd() < 0.5 ? `rgba(0,0,0,${a * rnd()})` : `rgba(255,255,255,${a * rnd()})`; x.fillRect(rnd() * N, rnd() * N, sz, sz); } };
-  if (kind === 'wood') {   // grain running along x, seamless in both directions
-    x.fillStyle = '#eeeeee'; x.fillRect(0, 0, N, N);
-    for (let i = 0; i < 60; i++) { const y0 = rnd() * N, amp = 1 + rnd() * 3, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.28; x.strokeStyle = `rgba(60,30,0,${0.05 + rnd() * 0.09})`; x.lineWidth = 0.6 + rnd() * 1.4; x.beginPath(); for (let t = 0; t <= N; t += 8) { const yy = y0 + Math.sin(t / N * 6.2832 * f + ph) * amp; t ? x.lineTo(t, yy) : x.moveTo(t, yy); } x.stroke(); }
-  } else if (kind === 'floor') {   // wooden planks: 4 rows, staggered seams, a slightly different tone for each plank
-    x.fillStyle = '#f0f0f0'; x.fillRect(0, 0, N, N); const h = N / 4;
+  if (kind === 'wood') {   // planks of a different tone, long grain, cathedral figures, knots and pores; seamless in both directions
+    x.fillStyle = '#e9e4dc'; x.fillRect(0, 0, N, N); const bh = N / 8;
+    for (let r = 0; r < 8; r++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '70,40,10' : '255,240,220'},${0.05 + rnd() * 0.1})`; x.fillRect(0, r * bh, N, bh); }
+    for (let i = 0; i < 150; i++) { const y0 = rnd() * N, amp = 0.6 + rnd() * 3, f = 1 + Math.floor(rnd() * 3), ph = rnd() * 6.28; x.strokeStyle = `rgba(70,35,5,${0.04 + rnd() * 0.11})`; x.lineWidth = 0.4 + rnd() * 1.2; x.beginPath(); for (let t = 0; t <= N; t += 6) { const yy = y0 + Math.sin(t / N * 6.2832 * f + ph) * amp; t ? x.lineTo(t, yy) : x.moveTo(t, yy); } x.stroke(); }
+    for (let i = 0; i < 5; i++) { const cx = 30 + rnd() * (N - 60), cy = 20 + rnd() * (N - 40); for (let k = 1; k < 7; k++) { x.strokeStyle = `rgba(70,35,5,${0.05 + rnd() * 0.07})`; x.lineWidth = 0.8; x.beginPath(); x.ellipse(cx, cy, 14 * k + rnd() * 6, 2.2 * k, 0, 0, 6.2832); x.stroke(); } }
+    for (let i = 0; i < 2; i++) { const cx = 40 + rnd() * (N - 80), cy = 30 + rnd() * (N - 60); for (let k = 1; k < 6; k++) { x.strokeStyle = `rgba(50,25,0,${0.35 - k * 0.04})`; x.lineWidth = 1.2; x.beginPath(); x.ellipse(cx, cy, 2 + k * 2.4, 1.6 + k * 1.5, 0, 0, 6.2832); x.stroke(); } x.fillStyle = 'rgba(40,20,0,0.35)'; x.beginPath(); x.ellipse(cx, cy, 3, 2, 0, 0, 6.2832); x.fill(); }
+    for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(50,25,0,${0.1 + rnd() * 0.18})`; x.fillRect(rnd() * N, rnd() * N, 2 + rnd() * 5, 1); }
+    x.fillStyle = 'rgba(0,0,0,0.22)'; for (let r = 0; r < 8; r++) x.fillRect(0, r * bh, N, 1);
+  } else if (kind === 'floor') {   // wooden planks: 4 rows, staggered seams, a different tone and grain for each plank
+    x.fillStyle = '#ece7df'; x.fillRect(0, 0, N, N); const h = N / 4;
     for (let r = 0; r < 4; r++) {
-      const cut = rnd() * N; for (const [a, b] of [[0, cut], [cut, N]]) { x.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + rnd() * 0.05})`; x.fillRect(a, r * h, b - a, h); }
-      x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, r * h, N, 1.5); x.fillRect(cut, r * h, 1.5, h); x.fillRect(0, r * h, 1.5, h);
-      for (let i = 0; i < 7; i++) { x.strokeStyle = `rgba(60,30,0,${0.04 + rnd() * 0.05})`; x.lineWidth = 0.8; const yy = r * h + 4 + rnd() * (h - 8); x.beginPath(); x.moveTo(0, yy); x.lineTo(N, yy + (rnd() - 0.5) * 2); x.stroke(); }
+      const cut = 40 + rnd() * (N - 80); for (const [a, b] of [[0, cut], [cut, N]]) { x.fillStyle = `rgba(${rnd() < 0.5 ? '60,30,0' : '255,245,230'},${0.06 + rnd() * 0.1})`; x.fillRect(a, r * h, b - a, h); }
+      for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(60,30,0,${0.04 + rnd() * 0.09})`; x.lineWidth = 0.5 + rnd(); const yy = r * h + 3 + rnd() * (h - 6); x.beginPath(); x.moveTo(0, yy); x.bezierCurveTo(N * 0.3, yy + (rnd() - 0.5) * 3, N * 0.6, yy + (rnd() - 0.5) * 3, N, yy); x.stroke(); }
+      for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(50,25,0,0.18)'; x.fillRect(rnd() * N, r * h + 2 + rnd() * (h - 4), 2 + rnd() * 5, 1); }
+      x.fillStyle = 'rgba(0,0,0,0.32)'; x.fillRect(0, r * h, N, 1.5); x.fillRect(cut, r * h, 1.5, h); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(0, r * h + 1.5, N, 1);
     }
+  } else if (kind === 'tiles') {   // roof tiles in staggered rows with a shadow under each row
+    x.fillStyle = '#e4e4e4'; x.fillRect(0, 0, N, N); const rh = N / 4, tw = N / 4;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const ox = (r % 2) * tw / 2 + c * tw; x.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.04 + rnd() * 0.1})`; x.fillRect(ox - tw / 2 + 1, r * rh, tw - 1, rh); x.fillRect(ox + N - tw / 2 + 1, r * rh, tw - 1, rh);
+      x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(ox, r * rh, 1.5, rh); x.fillRect(ox - N, r * rh, 1.5, rh); x.fillRect(ox + N, r * rh, 1.5, rh);
+    }
+    for (let r = 0; r < 4; r++) { const g = x.createLinearGradient(0, r * rh, 0, (r + 1) * rh); g.addColorStop(0, 'rgba(255,255,255,0.2)'); g.addColorStop(0.7, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); x.fillStyle = g; x.fillRect(0, r * rh, N, rh); }
+    dots(500, 0.08);
+  } else if (kind === 'metal') {   // brushed metal
+    x.fillStyle = '#d4d6da'; x.fillRect(0, 0, N, N); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,255'},${0.02 + rnd() * 0.08})`; x.fillRect(0, rnd() * N, N, 1); }
   } else if (kind === 'fabric') {   // woven cloth
     x.fillStyle = '#ececec'; x.fillRect(0, 0, N, N);
     for (let i = 0; i < N; i += 2) { x.fillStyle = 'rgba(0,0,0,0.09)'; x.fillRect(i, 0, 1, N); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(0, i, N, 1); }
@@ -82,6 +98,41 @@ function uvBox(geo, ox, oy, oz, s) {
 }
 const texMat = (kind, s, params) => { const m = new THREE.MeshStandardMaterial({ map: procTex(kind), ...params }); m.userData.s = s; return m; };
 const texFit = (o) => { if (o.material.map && o.material.userData.s) uvBox(o.geometry, o.position.x, o.position.y, o.position.z, o.material.userData.s); return o; };
+
+// The company sign: dark glass with a metallic sheen, an accent frame, the company logo (or a monogram) and the name; redrawn when the logo has loaded
+const _logos = {};
+function signSkin(title, stats, acc, amber, logoUrl) {
+  const w = 1024, h = 300, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  let cb = null, img = null;
+  const paint = () => {
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, amber ? '#3a2208' : '#0d1428'); g.addColorStop(0.55, amber ? '#1c1105' : '#141c38'); g.addColorStop(1, amber ? '#2e1b06' : '#0a1020');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const glow = x.createRadialGradient(w * 0.2, h * 0.5, 10, w * 0.2, h * 0.5, w * 0.6); glow.addColorStop(0, acc + '55'); glow.addColorStop(1, acc + '00'); x.fillStyle = glow; x.fillRect(0, 0, w, h);
+    x.save(); x.globalAlpha = 0.07; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(w * 0.55, 0); x.lineTo(w * 0.72, 0); x.lineTo(w * 0.52, h); x.lineTo(w * 0.35, h); x.fill(); x.restore();   // diagonal sheen
+    x.strokeStyle = acc; x.lineWidth = 5; x.globalAlpha = 0.9; x.beginPath(); x.roundRect(14, 14, w - 28, h - 28, 26); x.stroke(); x.globalAlpha = 0.25; x.lineWidth = 2; x.beginPath(); x.roundRect(28, 28, w - 56, h - 56, 18); x.stroke(); x.globalAlpha = 1;
+    const R = 92, cx = 150, cy = h / 2;   // logo badge
+    x.fillStyle = '#ffffff'; x.shadowColor = acc; x.shadowBlur = 26; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); x.shadowBlur = 0;
+    if (img && img.naturalWidth) { x.save(); x.beginPath(); x.arc(cx, cy, R - 8, 0, 7); x.clip(); const k = Math.min((2 * R - 16) / img.naturalWidth, (2 * R - 16) / img.naturalHeight); x.drawImage(img, cx - img.naturalWidth * k / 2, cy - img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k); x.restore(); }
+    else { x.fillStyle = acc; x.font = '800 110px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((String(title).trim()[0] || '·').toUpperCase(), cx, cy + 6); }
+    x.strokeStyle = acc; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, R + 8, 0, 7); x.stroke();
+    const tx = 290, tw = w - tx - 50; x.textAlign = 'left'; x.textBaseline = 'middle';
+    let fs = 118, name = String(title); x.font = `800 ${fs}px Inter, system-ui, sans-serif`; while (x.measureText(name).width > tw && fs > 44) { fs -= 4; x.font = `800 ${fs}px Inter, system-ui, sans-serif`; }
+    if (x.measureText(name).width > tw) { while (x.measureText(name + '…').width > tw && name.length > 2) name = name.slice(0, -1); name += '…'; }
+    const ng = x.createLinearGradient(tx, 0, tx, h); ng.addColorStop(0.25, '#ffffff'); ng.addColorStop(1, acc);
+    x.shadowColor = acc; x.shadowBlur = 22; x.fillStyle = ng; x.fillText(name, tx, h * 0.42); x.shadowBlur = 0;
+    x.fillStyle = acc; x.globalAlpha = 0.8; x.fillRect(tx, h * 0.42 + fs * 0.55, Math.min(tw, 260), 4); x.globalAlpha = 0.85;
+    x.fillStyle = '#e2e8f0'; x.font = '500 36px Inter, system-ui, sans-serif'; let st = String(stats || ''); while (x.measureText(st).width > tw && st.length > 3) st = st.slice(0, -2); x.fillText(st, tx, h * 0.82); x.globalAlpha = 1;
+    tex.needsUpdate = true;
+  };
+  paint();
+  if (logoUrl) {
+    const e = _logos[logoUrl] || (_logos[logoUrl] = (() => { const i = new Image(); const r = { i, done: false, cbs: [] }; i.onload = () => { r.done = true; r.cbs.splice(0).forEach((f) => f()); }; i.src = logoUrl; return r; })());
+    const apply = () => { img = e.i; paint(); if (cb) cb(); };
+    if (e.done) { img = e.i; paint(); } else e.cbs.push(apply);
+  }
+  return { tex, onLogo: (f) => { cb = f; } };
+}
 
 // Static solid meshes that share the same look are fused into one: hundreds of draw calls become a few dozen (less work for the processor and the graphics card)
 function mergeStatic(group, skip) {
@@ -210,7 +261,8 @@ export function createOffice3D(host, handlers) {
       glassSide: new THREE.MeshBasicMaterial({ color: dark ? 0x5b86b8 : 0x9cc5ee, transparent: true, opacity: dark ? 0.16 : 0.18, depthWrite: false, side: THREE.DoubleSide }),
       back: texMat('plaster', 2, { color: dark ? 0x141a28 : 0xdde3ee, roughness: 0.9 }),
       wood: texMat('wood', 0.9, { color: 0x9a7b5a, roughness: 0.7 }),
-      roof: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.8, metalness: 0 }),
+      roof: texMat('tiles', 1.8, { color: accent, roughness: 0.75, metalness: 0 }),
+      signMetal: texMat('metal', 1, { color: 0x8d97a8, roughness: 0.38, metalness: 0.75 }),
     };
     const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
 
@@ -352,16 +404,16 @@ export function createOffice3D(host, handlers) {
       if (spec.roof === 'gable') {
         const h = Math.min(4.4, 1.5 + W * 0.24), sh = new THREE.Shape(); sh.moveTo(-roofW / 2 - 0.2, 0); sh.lineTo(roofW / 2 + 0.2, 0); sh.lineTo(0, h); sh.closePath();
         const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD + 0.6, bevelEnabled: false }); geo.translate(0, 0, -(roofD + 0.6) / 2);
-        const m = new THREE.Mesh(geo, mats.roof); m.position.y = top; m.castShadow = true; m.receiveShadow = true; G.add(m);
+        const m = new THREE.Mesh(geo, mats.roof); m.position.y = top; texFit(m); m.castShadow = true; m.receiveShadow = true; G.add(m);
         box(0.55, h * 0.9, 0.55, mats.slab, W / 2 - 0.9, top + h * 0.55, -RD / 4); roofTop = top + h;
       } else if (spec.roof === 'pyramid') {
-        const h = 2.1, geo = new THREE.ConeGeometry(1, 1, 4); geo.rotateY(Math.PI / 4);
-        const m = new THREE.Mesh(geo, mats.roof); m.scale.set((RW + 0.8) / 2 / 0.7071, h, (RD + 0.8) / 2 / 0.7071); m.position.y = top + h / 2; m.castShadow = true; G.add(m); roofTop = top + h;
+        const h = 2.1, geo = new THREE.ConeGeometry(1, 1, 4); geo.rotateY(Math.PI / 4); geo.scale((RW + 0.8) / 2 / 0.7071, h, (RD + 0.8) / 2 / 0.7071);
+        const m = new THREE.Mesh(geo, mats.roof); m.position.y = top + h / 2; texFit(m); m.castShadow = true; G.add(m); roofTop = top + h;
       } else {
         box(roofW, 0.34, roofD, mats.roof, 0, top + 0.17, 0); roofTop = top + 0.34;
         if (spec.roof === 'saw') {
           const cnt = Math.max(2, Math.round(W / 2.4)), tw = roofW / cnt, th = 1.15, sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(tw, 0); sh.lineTo(tw, th); sh.closePath();
-          for (let k = 0; k < cnt; k++) { const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD, bevelEnabled: false }); geo.translate(0, 0, -roofD / 2); const m = new THREE.Mesh(geo, mats.roof); m.position.set(-roofW / 2 + k * tw, top + 0.34, 0); m.castShadow = true; G.add(m); }
+          for (let k = 0; k < cnt; k++) { const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD, bevelEnabled: false }); geo.translate(0, 0, -roofD / 2); const m = new THREE.Mesh(geo, mats.roof); m.position.set(-roofW / 2 + k * tw, top + 0.34, 0); texFit(m); m.castShadow = true; G.add(m); }
           roofTop = top + 0.34 + th;
         }
         if (spec.antenna) {
@@ -372,12 +424,19 @@ export function createOffice3D(host, handlers) {
         }
       }
       if (spec.sign) {
-        const onRoof = spec.roof === 'flat' || spec.roof === 'saw', sw = onRoof ? W * 0.86 : 3.6;
-        const tex = labelTexture([spec.sign.title, spec.sign.stats], { bg: spec.amber ? 'rgba(60,35,5,1)' : 'rgba(12,18,34,1)', w: 1024, h: 256 });
-        const sign = new THREE.Mesh(new THREE.BoxGeometry(sw, sw * 0.25 < 1 ? 1 : sw * 0.25, 0.16), [FM, FM, FM, FM, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.9, color: (spec.amber ? new THREE.Color(0xf59e0b) : accent).clone().multiplyScalar(0.55) }), FM]);
-        if (onRoof) sign.position.set(0, top + 0.34 + 0.55, RD / 2 - 0.2);
-        else { sign.position.set(-W / 2 - sw / 2 - 0.6, 1.5, RD / 2 + 0.8); for (const lx of [-1, 1]) box(0.1, 1.2, 0.1, FM, sign.position.x + lx * (sw / 2 - 0.2), 0.6, sign.position.z); }
-        sign.castShadow = true; G.add(sign);
+        const onRoof = spec.roof === 'flat' || spec.roof === 'saw', sw = onRoof ? W * 0.86 : 3.6, sh = Math.max(1.1, sw * 0.29), lift = onRoof ? 0.5 : 1.1;
+        const acc = '#' + (spec.amber ? new THREE.Color(0xf59e0b) : accent).getHexString();
+        const draw = signSkin(spec.sign.title, spec.sign.stats, acc, !!spec.amber, d.logo);
+        const sm = new THREE.MeshStandardMaterial({ map: draw.tex, emissive: 0xffffff, emissiveMap: draw.tex, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.1 });
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, 0.16), [mats.signMetal, mats.signMetal, mats.signMetal, mats.signMetal, sm, mats.signMetal]);
+        const baseY = onRoof ? top + 0.34 : 0, sy = baseY + lift + sh / 2, sx = onRoof ? 0 : -W / 2 - sw / 2 - 0.6, sz = onRoof ? RD / 2 - 0.2 : RD / 2 + 0.8;
+        sign.position.set(sx, sy, sz); sign.castShadow = true; G.add(sign);
+        for (const lx of [-1, 1]) box(0.1, lift + 0.05, 0.1, mats.signMetal, sx + lx * (sw / 2 - 0.3), baseY + (lift + 0.05) / 2, sz, false);
+        const neon = new THREE.MeshBasicMaterial({ color: new THREE.Color(acc) });   // glowing edge strips, pulsing slowly
+        for (const ey of [-1, 1]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.1, 0.045, 0.03), neon); bar.position.set(sx, sy + ey * (sh / 2 - 0.045), sz + 0.09); bar.userData.keep = true; G.add(bar); }
+        anim.push((t) => { neon.color.set(acc).multiplyScalar(0.8 + 0.2 * Math.sin(t * 1.6)); });
+        draw.onLogo(() => { dirty = true; });
+        if (onRoof) roofTop = Math.max(roofTop, sy + sh / 2);
       }
       bounds.minX = Math.min(bounds.minX, spec.ox - W / 2 - 0.6); bounds.maxX = Math.max(bounds.maxX, spec.ox + W / 2 + 0.6);
       bounds.minZ = Math.min(bounds.minZ, spec.oz - RD / 2 - 0.6); bounds.maxZ = Math.max(bounds.maxZ, spec.oz + RD / 2 + 0.6); bounds.maxY = Math.max(bounds.maxY, roofTop);

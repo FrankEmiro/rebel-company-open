@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.135.0
+- **3D: company sign and better materials.** The sign is now lifted above the roof on two posts (it no longer sinks into the Management ceiling) and looks like a real company sign: dark glass with a sheen, brushed-metal frame, glowing edge strips and, besides the name, your company logo in a round badge (or the initial of the name if there is no logo). The roof has a tile texture, and the wood (desks, shelves, floors) now has planks of different tones, long grain, figures, knots and pores.
+
 ## 0.134.0
 - **3D: real-looking materials.** Floors look like wooden planks, walls like plaster, slabs like concrete, desks and shelves have wood grain and the chair cushions a woven cloth. The textures are small pictures (128-256 px) drawn by the code once, so nothing is downloaded and the draw calls stay the same (235 on a company with 11 offices): textured surfaces are still fused.
 
