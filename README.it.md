@@ -24,7 +24,7 @@
 > 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende e si apre piano piano (modulo di richiesta).** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home di Rebel Company: l'azienda come un edificio con reparti e divisioni, ogni ufficio è una stanza con i suoi dipendenti alla scrivania, più utilizzo dell'abbonamento e lavagna dei compiti (interfaccia mostrata in inglese)" width="100%">
+  <img src="docs/screenshots/home-3d.png" alt="Rebel Company di giorno: l'azienda come un edificio 3D di vetro in un paesaggio, ogni ufficio una stanza con le persone alle scrivanie, la lista degli uffici a sinistra e la bacheca con i post-it a destra" width="100%">
 </p>
 
 <p align="center"><a href="https://youtu.be/1WmMKJSwdeA"><img src="https://img.youtube.com/vi/1WmMKJSwdeA/maxresdefault.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 2 minuti</sub></p>
