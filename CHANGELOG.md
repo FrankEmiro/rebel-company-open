@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.143.0
+
+- Board: in the side board the Detective style no longer paints the brown cork background (too heavy); the cork stays on the wide wall.
+
 ## 0.142.0
 
 - Board wall: **frames**. Add a titled frame (button "Frame"), drag it and the notes inside move with it, resize it from the corner, rename it with a double click, zoom to it with the magnifier. "Fit" now includes the frames.
