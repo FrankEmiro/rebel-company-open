@@ -2,6 +2,7 @@
 // Uses three.js (MIT, bundled in ./three). No network, no build step.
 import * as THREE from './three/three.module.min.js';
 import { OrbitControls } from './three/OrbitControls.min.js';
+import { FURNITURE } from './furniture.js';
 
 const RW = 4.4, RD = 5, FH = 3.1, SLAB = 0.2;   // room width, depth, floor height, slab thickness
 const SKIN = ['#f1c9a5', '#e0a97d', '#c68642', '#8d5524', '#ffdbac', '#a86b45'];
@@ -211,6 +212,33 @@ export function createOffice3D(host, handlers) {
         }
         if (emp.working) { head.userData.keep = hair.userData.keep = true; anim.push((t) => { head.position.y = 1.13 + Math.sin(t * 4 + h) * 0.012; hair.position.y = head.position.y + 0.02; }); }
       }
+      // furniture made in Blockbench (assets-src/furniture.bbmodel): boxes read from furniture.js, coloured here by part name, later fused by mergeStatic
+      const BOOKS = [0xc2410c, 0x1d4ed8, 0x15803d, 0x7e22ce, 0xb91c1c, 0x0e7490, 0xca8a04, 0x475569];
+      function fmat(kind, part, colr) {
+        const c = mats._f || (mats._f = {});
+        let key, col, rough = 0.75, metal = 0;
+        if (kind === 'chair') { if (part === 'cushion' || part === 'back') { col = mix(colr, '#1e293b', 0.35).getHex(); key = 'cf' + col; } else { col = 0x334155; metal = 0.3; key = 'cm'; } }
+        else if (kind === 'plant') { col = part === 'pot' || part === 'rim' ? 0xc2704a : part === 'soil' ? 0x3b2a20 : part === 'stem' ? 0x3f7d4a : 0x2f9e5a; key = 'p' + col; }
+        else if (part.startsWith('book')) { col = BOOKS[(parseInt(part.slice(5), 10) || 0) % BOOKS.length]; key = 'b' + col; }
+        else if (part === 'mug') { col = 0xf1f5f9; key = 'mug'; }
+        else { col = dark ? 0x7a6247 : 0xb08d63; key = 'sw'; }
+        return c[key] || (c[key] = new THREE.MeshStandardMaterial({ color: col, roughness: rough, metalness: metal }));
+      }
+      function furniture(kind, x, y, z, rotY, sc, colr) {
+        const S = 0.04 * sc, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY;
+        for (const [name, x0, y0, z0, x1, y1, z1, ox, oy, oz, rx, ry, rz] of FURNITURE[kind]) {
+          const part = name.replace(/^.*\./, ''), geo = new THREE.BoxGeometry((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S);
+          geo.translate(((x0 + x1) / 2 - ox) * S, ((y0 + y1) / 2 - oy) * S, ((z0 + z1) / 2 - oz) * S);
+          const m = new THREE.Mesh(geo, fmat(kind, part, colr)); m.position.set(ox * S, oy * S, oz * S); m.rotation.set(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'ZYX');
+          m.castShadow = true; m.receiveShadow = true; g.add(m);
+        }
+        G.add(g); return g;
+      }
+      function decor(team, cx, y, half, colr) {   // a plant in a back corner; a bookshelf too when the room has a single row of desks
+        const h = hash((team[0] && team[0].name) || 'r' + cx), side = h % 2 ? 1 : -1, zb = -RD / 2 + 0.4;
+        furniture('plant', cx + side * (half - 0.35), y, zb, (h >> 3) * 0.7, 1, colr); blob(cx + side * (half - 0.35), y, zb, 0.8, 0.8, 0.7);
+        if (team.length <= 3) { furniture('shelf', cx - side * (half - 0.8), y, -RD / 2 + 0.31, 0, 1, colr); blob(cx - side * (half - 0.8), y, -RD / 2 + 0.31, 1.4, 0.7, 0.5); }
+      }
       function desks(team, cx, y, colr, lit) {
         const nn = Math.min(team.length, 6), two = nn > 3;
         team.slice(0, 6).forEach((emp, i) => {
@@ -223,6 +251,7 @@ export function createOffice3D(host, handlers) {
           const sm = new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: screenCol, emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
           const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; mon.userData.keep = true; G.add(mon);
           if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
+          furniture('chair', x, y, z - 0.8, ((hash(emp.name || 'x') % 7) - 3) * 0.08, 1, colr); blob(x, y, z - 0.8, 0.7, 0.7, 0.5);
           person(emp, x, y, z - 0.45, colr, lit);
         });
       }
@@ -252,7 +281,7 @@ export function createOffice3D(host, handlers) {
         wall.position.set(cx, y + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(wall);
         if (o.dept) { const strip = new THREE.Mesh(new THREE.BoxGeometry(RW - 0.14, 0.07, 0.3), new THREE.MeshBasicMaterial({ color: o.deptColor || '#6366f1' })); strip.position.set(cx, y + 0.07, RD / 2 - 0.2); G.add(strip); }
         if (col > 0) box(0.05, FH - SLAB, RD, FM, cx - RW / 2, y + (FH - SLAB) / 2, 0, false).material = new THREE.MeshPhysicalMaterial({ color: frame, transparent: true, opacity: 0.35, depthWrite: false });
-        desks(o.team || [], cx, y, colr, lit);
+        desks(o.team || [], cx, y, colr, lit); decor((o.team || []).slice(0, 6), cx, y, RW / 2 - 0.1, colr);
         const lbl = sprite(labelTexture([o.name, `${o.employees} ${d.labels.employees}${o.working ? ' · ' + o.working + ' ' + d.labels.working : ''}`].concat(o.tasks ? [`${o.tasks} ${d.labels.tasks}`] : []), { bg: 'rgba(15,23,42,.82)', w: 512, h: o.tasks ? 190 : 150 }), 2.6, (o.tasks ? 190 : 150) / 512);
         lbl.position.set(cx, y + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(lbl);
         if (lit) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(RW - 0.3, 0.14), new THREE.MeshBasicMaterial({ color: colr, transparent: true, opacity: 0.8 })); glow.position.set(cx, y + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(glow); }
@@ -269,7 +298,7 @@ export function createOffice3D(host, handlers) {
         const pplate = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, 0.05, RD - 0.12), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0f172a' : '#ffffff', 0.6), emissive: accent, emissiveIntensity: pt.open ? 0.5 : 0 })); pplate.position.set(0, py + 0.025, 0); pplate.receiveShadow = true; G.add(pplate);
         const pwall = new THREE.Mesh(new THREE.BoxGeometry(W - 0.2, FH - SLAB - 0.15, 0.05), new THREE.MeshStandardMaterial({ color: mix(accent, dark ? '#0b1020' : '#ffffff', pt.open ? 0.62 : 0.84), emissive: accent, emissiveIntensity: pt.open ? 0.75 : 0.02, roughness: 0.8 })); pwall.position.set(0, py + (FH - SLAB) / 2, -RD / 2 + 0.06); G.add(pwall);
         if (pt.open) { const pglow = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, 0.14), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.8 })); pglow.position.set(0, py + FH - SLAB - 0.1, RD / 2 - 0.05); G.add(pglow); }
-        desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open);
+        desks((pt.team || []).slice(0, 6), 0, py, accent, !!pt.open); decor((pt.team || []).slice(0, 6), 0, py, W / 2 - 0.2, accent);
         const pl = sprite(labelTexture([d.labels.management, `${(pt.team || []).length} ${d.labels.employees}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}`], { bg: 'rgba(15,23,42,.82)', w: 512, h: 150 }), Math.min(3.3, W - 0.6), 150 / 512); pl.position.set(0, py + FH - SLAB - 0.4, RD / 2 + 0.15); G.add(pl);
         roomHit('', 0, py + (FH - SLAB) / 2, 0, W - 0.2, FH - SLAB, RD - 0.1, { type: 'management', name: d.labels.management, line: `${(pt.team || []).length} ${d.labels.employees} · ${pt.open ? d.labels.open : d.labels.closed}${pt.working ? ' · ' + pt.working + ' ' + d.labels.working : ''}` });
       }
