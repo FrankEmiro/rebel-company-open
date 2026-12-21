@@ -7,6 +7,10 @@ import { FURNITURE } from './furniture.js';
 const RW = 4.4, RD = 5, FH = 3.1, SLAB = 0.2;   // room width, depth, floor height, slab thickness
 const SKIN = ['#f1c9a5', '#e0a97d', '#c68642', '#8d5524', '#ffdbac', '#a86b45'];
 const HAIR = ['#2b1d12', '#5a3a1e', '#a0522d', '#d6b25e', '#1c1c1c', '#7a7a7a', '#b5442c'];
+const SHIRTS = ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#fb923c', '#a78bfa', '#e2e8f0', '#f87171'];   // each person's shirt leans a little towards one of these
+const DESK_WOODS = [0x9a7b5a, 0xb08d63, 0x6f4e33, 0xc9a577, 0x5a4230, 0xd8c4a0, 0x8c8f94];   // oak, honey, walnut, maple, dark, birch, grey laminate
+const SCREEN_TINTS = [0x38bdf8, 0x34d399, 0xfbbf24, 0xa78bfa, 0xf472b6, 0x60a5fa];
+const BEZELS = [0x0b1220, 0x1f2937, 0x374151, 0xcbd5e1, 0x0b1220];
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 let _bub = null;
@@ -95,6 +99,20 @@ function uvBox(geo, ox, oy, oz, s) {
     uv[i * 2] = u / s; uv[i * 2 + 1] = v / s;
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return geo;
+}
+// Monitor pictures: five little patterns (code, chart, text, terminal, dashboard), shared by every screen; the colour comes from the emissive tint
+const _scr = [];
+function screenTex(i) {
+  i %= 5; if (_scr[i]) return _scr[i];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 40; const x = c.getContext('2d');
+  x.fillStyle = '#2a2a2a'; x.fillRect(0, 0, 64, 40); let seed = 977 + i * 131; const rnd = () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) >>> 0) / 4294967296);
+  x.fillStyle = '#fff';
+  if (i === 0) { for (let r = 0; r < 9; r++) { x.fillRect(4 + (r % 3) * 4, 4 + r * 4, 8 + rnd() * 36, 2); } }
+  else if (i === 1) { for (let b = 0; b < 8; b++) { const h = 6 + rnd() * 26; x.fillRect(5 + b * 7, 36 - h, 5, h); } }
+  else if (i === 2) { for (let r = 0; r < 8; r++) { x.fillRect(5, 5 + r * 4.4, 54 - (r % 3) * 8 - rnd() * 6, 2); } }
+  else if (i === 3) { x.fillRect(4, 5, 4, 2); for (let r = 0; r < 6; r++) { x.fillRect(10, 5 + r * 5, 10 + rnd() * 34, 2); } x.fillRect(10, 35, 6, 2); }
+  else { x.fillRect(4, 4, 26, 15); x.fillRect(34, 4, 26, 7); x.fillRect(34, 14, 26, 5); x.fillRect(4, 23, 56, 13); x.fillStyle = '#2a2a2a'; for (let k = 0; k < 6; k++) x.fillRect(8 + k * 9, 28 + (k % 3) * 2, 5, 6); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.shared = true; return (_scr[i] = t);
 }
 const texMat = (kind, s, params) => { const m = new THREE.MeshStandardMaterial({ map: procTex(kind), ...params }); m.userData.s = s; return m; };
 const texFit = (o) => { if (o.material.map && o.material.userData.s) uvBox(o.geometry, o.position.x, o.position.y, o.position.z, o.material.userData.s); return o; };
@@ -285,8 +303,8 @@ export function createOffice3D(host, handlers) {
         return y + SLAB;
       }
       function person(emp, x, y, z, colr, lit) {
-        const h = hash(emp.name || 'x'), body = mix(colr, '#ffffff', 0.25), sk = SKIN[h % SKIN.length], hr = HAIR[(h >> 4) % HAIR.length], dim = lit ? 1 : 0.55;
-        const g = new THREE.Group(); g.position.set(x, y, z);
+        const h = hash(emp.name || 'x'), body = mix(mix(colr, '#ffffff', 0.25), SHIRTS[(h >> 9) % SHIRTS.length], 0.35), sk = SKIN[h % SKIN.length], hr = HAIR[(h >> 4) % HAIR.length], dim = lit ? 1 : 0.55;
+        const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(0.94 + ((h >> 14) % 13) * 0.01);
         const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 10), new THREE.MeshStandardMaterial({ color: body.clone().multiplyScalar(dim), emissive: body.clone(), emissiveIntensity: lit ? 0.45 : 0.1, roughness: 0.7 })); torso.position.y = 0.75; torso.castShadow = true;
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(sk).multiplyScalar(dim), emissive: new THREE.Color(sk), emissiveIntensity: lit ? 0.3 : 0.05, roughness: 0.6 })); head.position.y = 1.13; head.castShadow = true;
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: new THREE.Color(hr).multiplyScalar(dim), emissive: new THREE.Color(hr).lerp(new THREE.Color(0xffffff), 0.25), emissiveIntensity: lit ? 0.35 : 0.05, roughness: 0.8 })); hair.position.y = 1.15; hair.rotation.x = -0.25;
@@ -338,15 +356,17 @@ export function createOffice3D(host, handlers) {
         const nn = Math.min(team.length, 6), two = nn > 3;
         team.slice(0, 6).forEach((emp, i) => {
           const row = two ? (i < 3 ? 0 : 1) : 0, inRow = two ? (row === 0 ? 3 : nn - 3) : nn, idx = two ? (row === 0 ? i : i - 3) : i;
-          const x = cx + (idx - (inRow - 1) / 2) * 1.25, z = two ? (row === 0 ? -1.3 : 0.35) : -0.5;
+          const eh = hash(emp.name || 'x'), jx = ((eh >> 5) % 9 - 4) * 0.02, jz = ((eh >> 9) % 7 - 3) * 0.03;   // every desk sits a little off, so the rows don't look like an assembly line
+          const x = cx + (idx - (inRow - 1) / 2) * 1.25 + jx, z = (two ? (row === 0 ? -1.3 : 0.35) : -0.5) + jz;
           blob(x, y, z, 1.5, 1.0, 0.8);
-          box(0.95, 0.06, 0.5, mats.wood, x, y + 0.62, z);
-          box(0.05, 0.6, 0.42, mats.wood, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, mats.wood, x + 0.42, y + 0.3, z);
-          const screenCol = emp.working ? 0x38bdf8 : emp.pending ? 0x93c5fd : 0x334155;
-          const sm = new THREE.MeshStandardMaterial({ color: 0x0b1220, emissive: screenCol, emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
+          const dm = (mats._dw || (mats._dw = {}))[eh % DESK_WOODS.length] || (mats._dw[eh % DESK_WOODS.length] = texMat('wood', 0.9, { color: DESK_WOODS[eh % DESK_WOODS.length], roughness: 0.7 }));
+          box(0.95, 0.06, 0.5, dm, x, y + 0.62, z);
+          box(0.05, 0.6, 0.42, dm, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, dm, x + 0.42, y + 0.3, z);
+          const tint = SCREEN_TINTS[(eh >> 3) % SCREEN_TINTS.length], screenCol = emp.working ? tint : emp.pending ? 0x93c5fd : 0x334155;
+          const sm = new THREE.MeshStandardMaterial({ color: BEZELS[(eh >> 7) % BEZELS.length], emissive: screenCol, emissiveMap: screenTex((eh >> 11) % 5), emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
           const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; mon.userData.keep = true; G.add(mon);
           if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
-          furniture('chair', x, y, z - 0.8, ((hash(emp.name || 'x') % 7) - 3) * 0.08, 1, colr); blob(x, y, z - 0.8, 0.7, 0.7, 0.5);
+          furniture('chair', x, y, z - 0.8, ((eh % 7) - 3) * 0.08, 1, mix(colr, SHIRTS[(eh >> 13) % SHIRTS.length], 0.25)); blob(x, y, z - 0.8, 0.7, 0.7, 0.5);
           person(emp, x, y, z - 0.45, colr, lit);
         });
       }

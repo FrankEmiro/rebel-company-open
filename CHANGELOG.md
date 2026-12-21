@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.136.0
+- **3D: less repetition in the offices.** Desks come in seven wood tones (oak, walnut, maple, grey laminate…), monitors have different frame colours, screen tints and little pictures (code, chart, text, terminal, dashboard), shirts and chairs lean towards different colours, people differ a little in height and every desk sits slightly off its row. Same sizes, only colours and textures: no extra draw calls.
+
 ## 0.135.0
 - **3D: company sign and better materials.** The sign is now lifted above the roof on two posts (it no longer sinks into the Management ceiling) and looks like a real company sign: dark glass with a sheen, brushed-metal frame, glowing edge strips and, besides the name, your company logo in a round badge (or the initial of the name if there is no logo). The roof has a tile texture, and the wood (desks, shelves, floors) now has planks of different tones, long grain, figures, knots and pores.
 
