@@ -1525,6 +1525,31 @@ function accStatus(id, fresh) {
 // some variables change the tools Claude sees, and a different tool list means the whole conversation is written to the cache again.
 const runEnv = (emp, hops = 0) => ({ ...process.env, ...vaultEnv(OID, emp.id), PATH: EMP_PATH, OFFICE_URL: `http://127.0.0.1:${PORT}`, OFFICE_TOKEN: TOK, OFFICE_ID: OID, OFFICE_EMPLOYEE: emp.name, OFFICE_HOPS: String(hops), ...safetyCompactEnv(), ...accEnv(emp),
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' });   // in -p mode the run waits for any background command (a dev server never ends): without background tasks the job ends when the work is done
+// Connections saved in ~/.claude.json (e.g. a local Blockbench) are invisible to an employee on another Claude account: that account has its own
+// config folder. Here we pass them with --mcp-config, from a private file (the settings may hold tokens: never on the command line).
+function localMcpArgs(emp, cs) {
+  try {
+    const env = accEnv(emp); if (!env.CLAUDE_CONFIG_DIR) return [];
+    const rd = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
+    const home = rd(path.join(os.homedir(), '.claude.json')), acc = rd(path.join(env.CLAUDE_CONFIG_DIR, '.claude.json'));
+    const have = new Set(Object.keys(acc.mcpServers || {}).map(mcpId));
+    const all = {};
+    for (const pr of Object.values(home.projects || {})) Object.assign(all, (pr && pr.mcpServers) || {});
+    Object.assign(all, home.mcpServers || {});
+    const pick = {};
+    for (const [n, v] of Object.entries(all)) {
+      const id = mcpId(n);
+      if (have.has(id) || !v || !['http', 'sse', 'stdio'].includes(v.type || 'stdio')) continue;
+      if (!emp.full_kit && !cs.on.includes(id)) continue;
+      pick[n] = v;
+    }
+    if (!Object.keys(pick).length) return [];
+    const f = path.join(DATA, `mcp-local-${path.basename(env.CLAUDE_CONFIG_DIR)}.json`), txt = JSON.stringify({ mcpServers: pick });
+    let old = ''; try { old = fs.readFileSync(f, 'utf8'); } catch {}
+    if (old !== txt) fs.writeFileSync(f, txt, { mode: 0o600 });
+    return ['--mcp-config', f];
+  } catch { return []; }
+}
 function claudeArgs(emp, sessionArgs, opts = {}) {
   const args = ['-p', '--output-format', 'stream-json', '--verbose',
     '--permission-mode', emp.permission_mode || 'acceptEdits',
@@ -1548,6 +1573,7 @@ function claudeArgs(emp, sessionArgs, opts = {}) {
   const wr = winRules([...new Set([...parseList(emp.allowed_tools), ...helperRules, ...(emp.full_kit || partial ? cs.on.map(toMcp) : [])])],
     [...new Set([...parseList(emp.disallowed_tools).filter((x) => x !== 'Bash'), ...(partial ? cs.off.map(toMcp) : [])])]);
   const allowed = wr.allowed.join(','), denied = wr.denied.join(',');
+  args.push(...localMcpArgs(emp, cs));
   if (allowed) args.push('--allowedTools', allowed);
   if (denied) args.push('--disallowedTools', denied);
   if (opts.slash) { const i = args.indexOf('--disable-slash-commands'); if (i >= 0) args.splice(i, 1); }   // a "/command" from the owner: Claude Code's own commands must be on for this run

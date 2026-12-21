@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.132.0
+- **Local connections now work on every Claude account.** A connection saved on your computer (for example a local Blockbench) showed as active but was never loaded by employees that use another Claude account, because that account has its own settings folder. Now the app passes those connections to the employee when they are ticked in the Tools tab.
+
 ## 0.131.0
 - **3D: a more realistic look, same cost.** Furniture has softly rounded edges, glass and shiny parts reflect a soft sky, and people and desks cast a soft shadow on the floor (all the shadows are one single mesh).
 
