@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.142.0
+
+- Board wall: **frames**. Add a titled frame (button "Frame"), drag it and the notes inside move with it, resize it from the corner, rename it with a double click, zoom to it with the magnifier. "Fit" now includes the frames.
+- Board wall: **suggested links**. The button "Suggest links" asks the Director to look at the open tasks and propose links; each proposal is a dashed orange line with a "?": click it to accept or dismiss.
+- Employees can now link tasks themselves: `task add "title" --after N` (waits for N), `--blocks N`, `--related N`, and `task link A depends|blocks|related B` (add `--suggest "why"` to only propose it). `task list` shows what a task waits for. The reply to `task add` reminds them.
+- Server: new table `frames` and routes `/api/frames`; links can carry a suggestion (`sug`, `why`).
+
 ## 0.141.0
 
 - Board: the style button (Office / Detective) is now also in the side board, not only in the wide wall. Detective in the side board shows the cork look.

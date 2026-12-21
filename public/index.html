@@ -1543,6 +1543,17 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .board.bs-detective > .scroll { background-color: #a9794a; background-image: radial-gradient(rgba(60,35,10,.22) 1px, transparent 1.6px), radial-gradient(rgba(255,235,200,.16) 1px, transparent 1.6px); background-size: 14px 14px, 23px 23px; box-shadow: inset 0 0 30px rgba(60,35,10,.35); }
 .board.bs-detective .tgroup { color: #fff; border-bottom-color: rgba(255,255,255,.45); }
 .board.bs-detective .empty { color: #fff; }
+.wf { position: absolute; border: 2px dashed color-mix(in srgb, var(--fc, var(--accent)) 55%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--fc, var(--accent)) 7%, transparent); pointer-events: none; }
+.wf-h { position: absolute; left: 14px; top: -15px; max-width: calc(100% - 40px); display: flex; align-items: center; gap: 6px; padding: 3px 5px 3px 11px; border-radius: 99px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--fc, var(--accent)) 60%, var(--border)); color: var(--text); font-size: 12.5px; font-weight: 650; pointer-events: auto; cursor: grab; box-shadow: var(--sh-1); }
+.wf-t { min-width: 40px; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; } .wf-t[contenteditable="true"] { cursor: text; text-overflow: clip; box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; padding: 0 3px; }
+.wf-h button { border: 0; background: none; color: var(--muted); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; font-size: 13px; padding: 0; } .wf-h button:hover { background: var(--surface2); color: var(--text); }
+.wf-rs { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; cursor: nwse-resize; pointer-events: auto; border-right: 4px solid color-mix(in srgb, var(--fc, var(--accent)) 70%, transparent); border-bottom: 4px solid color-mix(in srgb, var(--fc, var(--accent)) 70%, transparent); border-radius: 0 0 14px 0; }
+.wf.drag .wf-h { cursor: grabbing; box-shadow: var(--sh-3); }
+.wl-zm #wlWorld { transition: transform .45s var(--ease); }
+.wl-svg .lk-sug { stroke: #d97706; stroke-dasharray: 3 6; stroke-width: 2.4; } .wl-svg .sg-chip { fill: #d97706; } .wl-svg .sg-q { fill: #fff; font: 700 13px sans-serif; text-anchor: middle; pointer-events: none; }
+#wlAsk.has { border-color: #d97706; color: #d97706; }
+#wall.bs-detective .wf { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.1); }
+@media (prefers-reduced-motion: reduce) { .wl-zm #wlWorld { transition: none; } }
 .pmenu { position: fixed; z-index: 1100; min-width: 190px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-3); padding: 5px; font-size: 13px; }
 .pmenu button { display: flex; width: 100%; align-items: center; gap: 9px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; text-align: left; font: inherit; }
 .pmenu button:hover { background: var(--surface2); } .pmenu button.on { color: var(--accent); font-weight: 600; } .pmenu button i { font-size: 16px; color: var(--muted); } .pmenu button.on i { color: var(--accent); }
@@ -1691,6 +1702,8 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
     <b class="wl-title"><i class="ph-bold ph-chalkboard"></i> <span>Board</span> <small id="wlCount"></small></b>
     <input class="wl-new" id="wlNew" placeholder="New note… (Enter)">
     <button class="wb" id="wlArr" type="button"><i class="ph-bold ph-magic-wand"></i> Arrange</button>
+    <button class="wb" id="wlFrame" type="button" title="Add a frame to group notes"><i class="ph-bold ph-corners-out"></i> Frame</button>
+    <button class="wb" id="wlAsk" type="button" title="Ask the Director to suggest links between the notes"><i class="ph-bold ph-sparkle"></i> <span id="wlAskT">Suggest links</span></button>
     <button class="wb" id="wlDone" type="button"><i class="ph-bold ph-check-circle"></i> Show done</button>
     <span class="wl-sp"></span>
     <span class="wl-zoom"><button class="wb ic" id="wlZout" type="button" title="Zoom out"><i class="ph-bold ph-minus"></i></button><span id="wlPct">100%</span><button class="wb ic" id="wlZin" type="button" title="Zoom in"><i class="ph-bold ph-plus"></i></button><button class="wb ic" id="wlFit" type="button" title="Fit everything"><i class="ph-bold ph-corners-out"></i></button></span>
@@ -4933,14 +4946,14 @@ function wallEdges(ids) {
   const out = [];
   for (const t of S.tasks || []) for (const l of tLinks(t)) {
     if (!ids.has(t.id) || !ids.has(l.to)) continue;
-    out.push(l.kind === 'depends' ? { from: l.to, to: t.id, kind: 'depends', src: t.id, at: l.to } : { from: t.id, to: l.to, kind: l.kind === 'blocks' ? 'blocks' : 'related', src: t.id, at: l.to });
+    const sg = l.sug ? 1 : 0; out.push(l.kind === 'depends' ? { from: l.to, to: t.id, kind: 'depends', src: t.id, at: l.to, sug: sg, why: l.why } : { from: t.id, to: l.to, kind: l.kind === 'blocks' ? 'blocks' : 'related', src: t.id, at: l.to, sug: sg, why: l.why });
   }
   return out;
 }
 function waitingOn(t) {
   const w = [];
-  for (const l of tLinks(t)) if (l.kind === 'depends') { const o = wallById(l.to); if (o && o.status !== 'done') w.push(o.id); }
-  for (const o of S.tasks || []) if (o.status !== 'done' && tLinks(o).some((l) => l.kind === 'blocks' && l.to === t.id)) w.push(o.id);
+  for (const l of tLinks(t)) if (l.kind === 'depends' && !l.sug) { const o = wallById(l.to); if (o && o.status !== 'done') w.push(o.id); }
+  for (const o of S.tasks || []) if (o.status !== 'done' && tLinks(o).some((l) => l.kind === 'blocks' && !l.sug && l.to === t.id)) w.push(o.id);
   return [...new Set(w)];
 }
 const wallSave = (id, body) => api(`/api/tasks/${id}`, 'PUT', body).catch(() => {});
@@ -4972,8 +4985,9 @@ function wallZoom(f, cx, cy) {
 }
 function wallKeepView() { WALL.saved = true; try { localStorage.setItem('wall-view', JSON.stringify(WALL.v)); } catch {} }
 function wallFit() {
-  const it = wallItems().filter((t) => t.bx != null), s = wallStageSize(); if (!it.length) return;
-  const x0 = Math.min(...it.map((t) => t.bx)), y0 = Math.min(...it.map((t) => t.by)), x1 = Math.max(...it.map((t) => t.bx)) + WC.w, y1 = Math.max(...it.map((t) => t.by)) + 130;
+  const it = wallItems().filter((t) => t.bx != null), fr = S.frames || [], s = wallStageSize(); if (!it.length && !fr.length) return;
+  const xs0 = [...it.map((t) => t.bx), ...fr.map((f) => f.x)], ys0 = [...it.map((t) => t.by), ...fr.map((f) => f.y - 20)], xs1 = [...it.map((t) => t.bx + WC.w), ...fr.map((f) => f.x + f.w)], ys1 = [...it.map((t) => t.by + 130), ...fr.map((f) => f.y + f.h)];
+  const x0 = Math.min(...xs0), y0 = Math.min(...ys0), x1 = Math.max(...xs1), y1 = Math.max(...ys1);
   const k = Math.max(0.25, Math.min(1.1, (s.w - 120) / (x1 - x0), (s.h - 140) / (y1 - y0)));
   WALL.v = { k, x: (s.w - (x1 - x0) * k) / 2 - x0 * k, y: (s.h - (y1 - y0) * k) / 2 - y0 * k + 10 }; wallApplyView(); wallKeepView();
 }
@@ -4991,21 +5005,22 @@ function wallDraw() {
     const a = world.querySelector(`.wc[data-id="${e.from}"]`), b = world.querySelector(`.wc[data-id="${e.to}"]`); if (!a || !b) continue;
     const d = wallPath(wallAnchor(a), wallAnchor(b)), mk = e.kind === 'depends' ? 'url(#mkD)' : e.kind === 'blocks' ? 'url(#mkB)' : '';
     const tip = e.kind === 'depends' ? _t('#{b} waits for #{a}', { a: e.from, b: e.to }) : e.kind === 'blocks' ? _t('#{a} blocks #{b}', { a: e.from, b: e.to }) : _t('#{a} and #{b} are linked', { a: e.from, b: e.to });
-    h += `<path class="lk-hit" d="${d}" data-lk="${e.src}:${e.at}:${e.kind}"><title>${esc(tip)}</title></path><path class="lk lk-${e.kind}" d="${d}"${mk ? ` marker-end="${mk}"` : ''}/>`;
+    h += `<path class="lk-hit" d="${d}" data-lk="${e.src}:${e.at}:${e.kind}"><title>${esc((e.sug ? _t('Suggested: ') : '') + tip + (e.why ? ' — ' + e.why : ''))}</title></path><path class="lk lk-${e.kind}${e.sug ? ' lk-sug' : ''}" d="${d}"${mk ? ` marker-end="${mk}"` : ''}/>`;
   }
   g.innerHTML = h;
+  g.querySelectorAll('path.lk-sug').forEach((pt) => { try { const m = pt.getPointAtLength(pt.getTotalLength() / 2), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), q = document.createElementNS('http://www.w3.org/2000/svg', 'text'); c.setAttribute('class', 'sg-chip'); c.setAttribute('cx', m.x); c.setAttribute('cy', m.y); c.setAttribute('r', 10); q.setAttribute('class', 'sg-q'); q.setAttribute('x', m.x); q.setAttribute('y', m.y + 4.5); q.textContent = '?'; g.append(c, q); } catch {} });
   void det;
 }
 function renderWall() {
   if (!WALL.on) return;
   if (WALL.drag) { WALL.again = true; return; }
   const items = wallItems(); placeNew(items);
-  const sig = JSON.stringify([items.map((t) => [t.id, t.title, t.status, t.assignee, t.bx, t.by, t.color, t.links, t.files, WALL.open.has(t.id) ? [t.description, t.notes] : 0]), (S.tasks || []).map((t) => t.links + t.status), BSTYLE, WALL.done, (S.employees || []).length]);
+  const sig = JSON.stringify([items.map((t) => [t.id, t.title, t.status, t.assignee, t.bx, t.by, t.color, t.links, t.files, WALL.open.has(t.id) ? [t.description, t.notes] : 0]), (S.tasks || []).map((t) => t.links + t.status), (S.frames || []).map((f) => [f.id, f.title, f.x, f.y, f.w, f.h]), BSTYLE, WALL.done, (S.employees || []).length]);
   if (sig === WALL.sig) return; WALL.sig = sig;
-  $('#wlWorld').innerHTML = `<svg class="wl-svg" width="1" height="1"><defs><marker id="mkD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker><marker id="mkB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g id="wlLinks"></g><path class="lk-tmp" id="wlTmp" d=""/></svg>` + items.map(wallCard).join('');
+  $('#wlWorld').innerHTML = (S.frames || []).map(wallFrame).join('') + `<svg class="wl-svg" width="1" height="1"><defs><marker id="mkD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker><marker id="mkB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs><g id="wlLinks"></g><path class="lk-tmp" id="wlTmp" d=""/></svg>` + items.map(wallCard).join('');
   $('#wlCount').textContent = _t('{n} notes', { n: items.length });
   $('#wlEmpty').hidden = items.length > 0; $('#wlDone').classList.toggle('on', WALL.done);
-  wallDraw();
+  wallDraw(); wallAskBadge();
 }
 function wallOpen() {
   if (roomCtx()) return;
@@ -5017,6 +5032,32 @@ $('#btnWall').onclick = wallOpen; $('#wlClose').onclick = wallClose;
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && WALL.on && !document.querySelector('.pmenu') && !ev.target.closest('input,select,textarea')) wallClose(); });
 $('#wlZin').onclick = () => wallZoom(1.2); $('#wlZout').onclick = () => wallZoom(1 / 1.2); $('#wlFit').onclick = wallFit;
 $('#wlDone').onclick = () => { WALL.done = !WALL.done; WALL.sig = ''; renderWall(); };
+// frames: a titled area that groups notes; the notes inside move with it, a click on the magnifier zooms to it
+const FRCOL = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#14b8a6', '#8b5cf6'];
+function wallFrame(f) {
+  return `<div class="wf" data-fid="${f.id}" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;--fc:${/^#[0-9a-f]{6}$/i.test(f.color || '') ? f.color : FRCOL[f.id % FRCOL.length]}"><div class="wf-h"><span class="wf-t">${esc(f.title || _t('Frame'))}</span><button type="button" data-fa="zoom" title="${esc(_t('Zoom to this frame'))}"><i class="ph-bold ph-magnifying-glass-plus"></i></button><button type="button" data-fa="del" title="${esc(_t('Remove the frame (the notes stay)'))}"><i class="ph-bold ph-x"></i></button></div><span class="wf-rs"></span></div>`;
+}
+const wallFrameById = (id) => (S.frames || []).find((f) => f.id === Number(id));
+const wallInFrame = (f) => wallItems().filter((t) => t.bx != null && t.bx + WC.w / 2 >= f.x && t.bx + WC.w / 2 <= f.x + f.w && t.by + 50 >= f.y && t.by + 50 <= f.y + f.h);
+function wallFitRect(x0, y0, x1, y1) {
+  const s = wallStageSize(), k = Math.max(0.25, Math.min(1.4, (s.w - 100) / (x1 - x0), (s.h - 120) / (y1 - y0)));
+  const st = $('#wall'); st.classList.add('wl-zm'); setTimeout(() => st.classList.remove('wl-zm'), 600);
+  WALL.v = { k, x: (s.w - (x1 - x0) * k) / 2 - x0 * k, y: (s.h - (y1 - y0) * k) / 2 - y0 * k + 10 }; wallApplyView(); wallKeepView();
+}
+$('#wlFrame').onclick = async () => {
+  const s = wallStageSize(), v = WALL.v, w = 560, h = 380;
+  try { await api('/api/frames', 'POST', { title: _t('New frame'), x: Math.round((s.w / 2 - v.x) / v.k - w / 2), y: Math.round((s.h / 2 - v.y) / v.k - h / 2), w, h }); WALL.sig = ''; await loadState(); } catch {}
+};
+const wallPending = () => (S.tasks || []).reduce((n, t) => n + tLinks(t).filter((l) => l.sug).length, 0);
+function wallAskBadge() { const n = wallPending(), b = $('#wlAsk'); if (!b) return; b.classList.toggle('has', n > 0); $('#wlAskT').textContent = n ? _t('{n} suggested links', { n }) : _t('Suggest links'); }
+$('#wlAsk').onclick = async () => {
+  const dg = S.employees.find((e) => e.admin); if (!dg) return;
+  if (wallPending()) { toast(_t('Click the dashed orange lines (?) to accept or dismiss each suggestion.'), 'ok', 6000); return; }
+  try {
+    await api('/api/send', 'POST', { to: dg.name, text: _t('Look at the open tasks on the board (task list). Where one task clearly depends on another, or holds it up, propose the link with: task link A depends B --suggest "short reason" (A waits for B). Only real dependencies, at most 8; do not create or change tasks. The owner confirms each one on the wall. Answer with one short line when you are done.') });
+    toast(_t('Asked {name}: the suggestions appear on the wall as dashed orange lines.', { name: dg.name }), 'ok', 7000);
+  } catch {}
+};
 // arrange: the notes glide to a logical order (status, person, dependencies, grid)
 function wallArrange(mode) {
   const items = wallItems().slice(), pos = new Map(), byOrder = (a, b) => (b.pos ?? b.id) - (a.pos ?? a.id);
@@ -5024,7 +5065,7 @@ function wallArrange(mode) {
   if (mode === 'status') cols(['todo', 'doing', 'review', 'blocked', 'done'].map((st) => items.filter((t) => t.status === st)).filter((g) => g.length));
   else if (mode === 'who') { const m = new Map(); for (const t of items) { const k = t.assignee || ''; if (!m.has(k)) m.set(k, []); m.get(k).push(t); } cols([...m.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length).map((e) => e[1])); }
   else if (mode === 'deps') {
-    const ids = new Set(items.map((t) => t.id)), ed = wallEdges(ids).filter((e) => e.kind !== 'related'), lvl = new Map(items.map((t) => [t.id, 0])), linked = new Set();
+    const ids = new Set(items.map((t) => t.id)), ed = wallEdges(ids).filter((e) => e.kind !== 'related' && !e.sug), lvl = new Map(items.map((t) => [t.id, 0])), linked = new Set();
     ed.forEach((e) => { linked.add(e.from); linked.add(e.to); });
     for (let i = 0; i < items.length; i++) { let ch = false; for (const e of ed) if (lvl.get(e.to) < lvl.get(e.from) + 1 && lvl.get(e.from) < items.length) { lvl.set(e.to, lvl.get(e.from) + 1); ch = true; } if (!ch) break; }
     const L = items.filter((t) => linked.has(t.id)), free = items.filter((t) => !linked.has(t.id)).sort(byOrder), mx = L.length ? Math.max(...L.map((t) => lvl.get(t.id))) : -1;
@@ -5048,9 +5089,15 @@ $('#wlNew').addEventListener('keydown', async (ev) => {
   const st = $('#wlStage'), world = $('#wlWorld');
   const toWorld = (ev) => { const s = wallStageSize(), v = WALL.v; return { x: (ev.clientX - s.l - v.x) / v.k, y: (ev.clientY - s.t - v.y) / v.k }; };
   st.addEventListener('pointerdown', (ev) => {
-    if (ev.button > 0 || ev.target.closest('select,button,input,textarea,a,.wc-x')) return;
-    const card = ev.target.closest('.wc'), t = card ? wallById(card.dataset.id) : null;
+    if (ev.button > 0 || ev.target.closest('select,button,input,textarea,a,.wc-x,.wf-t[contenteditable="true"]')) return;
+    const card = ev.target.closest('.wc'), t = card ? wallById(card.dataset.id) : null, fh = ev.target.closest('.wf-h'), fr = ev.target.closest('.wf-rs');
     document.querySelectorAll('.pmenu').forEach((m) => m.remove());
+    if (fh || fr) {
+      const el = (fh || fr).closest('.wf'), f = wallFrameById(el.dataset.fid); if (!f) return;
+      WALL.drag = fr ? { type: 'fresize', f, el, sx: ev.clientX, sy: ev.clientY, ow: f.w, oh: f.h, moved: false }
+        : { type: 'fmove', f, el, sx: ev.clientX, sy: ev.clientY, ox: f.x, oy: f.y, moved: false, kids: wallInFrame(f).map((n) => ({ n, el: world.querySelector(`.wc[data-id="${n.id}"]`), bx: n.bx, by: n.by })) };
+      try { st.setPointerCapture(ev.pointerId); } catch {} ev.preventDefault(); return;
+    }
     if (card && ev.target.closest('.wc-link')) WALL.drag = { type: 'link', id: t.id, el: card };
     else if (card) WALL.drag = { type: 'card', id: t.id, el: card, sx: ev.clientX, sy: ev.clientY, ox: t.bx, oy: t.by, moved: false };
     else if (ev.target.closest('.lk-hit')) return;
@@ -5061,6 +5108,14 @@ $('#wlNew').addEventListener('keydown', async (ev) => {
   st.addEventListener('pointermove', (ev) => {
     const d = WALL.drag; if (!d) return;
     if (d.type === 'pan') { WALL.v.x = d.vx + ev.clientX - d.sx; WALL.v.y = d.vy + ev.clientY - d.sy; wallApplyView(); }
+    else if (d.type === 'fmove') {
+      const dx = ev.clientX - d.sx, dy = ev.clientY - d.sy; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; d.el.classList.add('drag');
+      const mx = Math.round(dx / WALL.v.k), my = Math.round(dy / WALL.v.k); d.f.x = d.ox + mx; d.f.y = d.oy + my; d.el.style.left = d.f.x + 'px'; d.el.style.top = d.f.y + 'px';
+      for (const k of d.kids) { k.n.bx = k.bx + mx; k.n.by = k.by + my; if (k.el) { k.el.style.left = k.n.bx + 'px'; k.el.style.top = k.n.by + 'px'; } } wallDraw();
+    } else if (d.type === 'fresize') {
+      const dx = ev.clientX - d.sx, dy = ev.clientY - d.sy; if (!d.moved && Math.hypot(dx, dy) < 3) return; d.moved = true;
+      d.f.w = Math.max(160, Math.round(d.ow + dx / WALL.v.k)); d.f.h = Math.max(120, Math.round(d.oh + dy / WALL.v.k)); d.el.style.width = d.f.w + 'px'; d.el.style.height = d.f.h + 'px';
+    }
     else if (d.type === 'card') {
       const dx = ev.clientX - d.sx, dy = ev.clientY - d.sy; if (!d.moved && Math.hypot(dx, dy) < 4) return; d.moved = true; d.el.classList.add('drag');
       const t = wallById(d.id); t.bx = Math.round(d.ox + dx / WALL.v.k); t.by = Math.round(d.oy + dy / WALL.v.k); d.el.style.left = t.bx + 'px'; d.el.style.top = t.by + 'px'; wallDraw();
@@ -5074,7 +5129,10 @@ $('#wlNew').addEventListener('keydown', async (ev) => {
     const d = WALL.drag; if (!d) return; WALL.drag = null; st.classList.remove('panning');
     world.querySelectorAll('.wc.tgt').forEach((e) => e.classList.remove('tgt')); const tmp = $('#wlTmp'); if (tmp) tmp.setAttribute('d', '');
     if (d.type === 'pan') wallKeepView();
-    else if (d.type === 'card') {
+    else if (d.type === 'fmove' || d.type === 'fresize') {
+      d.el.classList.remove('drag');
+      if (d.moved) { const f = d.f; if (d.type === 'fmove' && d.kids.length) await api('/api/tasks/layout', 'POST', { items: d.kids.map((k) => ({ id: k.n.id, bx: k.n.bx, by: k.n.by })) }).catch(() => {}); await api(`/api/frames/${f.id}`, 'PUT', { x: f.x, y: f.y, w: f.w, h: f.h }).catch(() => {}); WALL.sig = ''; }
+    } else if (d.type === 'card') {
       d.el.classList.remove('drag');
       if (d.moved) { const t = wallById(d.id); await wallSave(d.id, { bx: t.bx, by: t.by }); WALL.sig = ''; }
       else { WALL.open.has(d.id) ? WALL.open.delete(d.id) : WALL.open.add(d.id); WALL.sig = ''; renderWall(); }
@@ -5095,7 +5153,25 @@ $('#wlNew').addEventListener('keydown', async (ev) => {
   }, { passive: false });
   st.addEventListener('click', (ev) => {   // a click on a link: remove it
     const h = ev.target.closest('.lk-hit'); if (!h) return; const [src, to, kind] = h.dataset.lk.split(':');
+    const lk = tLinks(wallById(src) || {}).find((l) => l.to === Number(to) && l.kind === kind);
+    if (lk && lk.sug) {
+      const upd = async (ls) => { const s = wallById(src); s.links = JSON.stringify(ls); await wallSave(Number(src), { links: ls }); WALL.sig = ''; renderWall(); };
+      const rest = tLinks(wallById(src)).filter((l) => l !== lk && !(l.to === lk.to && l.kind === lk.kind));
+      popMenu(ev.clientX, ev.clientY, [{ head: lk.why ? _t('Suggested: {why}', { why: lk.why.slice(0, 90) }) : _t('Suggested link') }, { label: _t('Accept the link'), icon: 'check', fn: () => upd([...rest, { to: lk.to, kind: lk.kind }]) }, { label: _t('Dismiss'), icon: 'x', fn: () => upd(rest) }]);
+      return;
+    }
     popMenu(ev.clientX, ev.clientY, [{ label: _t('Remove the link'), icon: 'trash', fn: async () => { const s = wallById(src); const ls = tLinks(s).filter((l) => !(l.to === Number(to) && l.kind === kind)); s.links = JSON.stringify(ls); await wallSave(Number(src), { links: ls }); WALL.sig = ''; renderWall(); } }]);
+  });
+  st.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-fa]'); if (!b) return; const el = b.closest('.wf'), f = wallFrameById(el.dataset.fid); if (!f) return;
+    if (b.dataset.fa === 'zoom') wallFitRect(f.x - 30, f.y - 40, f.x + f.w + 30, f.y + f.h + 30);
+    else if (confirm(_t('Remove this frame? The notes stay.'))) { await api(`/api/frames/${f.id}`, 'DELETE').catch(() => {}); WALL.sig = ''; loadState(); }
+  });
+  st.addEventListener('dblclick', (ev) => {
+    const h = ev.target.closest('.wf-h'); if (!h || ev.target.closest('button')) return; const el = h.closest('.wf'), f = wallFrameById(el.dataset.fid), tt = h.querySelector('.wf-t'); if (!f) return;
+    tt.contentEditable = 'true'; tt.focus(); document.getSelection().selectAllChildren(tt); WALL.drag = null;
+    const done = async (save) => { tt.contentEditable = 'false'; tt.onblur = tt.onkeydown = null; const v = tt.textContent.trim(); if (save && v && v !== f.title) { f.title = v; await api(`/api/frames/${f.id}`, 'PUT', { title: v }).catch(() => {}); } WALL.sig = ''; renderWall(); };
+    tt.onblur = () => done(true); tt.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); tt.blur(); } else if (e.key === 'Escape') { tt.onblur = null; done(false); } e.stopPropagation(); };
   });
   st.addEventListener('change', async (ev) => {
     const c = ev.target.closest('.wc'), a = ev.target.dataset && ev.target.dataset.wa; if (!c || !a || a === 'del') return;

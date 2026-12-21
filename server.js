@@ -1073,6 +1073,7 @@ try { db.exec('ALTER TABLE tasks ADD COLUMN room TEXT'); } catch {}   // a task 
 for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
 try { db.exec('ALTER TABLE runs_log ADD COLUMN cost REAL DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN pos INTEGER'); } catch {}
+db.exec('CREATE TABLE IF NOT EXISTS frames(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT DEFAULT \'\', x REAL, y REAL, w REAL, h REAL, color TEXT DEFAULT \'\')');   // the wall: titled frames that group notes
 for (const c of ['bx REAL', 'by REAL', "links TEXT DEFAULT '[]'"]) try { db.exec(`ALTER TABLE tasks ADD COLUMN ${c}`); } catch {}   // the wall: where the note sits, and its links to other notes ([{to, kind}])
 // Projects: a goal, ordered steps (tasks with project_id + step), rules of hand-over. When a step is finished the next one wakes by itself.
 db.exec(`CREATE TABLE IF NOT EXISTS projects(
@@ -2317,12 +2318,13 @@ const stateOf = () => {
       max_runs_per_hour: Number(getSetting('max_runs_per_hour')), inbound: getSetting('inbound'), claude_account: accIdOf(null), rate_limit: rlOf(accIdOf(null)).at ? rlOf(accIdOf(null)) : null, runs_last_hour: runsLastHour(), helper: HELPER, project_root: meta.root, id: OID, name: meta.name, company: !!meta.company },
     employees,
     tasks: all('SELECT * FROM tasks ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300'),
+    frames: all('SELECT * FROM frames ORDER BY id'),
     projects: all('SELECT * FROM projects ORDER BY template, id DESC'),
     proposals: all("SELECT * FROM proposals WHERE status='pending' ORDER BY id").map((p) => ({ ...p, payload: JSON.parse(p.payload) })),
   };
 };
 
-const normLinks = (v, self) => { const out = [], seen = new Set(); for (const l of Array.isArray(v) ? v : []) { const to = Number(l && l.to), kind = ['depends', 'blocks', 'related'].includes(l && l.kind) ? l.kind : 'related'; if (!Number.isInteger(to) || to === self || seen.has(to + kind)) continue; seen.add(to + kind); out.push({ to, kind }); if (out.length >= 40) break; } return JSON.stringify(out); };
+const normLinks = (v, self) => { const out = [], seen = new Set(); for (const l of Array.isArray(v) ? v : []) { const to = Number(l && l.to), kind = ['depends', 'blocks', 'related'].includes(l && l.kind) ? l.kind : 'related'; if (!Number.isInteger(to) || to === self || seen.has(to + kind)) continue; seen.add(to + kind); out.push(l && l.sug ? { to, kind, sug: 1, why: String(l.why || '').slice(0, 200) } : { to, kind }); if (out.length >= 40) break; } return JSON.stringify(out); };
 const taskPatch = (id, b) => {
   const t = one('SELECT * FROM tasks WHERE id=?', id);
   if (!t) return null;
@@ -2528,7 +2530,7 @@ const taskCreate = (b, by) => {
         return send(res, 200, all('SELECT name,role,status,active FROM employees ORDER BY sort').map((e) => ({
           name: e.name, role: e.role, status: !e.active ? 'disabled' : running.has(empByName(e.name).id) ? 'working' : 'waiting' })));
       }
-      if (p === '/api/h/tasks') return send(res, 200, all("SELECT id,title,status,assignee,notes,files FROM tasks WHERE status!='done' ORDER BY id"));
+      if (p === '/api/h/tasks') return send(res, 200, all("SELECT id,title,status,assignee,notes,files,links FROM tasks WHERE status!='done' ORDER BY id"));
       if (p === '/api/h/sessions') {
         if (!who.admin) return send(res, 403, { error: _t('only the Director can explore sessions') });
         const q = (url.searchParams.get('q') || '').toLowerCase(), cw = (url.searchParams.get('cwd') || '').toLowerCase();
@@ -2722,8 +2724,17 @@ const taskCreate = (b, by) => {
             if (dest) { const t = dest.roomTaskAdd({ ...b, assignee: q.split('@')[0] }, `${who.name}@${OID}`); return send(res, 200, { ...t, note: _t('It is on the board of {office}: write to {addr} with msg, without --task.', { office: dest.meta.name, addr: q }) }); }
           }
           const t = taskCreate(b, who.name);
+          { const ls = []; for (const [k, kind] of [['after', 'depends'], ['blocks', 'blocks'], ['related', 'related']]) for (const n of String(b[k] || '').split(/[,\s#]+/).map(Number)) if (Number.isInteger(n) && n > 0 && one('SELECT id FROM tasks WHERE id=?', n)) ls.push({ to: n, kind }); if (ls.length) { run('UPDATE tasks SET links=? WHERE id=?', normLinks(ls, t.id), t.id); emit('task', {}); } }
           // the colleague is NOT woken from here: assigning the work requires an explicit msg (avoids double wake-ups)
-          return send(res, 200, { ...t, note: t.assignee ? _t('Task created. {assignee} was not notified: write to them with msg --task {id}.', { assignee: t.assignee, id: t.id }) : undefined });
+          { const tip = _t('If it waits for another task: task link {id} depends N (or add --after N when creating).', { id: t.id }), nt = t.assignee ? _t('Task created. {assignee} was not notified: write to them with msg --task {id}.', { assignee: t.assignee, id: t.id }) : ''; return send(res, 200, { ...t, note: `${nt} ${tip}`.trim() }); }
+        }
+        if (b.action === 'link') {   // link two notes (or only SUGGEST the link: the owner confirms it on the wall)
+          const a = Number(b.id), to = Number(b.to), kind = ['depends', 'blocks', 'related'].includes(b.kind) ? b.kind : 'related', t0 = one('SELECT links FROM tasks WHERE id=?', a);
+          if (!t0 || !one('SELECT id FROM tasks WHERE id=?', to) || a === to) return send(res, 404, { error: _t('task not found') });
+          let ls = []; try { ls = JSON.parse(t0.links || '[]'); } catch {}
+          if (ls.some((l) => l.to === to && l.kind === kind)) return send(res, 200, { ok: true });
+          ls.push(b.suggest ? { to, kind, sug: 1, why: String(b.why || '') } : { to, kind });
+          run('UPDATE tasks SET links=? WHERE id=?', normLinks(ls, a), a); emit('task', {}); return send(res, 200, { ok: true });
         }
         if (b.action === 'update') {
           { const ce = checkAssignee(Number(b.id), b); if (ce) return send(res, 400, { error: ce }); }
@@ -3654,6 +3665,20 @@ const taskCreate = (b, by) => {
         if (dg) addMessage({ from: 'utente', to: dg.name, text: _t('New company task #{id}: {title}{v}{v2}', { id: t.id, title: t.title, v: t.assignee ? _t(' (for the office {assignee})', { assignee: t.assignee }) : '', v2: t.description ? `\n${t.description}` : '' }), task_id: t.id });
       } else if (t.assignee && empByName(t.assignee)) addMessage({ from: 'utente', to: t.assignee, text: _t('New task #{id}: {title}{v}', { id: t.id, title: t.title, v: t.description ? `\n${t.description}` : '' }), task_id: t.id, room: body.room });
       return send(res, 200, t);
+    }
+    if (p === '/api/frames' && m === 'POST') {
+      const num = (v, d) => (Number.isFinite(Number(v)) ? Math.max(-20000, Math.min(20000, Math.round(Number(v)))) : d);
+      const r = run('INSERT INTO frames(title,x,y,w,h,color) VALUES(?,?,?,?,?,?)', String(body.title || '').slice(0, 80), num(body.x, 0), num(body.y, 0), Math.max(160, num(body.w, 520)), Math.max(120, num(body.h, 360)), /^#[0-9a-f]{6}$/i.test(String(body.color)) ? String(body.color).toLowerCase() : '');
+      emit('task', {}); return send(res, 200, one('SELECT * FROM frames WHERE id=?', r.lastInsertRowid));
+    }
+    if ((mm = p.match(/^\/api\/frames\/(\d+)$/))) {
+      const id = Number(mm[1]), f = one('SELECT * FROM frames WHERE id=?', id); if (!f) return send(res, 404, { error: _t('not found') });
+      if (m === 'DELETE') { run('DELETE FROM frames WHERE id=?', id); emit('task', {}); return send(res, 200, { ok: true }); }
+      if (m === 'PUT') {
+        const num = (v, d, lo = -20000) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.max(lo, Math.min(20000, Math.round(Number(v)))) : d);
+        run('UPDATE frames SET title=?, x=?, y=?, w=?, h=?, color=? WHERE id=?', body.title !== undefined ? String(body.title).slice(0, 80) : f.title, num(body.x, f.x), num(body.y, f.y), num(body.w, f.w, 160), num(body.h, f.h, 120), body.color !== undefined ? (/^#[0-9a-f]{6}$/i.test(String(body.color)) ? String(body.color).toLowerCase() : '') : f.color, id);
+        emit('task', {}); return send(res, 200, one('SELECT * FROM frames WHERE id=?', id));
+      }
     }
     if (m === 'POST' && p === '/api/tasks/layout') {   // the wall: positions of many notes at once (arrange)
       for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 400)) { const id = Number(it && it.id), x = Number(it && it.bx), y = Number(it && it.by); if (Number.isInteger(id) && Number.isFinite(x) && Number.isFinite(y)) run('UPDATE tasks SET bx=?, by=? WHERE id=?', Math.max(-20000, Math.min(20000, Math.round(x))), Math.max(-20000, Math.min(20000, Math.round(y))), id); }

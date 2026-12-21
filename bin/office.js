@@ -90,12 +90,17 @@ async function call(path, body) {
   } else if (cmd === 'task' && sub === 'list') {
     const t = await call('/api/h/tasks');
     if (!t.length) console.log('(no open tasks)');
-    t.forEach((x) => console.log(`#${x.id} [${x.status}] ${x.title}${x.assignee ? ` (${x.assignee})` : ''}`));
+    t.forEach((x) => { let w = []; try { w = JSON.parse(x.links || '[]').filter((l) => l.kind === 'depends' && !l.sug).map((l) => '#' + l.to); } catch {} console.log(`#${x.id} [${x.status}] ${x.title}${x.assignee ? ` (${x.assignee})` : ''}${w.length ? ` · waits for ${w.join(', ')}` : ''}`); });
   } else if (cmd === 'task' && sub === 'add') {
     const title = pos[2];
-    if (!title) { console.error('Usage: task add "title" [--assignee Name] [--desc "..."]'); process.exit(2); }
-    const t = await call('/api/h/task', { action: 'add', title, assignee: flags.assignee || '', description: flags.desc || '', files: flags.files });
+    if (!title) { console.error('Usage: task add "title" [--assignee Name] [--desc "..."] [--after N,M (it waits for those tasks)] [--blocks N] [--related N]'); process.exit(2); }
+    const t = await call('/api/h/task', { action: 'add', title, assignee: flags.assignee || '', description: flags.desc || '', files: flags.files, after: flags.after, blocks: flags.blocks, related: flags.related });
     console.log(`Task #${t.id} created.${t.note ? ' ' + t.note : ''}`);
+  } else if (cmd === 'task' && sub === 'link') {   // task link A depends|blocks|related B [--suggest "why"]: depends = A waits for B; blocks = A holds B up
+    const a = Number(pos[2]), kind = pos[3], to = Number(pos[4]);
+    if (!a || !to || !['depends', 'blocks', 'related'].includes(kind)) { console.error('Usage: task link A depends|blocks|related B [--suggest "why"]  (depends: A waits for B; blocks: A holds B up; --suggest only proposes it: the owner confirms on the wall)'); process.exit(2); }
+    await call('/api/h/task', { action: 'link', id: a, to, kind, suggest: flags.suggest !== undefined, why: flags.suggest === '1' ? '' : flags.suggest });
+    console.log(flags.suggest !== undefined ? `Suggested: #${a} ${kind} #${to}.` : `Linked: #${a} ${kind} #${to}.`);
   } else if (cmd === 'task' && sub === 'update') {
     const id = Number(pos[2]);
     if (!id) { console.error('Usage: task update ID [--status todo|doing|review|done|blocked] [--note "..."] [--assignee Name]'); process.exit(2); }
