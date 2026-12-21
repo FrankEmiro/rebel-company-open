@@ -39,6 +39,8 @@ Se usi Claude Code per lavoro vero, probabilmente hai **dieci terminali e dieci 
 
 Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
 
+<p align="center"><img src="docs/tour.gif" alt="Un giro veloce della dashboard: l’azienda come edificio 3D che si gira e si ingrandisce, la chat con un dipendente, l’attività e il traffico tra colleghi, la lavagna dei compiti, la Cassaforte, i permessi e un nuovo aspetto" width="100%"><br><sub>Un giro di 30 secondi nella dashboard</sub></p>
+
 ## ✨ I punti di forza
 
 | | |
@@ -105,7 +107,7 @@ Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano
 <p align="center"><img src="docs/screenshots/proposal.png" alt="Il Direttore propone di assumere un social media manager, con ruolo, istruzioni, modello, permessi, cartella e il pulsante Approva" width="100%"></p>
 
 ### Parla con un dipendente
-<p align="center"><img src="docs/screenshots/chat.png" alt="Chat con un dipendente: una tabella con il piano di lancio, un file da aprire e la lavagna con i post-it" width="100%"></p>
+<p align="center"><img src="docs/screenshots/chat.png" alt="Chat con un dipendente: una tabella con il piano di lancio, e la lavagna con i post-it a destra" width="100%"></p>
 
 ### I lavori grandi diventano progetti a passi
 Ogni passo ha un responsabile, una lista di punti e un risultato chiaro: completo o parziale.
@@ -131,7 +133,7 @@ Ogni passo ha un responsabile, una lista di punti e un risultato chiaro: complet
 
 ### Dipendenti su un modello del tuo computer
 Collega Ollama o LM Studio con un clic: niente da pagare a ogni uso. Poi scegli il motore OpenCode e un modello `local/…` nel profilo del dipendente. Usa un modello forte: quelli piccoli spesso non riescono a fare il lavoro.
-<p align="center"><img src="docs/screenshots/local-model.png" alt="Impostazioni dell’ufficio con la sezione Modello locale: pulsanti Ollama e LM Studio, l’indirizzo e i modelli trovati" width="100%"></p>
+<p align="center"><img src="docs/screenshots/local-model.png" alt="Impostazioni dell’ufficio con la sezione Modello locale: pulsanti Ollama e LM Studio, l’indirizzo a cui collegarsi e la chiave OpenRouter per gli altri modelli" width="100%"></p>
 
 ### Porta una chat che hai già
 Qualsiasi chat di Claude Code diventa un dipendente con un clic, senza scrivere istruzioni.

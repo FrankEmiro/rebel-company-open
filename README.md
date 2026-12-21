@@ -39,6 +39,8 @@ If you use Claude Code for real work, you probably have **ten terminals and ten 
 
 It turns Claude Code sessions (and, if you want, any other model) into **employees**, gives them an **office**, and keeps you in charge. One screen, one company, one set of rules.
 
+<p align="center"><img src="docs/tour.gif" alt="A quick tour of the dashboard: the company as a 3D building that you can turn and zoom, a chat with an employee, the activity and the traffic between colleagues, the task board, the Vault, the permissions and a new look" width="100%"><br><sub>A 30-second tour of the dashboard</sub></p>
+
 ## ✨ Highlights
 
 | | |
@@ -105,7 +107,7 @@ The Director proposes, you decide: hiring, new tools and permissions arrive as a
 <p align="center"><img src="docs/screenshots/proposal.png" alt="The Director proposes to hire a social media manager, with role, instructions, model, permissions and folder, and the Approve button" width="100%"></p>
 
 ### Talk to an employee
-<p align="center"><img src="docs/screenshots/chat.png" alt="Chat with an employee: a table with a launch plan, a file link and the task board with sticky notes" width="100%"></p>
+<p align="center"><img src="docs/screenshots/chat.png" alt="Chat with an employee: a table with the launch plan, and the task board with sticky notes on the right" width="100%"></p>
 
 ### Big jobs become projects with steps
 Each step has an owner, a checklist and a clear result: complete or partial.
@@ -131,7 +133,7 @@ Each step has an owner, a checklist and a clear result: complete or partial.
 
 ### Run employees on a model on your computer
 Connect Ollama or LM Studio in one click: nothing to pay per use. Then pick the OpenCode engine and a `local/…` model in the employee’s profile. Use a strong model: small ones often fail to do the work.
-<p align="center"><img src="docs/screenshots/local-model.png" alt="Office settings with the Local model section: Ollama and LM Studio buttons, the address and the models found" width="100%"></p>
+<p align="center"><img src="docs/screenshots/local-model.png" alt="Office settings with the Local model section: Ollama and LM Studio buttons, the address to connect and the OpenRouter key for other models" width="100%"></p>
 
 ### Bring a chat you already have
 Any Claude Code chat becomes an employee in one click, with no instructions to write.
