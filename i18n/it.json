@@ -2793,5 +2793,19 @@
  "No permission checks: accept only if you trust the author.": "Nessun controllo dei permessi: accetta solo se ti fidi dell'autore.",
  "Instructions and skills are text your employees follow: accept only authors you trust.": "Istruzioni e skill sono testo che i dipendenti seguono: accetta solo autori di cui ti fidi.",
  "Drop an employee (.rebel-agent) or team (.rebel-team) file here": "Trascina qui il file di un dipendente (.rebel-agent) o di una squadra (.rebel-team)",
- "this file is not a Rebel Company team": "questo file non è una squadra di Rebel Company"
+ "this file is not a Rebel Company team": "questo file non è una squadra di Rebel Company",
+ "Antigravity is not installed. Settings → Antigravity (Google) says how to install it.": "Antigravity non è installato. In Impostazioni → Antigravity (Google) trovi come installarlo.",
+ "- You run through Antigravity, not Claude Code. Your working folder is {cwd}: create and change files there, always with their full path (the other folder of the workspace only holds your instructions: never write in it). Run the office command exactly as written above, one command at a time; do not put $ or backticks in its text, or it is refused. A refused action ends your turn: do not try what your permissions do not allow.": "- Lavori tramite Antigravity, non Claude Code. La tua cartella di lavoro è {cwd}: crea e modifica lì i file, sempre col percorso completo (l'altra cartella del workspace contiene solo le tue istruzioni: non scriverci mai). Lancia il comando d'ufficio esattamente come scritto sopra, un comando alla volta; non mettere $ o apici inversi nel testo, altrimenti viene rifiutato. Un'azione rifiutata chiude il tuo turno: non tentare ciò che i tuoi permessi non consentono.",
+ "YOUR INSTRUCTIONS HAVE CHANGED (they replace the earlier ones):\n{system}\n\n{prompt}": "LE TUE ISTRUZIONI SONO CAMBIATE (sostituiscono quelle precedenti):\n{system}\n\n{prompt}",
+ "Antigravity is not signed in: run “agy login” in the Terminal on this computer.": "Antigravity non è collegato: lancia “agy login” nel Terminale di questo computer.",
+ "{name} stopped: their permissions do not allow this action: {what}. Change the permissions in their profile if you want it.": "{name} si è fermato: i suoi permessi non consentono questa azione: {what}. Se la vuoi, cambia i permessi nel suo profilo.",
+ "this employee does not run on Claude Code: there is no Claude Code terminal or phone session": "questo dipendente non usa Claude Code: non ha un terminale né una sessione telefono di Claude Code",
+ "Antigravity (your Google account)": "Antigravity (il tuo account Google)",
+ "Antigravity model (empty = its default)": "Modello di Antigravity (vuoto = quello predefinito)",
+ "Uses the Google account signed in on this computer and its weekly quota. What the employee reads or writes is sent to Google: do not use it for confidential data. Connected tools and skills are not available on this engine yet.": "Usa l'account Google collegato su questo computer e la sua quota settimanale. Ciò che il dipendente legge o scrive viene inviato a Google: non usarlo per dati riservati. Strumenti collegati e skill non sono ancora disponibili su questo motore.",
+ "Antigravity (Google)": "Antigravity (Google)",
+ "Google's program for the terminal, with your Google account (a free plan with a weekly quota exists). Install it from antigravity.google, run “agy login” in the Terminal, then choose the engine Antigravity in an employee's profile. Rebel Company never sees your password.": "Il programma di Google per il terminale, con il tuo account Google (esiste un piano gratuito con quota settimanale). Installalo da antigravity.google, lancia “agy login” nel Terminale, poi scegli il motore Antigravity nel profilo di un dipendente. Rebel Company non vede mai la tua password.",
+ "Not installed.": "Non installato.",
+ "Version {v} installed, signed in.": "Versione {v} installata, collegata.",
+ "Version {v} installed, not signed in: run “agy login” in the Terminal.": "Versione {v} installata, non collegata: lancia “agy login” nel Terminale."
 }

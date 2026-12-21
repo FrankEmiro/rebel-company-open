@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.146.0
+
+- New engine: **Antigravity** (Google’s `agy` CLI). Install it and run `agy login` yourself, then choose it in an employee’s profile; the model is optional. Messages, office commands, files and resumed conversations work; allowed and forbidden tools are turned into Antigravity permission rules for each wake-up. Connected tools, skills and the first-run guide do not cover this engine yet.
+- Settings → Antigravity (Google) shows whether it is installed and signed in.
+- "Reset session" now also forgets the OpenCode conversation.
+
 ## 0.145.0
 
 - Teams are now files you import, not built-in presets: drop a `.rebel-team` file in Employees > Import, choose who to add and into which office. The signature is checked and everything is validated before anyone joins.
