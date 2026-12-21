@@ -10,7 +10,6 @@ const readline = require('readline');
 require('./lib/nowindow');   // Windows: background programs never flash a console window (must come before the next line)
 const { spawn, execFile, execFileSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
-const TEAMS = require('./lib/teams');
 
 const PORT = Number(process.env.PORT) || 4377;
 // where the server listens: this computer only (default), or, on a server, the address given in OFFICE_HOST (then the login is mandatory)
@@ -3172,22 +3171,6 @@ const taskCreate = (b, by) => {
       emit('employee', {});
       return send(res, 200, one('SELECT * FROM employees WHERE id=?', r.lastInsertRowid));
     }
-    if (m === 'GET' && p === '/api/teams') return send(res, 200, TEAMS.list(LANG));
-    if (m === 'POST' && p === '/api/teams/hire') {   // a ready-made team: several employees with role and instructions, basic permissions; nobody is woken
-      const team = TEAMS.list(LANG).find((t) => t.id === String(body.team || ''));
-      if (!team) return send(res, 404, { error: _t('not found') });
-      const hired = team.members.map((mb) => {
-        let name = mb.name;
-        for (let n = 2; empByName(name) || RESERVED.includes(name.toLowerCase()); n++) name = `${mb.name} ${n}`;
-        const color = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6'][all('SELECT id FROM employees').length % 6];
-        const r = run('INSERT INTO employees(name,role,prompt,model,permission_mode,allowed_tools,disallowed_tools,cwd,color,sort) VALUES(?,?,?,?,?,?,?,?,?,?)',
-          name, mb.role, mb.prompt, 'sonnet', 'acceptEdits', BASE_TOOLS.join(','), BASE_DENY.join(','), meta.root, color, 99);
-        useDefaultEngine(r.lastInsertRowid);
-        return name;
-      });
-      emit('employee', {});
-      return send(res, 200, { hired });
-    }
     const dirsOf = (e) => [e.cwd || meta.root, ...parseList(e.add_dirs)].filter((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
     const officeDirs = () => [meta.root, ...all('SELECT cwd, add_dirs FROM employees WHERE active=1').flatMap(dirsOf)];
     // finds a file or folder of the project from the path written in a chat/task (the employee's own folders count too)
@@ -4968,8 +4951,10 @@ const requestHandler = async (req, res) => {
           gemit('agents', {}); gemit('offices', {});
           return send(res, 200, { ok: true, ...r });
         }
+        if (m === 'POST' && p === '/api/agents/team/inspect') return send(res, 200, teamInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/team/import') { const r = teamInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'DELETE' && (mm0 = p.match(/^\/api\/agents\/inbox\/([0-9a-f]{12})$/))) { try { fs.unlinkSync(path.join(AGENT_INBOX, `${mm0[1]}.json`)); } catch {} gemit('agents', {}); return send(res, 200, { ok: true }); }
-        if (m === 'POST' && /^\/api\/agents\/(draft|export|send)$/.test(p)) return send(res, 403, { error: _t('Sharing employees is part of the Pro module “Share employees and projects”: the owner can unlock it from the Modules window.') });
+        if (m === 'POST' && /^\/api\/agents\/(draft|export|export-team|send)$/.test(p)) return send(res, 403, { error: _t('Sharing employees is part of the Pro module “Share employees and projects”: the owner can unlock it from the Modules window.') });
       } catch (err) { return send(res, 400, { error: agentErr(String(err.message || err)) }); }
       return send(res, 404, { error: _t('not found') });
     }
@@ -5019,7 +5004,7 @@ const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, 
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();
-const agentErr = (code) => ({ not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
+const agentErr = (code) => ({ not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
 // what an incoming package means on THIS computer: signature, skills, connections, risks, same employee already here
 function agentInspect(pkg) {
   APK.check(pkg);
@@ -5056,6 +5041,32 @@ function agentInstall(pkg, b) {
   for (const k of ((pkg.needs && pkg.needs.plugin_skills) || [])) if (have.has(k.id)) skills.push(k.id);
   const connections = (((pkg.needs && pkg.needs.connections) || [])).filter((id) => id !== '*' && conns.has(id));
   return o.importAgent(pkg, { name: b.name || pkg.employee.name, cwd: String(b.cwd || ''), mode: b.mode === 'update' ? 'update' : 'new', target: b.target, skills, connections, needs: missingNeeds(pkg) });
+}
+// ── a team (.rebel-team): several employee packages in one signed file. Everything is checked before anyone is added ──
+function teamCheck(pkg) {
+  if (!pkg || pkg.format !== 'rebel-team' || typeof pkg.v !== 'number') throw new Error('not_a_team');
+  if (pkg.v > 1) throw new Error('newer_format');
+  if (!String(pkg.name || '').trim() || !Array.isArray(pkg.agents) || !pkg.agents.length || pkg.agents.length > 30) throw new Error('not_a_team');
+  for (const a of pkg.agents) APK.check(a);
+}
+function teamInspect(pkg) {
+  teamCheck(pkg);
+  const sig = APK.verify(pkg), author = (pkg.meta && pkg.meta.author) || {};
+  return { name: String(pkg.name).slice(0, 80), about: String(pkg.about || '').slice(0, 300), author: String(author.name || ''), fingerprint: sig.fingerprint || '',
+    signature: !sig.signed ? 'unsigned' : sig.ok ? 'ok' : 'changed', mine: author.key === APK.authorKey(DATA).pub, members: pkg.agents.map((a) => agentInspect(a)) };
+}
+function teamInstall(pkg, b) {
+  teamCheck(pkg);
+  if (!offices.get(String(b.office || ''))) throw new Error(_t('office not found'));
+  const picked = Array.isArray(b.pick) ? pkg.agents.filter((a, i) => b.pick.includes(i)) : pkg.agents;
+  const added = picked.map((a) => {
+    const base = String(a.employee.name).trim().slice(0, 36);
+    for (let n = 1; ; n++) {
+      try { return agentInstall(a, { office: b.office, mode: 'new', name: n === 1 ? base : `${base} ${n}` }).name; }
+      catch (err) { if (err.message !== _t('name already used') || n >= 30) throw err; }
+    }
+  });
+  return { added };
 }
 // ── what an employee from another computer uses and this one lacks: remembered on the employee, with how to install it ──
 const SAFE_NAME = /^[A-Za-z0-9_.-]{1,64}$/;

@@ -3614,12 +3614,12 @@ function agDraw() {
   if (AG.tab === 'mine') {
     const offs = [...new Map(D.employees.map((e) => [e.office, { id: e.office, name: e.office_name, color: e.office_color }])).values()];
     const list = D.employees.filter((e) => (!AG.off || e.office === AG.off) && (!AG.q || `${e.name} ${e.role}`.toLowerCase().includes(AG.q)));
-    body = `<div class="agbar"><input id="agQ" placeholder="${esc(_t('Search by name or role…'))}" value="${esc(AG.q)}"><button class="agchip ${AG.off ? '' : 'on'}" data-off="">${_t('All')} · ${D.employees.length}</button>${offs.map((o) => `<button class="agchip ${AG.off === o.id ? 'on' : ''}" data-off="${esc(o.id)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(o.color)};margin-right:4px"></i>${esc(o.name)}</button>`).join('')}</div>
+    body = `<div class="agbar"><input id="agQ" placeholder="${esc(_t('Search by name or role…'))}" value="${esc(AG.q)}"><button class="agchip ${AG.off ? '' : 'on'}" data-off="">${_t('All')} · ${D.employees.length}</button>${offs.map((o) => `<button class="agchip ${AG.off === o.id ? 'on' : ''}" data-off="${esc(o.id)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(o.color)};margin-right:4px"></i>${esc(o.name)}</button>`).join('')}<button class="btn btn-secondary btn-sm" id="agTeam" style="margin-left:auto"><i class="ph-bold ph-users-three"></i> ${_t('Export a team')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button></div>
       <div class="aggrid">${list.map((e) => `<div class="agcard" style="--oc:${esc(e.office_color)}"><div class="agband"><span class="agoff">${esc(e.office_name)}</span>${e.agent_version ? `<span class="agv" title="${esc(_t('Version of this employee (grows at every export after a change)'))}">v${e.agent_version}</span>` : ''}</div><div class="agface">${agFace(e, 72)}</div><div class="agid"><div class="nm">${esc(e.name)}</div><div class="rl">${esc(e.role)}</div></div>
         <div class="agtags"><span class="agtag"><i class="ph-bold ph-lightning"></i>${e.full_kit ? _t('all skills') : _t('{n} skills', { n: e.skills })}</span><span class="agtag"><i class="ph-bold ph-plugs-connected"></i>${e.connections < 0 ? _t('full kit') : _t('{n} conn.', { n: e.connections })}</span>${e.agent_origin ? `<span class="agtag" title="${esc(_t('Came from {a}', { a: e.agent_origin }))}"><i class="ph-bold ph-seal-check"></i>${esc(e.agent_origin)}</span>` : ''}</div>
         <div class="agacts"><button class="btn btn-secondary btn-sm" data-agx="${esc(e.office)}/${e.id}"><i class="ph-bold ph-export"></i> ${_t('Export')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button><button class="btn btn-primary btn-sm" data-ags="${esc(e.office)}/${e.id}" ${AG.peers.length || !REBEL.has('share') ? '' : `disabled title="${esc(_t('Link another company first (link button at the bottom left)'))}"`}><i class="ph-bold ph-paper-plane-tilt"></i> ${_t('Send to…')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button></div></div>`).join('') || `<div class="note">${_t('No employee matches.')}</div>`}</div>`;
   } else if (AG.tab === 'import') {
-    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-user-plus"></i><b>${_t('Drop a .rebel-agent file here')}</b><br>${_t('or click to choose it. You see who they are before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.json,application/json" hidden></label>
+    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-user-plus"></i><b>${_t('Drop an employee (.rebel-agent) or team (.rebel-team) file here')}</b><br>${_t('or click to choose it. You see who they are before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.json,application/json" hidden></label>
       <div class="agexplain"><div><i class="ph-bold ph-identification-card"></i> <b>${_t('What travels')}</b>${_t('Identity and face, instructions, model and permissions, their own skills (files included), and if chosen the fixed notes or notes.')}</div>
       <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('The conversation, the computer\'s folders, your connections (only the list of what they need) and secrets: the export finds keys and passwords and removes them.')}</div>
       <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('Every file is signed: you see “original by …” or a warning if someone changed it. A newer version of the same employee updates it instead of making a copy.')}</div></div>`;
@@ -3641,9 +3641,10 @@ function agDraw() {
   c.querySelectorAll('[data-ags]').forEach((b) => { b.onclick = () => { const [o, id] = b.dataset.ags.split('/'); agOut(o, Number(id), 'send'); }; });
   c.querySelectorAll('[data-agin]').forEach((b) => { b.onclick = () => agPreview({ inbox: b.dataset.agin }); });
   c.querySelectorAll('[data-agdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Decline this employee? It is deleted from Received.'))) return; await api(`/api/agents/inbox/${b.dataset.agdel}`, 'DELETE', {}); await agLoad(); agDraw(); }; });
+  if ($('#agTeam')) $('#agTeam').onclick = () => teamOut();
   const drop = $('#agDrop');
   if (drop) {
-    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } agPreview({ pkg }); };
+    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else agPreview({ pkg }); };
     $('#agFile').onchange = (ev) => { take(ev.target.files[0]); ev.target.value = ''; };
     drop.ondragover = (ev) => { ev.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = (ev) => { ev.preventDefault(); drop.classList.remove('over'); take(ev.dataTransfer.files[0]); };
@@ -3722,6 +3723,56 @@ async function agPreview(src) {
       toast(v === 'new' ? _t('{name} joined the company.', { name: r.name }) : _t('{name} updated to version {v}.', { name: r.name, v: i.version }), 'ok', 8000);
       $('#mAgent2').classList.remove('open'); await agLoad(); AG.tab = 'mine'; agDraw(); loadOffices(); loadState();
     } catch { $('#agImp').disabled = false; }
+  };
+}
+// a team = several employees of one office in one signed .rebel-team file
+function teamOut() {
+  if (!REBEL.has('share')) return openPro('share');
+  const all = AG.data.employees.filter((e) => !e.admin);
+  const offs = [...new Map(all.map((e) => [e.office, e.office_name])).entries()];
+  if (!offs.length) return toast(_t('No employee matches.'), 'error');
+  ag2(`<div class="modal-header"><h3>${_t('Export a team')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    <div class="form-grid"><div class="form-group"><label>${_t('Team name')}</label><input id="tmName" maxlength="80"></div><div class="form-group"><label>${_t('Office')}</label><select id="tmOff">${offs.map(([id, name]) => `<option value="${esc(id)}" ${id === (AG.off || officeId) ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div></div>
+    <div class="form-group"><label>${_t('What it is for (optional)')}</label><input id="tmAbout" maxlength="300"></div>
+    <div class="agsec"><b><i class="ph-bold ph-users-three"></i> ${_t('Who is in the team')}</b><div id="tmList"></div></div>
+    <label class="agopt"><input type="checkbox" id="tmPin" checked><span>${_t('Fixed notes')}<small>${_t('The standing rules you wrote for them.')}</small></span></label>
+    <div class="note">${_t('Conversations, notes, folders, connections and credential values never go in. Keys and passwords found in the instructions are removed.')}</div></div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="tmGo"><i class="ph-bold ph-download-simple"></i> ${_t('Download the file')}</button></div>`);
+  const list = () => { $('#tmList').innerHTML = all.filter((e) => e.office === $('#tmOff').value).map((e) => `<label class="agopt"><input type="checkbox" data-tm="${e.id}" checked><span>${esc(e.name)}<small>${esc(e.role)}</small></span></label>`).join(''); };
+  $('#tmOff').onchange = list; list();
+  $('#tmGo').onclick = async () => {
+    const name = $('#tmName').value.trim(), ids = [...document.querySelectorAll('[data-tm]:checked')].map((x) => Number(x.dataset.tm));
+    if (!name) return $('#tmName').focus();
+    if (!ids.length) return toast(_t('Choose at least one employee.'), 'error');
+    $('#tmGo').disabled = true;
+    try {
+      const r = await api('/api/plugin/pro-share/agents/export-team', 'POST', { office: $('#tmOff').value, ids, name, about: $('#tmAbout').value.trim(), include: { pinned: $('#tmPin').checked, notes: false, scrub: true } });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.pkg, null, 1)], { type: 'application/json' })); a.download = r.filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast(_t('File ready: {f}{v}', { f: r.filename, v: r.removed ? _t(' ({n} secret(s) removed)', { n: r.removed }) : '' }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open'); await agLoad(); agDraw();
+    } catch { $('#tmGo').disabled = false; }
+  };
+}
+// before adding a team: who is inside, who signed it, which of them are already here
+async function teamPreview(pkg) {
+  let i; try { i = await api('/api/agents/team/inspect', 'POST', { pkg }); } catch { return; }
+  const offs = OFFS.filter((o) => !o.remote);
+  const sig = i.signature === 'ok' ? `<span class="agsig ok"><i class="ph-bold ph-seal-check"></i> ${i.mine ? _t('Yours, original') : _t('Original by {a}', { a: esc(i.author) })}</span>` : i.signature === 'changed' ? `<span class="agsig changed"><i class="ph-bold ph-warning"></i> ${_t('Changed after {a} signed it', { a: esc(i.author) })}</span>` : `<span class="agsig unsigned">${_t('Not signed')}</span>`;
+  ag2(`<div class="modal-header"><h3>${esc(i.name)}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    ${sig}${i.about ? `<div class="note">${esc(i.about)}</div>` : ''}
+    <div class="agsec"><b><i class="ph-bold ph-users-three"></i> ${_t('Who is in the team')}</b>${i.members.map((mb, k) => `<label class="agopt"><input type="checkbox" data-tmi="${k}" ${mb.same.length ? '' : 'checked'}><span><b>${esc(mb.name)}</b> · ${esc(mb.role)}<small>${mb.same.length ? _t('Already in the company: tick to add a second copy.') : ''} ${mb.skills.length ? _t('Skills: {list}', { list: esc(mb.skills.map((s) => s.name).join(', ')) }) : ''} ${mb.missing ? _t('Uses things you do not have yet: their card shows how to install them.') : ''}${mb.risky ? ` <b class="agrisk">${_t('No permission checks: accept only if you trust the author.')}</b>` : ''}</small></span></label>`).join('')}</div>
+    <div class="form-group"><label>${_t('Office')}</label><select id="tmOff">${offs.map((o) => `<option value="${esc(o.id)}" ${o.id === officeId ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>
+    <div class="note">${_t('Instructions and skills are text your employees follow: accept only authors you trust.')}</div></div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="tmImp"><i class="ph-bold ph-user-plus"></i> ${_t('Add to the company')}</button></div>`);
+  $('#tmImp').onclick = async () => {
+    const pick = [...document.querySelectorAll('[data-tmi]:checked')].map((x) => Number(x.dataset.tmi));
+    if (!pick.length) return toast(_t('Choose at least one employee.'), 'error');
+    $('#tmImp').disabled = true;
+    try {
+      const r = await api('/api/agents/team/import', 'POST', { pkg, pick, office: $('#tmOff').value });
+      toast(_t('Hired: {names}', { names: r.added.join(', ') }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open'); await agLoad(); AG.tab = 'mine'; agDraw(); loadOffices(); loadState();
+    } catch { $('#tmImp').disabled = false; }
   };
 }
 $('#btnAgents').onclick = () => openAgents();
@@ -5593,7 +5644,6 @@ function profileLayout(n, e) {
   const pane = (k) => panes.find((x) => x.dataset.pt === k);
   if (faceNote) pane('id').insertBefore(faceNote, grp('#fGender') ? grp('#fGender').nextSibling : null);
   if ($('#fFromSess')) pane('id').prepend($('#fFromSess'));
-  const teamsBtn = $('#fTeams'); if (teamsBtn) { teamsBtn.onclick = openTeams; pane('id').prepend(teamsBtn); }   // hire: the shortcut to hire from a session stays on top of the first tab
   if ($('#fPermNote') && grp('#fPerm')) grp('#fPerm').after($('#fPermNote'));
   if (!n) {   // memory: fixed notes and notes side by side; danger zone at the bottom of Session
     const mg = document.createElement('div'); mg.className = 'memgrid'; [grp('#fPinned'), grp('#fNotes')].forEach((g) => g && mg.appendChild(g)); pane('mem').appendChild(mg);
@@ -5648,25 +5698,12 @@ function permVisual() {
   A.addEventListener('input', draw); D.addEventListener('input', draw);
   draw();
 }
-async function openTeams() {
-  const teams = await api('/api/teams');
-  $('#cEmp').innerHTML = `<div class="modal-header"><h3>${_t('Ready-made teams')}</h3><button class="modal-close" data-close>×</button></div>
-    <div class="modal-body"><div class="note">${_t('They join this office with basic permissions. Nothing starts until you write to them; you can change every instruction later.')}</div>
-    ${teams.map((t) => `<div class="form-group" style="border:1px solid var(--border);border-radius:10px;padding:12px"><label>${esc(t.name)}</label><div class="note">${esc(t.about)}</div>
-      <ul style="margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.5">${t.members.map((mb) => `<li><b>${esc(mb.name)}</b> · ${esc(mb.role)}</li>`).join('')}</ul>
-      <button type="button" class="btn btn-primary btn-sm" data-team="${esc(t.id)}" style="align-self:flex-start">${_t('Hire this team')}</button></div>`).join('')}</div>`;
-  $('#cEmp').querySelectorAll('[data-team]').forEach((b) => { b.onclick = async () => {
-    b.disabled = true;
-    try { const j = await api('/api/teams/hire', 'POST', { team: b.dataset.team }); toast(_t('Hired: {names}', { names: j.hired.join(', ') }), 'ok'); closeModals(); await loadState(); } catch { b.disabled = false; }
-  }; });
-}
 function openEmp(e) {
   if (e && e.id && e.prompt === undefined) { api(`/api/employees/${e.id}`).then((full) => openEmp({ ...e, ...full })).catch(() => {}); return; }   // the list carries a light record
   const n = !e; e = e || { id: 0, name: '', role: '', prompt: '', model: 'sonnet', permission_mode: 'acceptEdits', allowed_tools: '', disallowed_tools: '', cwd: S.office.project_root, color: COLORS[S.employees.length % COLORS.length], active: 1, notes: '' };
   const so = (v, list) => list.map((x) => `<option ${x === v ? 'selected' : ''}>${x}</option>`).join('');
   $('#cEmp').innerHTML = `<div class="modal-header">${n ? '' : `<button type="button" class="pface" id="fFaceBtn" title="${_t('Customize face…')}">${face(e, 52, false)}<span class="pface-ed"><i class="ph-bold ph-pencil-simple"></i></span></button>`}<div style="flex:1;min-width:0"><h3>${n ? _t('Hire an employee') : esc(e.name)}</h3>${n ? '' : `<div class="note" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(e.role || '')} · ${esc(stateTxt(e))}</div>`}</div><button class="modal-close" data-close>×</button></div>
     <div class="modal-body">
-    ${n ? `<button type="button" class="fromsess" id="fTeams"><i class="ph-bold ph-users-three"></i><span><b>${_t('A ready-made team')}</b><br><span class="note">${_t('Marketing, software, customer support or research: hired in one click, with their instructions.')}</span></span></button>` : ''}
     ${n ? `<button type="button" class="fromsess" id="fFromSess"><i class="ph-bold ph-terminal-window"></i><span><b>${_t('From a Claude Code session')}</b><br><span class="note">${_t('Bring in a chat you already have: no role or instructions to write, it carries on as it is and can talk with everyone.')}</span></span><i class="ph-bold ph-caret-right"></i></button>` : ''}
     <div class="form-grid"><div class="form-group"><label>${_t('Name')}</label><input id="fName" value="${esc(e.name)}"></div><div class="form-group"><label>${_t('Role')}</label><input id="fRole" value="${esc(e.role)}"></div></div>
     ${n ? '' : `<div class="form-group" id="fMoveBox"><label>${_t('Move to another office')}</label><div style="display:flex;gap:8px"><select id="fMoveTo" style="flex:1"><option value="">…</option></select><button type="button" class="btn btn-secondary btn-sm" id="fMoveBtn">${_t('Move')}</button></div>

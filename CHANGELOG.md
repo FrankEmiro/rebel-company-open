@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.145.0
+
+- Teams are now files you import, not built-in presets: drop a `.rebel-team` file in Employees > Import, choose who to add and into which office. The signature is checked and everything is validated before anyone joins.
+- Export a team (Pro module “Share employees and projects” 1.1.0): pick several employees of an office and download them as one signed file, with secrets removed.
+- Removed the four ready-made teams added in 0.144.0.
+
 ## 0.144.0
 - Daily usage limit (in new tokens) for each employee and for each office: a warning at 80%, then no new job starts until midnight and messages stay queued. A job already running is not cut.
 - Ready-made teams (marketing, software, customer support, research): hired in one click from the Hire window, with role, instructions and basic permissions.
