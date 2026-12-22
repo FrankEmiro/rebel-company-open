@@ -3115,15 +3115,24 @@ const taskCreate = (b, by) => {
       if (m === 'POST' && p === '/api/loadouts') {
         let b; try { b = await readBody(req); } catch { return send(res, 400, { error: _t('invalid JSON') }); }
         const name = String(b.name || '').trim().slice(0, 40); if (!name) return send(res, 400, { error: _t('name required') });
-        const kc = new Set(allConns()), ks = new Set(scanSkills().map((k) => k.id));
-        const lo = { name, full_kit: b.full_kit ? 1 : 0, connections: parseList(b.connections).filter((k) => kc.has(k)).join(','), skills: parseList(b.skills).filter((k) => ks.has(k)).join(',') };
-        const list = cur().filter((x) => String(x.name).toLowerCase() !== name.toLowerCase()); list.push(lo);
+        // a kit belongs to one engine (no "engine" = Claude Code): each engine has its own tools and skills
+        const engine = ['codex', 'antigravity', 'opencode'].includes(b.engine) ? b.engine : '';
+        let lo;
+        if (engine) {
+          const have = new Set([...EXTRAS.mcpServers(engine), ...EXTRAS.skills(engine)].map((x) => x.id));
+          lo = { name, engine, extras: parseList(b.extras).filter((k) => have.has(k)).join(',') };
+        } else {
+          const kc = new Set(allConns()), ks = new Set(scanSkills().map((k) => k.id));
+          lo = { name, full_kit: b.full_kit ? 1 : 0, connections: parseList(b.connections).filter((k) => kc.has(k)).join(','), skills: parseList(b.skills).filter((k) => ks.has(k)).join(',') };
+        }
+        const list = cur().filter((x) => String(x.name).toLowerCase() !== name.toLowerCase() || (x.engine || '') !== engine); list.push(lo);
         list.sort((x, y) => String(x.name).localeCompare(String(y.name)));
         fs.writeFileSync(f, JSON.stringify(list, null, 1)); return send(res, 200, list);
       }
       if (m === 'DELETE' && p.startsWith('/api/loadouts/')) {
         const name = decodeURIComponent(p.slice('/api/loadouts/'.length)).toLowerCase();
-        const list = cur().filter((x) => String(x.name).toLowerCase() !== name);
+        const engine = String(url.searchParams.get('engine') || '');
+        const list = cur().filter((x) => String(x.name).toLowerCase() !== name || (x.engine || '') !== engine);
         fs.writeFileSync(f, JSON.stringify(list, null, 1)); return send(res, 200, list);
       }
     }
@@ -3371,6 +3380,7 @@ const taskCreate = (b, by) => {
       else if (body.engine === 'codex') run("UPDATE employees SET engine='codex', codex_model=? WHERE id=?", String(body.codex_model || '').trim().slice(0, 120), r.lastInsertRowid);
       else if (body.engine === 'antigravity') run("UPDATE employees SET engine='antigravity', agy_model=? WHERE id=?", String(body.agy_model || '').trim().slice(0, 120), r.lastInsertRowid);
       else if (body.engine === undefined) useDefaultEngine(r.lastInsertRowid);
+      if (body.extras !== undefined) run('UPDATE employees SET extras=? WHERE id=?', EXTRAS.clean(body.extras), r.lastInsertRowid);
       emit('employee', {});
       return send(res, 200, one('SELECT * FROM employees WHERE id=?', r.lastInsertRowid));
     }

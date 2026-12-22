@@ -2832,5 +2832,6 @@
  "Each one adds to the tokens of every session: turn on only what the role needs.": "Ognuno aggiunge token a ogni sessione: attiva solo quello che serve al ruolo.",
  "Only the ticked ones load.": "Si caricano solo quelle spuntate.",
  "Add it in {engine}, then press “Refresh the list”:": "Aggiungilo in {engine}, poi premi «Aggiorna l'elenco»:",
- "A skill is a folder with a SKILL.md file. Put it here, then press “Refresh the list”:": "Una skill è una cartella con un file SKILL.md. Mettila qui, poi premi «Aggiorna l'elenco»:"
+ "A skill is a folder with a SKILL.md file. Put it here, then press “Refresh the list”:": "Una skill è una cartella con un file SKILL.md. Mettila qui, poi premi «Aggiorna l'elenco»:",
+ "Kit saved.": "Kit salvato."
 }

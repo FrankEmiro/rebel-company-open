@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.150.0
+- **Saved kits for Codex, Antigravity and OpenCode** too: save the ticked tools and skills with a name and give them to another employee of the same engine with one click.
+- Hiring an employee on these engines now keeps the tools and skills you ticked.
+
 ## 0.149.2
 - The **Tools** tab of Codex, Antigravity and OpenCode employees now looks like the Claude one: cards to tick, search, counter, refresh and “How to add one”.
 - Skill descriptions written on more than one line are now shown.

@@ -5786,16 +5786,16 @@ function openEmp(e) {
   const cnIcon = (c) => (CN_IC.find(([re]) => re.test(c.name + ' ' + c.id)) || [0, 'plugs-connected'])[1];
   // the other engines: what is installed for them, ticked one by one (kept apart from the Claude Code tools)
   const extras = new Set(String(e.extras || '').split(',').filter(Boolean));
-  let xl = null, xEngine = '', xq = '', xsq = '', xHelp = '';
+  let xl = null, xEngine = '', xq = '', xsq = '', xHelp = '', xKits = [], xKit = '';
   const drawExtras = async (fresh) => {
     const box = $('#fExtraBox'), engine = $('#fEngine').value;
     if (!box) return;
     box.style.display = engine === 'claude' ? 'none' : '';
     if (engine === 'claude') return;
     if (fresh || xEngine !== engine) {
-      let t; try { t = await api('/api/tools/engine?engine=' + engine); } catch { return; }
+      let t, k; try { [t, k] = await Promise.all([api('/api/tools/engine?engine=' + engine), api('/api/loadouts')]); } catch { return; }
       if ($('#fEngine').value !== engine) return;
-      xl = t; xEngine = engine;
+      xl = t; xEngine = engine; xKit = ''; xKits = Array.isArray(k) ? k : [];
     }
     const label = { codex: 'Codex', antigravity: 'Antigravity', opencode: 'OpenCode' }[engine];
     const how = {
@@ -5814,7 +5814,12 @@ function openEmp(e) {
     };
     const skCards = skGroup(false, 'user', label) + skGroup(true, 'users-three', _t('Shared folder (~/.agents/skills)'));
     const none = (l) => `<div class="note">${l.length ? _t('Nothing found.') : _t('None installed in {engine} on this computer.', { engine: label })}</div>`;
-    box.innerHTML = `<div class="tsec">${head('plugs-connected', _t('Connections'), xl.connections, 'cn')}
+    const kits = xKits.filter((k) => k.engine === engine);
+    const kitBar = `<div class="tlo"><i class="ph-bold ph-bookmarks-simple"></i>
+      <select id="xLo"><option value="">${_t('Saved kits: choose one…')}</option>${kits.map((k) => `<option value="${esc(k.name)}" ${k.name === xKit ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select>
+      <button type="button" class="btn btn-secondary btn-sm" id="xLoSave">${_t('Save as kit')}</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="xLoDel" ${kits.length ? '' : 'disabled'}>${_t('Delete')}</button></div>`;
+    box.innerHTML = kitBar + `<div class="tsec">${head('plugs-connected', _t('Connections'), xl.connections, 'cn')}
         <div class="note">${_t('Tools (MCP) installed for {engine}', { engine: label })}. ${_t('Each one adds to the tokens of every session: turn on only what the role needs.')}</div>
         ${xHelp === 'cn' ? `<div class="thelp">${_t('Add it in {engine}, then press “Refresh the list”:', { engine: label })} <code>${esc(how.cn)}</code></div>` : ''}
         <input id="xCnQ" class="tq" placeholder="${_t('Search connections…')}" value="${esc(xq)}">${cnCards ? `<div class="tgrid">${cnCards}</div>` : none(xl.connections)}</div>
@@ -5831,6 +5836,17 @@ function openEmp(e) {
     box.querySelectorAll('.xRefresh').forEach((x) => { x.onclick = async () => { x.disabled = true; await drawExtras(true); toast(_t('List refreshed.'), 'ok'); }; });
     const search = (id, set) => { const i = $(id); i.oninput = async () => { set(i.value.trim().toLowerCase()); await drawExtras(); const n = $(id); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }; };
     search('#xCnQ', (v) => { xq = v; }); search('#xSkQ', (v) => { xsq = v; });
+    $('#xLo').onchange = () => { const k = kits.find((x) => x.name === $('#xLo').value); if (!k) return; xKit = k.name; extras.clear(); String(k.extras || '').split(',').filter(Boolean).forEach((x) => extras.add(x)); drawExtras(); };
+    $('#xLoSave').onclick = async () => {
+      const name = (prompt(_t('Name of the kit (saving with an existing name replaces it)'), xKit) || '').trim(); if (!name) return;
+      const r = await api('/api/loadouts', 'POST', { name, engine, extras: [...extras].join(',') });
+      if (Array.isArray(r)) { xKits = r; xKit = name.slice(0, 40); drawExtras(); toast(_t('Kit saved.'), 'ok'); }
+    };
+    $('#xLoDel').onclick = async () => {
+      const name = $('#xLo').value; if (!name) return alert(_t('Choose a saved kit first.'));
+      if (!confirm(_t('Delete the saved kit “{name}”? Employees that already have it keep their tools.', { name }))) return;
+      const r = await api('/api/loadouts/' + encodeURIComponent(name) + '?engine=' + engine, 'DELETE'); if (Array.isArray(r)) { xKits = r; xKit = ''; drawExtras(); }
+    };
   };
   $('#fExtraBox').getExtras = () => [...extras].join(',');
   $('#fEngine').onchange = () => { engSync(); drawExtras(); }; engSync(); drawExtras();
@@ -5869,9 +5885,9 @@ function openEmp(e) {
           <button type="button" class="tkopt ${kit ? '' : 'on'}" data-kit="0"><i class="ph-bold ph-feather"></i><b>${_t('Light kit')}</b><span>${_t('Only what you choose below. Recommended: each session starts at about 12,000 tokens.')}</span></button>
           <button type="button" class="tkopt ${kit ? 'on' : ''}" data-kit="1"><i class="ph-bold ph-toolbox"></i><b>${_t('Full kit')}</b><span>${_t('Every connection and skill of this computer. About 30,000 more tokens per session.')}</span></button></div>`;
       const loBar = `<div class="tlo"><i class="ph-bold ph-bookmarks-simple"></i>
-        <select id="fLo"><option value="">${_t('Saved kits: choose one…')}</option>${los.map((l) => `<option value="${esc(l.name)}">${esc(l.name)}</option>`).join('')}</select>
+        <select id="fLo"><option value="">${_t('Saved kits: choose one…')}</option>${los.filter((l) => !l.engine).map((l) => `<option value="${esc(l.name)}">${esc(l.name)}</option>`).join('')}</select>
         <button type="button" class="btn btn-secondary btn-sm" id="fLoSave">${_t('Save as kit')}</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="fLoDel" ${los.length ? '' : 'disabled'}>${_t('Delete')}</button></div>`;
+        <button type="button" class="btn btn-ghost btn-sm" id="fLoDel" ${los.some((l) => !l.engine) ? '' : 'disabled'}>${_t('Delete')}</button></div>`;
       const cnHelp = `<div class="thelp"><b>${_t('How to add a connection')}</b><ol>
           <li>${_t('<b>From claude.ai</b> (Gmail, Drive, Calendar, Slack, Notion…): open claude.ai → Settings → Connectors and turn it on with the same account you use in Claude Code.')}</li>
           <li>${_t('<b>A program on this computer</b> (an MCP server): in the Terminal run <code>claude mcp add NAME -- COMMAND</code>, or for an online service <code>claude mcp add --transport http NAME https://…</code>. You can also ask an employee to do it for you.')}</li>
@@ -5983,7 +5999,7 @@ function openEmp(e) {
       };
       const qi = $('#fSkQ'); if (qi) qi.oninput = () => { q = qi.value.trim().toLowerCase(); draw(); const x = $('#fSkQ'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } };
       const lo = $('#fLo');
-      if (lo) lo.onchange = () => { const k = los.find((x) => x.name === lo.value); if (!k) return; if ($('#fKit')) $('#fKit').checked = !!k.full_kit; conns = new Set(String(k.connections || '').split(',').filter(Boolean)); chosen = new Set(String(k.skills || '').split(',').filter(Boolean)); draw(); const x = $('#fLo'); if (x) x.value = k.name; };
+      if (lo) lo.onchange = () => { const k = los.find((x) => !x.engine && x.name === lo.value); if (!k) return; if ($('#fKit')) $('#fKit').checked = !!k.full_kit; conns = new Set(String(k.connections || '').split(',').filter(Boolean)); chosen = new Set(String(k.skills || '').split(',').filter(Boolean)); draw(); const x = $('#fLo'); if (x) x.value = k.name; };
       const ls = $('#fLoSave');
       if (ls) ls.onclick = async () => {
         const name = (prompt(_t('Name of the kit (saving with an existing name replaces it)'), lo && lo.value ? lo.value : '') || '').trim(); if (!name) return;
@@ -6051,7 +6067,7 @@ function openEmp(e) {
     if (n) { if ($('#fAllow').value.trim()) b.allowed_tools = $('#fAllow').value; if ($('#fDeny').value.trim()) b.disallowed_tools = $('#fDeny').value; }
     else { b.allowed_tools = $('#fAllow').value; b.disallowed_tools = $('#fDeny').value; b.notes = $('#fNotes').value; b.pinned = $('#fPinned').value; }
     if ($('#fToolsBox') && $('#fToolsBox').getSkills) { b.skills = $('#fToolsBox').getSkills(); b.connections = $('#fToolsBox').getConnections(); }
-    if (!n && $('#fExtraBox') && $('#fExtraBox').getExtras) b.extras = $('#fExtraBox').getExtras();
+    if ($('#fExtraBox') && $('#fExtraBox').getExtras) b.extras = $('#fExtraBox').getExtras();
     if ($('#fAcc') && $('#fAcc').dataset.ok) b.account = $('#fAcc').value;
     b.day_limit = Number($('#fDay').value) * 1000; b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim(); b.agy_model = $('#fAgyModel').value.trim(); b.codex_model = $('#fCodexModel').value.trim();
     if (b.engine === 'opencode' && !b.oc_model) { toast(_t('Write the model id for OpenCode.'), 'error'); return; }
