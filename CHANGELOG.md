@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.158.0
+- **Reopen a temporary office** (Pro module “Temporary offices”): a closed one now has a **Reopen** button. Same employees, goal, folder and history; if its messages were used up it gets 20 more.
+
 ## 0.157.1
 - **Notification bell**: a bit bigger, with the number on top of the icon, the same look as the Keeper button next to it. Fixed: with the left list hidden, the numbers on these two buttons disappeared.
 

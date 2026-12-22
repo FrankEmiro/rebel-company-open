@@ -4860,7 +4860,7 @@ const requestHandler = async (req, res) => {
       nextRoomFolder = { path: d, at: Date.now() };
       return send(res, 200, { ok: true });
     }
-    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|remove|board|folder))?$/);
+    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|reopen|remove|board|folder))?$/);
     if (mr) {
       const r = roomById(mr[1]);
       if (!r) return send(res, 404, { error: _t('not found') });
@@ -4878,6 +4878,13 @@ const requestHandler = async (req, res) => {
       if (mr[3] === 'say') return send(res, 403, { error: _t('Temporary offices are part of the Pro module “Temporary offices”: the owner can unlock it from the Modules window.') });
       if (mr[3] === 'extend') { if (r.status === 'closed') return send(res, 409, { error: _t('this temporary office is closed') }); roomPatch(r.id, (x) => { x.max = Math.min(500, x.max + 20); x.status = x.used < x.max ? 'open' : 'paused'; }); return send(res, 200, { ok: true }); }
       if (mr[3] === 'close') { roomPatch(r.id, (x) => { x.status = 'closed'; x.closed_ts = new Date().toISOString(); }); for (const q of r.members) { const o = offices.get(q.split('@')[1]); if (o) o.roomDrop(r.id); } return send(res, 200, { ok: true }); }
+      if (mr[3] === 'reopen') {   // a closed temporary office starts again, with the same members, goal, folder and history
+        if (!PLG.has('rooms')) return send(res, 403, { error: _t('Temporary offices are part of the Pro module “Temporary offices”: the owner can unlock it from the Modules window.') });
+        if (r.status !== 'closed') return send(res, 409, { error: _t('this temporary office is already open') });
+        if (roomView(r).people.filter((q) => !q.missing).length < 2) return send(res, 409, { error: _t('too few of its employees are still there: open a new temporary office') });
+        roomPatch(r.id, (x) => { x.status = 'open'; delete x.closed_ts; x.max = Math.max(x.max, (x.used || 0) + 20); x.briefed = []; });   // briefed again at their next message; used-up messages get 20 more
+        return send(res, 200, { ok: true });
+      }
       if (mr[3] === 'remove') { if (r.status !== 'closed') return send(res, 409, { error: _t('close it first') }); saveRooms(rooms().filter((x) => x.id !== r.id)); gemit('rooms', {}); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: _t('not found') });
     }
