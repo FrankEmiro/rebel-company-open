@@ -5247,6 +5247,12 @@ const requestHandler = async (req, res) => {
         }
         if (m === 'POST' && p === '/api/agents/team/inspect') return send(res, 200, teamInspect(b.pkg));
         if (m === 'POST' && p === '/api/agents/office/inspect') return send(res, 200, officeInspect(b.pkg));
+        if (m === 'GET' && p === '/api/agents/assets') return send(res, 200, assetList());
+        if (m === 'POST' && p === '/api/agents/skill/inspect') return send(res, 200, skillInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/skill/import') return send(res, 200, { ok: true, ...skillImport(b.pkg, String(b.engine || 'claude')) });
+        if (m === 'POST' && p === '/api/agents/mcp/inspect') return send(res, 200, mcpInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/mcp/import') return send(res, 200, { ok: true, ...(await mcpImport(b.pkg, b.pick)) });
+        if (m === 'POST' && p === '/api/agents/mcp/ask') return send(res, 200, mcpAsk(b.pkg, b.index));
         if (m === 'POST' && p === '/api/agents/office/import') { const r = officeInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'POST' && p === '/api/agents/team/import') { const r = teamInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'DELETE' && (mm0 = p.match(/^\/api\/agents\/inbox\/([0-9a-f]{12})$/))) { try { fs.unlinkSync(path.join(AGENT_INBOX, `${mm0[1]}.json`)); } catch {} gemit('agents', {}); return send(res, 200, { ok: true }); }
@@ -5296,11 +5302,11 @@ const server = http.createServer(requestHandler);
 const APK = require('./lib/agentpack');
 const MOD = require('./lib/modules');
 const LIC = require('./lib/license')({ DATA, MOD, appVersion: VERSION, installPkg: (pkg) => { const r = MOD.install(pkg, { DATA, agentReceive, projectReceive, trusted: PLG.trusted() }); if (r.code) PLG.load(String(pkg.meta.id)); skillCache.at = 0; return r; } });
-const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { notify, notifRead, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setGuests: (p) => { if (REMOTE || !p) GUESTS = p || null; return REMOTE; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
+const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, gemit, t: _t, log: (...a) => console.log(...a), getOffices: () => offices, get core() { return { EXTRAS, notify, notifRead, usage: () => RL, pollUsage, APK, vault, scanSkills, plist, parseList, prettyMcp, VERSION, coName, mcpId, findOffice, agentErr, peer: () => peer, rooms: { list: rooms, byId: roomById, save: saveRooms, view: roomView, normA } }; }, setGuests: (p) => { if (REMOTE || !p) GUESTS = p || null; return REMOTE; }, setPeer: (fn) => { if (!peerBooted) { peerPending = fn; return fn; } return peerStart(fn); }, dropPeer: peerDrop });
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();
-const agentErr = (code) => ({ not_an_office: _t('this file is not a Rebel Company office'), not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
+const agentErr = (code) => ({ not_an_office: _t('this file is not a Rebel Company office'), not_a_skill: _t('this file is not a Rebel Company skill'), not_a_recipe: _t('this file is not a Rebel Company connection'), not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
 // what an incoming package means on THIS computer: signature, skills, connections, risks, same employee already here
 function agentInspect(pkg) {
   APK.check(pkg);
@@ -5495,6 +5501,88 @@ function needsView(n) {
   const v = (x, type) => { const st = needSteps(x); return { ...x, type, auto: !!st, steps: (st || []).map((a) => `claude ${a.map(shqs).join(' ')}`) }; };
   const items = [...(n.skills || []).map((x) => v(x, 'skill')), ...(n.connections || []).map((x) => v(x, 'connection'))];
   return items.length ? { from: n.from || '', items } : null;
+}
+// ── skills (.rebel-skill) and connections (.rebel-mcp) as files of their own: everything is shown before it is added ──
+const SKILL_ENGINES = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity', opencode: 'OpenCode' };
+const signatureOf = (pkg) => {
+  const sig = APK.verify(pkg), a = (pkg.meta && pkg.meta.author) || {};
+  return { signature: sig.ok ? 'ok' : sig.signed ? 'changed' : 'unsigned', author: String(a.name || '').slice(0, 80), mine: a.key === APK.authorKey(DATA).pub };
+};
+// what can be exported from here: the owner's skills of each engine (not the plugin ones) and the saved connections
+function assetList() {
+  const sourceOf = (dir) => { try { const s = JSON.parse(fs.readFileSync(path.join(dir, '.source.json'), 'utf8')); return { repo: String(s.repo || ''), license: String(s.license || '') }; } catch { return null; } };
+  const skills = scanSkills().filter((k) => k.source === 'user' || k.source === 'app').map((k) => ({ engine: 'claude', id: k.id, name: k.name, description: k.description, source: sourceOf(k.dir) }));
+  for (const engine of Object.keys(SKILL_ENGINES)) if (engine !== 'claude') for (const k of EXTRAS.skills(engine)) skills.push({ engine, id: k.id, name: k.name, description: k.description, source: sourceOf(k.dir) });
+  const d = readClaudeJson(['.claude.json']), seen = new Map();
+  for (const group of [d.mcpServers, ...Object.values(d.projects || {}).map((pr) => pr && pr.mcpServers)]) {
+    for (const [name, c] of Object.entries(group || {})) if (c && !seen.has(mcpId(name))) seen.set(mcpId(name), { id: mcpId(name), name, kind: c.url || c.type === 'http' || c.type === 'sse' ? 'http' : 'stdio' });
+  }
+  return { skills, connections: [...seen.values()], engines: SKILL_ENGINES };
+}
+function skillInspect(pkg) {
+  APK.checkSkill(pkg);
+  const k = pkg.skill, src = k.source && typeof k.source === 'object' ? k.source : null;
+  const mine = assetList().skills;
+  const here = Object.keys(SKILL_ENGINES).filter((engine) => mine.some((x) => x.engine === engine && x.name === k.name));
+  return {
+    ...signatureOf(pkg), name: String(k.name).slice(0, 80), description: String(k.description || '').slice(0, 400),
+    source: src ? { repo: String(src.repo || '').slice(0, 200), license: String(src.license || '').slice(0, 60) } : null,
+    files: Object.entries(k.files).map(([p, t]) => ({ path: p, size: Buffer.byteLength(t), text: t.slice(0, 30000), cut: t.length > 30000 })),
+    secrets: APK.findSecrets(Object.values(k.files).join('\n')).length, here, engines: SKILL_ENGINES,
+  };
+}
+// only into the engine the owner picked: nothing is copied to the other engines
+function skillImport(pkg, engine) {
+  APK.checkSkill(pkg);
+  if (!SKILL_ENGINES[engine]) throw new Error(_t('invalid request'));
+  const r = APK.installSkill(pkg.skill, engine === 'claude' ? undefined : EXTRAS.skillRoot(engine));
+  skillCache.at = 0;
+  return { name: r.name, already: r.already, engine: SKILL_ENGINES[engine] };
+}
+function mcpCheck(pkg) {
+  if (!pkg || pkg.format !== 'rebel-mcp' || typeof pkg.v !== 'number') throw new Error('not_a_recipe');
+  if (pkg.v > 1) throw new Error('newer_format');
+  const l = pkg.connections;
+  if (!pkg.meta || !Array.isArray(l) || !l.length || l.length > 30 || JSON.stringify(pkg).length > 200e3 || !l.every((x) => x && SAFE_NAME.test(x.name || '') && x.how && typeof x.how === 'object')) throw new Error('not_a_recipe');
+}
+// one connection of a recipe, rebuilt from checked fields only
+function mcpItem(x) {
+  const h = x.how, names = (v) => (Array.isArray(v) ? v : []).filter((n) => typeof n === 'string' && SAFE_NAME.test(n)).slice(0, 10);
+  const how = { kind: h.kind, server: x.name };
+  if (h.kind === 'http') {
+    if (!/^https?:\/\/[^\s'"`$\\]{1,300}$/.test(h.url || '')) throw new Error('not_a_recipe');
+    Object.assign(how, { url: h.url, transport: h.transport === 'sse' ? 'sse' : 'http', headers: names(h.headers) });
+  } else if (h.kind === 'stdio') {
+    if (!/^[A-Za-z0-9_.@-]{1,40}$/.test(h.command || '') || !Array.isArray(h.args || []) || (h.args || []).length > 20 || !(h.args || []).every((a) => typeof a === 'string' && /^[A-Za-z0-9_.@:=\/+-]{1,200}$/.test(a) && !a.startsWith('/'))) throw new Error('not_a_recipe');
+    Object.assign(how, { command: h.command, args: h.args || [], env: names(h.env) });
+  } else throw new Error('not_a_recipe');
+  const keys = [...(how.headers || []), ...(how.env || [])];
+  const runs = how.kind === 'http' ? how.url : [how.command, ...how.args].join(' ');
+  const steps = needSteps({ how });
+  return { name: x.name, kind: how.kind, runs, keys, auto: !!steps, steps: steps || [], have: allConns().includes(mcpId(x.name)) };
+}
+function mcpInspect(pkg) {
+  mcpCheck(pkg);
+  return { ...signatureOf(pkg), connections: pkg.connections.map(mcpItem).map(({ steps, ...x }) => ({ ...x, command: steps.map((a) => `claude ${a.map(shqs).join(' ')}`).join('\n') })) };
+}
+async function mcpImport(pkg, pick) {
+  mcpCheck(pkg);
+  const chosen = pkg.connections.map(mcpItem).filter((x, i) => (pick || []).includes(i) && x.auto && !x.have);
+  if (!chosen.length) throw new Error(_t('nothing to install'));
+  for (const x of chosen) for (const a of x.steps) {
+    const r = await new Promise((ok) => execFile(CLAUDE_BIN, a, { cwd: PROJECT_ROOT, timeout: 180000, maxBuffer: 4e6 }, (err, so, se) => ok({ err, txt: `${so || ''}${se || ''}` })));
+    if (r.err) throw new Error(`${_t('installation failed')}: ${r.txt.slice(-300)}`);
+  }
+  try { loadMcpServers(); } catch {}
+  return { added: chosen.map((x) => x.name) };
+}
+// a connection that needs keys: the Director sets it up with the owner (keys go to the Vault, never in the chat)
+function mcpAsk(pkg, index) {
+  mcpCheck(pkg);
+  const x = pkg.connections[Number(index)]; if (!x) throw new Error(_t('invalid request'));
+  const c = mcpItem(x);
+  const doc = `${c.kind === 'http' ? `URL: ${c.runs}` : `Command: ${c.runs}`}${c.keys.length ? `\nIt needs these keys (ask for them with vault-request): ${c.keys.join(', ')}` : ''}`;
+  return { name: c.name, doc };
 }
 const inboxList = () => { let n = []; try { n = fs.readdirSync(AGENT_INBOX).filter((f) => f.endsWith('.json')); } catch {} return n.map((f) => { try { const j = JSON.parse(fs.readFileSync(path.join(AGENT_INBOX, f), 'utf8')); return { id: f.slice(0, -5), from: j.from, note: j.note, at: j.at, pkg: j.pkg }; } catch { return null; } }).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at))); };
 const PROJECT_INBOX = path.join(DATA, 'projects-inbox');
