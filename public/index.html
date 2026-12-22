@@ -3618,7 +3618,7 @@ function openThemeAi(baseId, putLook, forBuilding) {
 let AG = { tab: 'mine', data: null, q: '', off: '', peers: [], assets: null, eng: '' };
 async function agLoad() {
   try { AG.data = await fetch('/api/agents').then((r) => r.json()); } catch { AG.data = null; }
-  if ($('#mAgents').classList.contains('open')) { try { const a = await fetch('/api/agents/assets').then((r) => r.json()); AG.assets = a.skills ? a : null; } catch { AG.assets = null; } }
+  if ($('#mAgents').classList.contains('open')) { try { const a = await fetch('/api/agents/assets').then((r) => r.json()); AG.assets = a.skills ? a : null; } catch { AG.assets = null; } try { const k = await fetch('/api/agents/kits').then((r) => r.json()); AG.kits = Array.isArray(k) ? k : []; } catch { AG.kits = []; } }
   try { const P = await fetch('/api/peer').then((r) => r.json()); AG.peers = (P.pairs || []).filter((p) => !p.pending); } catch { AG.peers = []; }
   agBadge();
 }
@@ -3633,7 +3633,7 @@ const agFace = (e, sz) => face({ ...e, active: 1 }, sz, false);
 function agDraw() {
   const D = AG.data || { employees: [], inbox: [], author: {} };
   const nRec = D.inbox.length + PJ.inbox.length, lock = REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>';
-  const tabs = [['mine', 'identification-card', _t('Employees')], ['teams', 'users-three', _t('Teams')], ['offices', 'buildings', _t('Offices and company')], ['projects', 'flow-arrow', _t('Projects')], ['skills', 'lightning', _t('Skills')], ['mcp', 'plugs-connected', _t('Connections')], ['import', 'download-simple', _t('Import')], ['inbox', 'tray-arrow-down', `${_t('Received')}${nRec ? ` <span class="nav-badge">${nRec}</span>` : ''}`]];
+  const tabs = [['mine', 'identification-card', _t('Employees')], ['teams', 'users-three', _t('Teams')], ['offices', 'buildings', _t('Offices and company')], ['projects', 'flow-arrow', _t('Projects')], ['skills', 'lightning', _t('Skills')], ['mcp', 'plugs-connected', _t('Connections')], ['kits', 'bookmarks-simple', _t('Kits')], ['import', 'download-simple', _t('Import')], ['inbox', 'tray-arrow-down', `${_t('Received')}${nRec ? ` <span class="nav-badge">${nRec}</span>` : ''}`]];
   let body = '';
   if (AG.tab === 'mine') {
     const offs = [...new Map(D.employees.map((e) => [e.office, { id: e.office, name: e.office_name, color: e.office_color }])).values()];
@@ -3663,8 +3663,13 @@ function agDraw() {
     const A = AG.assets || { connections: [] };
     body = `<div class="note" style="margin:0 0 12px">${_t('The file holds only how to add the connection and the names of the keys it needs, never the keys. Account connectors (Gmail, Drive…) and Chrome cannot be exported.')}</div>
       <div class="aggrid">${A.connections.map((c, i) => `<div class="agcard"><div class="agband"><span class="agoff">Claude Code</span></div><div class="agid"><div class="nm">${esc(c.name)}</div><div class="rl">${c.kind === 'http' ? _t('online service') : _t('program on this computer')}</div></div><div class="agacts"><button class="btn btn-secondary btn-sm" data-agmc="${i}"><i class="ph-bold ph-export"></i> ${_t('Export')}${lock}</button></div></div>`).join('') || `<div class="note">${_t('No connections saved on this computer.')}</div>`}</div>`;
+  } else if (AG.tab === 'kits') {
+    const E = (AG.assets && AG.assets.engines) || {}, n = (v) => String(v || '').split(',').filter(Boolean);
+    body = `<div class="note" style="margin:0 0 12px">${_t('A kit travels with the files of its skills and with how to add its connections, never the keys.')}</div>
+      <div class="aggrid">${(AG.kits || []).map((k, i) => { const x = n(k.extras), sk = k.engine ? x.filter((v) => v.startsWith('skill:')).length : n(k.skills).length, cn = k.engine ? x.length - sk : n(k.connections).length;
+        return `<div class="agcard"><div class="agband"><span class="agoff">${esc(E[k.engine || 'claude'] || k.engine || 'Claude Code')}</span></div><div class="agid"><div class="nm">${esc(k.name)}</div><div class="rl">${k.full_kit ? _t('full kit') : _t('{s} skills · {c} connections', { s: sk, c: cn })}</div></div><div class="agacts"><button class="btn btn-secondary btn-sm" data-agkt="${i}"><i class="ph-bold ph-export"></i> ${_t('Export')}${lock}</button></div></div>`; }).join('') || `<div class="note">${_t('No saved kits: save one from the Tools tab of an employee.')}</div>`}</div>`;
   } else if (AG.tab === 'import') {
-    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-download-simple"></i><b>${_t('Drop a Rebel Company file here')}</b><br><small>.rebel-agent · .rebel-team · .rebel-office · .rebel-project · .rebel-skill · .rebel-mcp</small><br>${_t('or click to choose it. You see what is inside before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.rebel-office,.rebel-project,.rebel-skill,.rebel-mcp,.json,application/json" hidden></label>
+    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-download-simple"></i><b>${_t('Drop a Rebel Company file here')}</b><br><small>.rebel-agent · .rebel-team · .rebel-office · .rebel-project · .rebel-skill · .rebel-mcp · .rebel-kit</small><br>${_t('or click to choose it. You see what is inside before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.rebel-office,.rebel-project,.rebel-skill,.rebel-mcp,.rebel-kit,.json,application/json" hidden></label>
       <div class="agexplain"><div><i class="ph-bold ph-identification-card"></i> <b>${_t('What travels')}</b>${_t('Employees with their instructions, permissions and skills; for offices also their projects and look. A project carries goal, rules and steps.')}</div>
       <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('Conversations, files, the computer\'s folders, your connections (only the list of what is needed) and secrets: the export finds keys and passwords and removes them.')}</div>
       <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('Every file is signed: you see “original by …” or a warning if someone changed it.')}</div></div>`;
@@ -3692,11 +3697,12 @@ function agDraw() {
   c.querySelectorAll('[data-ago]').forEach((b) => { b.onclick = () => officeOut(b.dataset.ago || null); });
   c.querySelectorAll('[data-age]').forEach((b) => { b.onclick = () => { AG.eng = b.dataset.age; agDraw(); }; });
   c.querySelectorAll('[data-agsk]').forEach((b) => { b.onclick = () => skillOut(AG.assets.skills[Number(b.dataset.agsk)]); });
+  c.querySelectorAll('[data-agkt]').forEach((b) => { b.onclick = () => kitOut(AG.kits[Number(b.dataset.agkt)]); });
   c.querySelectorAll('[data-agmc]').forEach((b) => { b.onclick = () => mcpOut(AG.assets.connections[Number(b.dataset.agmc)]); });
   pjWire(c);
   const drop = $('#agDrop');
   if (drop) {
-    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-office') officePreview(pkg); else if (pkg && pkg.format === 'rebel-project') pjTake(pkg); else if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else if (pkg && pkg.format === 'rebel-skill') skillPreview(pkg); else if (pkg && pkg.format === 'rebel-mcp') mcpPreview(pkg); else agPreview({ pkg }); };
+    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-office') officePreview(pkg); else if (pkg && pkg.format === 'rebel-project') pjTake(pkg); else if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else if (pkg && pkg.format === 'rebel-skill') skillPreview(pkg); else if (pkg && pkg.format === 'rebel-mcp') mcpPreview(pkg); else if (pkg && pkg.format === 'rebel-kit') kitPreview(pkg); else agPreview({ pkg }); };
     $('#agFile').onchange = (ev) => { take(ev.target.files[0]); ev.target.value = ''; };
     drop.ondragover = (ev) => { ev.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = (ev) => { ev.preventDefault(); drop.classList.remove('over'); take(ev.dataTransfer.files[0]); };
@@ -3898,6 +3904,58 @@ async function mcpPreview(pkg) {
       toast(_t('Added: {names}', { names: r.added.join(', ') }), 'ok', 8000);
       $('#mAgent2').classList.remove('open'); AG.tab = 'mcp'; await agLoad(); agDraw();
     } catch { go.disabled = false; }
+  };
+}
+// kits (.rebel-kit): a saved kit with what it needs
+async function kitOut(k) {
+  if (!REBEL.has('share')) return openPro('share');
+  const body = { name: k.name, engine: k.engine || 'claude' };
+  let d; try { d = await api('/api/plugin/pro-share/kits/draft', 'POST', body); } catch { return; }
+  const li = (t, l) => (l.length ? `<li><span class="ok">✓</span> ${_t(t, { list: esc(l.join(', ')) })}</li>` : '');
+  ag2(`<div class="modal-header"><h3>${_t('Export “{name}”', { name: esc(k.name) })}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    <div class="agsec"><b><i class="ph-bold ph-package"></i> ${_t('What goes inside')}</b><ul>${d.full ? `<li><span class="ok">✓</span> ${_t('Only the choice “full kit”')}</li>` : ''}${li('Skills with their files: {list}', d.skills)}${li('How to add these connections, without keys: {list}', d.recipes)}${li('Only the name (to be added by whoever imports): {list}', d.others)}</ul></div>
+    ${d.github.length ? `<div class="note"><b class="agrisk">${_t('These skills come from GitHub: share them only as their license allows.')}</b> ${esc(d.github.join(', '))}</div>` : ''}
+    ${d.secrets ? `<div class="note"><b class="agrisk">${_t('{n} secret(s) found: they are removed from the file.', { n: d.secrets })}</b></div>` : ''}
+    ${d.paths ? `<div class="note">${_t('The texts name folders of this computer ({n}): read them before sharing.', { n: d.paths })}</div>` : ''}</div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="ktGo"><i class="ph-bold ph-download-simple"></i> ${_t('Download the file')}</button></div>`);
+  $('#ktGo').onclick = async () => {
+    $('#ktGo').disabled = true;
+    try {
+      const r = await api('/api/plugin/pro-share/kits/export', 'POST', body);
+      agSave(r.pkg, r.filename); toast(_t('File ready: {f}{v}', { f: r.filename, v: r.removed ? _t(' ({n} secret(s) removed)', { n: r.removed }) : '' }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open');
+    } catch { $('#ktGo').disabled = false; }
+  };
+}
+async function kitPreview(pkg) {
+  let i; try { i = await api('/api/agents/kit/inspect', 'POST', { pkg }); } catch { return; }
+  const skills = i.skills.map((s, k) => `<div class="agsec"><b><i class="ph-bold ph-lightning"></i> ${esc(s.name)}</b>${s.description ? `<div class="note">${esc(s.description)}</div>` : ''}
+    ${s.source && s.source.repo ? `<div class="note">${_t('Originally from GitHub: {repo} · {l}', { repo: esc(s.source.repo), l: esc(s.source.license || _t('no license')) })}</div>` : ''}
+    ${s.files.map((f) => `<details><summary>${esc(f.path)} <small>${(f.size / 1024).toFixed(1)} KB</small></summary><pre class="agpre">${esc(f.text)}${f.cut ? '\n…' : ''}</pre></details>`).join('')}
+    ${s.secrets ? `<div class="note"><b class="agrisk">${_t('The texts contain what looks like keys or passwords ({n}).', { n: s.secrets })}</b></div>` : ''}
+    ${s.have ? `<div class="note">${_t('You already have a skill with this name: the kit uses yours.')}</div>` : `<label class="agopt"><input type="checkbox" data-kts="${k}"><span>${_t('I have read it: add it')}</span></label>`}</div>`).join('');
+  const conns = i.connections.map((x, k) => `<div class="agsec"><b><i class="ph-bold ph-plugs-connected"></i> ${esc(x.name)}</b>
+    <div>${x.kind === 'http' ? _t('It connects to this address:') : _t('It runs this program on your computer:')}</div><pre class="agpre">${esc(x.runs)}</pre>
+    ${x.have ? `<div class="note">${_t('You already have a connection with this name.')}</div>` : x.auto ? `<label class="agopt"><input type="checkbox" data-ktc="${k}"><span>${_t('I have read it: add it')}<small><code>${esc(x.command)}</code></small></span></label>` : `<div class="note">${x.keys.length ? _t('It needs keys: {list}.', { list: `<code>${esc(x.keys.join(', '))}</code>` }) : ''} ${_t('Your Director can set it up with you: the keys go into the Vault, never into the chat.')}</div><button class="btn btn-secondary btn-sm" data-ktask="${k}"><i class="ph-bold ph-chat-circle"></i> ${_t('Ask the Director')}</button>`}</div>`).join('');
+  const others = i.others.length ? `<div class="agsec"><b><i class="ph-bold ph-info"></i> ${_t('Only named in the file')}</b><ul>${i.others.map((o) => `<li>${o.have ? '<span class="ok">✓</span>' : '·'} ${esc(o.name)} <small>${o.have ? _t('you have it: it goes into the kit') : _t('not on this computer')}</small></li>`).join('')}</ul></div>` : '';
+  ag2(`<div class="modal-header"><h3>${_t('Import a kit: {name}', { name: esc(i.name) })}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    ${agSig(i)}<div class="note">${_t('For: {engine}', { engine: esc(i.engineName) })}${i.exists ? ` · ${_t('you already have a kit with this name: this one gets a number')}` : ''}</div>
+    ${i.full ? `<div class="note"><b class="agrisk">${_t('It is a full kit: whoever gets it can use every connection and skill of this computer.')}</b></div>` : ''}
+    ${skills}${conns}${others}
+    <div class="note">${_t('Add only what you trust. Nobody gets the kit until you apply it in their profile.')}</div></div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="ktImp"><i class="ph-bold ph-download-simple"></i> ${_t('Import the kit')}</button></div>`);
+  document.querySelectorAll('[data-ktask]').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { const q = await api('/api/agents/mcp/ask', 'POST', { pkg: { format: 'rebel-mcp', v: 1, meta: pkg.meta, connections: pkg.recipes }, index: Number(b.dataset.ktask) }); const r = await api('/api/tools/mcp-request', 'POST', q); toast(_t('Asked {name}: follow the chat.', { name: r.director }), 'ok', 8000); } catch { b.disabled = false; }
+  }; });
+  $('#ktImp').onclick = async () => {
+    const ticked = (a) => [...document.querySelectorAll(`[${a}]:checked`)].map((x) => Number(x.getAttribute(a)));
+    $('#ktImp').disabled = true;
+    try {
+      const r = await api('/api/agents/kit/import', 'POST', { pkg, pick: { skills: ticked('data-kts'), connections: ticked('data-ktc') } });
+      toast(_t('Kit saved: {name}', { name: r.name }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open'); AG.tab = 'kits'; await agLoad(); agDraw();
+    } catch { $('#ktImp').disabled = false; }
   };
 }
 // whole offices (.rebel-office): one office, a department with the offices inside, or the whole company

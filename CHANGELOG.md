@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.155.0
+- **Kits as files** (`.rebel-kit`): a new *Kits* tab in Exchange. A saved kit travels with the files of its skills and with how to add its MCP connections, never the keys. Before importing you see everything and tick what to add; the kit is then saved among yours. Account connectors (Gmail, Drive…), Chrome and plugin skills travel by name only.
+- Importing is free. Exporting is part of the Pro module *Share employees and projects* (1.4.0).
+
 ## 0.154.0
 - **Skills as files** (`.rebel-skill`): a new *Skills* tab in Exchange. Before adding one you read every file in it, see who signed it and where it came from, and choose the engine (Claude Code, Codex, Antigravity, OpenCode). It is never copied to the others.
 - **Connections as files** (`.rebel-mcp`): a new *Connections* tab. The file holds how to add an MCP server and the names of the keys it needs, never the keys. You see exactly what will run before saying yes; if keys are needed, your Director sets it up with you.

@@ -5253,6 +5253,9 @@ const requestHandler = async (req, res) => {
         if (m === 'POST' && p === '/api/agents/mcp/inspect') return send(res, 200, mcpInspect(b.pkg));
         if (m === 'POST' && p === '/api/agents/mcp/import') return send(res, 200, { ok: true, ...(await mcpImport(b.pkg, b.pick)) });
         if (m === 'POST' && p === '/api/agents/mcp/ask') return send(res, 200, mcpAsk(b.pkg, b.index));
+        if (m === 'GET' && p === '/api/agents/kits') return send(res, 200, kitList());
+        if (m === 'POST' && p === '/api/agents/kit/inspect') return send(res, 200, kitInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/kit/import') return send(res, 200, { ok: true, ...(await kitImport(b.pkg, b.pick)) });
         if (m === 'POST' && p === '/api/agents/office/import') { const r = officeInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'POST' && p === '/api/agents/team/import') { const r = teamInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'DELETE' && (mm0 = p.match(/^\/api\/agents\/inbox\/([0-9a-f]{12})$/))) { try { fs.unlinkSync(path.join(AGENT_INBOX, `${mm0[1]}.json`)); } catch {} gemit('agents', {}); return send(res, 200, { ok: true }); }
@@ -5306,7 +5309,7 @@ const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, 
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();
-const agentErr = (code) => ({ not_an_office: _t('this file is not a Rebel Company office'), not_a_skill: _t('this file is not a Rebel Company skill'), not_a_recipe: _t('this file is not a Rebel Company connection'), not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
+const agentErr = (code) => ({ not_an_office: _t('this file is not a Rebel Company office'), not_a_skill: _t('this file is not a Rebel Company skill'), not_a_recipe: _t('this file is not a Rebel Company connection'), not_a_kit: _t('this file is not a Rebel Company kit'), not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
 // what an incoming package means on THIS computer: signature, skills, connections, risks, same employee already here
 function agentInspect(pkg) {
   APK.check(pkg);
@@ -5583,6 +5586,74 @@ function mcpAsk(pkg, index) {
   const c = mcpItem(x);
   const doc = `${c.kind === 'http' ? `URL: ${c.runs}` : `Command: ${c.runs}`}${c.keys.length ? `\nIt needs these keys (ask for them with vault-request): ${c.keys.join(', ')}` : ''}`;
   return { name: c.name, doc };
+}
+// ── kits (.rebel-kit): a saved kit of one engine, with its skills (files) and connections (recipes, never the keys) ──
+const KITS_FILE = path.join(DATA, 'loadouts.json');
+const kitList = () => { try { const l = JSON.parse(fs.readFileSync(KITS_FILE, 'utf8')); return Array.isArray(l) ? l : []; } catch { return []; } };
+function kitCheck(pkg) {
+  const bad = () => { throw new Error('not_a_kit'); };
+  if (!pkg || pkg.format !== 'rebel-kit' || typeof pkg.v !== 'number') bad();
+  if (pkg.v > 1) throw new Error('newer_format');
+  const k = pkg.kit || {}, skills = pkg.skills || [], recipes = pkg.recipes || [], others = pkg.others || [];
+  if (!pkg.meta || !String(k.name || '').trim() || !SKILL_ENGINES[k.engine] || ![skills, recipes, others].every(Array.isArray) || skills.length > 60 || recipes.length > 30 || others.length > 200 || JSON.stringify(pkg).length > 19e6) bad();
+  try { for (const sk of skills) APK.checkSkill({ format: 'rebel-skill', v: 1, meta: pkg.meta, skill: sk }); recipes.forEach(mcpItem); } catch { bad(); }
+  if (recipes.length && (k.engine !== 'claude' || !recipes.every((x) => x && SAFE_NAME.test(x.name || '') && x.how && typeof x.how === 'object'))) bad();
+  return { name: String(k.name).trim().slice(0, 40), engine: k.engine, full: k.engine === 'claude' && !!k.full_kit, skills, recipes: recipes.map(mcpItem),
+    others: others.filter((o) => o && ['skill', 'connection'].includes(o.kind)).map((o) => ({ kind: o.kind, id: String(o.id || '').slice(0, 150), name: String(o.name || o.id || '').slice(0, 80) })) };
+}
+// which of the things that travel only by name are already on this computer
+function kitHere(engine) {
+  if (engine === 'claude') return new Set([...allConns(), ...scanSkills().map((k) => k.id)]);
+  return new Set([...EXTRAS.mcpServers(engine), ...EXTRAS.skills(engine)].map((x) => x.id));
+}
+// the skill already here that stands for one in the kit: same name, the identical one first (two can share a name)
+function kitSkill(engine, sk) {
+  const all = engine === 'claude' ? scanSkills().filter((x) => x.source === 'user' || x.source === 'app') : EXTRAS.skills(engine);
+  const same = all.filter((x) => x.name === sk.name);
+  return same.find((x) => { try { return fs.readFileSync(path.join(x.dir, 'SKILL.md'), 'utf8') === sk.files['SKILL.md']; } catch { return false; } }) || same[0];
+}
+function kitInspect(pkg) {
+  const k = kitCheck(pkg), here = kitHere(k.engine);
+  skillCache.at = 0;
+  return {
+    ...signatureOf(pkg), name: k.name, engine: k.engine, engineName: SKILL_ENGINES[k.engine], full: k.full, exists: kitList().some((x) => (x.engine || 'claude') === k.engine && String(x.name).toLowerCase() === k.name.toLowerCase()),
+    skills: k.skills.map((sk) => ({
+      name: String(sk.name).slice(0, 80), description: String(sk.description || '').slice(0, 400), have: !!kitSkill(k.engine, sk),
+      source: sk.source && typeof sk.source === 'object' ? { repo: String(sk.source.repo || '').slice(0, 200), license: String(sk.source.license || '').slice(0, 60) } : null,
+      files: Object.entries(sk.files).map(([f, t]) => ({ path: f, size: Buffer.byteLength(t), text: t.slice(0, 30000), cut: t.length > 30000 })),
+      secrets: APK.findSecrets(Object.values(sk.files).join('\n')).length,
+    })),
+    connections: k.recipes.map(({ steps, ...x }) => ({ ...x, command: steps.map((a) => `claude ${a.map(shqs).join(' ')}`).join('\n') })),
+    others: k.others.map((o) => ({ ...o, have: here.has(o.id) })),
+  };
+}
+// only the ticked skills and connections are added; the kit keeps what is here, and nobody gets it until the owner applies it
+async function kitImport(pkg, pick) {
+  const k = kitCheck(pkg), skills = [], added = [];
+  const wantS = (pick && pick.skills) || [], wantC = ((pick && pick.connections) || []).filter((i) => k.recipes[i] && k.recipes[i].auto && !k.recipes[i].have);
+  if (wantC.length) added.push(...(await mcpImport({ format: 'rebel-mcp', v: 1, meta: pkg.meta, connections: pkg.recipes }, wantC)).added);
+  k.skills.forEach((sk, i) => {
+    skillCache.at = 0;
+    if (wantS.includes(i)) {
+      const r = APK.installSkill(sk, k.engine === 'claude' ? undefined : EXTRAS.skillRoot(k.engine));
+      if (!r.already) added.push(r.name);
+      const x = k.engine === 'claude' ? { id: r.id } : EXTRAS.skills(k.engine).find((y) => path.basename(y.dir) === r.name);
+      if (x) skills.push(x.id);
+    } else { const x = kitSkill(k.engine, sk); if (x) skills.push(x.id); }
+  });
+  skillCache.at = 0;
+  const here = kitHere(k.engine);
+  const conns = [];
+  for (const o of k.others) if (here.has(o.id)) (o.kind === 'skill' ? skills : conns).push(o.id);
+  // a connection that needs keys is set up later with the Director: the kit remembers it
+  k.recipes.forEach((x, i) => { if (x.have || wantC.includes(i) || !x.auto) conns.push(mcpId(x.name)); });
+  const list = kitList(), taken = (n) => list.some((x) => (x.engine || 'claude') === k.engine && String(x.name).toLowerCase() === n.toLowerCase());
+  let name = k.name; for (let i = 2; taken(name); i++) name = `${k.name.slice(0, 34)} (${i})`;
+  const uniq = (a) => [...new Set(a)];
+  list.push(k.engine === 'claude' ? { name, full_kit: k.full ? 1 : 0, connections: uniq(conns).join(','), skills: uniq(skills).join(',') } : { name, engine: k.engine, extras: uniq([...conns, ...skills]).join(',') });
+  list.sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  fs.writeFileSync(KITS_FILE, JSON.stringify(list, null, 1));
+  return { name, added };
 }
 const inboxList = () => { let n = []; try { n = fs.readdirSync(AGENT_INBOX).filter((f) => f.endsWith('.json')); } catch {} return n.map((f) => { try { const j = JSON.parse(fs.readFileSync(path.join(AGENT_INBOX, f), 'utf8')); return { id: f.slice(0, -5), from: j.from, note: j.note, at: j.at, pkg: j.pkg }; } catch { return null; } }).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at))); };
 const PROJECT_INBOX = path.join(DATA, 'projects-inbox');
