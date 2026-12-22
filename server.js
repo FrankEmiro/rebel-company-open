@@ -449,6 +449,8 @@ const installOpenCode = require('./lib/oc-install');
 const WK = require('./lib/worked');
 const AGY = require('./lib/antigravity');
 const EXTRAS = require('./lib/extras');
+const makeWeather = require('./lib/weather');
+let WEATHER = null;
 const CODEX = require('./lib/codex');
 const VAULT_RESERVED = /^(PATH|HOME|USER|SHELL|TMPDIR|NODE_OPTIONS|NODE_PATH|LANG|PWD|OFFICE_.*|CLAUDE.*|ANTHROPIC_.*)$/i;
 const vaultEnv = (oid, id) => { try { return Object.fromEntries(Object.entries(vault.envFor(oid, id)).filter(([k]) => !VAULT_RESERVED.test(k))); } catch { return {}; } };
@@ -5076,6 +5078,12 @@ const requestHandler = async (req, res) => {
       } else delete cfg.local_url;
       fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 1), { mode: 0o600 }); try { fs.chmodSync(CFG_FILE, 0o600); } catch {}
       return send(res, 200, { url, ok: !!url, models });
+    }
+    if (p === '/api/weather' && m === 'GET') return send(res, 200, await (WEATHER = WEATHER || makeWeather({ DATA, version: VERSION })).status());
+    if (p === '/api/weather' && m === 'POST') {   // the city of the office view: empty = weather off
+      let b; try { b = await readBody(req); } catch { return send(res, 400, { error: _t('invalid JSON') }); }
+      try { const r = await (WEATHER = WEATHER || makeWeather({ DATA, version: VERSION })).set(b.city, b.lang); return r ? send(res, 200, r) : send(res, 404, { error: 'not_found' }); }
+      catch { return send(res, 502, { error: 'offline' }); }
     }
     if (p === '/api/company' && m === 'POST') {   // company name shown top left and in the tab title: data/config.json
       let b; try { b = await readBody(req); } catch { return send(res, 400, { error: _t('invalid JSON') }); }

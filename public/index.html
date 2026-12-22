@@ -1477,7 +1477,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .b2-s-campus > .b2-tower .b2-street { height: 14px; background: #2f7d43; opacity: 1; }
 
 /* ── overview: 2D / 3D view switch and the 3D building ── */
-#b3bar { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
+#b3bar { position: relative; display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
 #b3bar .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
 #b3bar .seg button, #b3bar #b3reset { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 13px; display: inline-flex; gap: 5px; align-items: center; }
 #b3bar #b3reset { border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); padding: 6px 10px; }
@@ -1489,8 +1489,28 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 #offGrid { padding: 26px 10px 0; }
 #offGrid > * { position: relative; z-index: 1; }
 #off3d canvas { position: relative; z-index: 1; }
-#offGrid::before, #off3d::before { content: ""; position: absolute; z-index: 0; left: var(--orb-x, 50%); top: var(--orb-y, 20%); width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--orb-col, #fde68a); box-shadow: 0 0 0 10px color-mix(in srgb, var(--orb-col, #fde68a) 25%, transparent), 0 0 60px 24px color-mix(in srgb, var(--orb-col, #fde68a) 45%, transparent); opacity: var(--orb-op, 1); pointer-events: none; }
+#offGrid::before, #off3d::before { opacity: var(--orb-op, 1); content: ""; position: absolute; z-index: 0; left: var(--orb-x, 50%); top: var(--orb-y, 20%); width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--orb-col, #fde68a); box-shadow: 0 0 0 10px color-mix(in srgb, var(--orb-col, #fde68a) 25%, transparent), 0 0 60px 24px color-mix(in srgb, var(--orb-col, #fde68a) 45%, transparent); opacity: var(--orb-op, 1); pointer-events: none; }
 #offGrid::after, #off3d::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--stars, 0); background: radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent), radial-gradient(1px 1px at 28% 42%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 44% 12%, #fff 50%, transparent), radial-gradient(1px 1px at 61% 30%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 78% 14%, #fff 50%, transparent), radial-gradient(1px 1px at 90% 38%, #fff 50%, transparent), radial-gradient(1px 1px at 36% 26%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 70% 48%, #fff 50%, transparent); transition: opacity 2s; }
+#skyWrap { position: relative; }
+#off3d:not([hidden]) ~ #wx { z-index: 2; }   /* in the flat view the weather stays behind the rooms */
+#wx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: 14px; }
+#wx::before, #wx::after, #wx i { content: ""; position: absolute; display: none; }
+#wx.partly::before, #wx.cloudy::before, #wx.rain::before, #wx.downpour::before, #wx.snow::before, #wx.thunder::before { display: block; top: 0; left: -600px; right: 0; height: 190px; opacity: .75; background: radial-gradient(90px 30px at 80px 60px, #fff 60%, transparent 100%), radial-gradient(60px 36px at 120px 45px, #fff 60%, transparent 100%), radial-gradient(110px 34px at 390px 110px, #fff 55%, transparent 100%), radial-gradient(70px 40px at 360px 92px, #fff 55%, transparent 100%); background-size: 600px 190px; filter: blur(3px); animation: wx-drift 80s linear infinite; }
+#wx.partly::before { opacity: .55; }
+#wx.rain::before, #wx.downpour::before, #wx.thunder::before { filter: blur(4px) brightness(.72); opacity: .85; }
+#wx.rain::after, #wx.downpour::after, #wx.thunder::after { display: block; inset: -120px 0 0; opacity: .32; background-image: linear-gradient(100deg, transparent 46%, #dbeafe 50%, transparent 54%), linear-gradient(100deg, transparent 46%, #dbeafe 50%, transparent 54%); background-size: 22px 60px, 34px 90px; background-position: 0 0, 11px 30px; -webkit-mask-image: radial-gradient(#000 60%, transparent 100%); animation: wx-rain .55s linear infinite; }
+#wx.downpour::after, #wx.thunder::after { opacity: .5; background-size: 14px 60px, 23px 90px; }
+#wx.snow::after { display: block; inset: -200px 0 0; opacity: .9; background-image: radial-gradient(2.5px 2.5px at 12% 18%, #fff 60%, transparent), radial-gradient(1.8px 1.8px at 58% 62%, #fff 60%, transparent), radial-gradient(2px 2px at 83% 31%, #fff 60%, transparent), radial-gradient(1.6px 1.6px at 34% 47%, #fff 60%, transparent), radial-gradient(2.8px 2.8px at 71% 88%, #fff 60%, transparent), radial-gradient(1.8px 1.8px at 9% 76%, #fff 60%, transparent), radial-gradient(2.2px 2.2px at 47% 9%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 91% 54%, #fff 60%, transparent), radial-gradient(3px 3px at 26% 93%, #fff 60%, transparent); background-size: 170px 200px, 170px 200px, 170px 200px, 230px 200px, 230px 200px, 230px 200px, 310px 200px, 310px 200px, 310px 200px; animation: wx-snow 9s linear infinite; }
+#wx.fog i { display: block; inset: 0; background: linear-gradient(180deg, rgba(226,232,240,.12), rgba(226,232,240,.4) 75%, rgba(226,232,240,.25)); }
+#wx.thunder i { display: block; inset: 0; background: #fff; opacity: 0; animation: wx-flash 9s linear infinite; }
+@keyframes wx-drift { to { transform: translateX(600px); } }
+@keyframes wx-rain { to { transform: translate(-21px, 120px); } }
+@keyframes wx-snow { to { transform: translateY(200px); } }
+@keyframes wx-flash { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: .35; } 95% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { #wx::before, #wx::after, #wx i { animation: none !important; } #wx.thunder i { display: none; } }
+#wxBtn { border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 10px; }
+#wxPop { position: absolute; right: 0; top: 36px; z-index: 30; width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-2); padding: 12px; text-align: left; font-size: 13px; }
+#wxPop input { width: 100%; box-sizing: border-box; margin: 6px 0 8px; }
 .o3-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 2px; max-width: 180px; }
 .o3-tip span { color: var(--muted); }
 
@@ -1668,7 +1688,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
         <button class="btn btn-secondary btn-sm" id="btnBoard" type="button"><i class="ph-bold ph-chalkboard"></i> <span id="btnBoardLbl">Task board</span></button>
       </div>
       <div id="props"></div>
-      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button></span></div><div id="offGrid"></div><div id="off3d" hidden></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
+      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
       <div id="selBar" hidden><span id="selCount"></span><span class="note">Shift: everything in between</span><button class="btn btn-ghost btn-sm" id="selAll" type="button">All / none</button><button class="btn btn-secondary btn-sm" id="selCancel" type="button">Cancel</button><button class="btn btn-primary btn-sm" id="selCopy" type="button"><i class="ph-bold ph-copy"></i> Copy</button></div>
@@ -3348,6 +3368,36 @@ async function draw3D(offices, co, B, remoteOffs = []) {
   }
 }
 // the sky follows the local time (flat view and 3D): colours, sun / moon on its arc, stars at night
+// the weather of the owner's city (optional, off until a city is written): the server asks, see lib/weather.js
+let WX = { on: false };
+function drawWx() {
+  const b = $('#wxBtn'), icon = { clear: 'sun', partly: 'cloud-sun', cloudy: 'cloud', fog: 'cloud-fog', rain: 'cloud-rain', downpour: 'cloud-rain', snow: 'cloud-snow', thunder: 'cloud-lightning' }[WX.sky] || 'cloud-sun';
+  b.innerHTML = `<i class="ph-bold ph-${icon}"></i>${WX.on ? ` ${esc(WX.city)}${WX.temp === undefined ? '' : ` ${WX.temp}°`}` : ''}`;
+  b.title = WX.on ? _t('Weather') : _t('Show the weather of your city');
+  applySky();
+}
+async function loadWx() {
+  try { const r = await fetch('/api/weather'); $('#wxBtn').hidden = !r.ok; if (r.ok) WX = await r.json(); } catch { return; }
+  drawWx();
+}
+function wxPop() {
+  if ($('#wxPop')) { $('#wxPop').remove(); return; }
+  const p = document.createElement('div'); p.id = 'wxPop';
+  p.innerHTML = `<b>${_t('Weather in the office view')}</b><input id="wxCity" maxlength="80" placeholder="${esc(_t('Your city'))}" value="${esc(WX.on ? WX.city : '')}">
+    <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="wxSave">${_t('Save')}</button>${WX.on ? `<button class="btn btn-ghost btn-sm" id="wxOff">${_t('Turn off')}</button>` : ''}</div>
+    <p class="note" id="wxMsg">${_t('Only the city is sent: to OpenStreetMap to find it, then its position to MET Norway for the forecast.')}</p>
+    <p class="note"><a href="https://api.met.no/doc/License" target="_blank" rel="noopener">MET Norway (CC BY 4.0)</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>`;
+  $('#b3bar').appendChild(p);
+  const save = async (city) => {
+    const r = await fetch('/api/weather', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ city, lang: LOCALE.slice(0, 2) }) }).catch(() => null);
+    if (!r || !r.ok) { $('#wxMsg').textContent = r && r.status === 404 ? _t('City not found.') : _t('Weather not reachable: try again later.'); return; }
+    WX = await r.json(); p.remove(); drawWx();
+  };
+  $('#wxSave').onclick = () => save($('#wxCity').value);
+  $('#wxCity').onkeydown = (e) => { if (e.key === 'Enter') save($('#wxCity').value); if (e.key === 'Escape') p.remove(); };
+  if ($('#wxOff')) $('#wxOff').onclick = () => save('');
+  $('#wxCity').focus();
+}
 const SKY_KEYS = [[0, '#27346a', '#4a5890'], [5, '#39427e', '#94749c'], [6.5, '#7fa6da', '#f8c39a'], [8.5, '#8cc4f0', '#dceffa'], [12, '#79bdee', '#d6ecfb'], [16.5, '#83bbea', '#dfeaf6'], [18.5, '#8d8cc6', '#f6c39c'], [20, '#55569a', '#bd7f99'], [21.5, '#27346a', '#4a5890'], [24, '#27346a', '#4a5890']];
 function skyNow(date = new Date()) {
   const h = date.getHours() + date.getMinutes() / 60, hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -3357,7 +3407,9 @@ function skyNow(date = new Date()) {
   const mixc = (x, y) => 'rgb(' + hex(x).map((v, n) => Math.round((v + (hex(y)[n] - v) * t) * dk)).join(',') + ')';
   const day = h >= 6 && h < 20, f = day ? (h - 6) / 14 : ((h - 20 + 24) % 24) / 10;
   const elev = Math.sin(Math.PI * f), k = day ? Math.min(1, elev * 1.6) : 0;
-  return { top: mixc(a[1], b[1]), bot: mixc(a[2], b[2]), day, x: f, y: elev, k, warm: day ? Math.max(0, 1 - elev * 2.2) : 0, stars: day ? 0 : Math.min(1, Math.max(0, elev * 1.8)) * 0.9 + (h >= 21.5 || h < 5 ? 0.1 : 0) };
+  const grey = { partly: 0.12, cloudy: 0.6, fog: 0.7, rain: 0.65, downpour: 0.8, thunder: 0.85, snow: 0.55 }[WX.sky] || 0;   // the weather greys the sky
+  const veil = (c) => { const v = c.match(/\d+/g).map(Number), lum = v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15; return 'rgb(' + v.map((x, n) => Math.round(x + (lum * [0.98, 1.02, 1.08][n] - x) * grey)).join(',') + ')'; };
+  return { grey, top: veil(mixc(a[1], b[1])), bot: veil(mixc(a[2], b[2])), day, x: f, y: elev, k, warm: day ? Math.max(0, 1 - elev * 2.2) : 0, stars: day ? 0 : Math.min(1, Math.max(0, elev * 1.8)) * 0.9 + (h >= 21.5 || h < 5 ? 0.1 : 0) };
 }
 function applySky() {
   const s = skyNow(), box = [$('#offGrid'), $('#off3d')];
@@ -3365,9 +3417,10 @@ function applySky() {
     if (!el) continue; const st = el.style;
     st.setProperty('--sky-top', s.top); st.setProperty('--sky-bot', s.bot);
     st.setProperty('--orb-x', (6 + s.x * 88) + '%'); st.setProperty('--orb-y', (66 - s.y * 60) + '%');
-    st.setProperty('--orb-col', s.day ? (s.warm > 0.3 ? '#ffb36b' : '#fde68a') : '#e5e7eb'); st.setProperty('--stars', s.stars);
+    st.setProperty('--orb-col', s.day ? (s.warm > 0.3 ? '#ffb36b' : '#fde68a') : '#e5e7eb'); st.setProperty('--stars', s.stars * (1 - s.grey)); st.setProperty('--orb-op', 1 - Math.min(1, s.grey * 1.25));
   }
-  if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm });
+  if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm, dim: s.grey * 0.5 });
+  $('#wx').className = WX.sky || '';
 }
 setInterval(applySky, 60000);
 $('#b3bar').addEventListener('click', (ev) => {
@@ -3375,7 +3428,7 @@ $('#b3bar').addEventListener('click', (ev) => {
   if (v === 'reset') { if (O3) O3.resetView(); return; }
   VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
 });
-syncView(); applySky();
+syncView(); applySky(); $('#wxBtn').onclick = wxPop; loadWx(); setInterval(loadWx, 20 * 60000);
 async function renderOverview() {
   fetch(usageUrl()).then((r) => r.json()).then(renderUsage).catch(() => {});
   const offices = OFFS.filter((o) => !o.company && !o.remote), remoteOffs = OFFS.filter((o) => !o.company && o.remote), co = OFFS.find((o) => o.company);

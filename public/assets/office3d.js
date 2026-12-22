@@ -259,7 +259,7 @@ export function createOffice3D(host, handlers) {
   function applySky() {
     const p = skyP; renderer.shadowMap.needsUpdate = true;
     const lvl = p.night ? 0.25 : 0.3 + 0.7 * p.k;   // how much light the sun gives
-    sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1);
+    sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1) * (1 - (p.dim || 0));   // clouds and rain dim the sun
     sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
     hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.55 : 0.7 + 0.3 * p.k);
     scene.environmentIntensity = 0.4 * (p.night ? 0.45 : 0.6 + 0.4 * p.k);

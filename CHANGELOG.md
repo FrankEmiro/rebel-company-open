@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.156.0
+- **Weather in the office view** (optional): press the cloud button next to 2D / 3D and write your city. Clouds, rain, snow, fog and thunder follow the real sky there, and the temperature shows on the button. It is off until you turn it on. Only the city is sent: to OpenStreetMap to find it, then its position to MET Norway for the forecast.
+
 ## 0.155.2
 - **Softer 3D view**: the building and the landscape keep their light day colours even with the dark interface. Morning, day, evening and night are still different, and night stays easy to read.
 - Fixed: at startup the 3D view could be created twice, so the one on screen did not follow the time of day or the changes in the offices.
