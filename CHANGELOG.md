@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.153.0
+- **Exchange**: the *Employees* and *Projects* buttons at the bottom left are now one window, with tabs for employees, teams, offices and company, projects, import and received.
+- **One import for every file**: employee, team, office or company, and project files all go in the same place.
+- Offices and the whole company can now be exported from this window too (they are still in the office settings).
+
 ## 0.152.0
 - **Offices as files** (`.rebel-office`): one office, a whole department or division (with its tree), or the entire company, in one signed file with employees, skills, projects and look.
 - **Import is free**: in *New office* or in *Employees > Import*. You see who is inside before anything is added; new offices are added, nothing is deleted, projects arrive as drafts, and if something goes wrong nothing is left half done.

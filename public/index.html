@@ -939,7 +939,7 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .agface { margin-top: -40px; position: relative; z-index: 2; border-radius: 50%; padding: 4px; background: var(--surface); box-shadow: 0 0 0 2px color-mix(in srgb, var(--oc) 70%, transparent); transition: transform .2s; }
 .agcard:hover .agface { transform: scale(1.06) rotate(-2deg); }
 .agid { padding: 0 14px; min-width: 0; width: 100%; } .agid .nm { font-weight: 800; font-size: 15px; } .agid .rl { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 32px; }
-.agcard .agtags { justify-content: center; padding: 0 12px; } .agcard .agacts { width: 100%; padding: 0 12px; }
+.agcard .agtags { justify-content: center; padding: 0 12px; } .agcard .agacts { width: 100%; padding: 0 12px; } .agcard .agacts .btn { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
 .agdrop { display: block; position: relative; overflow: hidden; padding: 56px 20px; border-radius: 20px; background: radial-gradient(80% 120% at 50% 0%, var(--accent-light), transparent 70%); }
 .agdrop i { font-size: 46px; animation: agfloat 3s ease-in-out infinite; } @keyframes agfloat { 50% { transform: translateY(-6px); } }
 .agdrop.over { transform: scale(1.01); }
@@ -1630,7 +1630,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
     <div id="offSection" class="navsec" data-sec="offices" style="display:none"><div class="nav-section" style="margin-top:16px">Offices <button class="btn btn-ghost btn-sm" id="btnNewOffice"><i class="ph-bold ph-plus"></i> New</button></div><div id="offList"></div></div>
     <div id="roomSection" class="navsec" data-sec="rooms"><div class="nav-section" style="margin-top:16px"><span title="Employees you put together without any Director: they write to each other directly">Temporary offices</span> <button class="btn btn-ghost btn-sm" id="btnNewRoom" title="New temporary office"><i class="ph-bold ph-timer compact-only"></i><i class="ph-bold ph-plus"></i> New</button></div><div id="roomList"></div></div>
   </div>
-  <div class="sidebar-agents"><button class="btn btn-secondary btn-sm" id="btnAgents" title="Export, import and exchange employees with linked companies"><i class="ph-bold ph-users-three"></i> <span>Employees</span><span class="nav-badge" id="agBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnProjHub" title="Your projects: export, import and exchange them with linked companies"><i class="ph-bold ph-flow-arrow"></i> <span>Projects</span><span class="nav-badge" id="pjBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnMods" title="Modules: ready-made skills, employees and projects, signed by their publisher"><i class="ph-bold ph-puzzle-piece"></i> <span>Modules</span></button><button class="btn btn-secondary btn-sm" id="btnFiles" title="Files of the office folder: browse, download, upload"><i class="ph-bold ph-folder-open"></i> <span>Files</span></button><button class="btn btn-secondary btn-sm" id="btnVault" title="Credentials in one encrypted place"><i class="ph-bold ph-vault"></i> <span>Vault</span></button><button class="btn btn-secondary btn-sm" id="btnInvite" title="Invite a team member"><i class="ph-bold ph-user-plus"></i> <span>Collaborators</span></button><button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i> <span>Linked apps</span></button></div>
+  <div class="sidebar-agents"><button class="btn btn-secondary btn-sm" id="btnAgents" title="Export and import employees, teams, offices and projects"><i class="ph-bold ph-arrows-left-right"></i> <span>Exchange</span><span class="nav-badge" id="agBadge" hidden></span></button><button class="btn btn-secondary btn-sm" id="btnMods" title="Modules: ready-made skills, employees and projects, signed by their publisher"><i class="ph-bold ph-puzzle-piece"></i> <span>Modules</span></button><button class="btn btn-secondary btn-sm" id="btnFiles" title="Files of the office folder: browse, download, upload"><i class="ph-bold ph-folder-open"></i> <span>Files</span></button><button class="btn btn-secondary btn-sm" id="btnVault" title="Credentials in one encrypted place"><i class="ph-bold ph-vault"></i> <span>Vault</span></button><button class="btn btn-secondary btn-sm" id="btnInvite" title="Invite a team member"><i class="ph-bold ph-user-plus"></i> <span>Collaborators</span></button><button class="btn btn-secondary btn-sm" id="btnPeer" title="Linked apps"><i class="ph-bold ph-link"></i> <span>Linked apps</span></button></div>
   <div class="sidebar-user">
     <button class="btn btn-secondary btn-sm" id="btnSettings" style="flex:1" title="Settings"><i class="ph-bold ph-sliders-horizontal"></i> Settings</button>
         <button class="btn btn-secondary btn-sm" id="btnTheme" title="Light/dark theme"><i class="ph-bold ph-sun-dim"></i></button>
@@ -1719,7 +1719,6 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 <div class="modal-overlay" id="mStart"><div class="modal" id="cStart" style="width:580px"></div></div>
 <div class="modal-overlay" id="mAgents"><div class="modal agmodal" id="cAgents"></div></div>
 <div class="modal-overlay" id="mKeep"><div class="modal" id="cKeep" style="width:640px"></div></div>
-<div class="modal-overlay" id="mPjHub"><div class="modal agmodal" id="cPjHub"></div></div>
 <div class="modal-overlay" id="mRoom"><div class="modal" id="cRoom" style="width:780px"></div></div>
 <div class="modal-overlay" id="mMod"><div class="modal agmodal mdmodal" id="cMod"></div></div>
 <div class="modal-overlay" id="mPro"><div class="modal" id="cPro" style="width:460px"></div></div>
@@ -3614,45 +3613,59 @@ function openThemeAi(baseId, putLook, forBuilding) {
   };
 }
 
-// ── Employees section: export, import and exchange employees (.rebel-agent files, or straight to a linked company) ──
+// ── Exchange window: everything that goes out of the company or comes in (employees, teams, offices, projects) ──
 let AG = { tab: 'mine', data: null, q: '', off: '', peers: [] };
 async function agLoad() {
   try { AG.data = await fetch('/api/agents').then((r) => r.json()); } catch { AG.data = null; }
   try { const P = await fetch('/api/peer').then((r) => r.json()); AG.peers = (P.pairs || []).filter((p) => !p.pending); } catch { AG.peers = []; }
   agBadge();
 }
-function agBadge() { const n = AG.data && AG.data.inbox ? AG.data.inbox.length : 0; const b = $('#agBadge'); if (b) { b.hidden = !n; b.textContent = n; } }
+function agBadge() { const n = (AG.data && AG.data.inbox ? AG.data.inbox.length : 0) + PJ.inbox.length; const b = $('#agBadge'); if (b) { b.hidden = !n; b.textContent = n; } }
 async function openAgents(tab) {
   if (tab) AG.tab = tab;
   $('#mAgents').classList.add('open');
   $('#cAgents').innerHTML = `<div class="agbody note"><span class="phspin"></span> …</div>`;
-  await agLoad(); agDraw();
+  await Promise.all([agLoad(), loadProjs(), pjLoadInbox()]); agDraw();
 }
 const agFace = (e, sz) => face({ ...e, active: 1 }, sz, false);
 function agDraw() {
   const D = AG.data || { employees: [], inbox: [], author: {} };
-  const tabs = [['mine', 'users-three', _t('My employees')], ['import', 'download-simple', _t('Import')], ['inbox', 'tray-arrow-down', `${_t('Received')}${D.inbox.length ? ` <span class="nav-badge">${D.inbox.length}</span>` : ''}`]];
+  const nRec = D.inbox.length + PJ.inbox.length, lock = REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>';
+  const tabs = [['mine', 'identification-card', _t('Employees')], ['teams', 'users-three', _t('Teams')], ['offices', 'buildings', _t('Offices and company')], ['projects', 'flow-arrow', _t('Projects')], ['import', 'download-simple', _t('Import')], ['inbox', 'tray-arrow-down', `${_t('Received')}${nRec ? ` <span class="nav-badge">${nRec}</span>` : ''}`]];
   let body = '';
   if (AG.tab === 'mine') {
     const offs = [...new Map(D.employees.map((e) => [e.office, { id: e.office, name: e.office_name, color: e.office_color }])).values()];
     const list = D.employees.filter((e) => (!AG.off || e.office === AG.off) && (!AG.q || `${e.name} ${e.role}`.toLowerCase().includes(AG.q)));
-    body = `<div class="agbar"><input id="agQ" placeholder="${esc(_t('Search by name or role…'))}" value="${esc(AG.q)}"><button class="agchip ${AG.off ? '' : 'on'}" data-off="">${_t('All')} · ${D.employees.length}</button>${offs.map((o) => `<button class="agchip ${AG.off === o.id ? 'on' : ''}" data-off="${esc(o.id)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(o.color)};margin-right:4px"></i>${esc(o.name)}</button>`).join('')}<button class="btn btn-secondary btn-sm" id="agTeam" style="margin-left:auto"><i class="ph-bold ph-users-three"></i> ${_t('Export a team')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button></div>
+    body = `<div class="agbar"><input id="agQ" placeholder="${esc(_t('Search by name or role…'))}" value="${esc(AG.q)}"><button class="agchip ${AG.off ? '' : 'on'}" data-off="">${_t('All')} · ${D.employees.length}</button>${offs.map((o) => `<button class="agchip ${AG.off === o.id ? 'on' : ''}" data-off="${esc(o.id)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(o.color)};margin-right:4px"></i>${esc(o.name)}</button>`).join('')}</div>
       <div class="aggrid">${list.map((e) => `<div class="agcard" style="--oc:${esc(e.office_color)}"><div class="agband"><span class="agoff">${esc(e.office_name)}</span>${e.agent_version ? `<span class="agv" title="${esc(_t('Version of this employee (grows at every export after a change)'))}">v${e.agent_version}</span>` : ''}</div><div class="agface">${agFace(e, 72)}</div><div class="agid"><div class="nm">${esc(e.name)}</div><div class="rl">${esc(e.role)}</div></div>
         <div class="agtags"><span class="agtag"><i class="ph-bold ph-lightning"></i>${e.full_kit ? _t('all skills') : _t('{n} skills', { n: e.skills })}</span><span class="agtag"><i class="ph-bold ph-plugs-connected"></i>${e.connections < 0 ? _t('full kit') : _t('{n} conn.', { n: e.connections })}</span>${e.agent_origin ? `<span class="agtag" title="${esc(_t('Came from {a}', { a: e.agent_origin }))}"><i class="ph-bold ph-seal-check"></i>${esc(e.agent_origin)}</span>` : ''}</div>
         <div class="agacts"><button class="btn btn-secondary btn-sm" data-agx="${esc(e.office)}/${e.id}"><i class="ph-bold ph-export"></i> ${_t('Export')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button><button class="btn btn-primary btn-sm" data-ags="${esc(e.office)}/${e.id}" ${AG.peers.length || !REBEL.has('share') ? '' : `disabled title="${esc(_t('Link another company first (link button at the bottom left)'))}"`}><i class="ph-bold ph-paper-plane-tilt"></i> ${_t('Send to…')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button></div></div>`).join('') || `<div class="note">${_t('No employee matches.')}</div>`}</div>`;
+  } else if (AG.tab === 'teams') {
+    const offs = [...new Map(D.employees.filter((e) => !e.admin).map((e) => [e.office, { id: e.office, name: e.office_name, color: e.office_color }])).values()];
+    body = `<div class="note" style="margin:0 0 12px">${_t('A team is a group of employees of one office in a single file: you choose who goes in.')}</div><div class="aggrid">${offs.map((o) => { const who = D.employees.filter((e) => e.office === o.id && !e.admin);
+      return `<div class="agcard" style="--oc:${esc(o.color)}"><div class="agband"><span class="agoff">${esc(o.name)}</span></div><div class="agid"><div class="nm">${who.length === 1 ? _t('1 employee') : _t('{n} employees', { n: who.length })}</div><div class="rl">${esc(who.map((e) => e.name).join(', '))}</div></div><div class="agacts"><button class="btn btn-secondary btn-sm" data-agtm="${esc(o.id)}"><i class="ph-bold ph-export"></i> ${_t('Export a team')}${lock}</button></div></div>`; }).join('') || `<div class="note">${_t('No employee matches.')}</div>`}</div>`;
+  } else if (AG.tab === 'offices') {
+    const local = OFFS.filter((o) => !o.remote), own = local.filter((o) => !o.company);
+    const card = (id, color, band, name, sub) => `<div class="agcard" style="--oc:${esc(color || '')}"><div class="agband"><span class="agoff">${esc(band)}</span></div><div class="agid"><div class="nm">${esc(name)}</div><div class="rl">${esc(sub)}</div></div><div class="agacts"><button class="btn btn-secondary btn-sm" data-ago="${esc(id)}"><i class="ph-bold ph-export"></i> ${_t('Export')}${lock}</button></div></div>`;
+    body = `<div class="aggrid">${local.some((o) => o.company) ? card('', 'var(--accent)', _t('Company'), _t('The whole company'), _t('{n} offices', { n: own.length })) : ''}${own.map((o) => { const kids = own.filter((x) => x.parent === o.id).length, n = D.employees.filter((e) => e.office === o.id).length;
+      return card(o.id, o.color, _t('Office'), o.name, (n === 1 ? _t('1 employee') : _t('{n} employees', { n })) + (kids ? ` · ${kids === 1 ? _t('1 office inside') : _t('{n} offices inside', { n: kids })}` : '')); }).join('')}</div>`;
+  } else if (AG.tab === 'projects') {
+    body = pjBody(lock);
   } else if (AG.tab === 'import') {
-    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-user-plus"></i><b>${_t('Drop an employee, team or office file here')}</b><br><small>.rebel-agent · .rebel-team · .rebel-office</small><br>${_t('or click to choose it. You see who they are before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.rebel-office,.json,application/json" hidden></label>
-      <div class="agexplain"><div><i class="ph-bold ph-identification-card"></i> <b>${_t('What travels')}</b>${_t('Identity and face, instructions, model and permissions, their own skills (files included), and if chosen the fixed notes or notes.')}</div>
-      <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('The conversation, the computer\'s folders, your connections (only the list of what they need) and secrets: the export finds keys and passwords and removes them.')}</div>
-      <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('Every file is signed: you see “original by …” or a warning if someone changed it. A newer version of the same employee updates it instead of making a copy.')}</div></div>`;
+    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-download-simple"></i><b>${_t('Drop a Rebel Company file here')}</b><br><small>.rebel-agent · .rebel-team · .rebel-office · .rebel-project</small><br>${_t('or click to choose it. You see what is inside before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.rebel-office,.rebel-project,.json,application/json" hidden></label>
+      <div class="agexplain"><div><i class="ph-bold ph-identification-card"></i> <b>${_t('What travels')}</b>${_t('Employees with their instructions, permissions and skills; for offices also their projects and look. A project carries goal, rules and steps.')}</div>
+      <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('Conversations, files, the computer\'s folders, your connections (only the list of what is needed) and secrets: the export finds keys and passwords and removes them.')}</div>
+      <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('Every file is signed: you see “original by …” or a warning if someone changed it.')}</div></div>`;
   } else {
-    body = D.inbox.length ? D.inbox.map((x) => `<div class="agrecv">${x.info ? agFace({ name: x.info.name, avatar: x.info.avatar, gender: x.info.gender, color: x.info.color, id: 0 }, 46) : ''}<div class="meta"><b>${esc(x.info ? x.info.name : '?')}</b> · ${esc(x.info ? x.info.role : '')}<br>${_t('From {who} · {when}', { who: `<b>${esc(x.from)}</b>`, when: esc(new Date(x.at).toLocaleString(LOCALE)) })}${x.note ? `<q>${esc(x.note)}</q>` : ''}</div>
-      <button class="btn btn-ghost btn-sm" data-agdel="${esc(x.id)}">${_t('Decline')}</button><button class="btn btn-primary btn-sm" data-agin="${esc(x.id)}"><i class="ph-bold ph-eye"></i> ${_t('See and accept')}</button></div>`).join('')
-      : `<div class="agdrop" style="cursor:default"><i class="ph-bold ph-tray"></i><b>${_t('Nothing received')}</b><br>${_t('When a linked company sends you an employee, it waits here until you accept it.')}</div>`;
+    const emps = D.inbox.map((x) => `<div class="agrecv">${x.info ? agFace({ name: x.info.name, avatar: x.info.avatar, gender: x.info.gender, color: x.info.color, id: 0 }, 46) : ''}<div class="meta"><b>${esc(x.info ? x.info.name : '?')}</b> · ${esc(x.info ? x.info.role : '')}<br>${_t('From {who} · {when}', { who: `<b>${esc(x.from)}</b>`, when: esc(new Date(x.at).toLocaleString(LOCALE)) })}${x.note ? `<q>${esc(x.note)}</q>` : ''}</div>
+      <button class="btn btn-ghost btn-sm" data-agdel="${esc(x.id)}">${_t('Decline')}</button><button class="btn btn-primary btn-sm" data-agin="${esc(x.id)}"><i class="ph-bold ph-eye"></i> ${_t('See and accept')}</button></div>`).join('');
+    const projs = PJ.inbox.map((x) => `<div class="agrecv"><i class="ph-bold ph-flow-arrow" style="font-size:28px"></i><div class="meta"><b>${esc(x.name)}</b> · ${_t('{n} steps', { n: x.steps })}<br>${esc(_t('From {a}', { a: x.from || '?' }))}${x.note ? ' · ' + esc(x.note.slice(0, 140)) : ''}</div>
+      <button class="btn btn-ghost btn-sm" data-pjrdel="${esc(x.id)}">${_t('Decline')}</button><button class="btn btn-primary btn-sm" data-pjrin="${esc(x.id)}"><i class="ph-bold ph-eye"></i> ${_t('See and import')}</button></div>`).join('');
+    body = emps + projs || `<div class="agdrop" style="cursor:default"><i class="ph-bold ph-tray"></i><b>${_t('Nothing received')}</b><br>${_t('What a linked company sends you waits here until you accept it.')}</div>`;
   }
-  const nOff = new Set(D.employees.map((e) => e.office)).size, nPub = D.employees.filter((e) => e.agent_version).length;
-  $('#cAgents').innerHTML = `<div class="aghero"><div class="aghero-l"><div class="agicon"><i class="ph-bold ph-users-three"></i></div><div><h3>${_t('Employees')}</h3><div class="sub">${_t('Export them, import them and exchange them with linked companies. Always a copy: the original stays here.')}</div></div></div>
-      <div class="agstats"><div><b>${D.employees.length}</b><span>${_t('employees')}</span></div><div><b>${nOff}</b><span>${_t('offices')}</span></div><div><b>${nPub}</b><span>${_t('exported')}</span></div><div class="${D.inbox.length ? 'hot' : ''}"><b>${D.inbox.length}</b><span>${_t('received')}</span></div></div>
+  const nOff = new Set(D.employees.map((e) => e.office)).size;
+  $('#cAgents').innerHTML = `<div class="aghero"><div class="aghero-l"><div class="agicon"><i class="ph-bold ph-arrows-left-right"></i></div><div><h3>${_t('Exchange')}</h3><div class="sub">${_t('Everything you can take out of your company or bring into it. Always a copy: the original stays here.')}</div></div></div>
+      <div class="agstats"><div><b>${D.employees.length}</b><span>${_t('employees')}</span></div><div><b>${nOff}</b><span>${_t('offices')}</span></div><div><b>${PROJS.filter((p) => !p.template).length}</b><span>${_t('projects')}</span></div><div class="${nRec ? 'hot' : ''}"><b>${nRec}</b><span>${_t('received')}</span></div></div>
       <div class="who" title="${esc(_t('Your author signature: whoever imports your employees sees this name and code'))}"><i class="ph-bold ph-seal-check"></i> ${_t('You sign as')} <b>${esc(D.author.name || '')}</b><code>${esc(D.author.fingerprint || '')}</code></div><button class="modal-close" data-close>×</button></div>
     <div class="agtabs">${tabs.map(([k, ic, l]) => `<button type="button" class="pnt ${AG.tab === k ? 'on' : ''}" data-agt="${k}"><i class="ph-bold ph-${ic}"></i> ${l}</button>`).join('')}</div><div class="agbody">${body}</div>`;
   const c = $('#cAgents');
@@ -3663,10 +3676,12 @@ function agDraw() {
   c.querySelectorAll('[data-ags]').forEach((b) => { b.onclick = () => { const [o, id] = b.dataset.ags.split('/'); agOut(o, Number(id), 'send'); }; });
   c.querySelectorAll('[data-agin]').forEach((b) => { b.onclick = () => agPreview({ inbox: b.dataset.agin }); });
   c.querySelectorAll('[data-agdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Decline this employee? It is deleted from Received.'))) return; await api(`/api/agents/inbox/${b.dataset.agdel}`, 'DELETE', {}); await agLoad(); agDraw(); }; });
-  if ($('#agTeam')) $('#agTeam').onclick = () => teamOut();
+  c.querySelectorAll('[data-agtm]').forEach((b) => { b.onclick = () => teamOut(b.dataset.agtm); });
+  c.querySelectorAll('[data-ago]').forEach((b) => { b.onclick = () => officeOut(b.dataset.ago || null); });
+  pjWire(c);
   const drop = $('#agDrop');
   if (drop) {
-    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-office') officePreview(pkg); else if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else agPreview({ pkg }); };
+    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-office') officePreview(pkg); else if (pkg && pkg.format === 'rebel-project') pjTake(pkg); else if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else agPreview({ pkg }); };
     $('#agFile').onchange = (ev) => { take(ev.target.files[0]); ev.target.value = ''; };
     drop.ondragover = (ev) => { ev.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = (ev) => { ev.preventDefault(); drop.classList.remove('over'); take(ev.dataTransfer.files[0]); };
@@ -3748,13 +3763,13 @@ async function agPreview(src) {
   };
 }
 // a team = several employees of one office in one signed .rebel-team file
-function teamOut() {
+function teamOut(off) {
   if (!REBEL.has('share')) return openPro('share');
   const all = AG.data.employees.filter((e) => !e.admin);
   const offs = [...new Map(all.map((e) => [e.office, e.office_name])).entries()];
   if (!offs.length) return toast(_t('No employee matches.'), 'error');
   ag2(`<div class="modal-header"><h3>${_t('Export a team')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
-    <div class="form-grid"><div class="form-group"><label>${_t('Team name')}</label><input id="tmName" maxlength="80"></div><div class="form-group"><label>${_t('Office')}</label><select id="tmOff">${offs.map(([id, name]) => `<option value="${esc(id)}" ${id === (AG.off || officeId) ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div></div>
+    <div class="form-grid"><div class="form-group"><label>${_t('Team name')}</label><input id="tmName" maxlength="80"></div><div class="form-group"><label>${_t('Office')}</label><select id="tmOff">${offs.map(([id, name]) => `<option value="${esc(id)}" ${id === (off || officeId) ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div></div>
     <div class="form-group"><label>${_t('What it is for (optional)')}</label><input id="tmAbout" maxlength="300"></div>
     <div class="agsec"><b><i class="ph-bold ph-users-three"></i> ${_t('Who is in the team')}</b><div id="tmList"></div></div>
     <label class="agopt"><input type="checkbox" id="tmPin" checked><span>${_t('Fixed notes')}<small>${_t('The standing rules you wrote for them.')}</small></span></label>
@@ -3801,7 +3816,7 @@ async function teamPreview(pkg) {
 function officeOut(id) {
   if (!REBEL.has('share')) return openPro('share');
   const o = id && OFFS.find((x) => x.id === id), kids = o ? OFFS.filter((x) => x.parent === o.id).length : 0;
-  closeModals();
+  if (!$('#mAgents').classList.contains('open')) closeModals();
   ag2(`<div class="modal-header"><h3>${o ? _t('Export “{name}”', { name: esc(o.name) }) : _t('Export the whole company')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
     ${kids ? `<label class="agopt"><input type="checkbox" id="ofKids" checked><span>${_t('With the offices inside')}<small>${_t('The whole department or division, with its tree.')}</small></span></label>` : ''}
     <label class="agopt"><input type="checkbox" id="ofPin" checked><span>${_t('Fixed notes')}<small>${_t('The standing rules you wrote for them.')}</small></span></label>
@@ -4419,58 +4434,40 @@ async function pjOpenSend(office, id) {
   if (!REBEL.has('share')) return openPro('share');
   try { const P = await fetch('/api/peer').then((r) => r.json()); PJ.peers = (P.pairs || []).filter((q) => !q.pending); } catch { PJ.peers = []; }
   if (!PJ.peers.length) return toast(_t('Link another company first (link button at the bottom left)'), 'info', 7000);
-  PJ.sendOffice = office; $('#mPjHub').classList.remove('open'); openProjects('send', id);
+  PJ.sendOffice = office; $('#mAgents').classList.remove('open'); openProjects('send', id);
 }
 async function pjOpenReceived(inboxId) {
-  try { const it = await fetch('/api/project-inbox/' + inboxId).then((r) => r.json()); const info = await api('/api/projects/import/inspect', 'POST', { pkg: it.pkg }); PJ.imp = { pkg: it.pkg, info, inbox: inboxId }; $('#mPjHub').classList.remove('open'); openProjects('imp'); } catch {}
+  try { const it = await fetch('/api/project-inbox/' + inboxId).then((r) => r.json()); const info = await api('/api/projects/import/inspect', 'POST', { pkg: it.pkg }); PJ.imp = { pkg: it.pkg, info, inbox: inboxId }; $('#mAgents').classList.remove('open'); openProjects('imp'); } catch {}
 }
-// ── Projects window (from the sidebar): all projects, import a file, projects received from linked companies ──
-const PH_ = { tab: 'mine', q: '', off: '' };
-async function openProjHub(tab) { if (tab) PH_.tab = tab; $('#mPjHub').classList.add('open'); $('#cPjHub').innerHTML = `<div class="agbody note"><span class="phspin"></span> …</div>`; await Promise.all([loadProjs(), pjLoadInbox()]); drawProjHub(); }
-function drawProjHub() {
-  const box = $('#cPjHub'); if (!box) return;
-  const ae = document.activeElement; if (ae && box.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.id !== 'phQ') return;
-  const list = PROJS.filter((p) => !p.template), act = list.filter((p) => p.status === 'active').length;
-  const tabs = [['mine', 'flow-arrow', _t('My projects')], ['import', 'download-simple', _t('Import')], ['inbox', 'tray-arrow-down', `${_t('Received')}${PJ.inbox.length ? ` <span class="nav-badge">${PJ.inbox.length}</span>` : ''}`]];
-  let body = '';
-  if (PH_.tab === 'mine') {
+// ── Projects tab of the Exchange window ──
+const PH_ = { q: '', off: '' };
+const openProjHub = () => openAgents('projects');
+function drawProjHub() {   // projects changed: redraw, but not while the owner is typing
+  if (!$('#mAgents').classList.contains('open') || !['projects', 'inbox'].includes(AG.tab)) return;
+  const ae = document.activeElement; if (ae && $('#cAgents').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.id !== 'phQ') return;
+  agDraw();
+}
+function pjBody(lock) {
+  const list = PROJS.filter((p) => !p.template);
     const offs = [...new Map(list.map((p) => [p.office, { id: p.office, name: p.office_name }])).values()];
     const shown = list.filter((p) => (!PH_.off || p.office === PH_.off) && (!PH_.q || `${p.name} ${p.goal}`.toLowerCase().includes(PH_.q)));
-    body = `<div class="agbar"><input id="phQ" placeholder="${esc(_t('Search by name or goal…'))}" value="${esc(PH_.q)}"><button class="agchip ${PH_.off ? '' : 'on'}" data-phoff="">${_t('All')} · ${list.length}</button>${offs.map((o) => `<button class="agchip ${PH_.off === o.id ? 'on' : ''}" data-phoff="${esc(o.id)}">${esc(o.name)}</button>`).join('')}<button class="btn btn-primary btn-sm" id="phNew" style="margin-left:auto"><i class="ph-bold ph-plus"></i> ${_t('New project')}</button></div>
+    return `<div class="agbar"><input id="phQ" placeholder="${esc(_t('Search by name or goal…'))}" value="${esc(PH_.q)}"><button class="agchip ${PH_.off ? '' : 'on'}" data-phoff="">${_t('All')} · ${list.length}</button>${offs.map((o) => `<button class="agchip ${PH_.off === o.id ? 'on' : ''}" data-phoff="${esc(o.id)}">${esc(o.name)}</button>`).join('')}<button class="btn btn-primary btn-sm" id="phNew" style="margin-left:auto"><i class="ph-bold ph-plus"></i> ${_t('New project')}</button></div>
       <div class="aggrid">${shown.map((p) => { const ts = p.tasks || [], dn = ts.filter((t) => t.status === 'review' || t.status === 'done').length;
         return `<div class="agcard" style="--oc:${esc(p.office_color || '')}"><div class="agband"><span class="agoff">${esc(p.office_name)}</span><span class="pj-st ${p.status}">${PJ_ST()[p.status] || ''}</span></div>
           <div><b>${esc(p.name)}</b><div class="note" style="margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(p.goal || '')}</div></div>
           <div class="agtags"><span class="agtag"><i class="ph-bold ph-list-checks"></i>${_t('{d} of {n} steps', { d: dn, n: ts.length })}</span></div>
-          <div class="agacts"><button class="btn btn-secondary btn-sm" data-pho="${esc(p.office)}/${p.id}"><i class="ph-bold ph-arrow-square-out"></i> ${_t('Open')}</button><button class="btn btn-secondary btn-sm" data-phx="${esc(p.office)}/${p.id}"><i class="ph-bold ph-export"></i> ${_t('Export')}</button><button class="btn btn-primary btn-sm" data-phs="${esc(p.office)}/${p.id}"><i class="ph-bold ph-paper-plane-tilt"></i> ${_t('Send to…')}</button></div></div>`; }).join('') || `<div class="note">${_t('No projects yet.')}</div>`}</div>`;
-  } else if (PH_.tab === 'import') {
-    body = `<label class="agdrop" id="phDrop"><i class="ph-bold ph-flow-arrow"></i><b>${_t('Drop a .rebel-project file here')}</b><br>${_t('or click to choose it. You see what is inside before anything is created.')}<input type="file" id="phFile" accept=".rebel-project,.json,application/json" hidden></label>
-      <div class="agexplain"><div><i class="ph-bold ph-list-checks"></i> <b>${_t('What travels')}</b>${_t('Goal, rules, steps with protocols, targets and what to hand over, who does each step (only role, skills and connections as a hint) and, if chosen, the project notes.')}</div>
-      <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('Results, files, conversations and the computer\'s folder. Secrets found in the texts are removed.')}</div>
-      <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('You see “signed by …”, or a warning if the file was changed. It is always created as a draft.')}</div></div>`;
-  } else {
-    body = PJ.inbox.length ? PJ.inbox.map((x) => `<div class="agrecv"><div class="meta"><b>${esc(x.name)}</b> · ${_t('{n} steps', { n: x.steps })}<br>${esc(_t('From {a}', { a: x.from || '?' }))}${x.note ? ' · ' + esc(x.note.slice(0, 140)) : ''}</div>
-      <button class="btn btn-ghost btn-sm" data-pjrdel="${esc(x.id)}">${_t('Decline')}</button><button class="btn btn-primary btn-sm" data-pjrin="${esc(x.id)}"><i class="ph-bold ph-eye"></i> ${_t('See and import')}</button></div>`).join('')
-      : `<div class="agdrop" style="cursor:default"><i class="ph-bold ph-tray"></i><b>${_t('Nothing received')}</b><br>${_t('When a linked company sends you a project, it waits here until you import it.')}</div>`;
-  }
-  box.innerHTML = `<div class="aghero"><div class="aghero-l"><div class="agicon"><i class="ph-bold ph-flow-arrow"></i></div><div><h3>${_t('Projects')}</h3><div class="sub">${_t('Export them, import them and exchange them with linked companies. Always a copy: the original stays here.')}</div></div></div>
-      <div class="agstats"><div><b>${list.length}</b><span>${_t('projects')}</span></div><div><b>${act}</b><span>${_t('running')}</span></div><div class="${PJ.inbox.length ? 'hot' : ''}"><b>${PJ.inbox.length}</b><span>${_t('received')}</span></div></div><button class="modal-close" data-close>×</button></div>
-    <div class="agtabs">${tabs.map(([k, ic, l]) => `<button type="button" class="pnt ${PH_.tab === k ? 'on' : ''}" data-pht="${k}"><i class="ph-bold ph-${ic}"></i> ${l}</button>`).join('')}</div><div class="agbody">${body}</div>`;
-  box.querySelectorAll('[data-pht]').forEach((b) => { b.onclick = () => { PH_.tab = b.dataset.pht; drawProjHub(); }; });
+          <div class="agacts"><button class="btn btn-secondary btn-sm" data-pho="${esc(p.office)}/${p.id}"><i class="ph-bold ph-arrow-square-out"></i> ${_t('Open')}</button><button class="btn btn-secondary btn-sm" data-phx="${esc(p.office)}/${p.id}"><i class="ph-bold ph-export"></i> ${_t('Export')}${lock}</button><button class="btn btn-primary btn-sm" data-phs="${esc(p.office)}/${p.id}"><i class="ph-bold ph-paper-plane-tilt"></i> ${_t('Send to…')}</button></div></div>`; }).join('') || `<div class="note">${_t('No projects yet.')}</div>`}</div>`;
+}
+async function pjTake(pkg) { try { const info = await api('/api/projects/import/inspect', 'POST', { pkg }); PJ.imp = { pkg, info }; $('#mAgents').classList.remove('open'); openProjects('imp'); } catch {} }
+function pjWire(box) {
   box.querySelectorAll('[data-phoff]').forEach((b) => { b.onclick = () => { PH_.off = b.dataset.phoff; drawProjHub(); }; });
-  const pn = $('#phNew'); if (pn) pn.onclick = () => { $('#mPjHub').classList.remove('open'); Object.assign(PJ, { neu: true, ask: false }); openProjects('list'); setTimeout(() => { const i = $('#pjNew'); if (i) i.focus(); }, 30); };
+  const pn = $('#phNew'); if (pn) pn.onclick = () => { $('#mAgents').classList.remove('open'); Object.assign(PJ, { neu: true, ask: false }); openProjects('list'); setTimeout(() => { const i = $('#pjNew'); if (i) i.focus(); }, 30); };
   const qi = $('#phQ'); if (qi) qi.oninput = () => { PH_.q = qi.value.trim().toLowerCase(); drawProjHub(); const x = $('#phQ'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
   box.querySelectorAll('[data-pho]').forEach((b) => { b.onclick = () => { const [o, id] = b.dataset.pho.split('/'); closeModals(); location.hash = `#/project/${o}/${id}`; }; });
   box.querySelectorAll('[data-phx]').forEach((b) => { b.onclick = () => { const [o, id] = b.dataset.phx.split('/'); pjExportFile(o, Number(id)).catch(() => {}); }; });
   box.querySelectorAll('[data-phs]').forEach((b) => { b.onclick = () => { const [o, id] = b.dataset.phs.split('/'); pjOpenSend(o, Number(id)); }; });
   box.querySelectorAll('[data-pjrin]').forEach((b) => { b.onclick = () => pjOpenReceived(b.dataset.pjrin); });
-  box.querySelectorAll('[data-pjrdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Decline this project?'))) return; try { await api('/api/project-inbox/' + b.dataset.pjrdel, 'DELETE'); } catch {} await pjLoadInbox(); drawProjHub(); }; });
-  const drop = $('#phDrop');
-  if (drop) {
-    const take = async (f) => { if (!f) return; let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('This file is not a project.'), 'error'); } try { const info = await api('/api/projects/import/inspect', 'POST', { pkg }); PJ.imp = { pkg, info }; $('#mPjHub').classList.remove('open'); openProjects('imp'); } catch {} };
-    $('#phFile').onchange = (ev) => { take(ev.target.files[0]); ev.target.value = ''; };
-    drop.ondragover = (ev) => { ev.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
-    drop.ondrop = (ev) => { ev.preventDefault(); drop.classList.remove('over'); take(ev.dataTransfer.files[0]); };
-  }
+  box.querySelectorAll('[data-pjrdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Decline this project?'))) return; try { await api('/api/project-inbox/' + b.dataset.pjrdel, 'DELETE'); } catch {} await pjLoadInbox(); agDraw(); }; });
 }
 // ---- Modules: signed bundles of content (skills, ready-made employees, project templates) ----
 const MD = { items: [], pkg: null, info: null, busy: false, lic: null };
@@ -4538,7 +4535,7 @@ function drawMods() {
     ${i.licensee ? `<div class="muted" style="font-size:12.5px">${_t('Licensed to {name}', { name: i.licensee })}${i.expires ? ' · ' + esc(_t('valid until {date}', { date: i.expires })) : ''}</div>` : ''}
     ${i.expired ? `<div style="color:#dc2626">${_t('This module has expired.')}</div>` : ''}
     ${i.code && i.code.length ? (i.trusted ? `<div style="font-size:12.5px;margin-top:6px">${_t('Adds features: it contains code that runs on this computer, from a publisher this app trusts.')}</div>` : `<div style="color:#dc2626;font-size:12.5px;margin-top:6px">${_t('It contains code from a publisher this app does not trust: it cannot be installed.')}</div>`) : ''}
-    <div style="margin-top:8px;font-size:13px">${i.skills.length ? `<div><b>${_t('Skills')}</b>: ${i.skills.map((x) => esc(x.name)).join(', ')}</div>` : ''}${i.agents.length ? `<div><b>${_t('Employees')}</b>: ${i.agents.map((x) => esc(x.name + ' (' + x.role + ')')).join(', ')} <span class="muted">${_t('(they wait in the Employees window: you decide there)')}</span></div>` : ''}${i.projects.length ? `<div><b>${_t('Projects')}</b>: ${i.projects.map((x) => esc(x.name)).join(', ')} <span class="muted">${_t('(they wait in the Projects window: you decide there)')}</span></div>` : ''}</div>
+    <div style="margin-top:8px;font-size:13px">${i.skills.length ? `<div><b>${_t('Skills')}</b>: ${i.skills.map((x) => esc(x.name)).join(', ')}</div>` : ''}${i.agents.length ? `<div><b>${_t('Employees')}</b>: ${i.agents.map((x) => esc(x.name + ' (' + x.role + ')')).join(', ')} <span class="muted">${_t('(they wait in the Exchange window: you decide there)')}</span></div>` : ''}${i.projects.length ? `<div><b>${_t('Projects')}</b>: ${i.projects.map((x) => esc(x.name)).join(', ')} <span class="muted">${_t('(they wait in the Exchange window: you decide there)')}</span></div>` : ''}</div>
     <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end"><button class="btn btn-secondary btn-sm" id="mdCancel">${_t('Cancel')}</button><button class="btn btn-primary btn-sm" id="mdGo" ${i.ok && !i.expired && !(i.code && i.code.length && !i.trusted) ? '' : 'disabled'}><i class="ph-bold ph-download-simple"></i> ${_t('Install')}</button></div></div>` : '';
   const keep = box.querySelector('.agbody'), top = keep && !i ? keep.scrollTop : 0;
   box.innerHTML = `<div class="aghero"><div class="aghero-l"><div class="agicon"><i class="ph-bold ph-puzzle-piece"></i></div><div><h3>${_t('Modules')}</h3><div class="sub">${_t('Extra features that add new things to the app.')}</div></div></div>
@@ -4557,8 +4554,7 @@ function drawMods() {
   box.querySelectorAll('[data-mdrm]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Remove this module and its skills? Employees and projects you already accepted stay.'))) return; try { await api('/api/modules/remove', 'POST', { id: b.dataset.mdrm }); await mdLoad(); drawMods(); } catch {} }; });
 }
 $('#btnMods').onclick = () => openModules();
-$('#btnProjHub').onclick = () => openProjHub();
-async function pjLoadInbox() { try { PJ.inbox = (await fetch('/api/project-inbox').then((r) => r.json())).items || []; } catch { PJ.inbox = []; } const bg = $('#pjBadge'); if (bg) { bg.hidden = !PJ.inbox.length; bg.textContent = PJ.inbox.length; } }
+async function pjLoadInbox() { try { PJ.inbox = (await fetch('/api/project-inbox').then((r) => r.json())).items || []; } catch { PJ.inbox = []; } agBadge(); }
 const PJ_ST = () => ({ draft: _t('Draft'), active: _t('Running'), paused: _t('Paused'), done: _t('Finished') });
 let PJDIR = [];
 async function pjLoadDir() { try { const j = await fetch('/api/directory').then((r) => r.json()); PJDIR = j.items || []; } catch {} }
@@ -4716,7 +4712,7 @@ async function loadProjs() {
   }
   renderProjList(); renderProjScreen(); if (PV) renderChead(); if (typeof renderTasks === 'function' && S.tasks) renderTasks();
   if ($('#mProj').classList.contains('open')) drawProj();
-  if ($('#mPjHub').classList.contains('open')) drawProjHub();
+  drawProjHub();
 }
 function renderProjList() {
   const list = PROJS.filter((p) => isHome() || p.office === officeId);
@@ -6658,8 +6654,8 @@ function connect() {
     if (d.type === 'peer-request') { toast(_t('{who} asks for the file {name}: open Linked apps to answer.', { who: d.request.link, name: d.request.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }
     if (d.type === 'peer-incoming') { toast(_t('{who} wants to send you the file {name}: open Linked apps to answer.', { who: d.incoming.from, name: d.incoming.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }
     if (d.type === 'peer-transfer') { if ($('#mPeer').classList.contains('open')) openPeer(); if (d.transfer.status === 'done') toast(_t('File received: {name}', { name: d.transfer.name }), 'ok'); else if (d.transfer.status === 'denied') toast(_t('{name}: the request was denied.', { name: d.transfer.name }), 'error'); return; }
-    if (d.type === 'projects') { const before = PJ.inbox.length; pjLoadInbox().then(() => { if (PJ.inbox.length > before) toast(_t('A linked company sent you a project: open Projects → Received.'), 'ok', 10000); if ($('#mProj').classList.contains('open')) { const b = $('#cProj'); if (b) b.__last = ''; drawProj(); } if ($('#mPjHub').classList.contains('open')) drawProjHub(); }); return; }
-    if (d.type === 'agents') { const before = AG.data && AG.data.inbox ? AG.data.inbox.length : 0; agLoad().then(() => { const n = AG.data && AG.data.inbox ? AG.data.inbox.length : 0; if (n > before) toast(_t('A linked company sent you an employee: open Employees → Received.'), 'ok', 10000); if ($('#mAgents').classList.contains('open')) agDraw(); }); return; }
+    if (d.type === 'projects') { const before = PJ.inbox.length; pjLoadInbox().then(() => { if (PJ.inbox.length > before) toast(_t('A linked company sent you a project: open Exchange → Received.'), 'ok', 10000); if ($('#mProj').classList.contains('open')) { const b = $('#cProj'); if (b) b.__last = ''; drawProj(); } drawProjHub(); }); return; }
+    if (d.type === 'agents') { const before = AG.data && AG.data.inbox ? AG.data.inbox.length : 0; agLoad().then(() => { const n = AG.data && AG.data.inbox ? AG.data.inbox.length : 0; if (n > before) toast(_t('A linked company sent you an employee: open Exchange → Received.'), 'ok', 10000); if ($('#mAgents').classList.contains('open')) agDraw(); }); return; }
     if (d.type === 'rooms' || ((d.type === 'employee' || d.type === 'office') && ROOMS.length)) { clearTimeout(roomDeb); roomDeb = setTimeout(loadRooms, 400); if (d.type === 'rooms') return; }
     if (d.type === 'task' && ROOMB.id && d.office !== officeId) { clearTimeout(roomDeb2); roomDeb2 = setTimeout(loadRoomBoard, 300); return; }
     if (d.type === 'vault') { vltLoad().then(() => { if ($('#mVault').classList.contains('open')) vltDraw(); const f = $('#feed'); if (f) f.__memo = null; renderFeed(); }); return; }
