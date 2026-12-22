@@ -1017,6 +1017,7 @@
  "Cannot reach GitHub.": "Non riesco a raggiungere GitHub.",
  "GitHub did not answer in time.": "GitHub non ha risposto in tempo.",
  "This is a development copy (git): update it with git pull.": "Questa è una copia di sviluppo (git): si aggiorna con git pull.",
+  "Files of the program were changed by hand, so the app does not touch them: update with git pull.": "Alcuni file del programma sono stati modificati a mano, quindi l'app non li tocca: aggiorna con git pull.",
  "This folder is read-only: the app cannot update itself here.": "Questa cartella è in sola lettura: qui l'app non può aggiornarsi da sola.",
  "Someone is working right now: wait until everyone has finished, then update.": "Qualcuno sta lavorando adesso: aspetta che abbiano finito tutti, poi aggiorna.",
  "The downloaded release looks wrong: nothing was changed.": "La versione scaricata sembra sbagliata: non è stato cambiato niente.",

@@ -52,7 +52,7 @@ You do not start from zero: in the app on your computer open **Settings → Move
 - The import replaces what is on the server; a copy of the old data stays in `data/backups/before-import-*`, and if something goes wrong nothing is changed.
 
 ## Update and backup
-- Update: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nobody should be working).
+- Update: press **Update** in the app (from version 0.155.1; nobody should be working). On an older version, the first time use: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company`.
 - Backup: copy `/var/lib/rebel-company` (database, vault, settings).
 - Log: `journalctl -u rebel-company -n 50`.
 

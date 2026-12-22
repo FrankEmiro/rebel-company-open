@@ -52,7 +52,7 @@ Non riparti da zero: nell'app sul tuo computer apri **Impostazioni → Sposta su
 - L'importazione sostituisce quello che c'è sul server; una copia dei vecchi dati resta in `data/backups/before-import-*`, e se qualcosa va storto non cambia nulla.
 
 ## Aggiornare e copia di sicurezza
-- Aggiornare: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company` (nessuno deve lavorare).
+- Aggiornare: premi **Aggiorna** nell'app (dalla versione 0.155.1; nessuno deve lavorare). Se hai una versione più vecchia, la prima volta usa il comando: `sudo -u rebel git -C /opt/rebel-company pull --ff-only && sudo systemctl restart rebel-company`.
 - Copia di sicurezza: copia `/var/lib/rebel-company` (database, cassaforte, impostazioni).
 - Registro: `journalctl -u rebel-company -n 50`.
 

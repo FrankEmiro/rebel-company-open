@@ -38,7 +38,7 @@ NODE_BIN="$(command -v node)"; echo "   Node $(node -p process.versions.node)"
 
 echo "3/6 User and program"
 id "$APP_USER" >/dev/null 2>&1 || useradd --create-home --shell /bin/bash "$APP_USER"
-if [ -d "$APP_DIR/.git" ]; then git -C "$APP_DIR" pull --ff-only -q; else git clone -q --depth 1 "$REPO" "$APP_DIR"; fi
+if [ -d "$APP_DIR/.git" ]; then sudo -u "$APP_USER" -H git -C "$APP_DIR" pull --ff-only -q; else git clone -q --depth 1 "$REPO" "$APP_DIR"; fi
 mkdir -p "$DATA_DIR"; chown -R "$APP_USER":"$APP_USER" "$APP_DIR" "$DATA_DIR"; chmod 700 "$DATA_DIR"
 
 echo "4/6 Claude Code (installed for the $APP_USER user)"
