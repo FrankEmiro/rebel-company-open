@@ -51,6 +51,7 @@ Trasforma le sessioni di agenti AI (Claude Code, Codex, Antigravity, o qualsiasi
 | 🛡️ **Sicuro per impostazione predefinita** | Nessuno cambia i propri permessi. Assunzioni, nuovi strumenti e cancellazione di file passano dalla **tua approvazione**, con i dettagli e un avviso di rischio. Il comando `rm` non esiste: cancellare vuol dire chiedere a te, e il file finisce in un cestino recuperabile. Gli sviluppatori possono essere chiusi nella loro **copia git e nel loro ramo, con il push bloccato**. Le azioni delicate (firme, licenze) usano una passphrase che vede solo il server. |
 | 👥 **Squadre in un file** | Esporta più dipendenti in un unico file squadra firmato (Pro) e importa una squadra in una volta: vedi chi c'è dentro prima che entri. |
 | 🏢 **Uffici e aziende in un file** | Esporta un ufficio, un reparto intero o tutta l'azienda in un unico file firmato (Pro) e importalo su un altro computer: prima vedi cosa c'è dentro, e nulla di ciò che hai viene cancellato. |
+| 🔁 **Exchange: porta e prendi** | Una sola finestra per ciò che entra e ciò che esce: dipendenti, squadre, uffici, l'azienda intera, progetti, skill, collegamenti MCP e kit, come file firmati e senza chiavi. **Importare è gratis**, e prima vedi cosa c'è dentro; esportare fa parte di Pro. |
 | 🚦 **Limiti di consumo** | Metti un limite giornaliero a un dipendente o a un intero ufficio: all'80% ricevi un avviso e al limite non parte nessun nuovo lavoro fino a mezzanotte (i messaggi restano in coda). |
 | 🪝 **Webhook** | Dai a un dipendente un indirizzo segreto: uno script, un n8n sul tuo computer o (in modalità server) un servizio online lo chiama, il dipendente si sveglia e fa il lavoro che hai scritto, con i dati ricevuti, segnati come dati esterni e non come tue istruzioni. |
 | 👤 **Più account Claude** | Aggiungi più di un account Claude, scegli quale usa un ufficio o un dipendente, o cambi tutta l'azienda con un pulsante. Gli indicatori di consumo seguono ogni account. |
@@ -162,8 +163,8 @@ Nell’app gratuita le funzioni Pro si vedono con il lucchetto; con Pro sono cos
 **App collegate**
 <p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="App collegate: ti colleghi alla Rebel Company di un collega con un codice monouso" width="100%"></p>
 
-**Condividi dipendenti e progetti**
-<p align="center"><img src="docs/screenshots/pro-share.png" alt="Condivisione di un dipendente o di un progetto come file firmato, senza segreti" width="100%"></p>
+**Exchange**
+<p align="center"><img src="docs/screenshots/pro-share.png" alt="La finestra Exchange: schede per dipendenti, squadre, uffici, progetti, skill, collegamenti e kit, con i pulsanti Esporta" width="100%"></p>
 
 **Uffici temporanei**
 <p align="center"><img src="docs/screenshots/pro-temporary-office.png" alt="Un ufficio temporaneo con dipendenti di uffici diversi e un budget di messaggi" width="100%"></p>
@@ -219,28 +220,27 @@ Alla prima accensione i dati stanno nella cartella `data/` accanto al programma 
 
 ### Con un'icona sul desktop (macOS)
 
-Per chi non usa il terminale c'è una vera **app per Mac** con l'icona, **con Node già dentro**: niente da installare tranne la CLI di Claude Code.
+Per chi non usa il terminale c'è una vera **app per Mac** con l'icona, **con Node già dentro**: non c'è niente da installare a mano.
 
-1. Installa **Claude Code** (claude.com/claude-code), aprilo una volta e accedi con il tuo abbonamento.
-2. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica l'immagine disco (`.dmg`) o lo zip giusto per il tuo Mac: `RebelCompany-mac-arm64` (chip Apple) oppure `RebelCompany-mac-x64` (Mac Intel). Non sai quale? Menu Apple → *Informazioni su questo Mac*.
-3. Decomprimilo e **trascina `Rebel Company.app` sul desktop** (o in *Applicazioni*). Si può spostare dove vuoi: i tuoi dati non stanno dentro l'app.
-4. Fai doppio clic. La prima volta macOS può dire "sviluppatore non identificato": clic destro sull'app → *Apri* → *Apri* (oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*).
-5. Dopo qualche secondo il browser si apre da solo su **http://localhost:4377**. Non compare nessuna finestra del Terminale: il programma resta acceso in background. Un nuovo doppio clic riapre solo la pagina.
-6. Per spegnerlo, doppio clic su **Ferma Rebel Company** (nello stesso zip).
+1. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica l'immagine disco (`.dmg`) o lo zip giusto per il tuo Mac: `RebelCompany-mac-arm64` (chip Apple) oppure `RebelCompany-mac-x64` (Mac Intel). Non sai quale? Menu Apple → *Informazioni su questo Mac*.
+2. Decomprimilo e **trascina `Rebel Company.app` sul desktop** (o in *Applicazioni*). Si può spostare dove vuoi: i tuoi dati non stanno dentro l'app.
+3. Fai doppio clic. La prima volta macOS può dire "sviluppatore non identificato": clic destro sull'app → *Apri* → *Apri* (oppure *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*).
+4. Dopo qualche secondo il browser si apre su **http://localhost:4377** con una **guida iniziale**: scegli il motore (Claude Code, che richiede macOS 13 o successivo, Codex, Antigravity o OpenCode); la guida installa per te Claude Code o OpenCode, mostra i comandi per Codex e Antigravity, ti fa accedere e ti porta al primo messaggio. Non compare nessuna finestra del Terminale: il programma resta acceso in background. Un nuovo doppio clic riapre solo la pagina.
+5. Per spegnerlo, doppio clic su **Ferma Rebel Company** (nello stesso zip).
 
-Se Claude Code manca, l'app te lo dice con un messaggio e ti porta alla pagina di installazione. I dati stanno in `~/Library/Application Support/RebelCompany`, la cartella di lavoro dei dipendenti in `~/Documents/Rebel Company` e il registro in `~/Library/Logs/RebelCompany.log`: puoi aggiornare o spostare l'app senza perdere nulla.
+I dati stanno in `~/Library/Application Support/RebelCompany`, la cartella di lavoro dei dipendenti in `~/Documents/Rebel Company` e il registro in `~/Library/Logs/RebelCompany.log`: puoi aggiornare o spostare l'app senza perdere nulla.
 
 **Costruire i pacchetti da soli:** `packaging/build-mac.sh arm64` (oppure `x64`) scarica Node e crea `dist/RebelCompany-mac-<arch>-<versione>.dmg` e `.zip` con l'app (icona dal logo, firma "ad hoc", nessun account Apple necessario). `packaging/build-win.sh` crea il pacchetto Windows (qui sotto).
 
 ### Con un installatore (Windows)
 
-Come l'app per Mac, con **Node già dentro**: non devi installare nulla tranne Claude Code.
+Come l'app per Mac, con **Node già dentro**: non devi installare nulla a mano. Serve Windows 10 (1809) o successivo.
 
-1. Installa **Claude Code** (claude.com/claude-code), aprilo una volta e accedi con il tuo abbonamento.
-2. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica `RebelCompany-win-x64-<versione>.zip` e **decomprimilo** (clic destro → *Estrai tutto*).
-3. Fai doppio clic su **`Installa.bat`**. Si installa solo per il tuo utente (senza diritti di amministratore), crea *Rebel Company* sul desktop e nel menu Start e la avvia.
+1. Dall'[ultima versione](https://github.com/FrankEmiro/rebel-company-open/releases/latest) scarica `RebelCompany-win-x64-<versione>.zip` e **decomprimilo** (clic destro → *Estrai tutto*).
+2. Fai doppio clic su **`Installa.bat`**. Si installa solo per il tuo utente (senza diritti di amministratore), crea *Rebel Company* sul desktop e nel menu Start e la avvia.
+3. Il browser si apre con una **guida iniziale**: scegli il motore (Claude Code, Codex, Antigravity o OpenCode), accedi e arrivi al primo messaggio.
 4. Il pacchetto **non è firmato** con un certificato a pagamento: la prima volta Windows mostra una finestra blu «Windows ha protetto il PC». Clicca *Ulteriori informazioni* → *Esegui comunque*. Si fa una volta sola (lo spiega anche `LEGGIMI.txt` nello zip).
-5. Il browser si apre su **http://localhost:4377**, senza finestre nere. Per spegnere usa *Ferma Rebel Company* nel menu Start. I dati stanno in `%APPDATA%\RebelCompany` e la cartella di lavoro dei dipendenti in `Documenti\Rebel Company`: togliere o reinstallare il programma non li tocca.
+5. L'app sta su **http://localhost:4377** e non resta aperta nessuna finestra nera. Per spegnere usa *Ferma Rebel Company* nel menu Start. I dati stanno in `%APPDATA%\RebelCompany` e la cartella di lavoro dei dipendenti in `Documenti\Rebel Company`: togliere o reinstallare il programma non li tocca.
 
 > Il pacchetto Windows è costruito da un Mac e non è ancora stato provato su un vero Windows.
 
