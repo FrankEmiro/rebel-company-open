@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.157.0
+- **More desks in the 3D view**: eight shapes (wood panels, steel legs, corner desk, drawer unit, trestles, executive, glass, coloured top), four screen setups (one, two, wide, laptop) and things on the desk: mug, books, plant, lamp, papers. Each employee always keeps the same one.
+
 ## 0.156.0
 - **Weather in the office view** (optional): press the cloud button next to 2D / 3D and write your city. Clouds, rain, snow, fog and thunder follow the real sky there, and the temperature shows on the button. It is off until you turn it on. Only the city is sent: to OpenStreetMap to find it, then its position to MET Norway for the forecast.
 

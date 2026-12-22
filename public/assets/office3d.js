@@ -8,6 +8,7 @@ const RW = 4.4, RD = 5, FH = 3.1, SLAB = 0.2;   // room width, depth, floor heig
 const SKIN = ['#f1c9a5', '#e0a97d', '#c68642', '#8d5524', '#ffdbac', '#a86b45'];
 const HAIR = ['#2b1d12', '#5a3a1e', '#a0522d', '#d6b25e', '#1c1c1c', '#7a7a7a', '#b5442c'];
 const SHIRTS = ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#fb923c', '#a78bfa', '#e2e8f0', '#f87171'];   // each person's shirt leans a little towards one of these
+const DESK_STYLES = 8;
 const DESK_WOODS = [0x9a7b5a, 0xb08d63, 0x6f4e33, 0xc9a577, 0x5a4230, 0xd8c4a0, 0x8c8f94];   // oak, honey, walnut, maple, dark, birch, grey laminate
 const SCREEN_TINTS = [0x38bdf8, 0x34d399, 0xfbbf24, 0xa78bfa, 0xf472b6, 0x60a5fa];
 const BEZELS = [0x0b1220, 0x1f2937, 0x374151, 0xcbd5e1, 0x0b1220];
@@ -357,6 +358,48 @@ export function createOffice3D(host, handlers) {
         furniture('plant', cx + side * (half - 0.35), y, zb, (h >> 3) * 0.7, 1, colr); blob(cx + side * (half - 0.35), y, zb, 0.8, 0.8, 0.7);
         if (team.length <= 3) { furniture('shelf', cx - side * (half - 0.8), y, -RD / 2 + 0.31, 0, 1, colr); blob(cx - side * (half - 0.8), y, -RD / 2 + 0.31, 1.4, 0.7, 0.5); }
       }
+      // desks: every employee gets one of these shapes and his own things on it, always the same (chosen from the name)
+      function dmat(key, color, roughness = 0.6, metalness = 0, extra = {}) { const c = mats._dk || (mats._dk = {}); return c[key] || (c[key] = new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra })); }
+      function deskShape(style, x, y, z, wood, h) {
+        const top = y + 0.62, steel = dmat('steel', 0xaeb6c4, 0.35, 0.7), black = dmat('black', 0x2b3240, 0.5, 0.4), white = dmat('white', 0xf1f4f8, 0.55);
+        const side = (h >> 4) % 2 ? 1 : -1;
+        const legs = (m, w, t) => { for (const i of [-1, 1]) for (const j of [-1, 1]) box(t, 0.6, t, m, x + i * w, y + 0.3, z + j * 0.19); };
+        if (style === 0) {   // classic: wooden top on two side panels
+          box(0.95, 0.06, 0.5, wood, x, top, z); for (const i of [-1, 1]) box(0.05, 0.6, 0.42, wood, x + i * 0.42, y + 0.3, z);
+        } else if (style === 1) {   // white top on thin steel legs
+          box(0.98, 0.04, 0.52, white, x, top, z); legs(steel, 0.43, 0.04);
+        } else if (style === 2) {   // corner desk: a short return on one side
+          box(0.92, 0.05, 0.46, wood, x, top, z); box(0.22, 0.05, 0.4, wood, x + side * 0.46, top, z - 0.4); legs(black, 0.4, 0.05); box(0.05, 0.6, 0.05, black, x + side * 0.53, y + 0.3, z - 0.56);
+        } else if (style === 3) {   // with a drawer unit
+          box(1.0, 0.06, 0.5, wood, x, top, z); box(0.05, 0.6, 0.42, wood, x - side * 0.44, y + 0.3, z); box(0.26, 0.56, 0.42, white, x + side * 0.33, y + 0.3, z);
+          for (const k of [0.14, 0.32, 0.5]) box(0.1, 0.02, 0.02, black, x + side * 0.33, y + k, z - 0.22);
+        } else if (style === 4) {   // trestles under a thick top
+          box(1.0, 0.07, 0.52, wood, x, top, z);
+          for (const i of [-1, 1]) { for (const j of [-1, 1]) { const l = box(0.05, 0.62, 0.05, black, x + i * 0.36, y + 0.3, z + j * 0.13); l.rotation.x = -j * 0.2; } box(0.06, 0.04, 0.3, black, x + i * 0.36, y + 0.2, z); }
+        } else if (style === 5) {   // executive: dark top, closed front
+          const dark2 = dmat('exec', 0x5a4636, 0.45); box(1.04, 0.08, 0.54, dark2, x, top, z); box(0.96, 0.5, 0.04, dark2, x, y + 0.33, z + 0.22); for (const i of [-1, 1]) box(0.07, 0.6, 0.46, dark2, x + i * 0.46, y + 0.3, z);
+        } else if (style === 6) {   // glass top on a steel frame
+          box(0.96, 0.035, 0.5, dmat('glass', 0xbfe3ff, 0.1, 0.2, { transparent: true, opacity: 0.55 }), x, top, z); legs(steel, 0.42, 0.035); box(0.88, 0.03, 0.03, steel, x, y + 0.57, z + 0.19);
+        } else {   // coloured top on a single central column
+          const col = [0x6d8fd6, 0x58b89a, 0xe39a6b, 0xb28ad6, 0xe07b91][(h >> 6) % 5];
+          box(0.95, 0.055, 0.5, dmat('pop' + col, col, 0.5), x, top, z); box(0.1, 0.58, 0.1, steel, x, y + 0.3, z + 0.08); box(0.55, 0.035, 0.4, steel, x, y + 0.03, z);
+        }
+      }
+      function screenBox(w, hh, sm, x, y, z, turn = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 0.03), sm); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = true; m.userData.keep = true; G.add(m); }
+      function deskTop(x, y, z, sm, h) {
+        const black = dmat('black', 0x2b3240, 0.5, 0.4), steel = dmat('steel', 0xaeb6c4, 0.35, 0.7), setup = (h >> 9) % 4;
+        if (setup === 0) { screenBox(0.46, 0.3, sm, x, y + 0.84, z + 0.1); box(0.04, 0.08, 0.04, black, x, y + 0.67, z + 0.12); }
+        else if (setup === 1) { for (const i of [-1, 1]) { screenBox(0.34, 0.24, sm, x + i * 0.17, y + 0.82, z + 0.09, i * 0.22); box(0.04, 0.07, 0.04, black, x + i * 0.17, y + 0.67, z + 0.11); } }   // two screens
+        else if (setup === 2) { box(0.32, 0.018, 0.2, steel, x, y + 0.66, z - 0.02); screenBox(0.32, 0.2, sm, x, y + 0.77, z + 0.09); }   // laptop
+        else { screenBox(0.62, 0.27, sm, x, y + 0.83, z + 0.1); box(0.05, 0.08, 0.05, black, x, y + 0.67, z + 0.12); box(0.2, 0.015, 0.1, black, x, y + 0.66, z + 0.1); }   // one wide screen
+        const side = (h >> 11) % 2 ? 1 : -1, thing = (h >> 13) % 6;
+        if (setup !== 1 && setup !== 3) box(0.3, 0.015, 0.11, black, x, y + 0.66, z - (setup === 2 ? 0.06 : 0.12));   // keyboard
+        if (thing === 0) box(0.07, 0.09, 0.07, dmat('mug' + ((h >> 16) % 3), [0xf1f5f9, 0xef6461, 0x4f8fd9][(h >> 16) % 3], 0.4), x + side * 0.37, y + 0.695, z - 0.08);
+        else if (thing === 1) { for (let k = 0; k < 3; k++) box(0.17 - k * 0.015, 0.03, 0.13, dmat('bk' + k, [0x1d4ed8, 0xca8a04, 0x15803d][k], 0.8), x + side * 0.37, y + 0.665 + k * 0.031, z - 0.02); }
+        else if (thing === 2) { box(0.08, 0.07, 0.08, dmat('pot', 0xc2704a, 0.8), x + side * 0.39, y + 0.685, z + 0.08); box(0.13, 0.12, 0.13, dmat('leaf', 0x2f9e5a, 0.8), x + side * 0.39, y + 0.78, z + 0.08); }
+        else if (thing === 3) { box(0.1, 0.02, 0.1, black, x + side * 0.4, y + 0.66, z + 0.1); box(0.025, 0.26, 0.025, black, x + side * 0.4, y + 0.79, z + 0.1); box(0.12, 0.06, 0.09, dmat('lamp', 0xfde68a, 0.4, 0, { emissive: 0xfbbf24, emissiveIntensity: 0.8 }), x + side * 0.36, y + 0.93, z + 0.06); }
+        else if (thing === 4) { box(0.19, 0.035, 0.25, dmat('paper', 0xfafafa, 0.9), x + side * 0.36, y + 0.668, z - 0.06); box(0.02, 0.012, 0.16, black, x + side * 0.36, y + 0.693, z - 0.06); }
+      }
       function desks(team, cx, y, colr, lit) {
         const nn = Math.min(team.length, 6), two = nn > 3;
         team.slice(0, 6).forEach((emp, i) => {
@@ -365,11 +408,11 @@ export function createOffice3D(host, handlers) {
           const x = cx + (idx - (inRow - 1) / 2) * 1.25 + jx, z = (two ? (row === 0 ? -1.3 : 0.35) : -0.5) + jz;
           blob(x, y, z, 1.5, 1.0, 0.8);
           const dm = (mats._dw || (mats._dw = {}))[eh % DESK_WOODS.length] || (mats._dw[eh % DESK_WOODS.length] = texMat('wood', 0.9, { color: DESK_WOODS[eh % DESK_WOODS.length], roughness: 0.7 }));
-          box(0.95, 0.06, 0.5, dm, x, y + 0.62, z);
-          box(0.05, 0.6, 0.42, dm, x - 0.42, y + 0.3, z); box(0.05, 0.6, 0.42, dm, x + 0.42, y + 0.3, z);
+          const dh = hash('desk:' + (emp.name || 'x')), style = dh % DESK_STYLES;
+          deskShape(style, x, y, z, dm, dh);
           const tint = SCREEN_TINTS[(eh >> 3) % SCREEN_TINTS.length], screenCol = emp.working ? tint : emp.pending ? 0x93c5fd : 0x334155;
           const sm = new THREE.MeshStandardMaterial({ color: BEZELS[(eh >> 7) % BEZELS.length], emissive: screenCol, emissiveMap: screenTex((eh >> 11) % 5), emissiveIntensity: emp.working ? 1.4 : emp.pending ? 0.9 : lit ? 0.12 : 0.02, roughness: 0.3 });
-          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.03), sm); mon.position.set(x, y + 0.84, z + 0.1); mon.castShadow = true; mon.userData.keep = true; G.add(mon);
+          deskTop(x, y, z, sm, dh);
           if (emp.working) anim.push((t) => { sm.emissiveIntensity = 1.1 + Math.sin(t * 3 + x) * 0.4; });
           furniture('chair', x, y, z - 0.8, ((eh % 7) - 3) * 0.08, 1, mix(colr, SHIRTS[(eh >> 13) % SHIRTS.length], 0.25)); blob(x, y, z - 0.8, 0.7, 0.7, 0.5);
           person(emp, x, y, z - 0.45, colr, lit);
