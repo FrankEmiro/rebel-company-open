@@ -35,6 +35,17 @@ An employee can run on **any OpenRouter model** instead of Claude, with your own
 
 Useful for simple jobs on cheaper models. These employees send what they read and write to OpenRouter and the model's provider.
 
+## Codex and Antigravity
+
+An employee can also run on **OpenAI’s models** with the Codex CLI, or on **Google’s models** with the Antigravity CLI, using your own ChatGPT or Google account.
+
+1. Install the program and sign in (**Settings** shows if it is ready, in the **Codex** and **Antigravity** sections).
+2. In the employee's **Profile → Work**, choose the **Engine**.
+
+**Tools and skills.** Each engine has its own. In **Profile → Tools** you see what is installed in the engine of that employee (Codex, Antigravity or OpenCode) and you tick what they may use: nothing is turned on by itself. Claude account connections (Gmail, Drive, Chrome…) work with Claude Code only. A skill in the shared folder `~/.agents/skills` is offered to all three; Antigravity still shows its name to the employee even when unticked, but refuses to open it.
+
+These two engines are new. What these employees read and write goes to OpenAI or Google.
+
 ## A model on your computer
 
 <p align="center"><img src="../../screenshots/local-model.png" alt="Settings: Local model with Ollama and LM Studio buttons" width="100%"></p>

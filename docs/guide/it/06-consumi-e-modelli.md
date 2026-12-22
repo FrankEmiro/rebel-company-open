@@ -35,6 +35,17 @@ Un dipendente può usare **qualsiasi modello di OpenRouter** al posto di Claude,
 
 Utile per lavori semplici su modelli più economici. Questi dipendenti inviano ciò che leggono e scrivono a OpenRouter e al fornitore del modello.
 
+## Codex e Antigravity
+
+Un dipendente può usare anche i **modelli di OpenAI** con la CLI Codex, o i **modelli di Google** con la CLI Antigravity, con il tuo account ChatGPT o Google.
+
+1. Installa il programma e accedi (le **Impostazioni** dicono se è pronto, nelle sezioni **Codex** e **Antigravity**).
+2. Nella **Scheda → Lavoro** del dipendente scegli il **Motore**.
+
+**Strumenti e skill.** Ogni motore ha i suoi. In **Scheda → Strumenti** vedi quello che è installato nel motore di quel dipendente (Codex, Antigravity o OpenCode) e spunti cosa può usare: niente si attiva da solo. I collegamenti dell’account Claude (Gmail, Drive, Chrome…) funzionano solo con Claude Code. Una skill nella cartella condivisa `~/.agents/skills` è proposta a tutti e tre; Antigravity ne mostra comunque il nome al dipendente anche se non spuntata, ma rifiuta di aprirla.
+
+Questi due motori sono nuovi. Ciò che questi dipendenti leggono e scrivono va a OpenAI o a Google.
+
 ## Un modello sul tuo computer
 
 <p align="center"><img src="../../screenshots/local-model.png" alt="Impostazioni: Modello locale con i pulsanti Ollama e LM Studio" width="100%"></p>

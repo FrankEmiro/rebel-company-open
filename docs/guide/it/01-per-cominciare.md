@@ -2,11 +2,11 @@
 
 [Indice della guida](README.md) · Prossima: [La tua prima azienda](02-prima-azienda.md)
 
-Rebel Company gira sul tuo computer. La apri nel browser su **http://localhost:4377** e niente esce dalla tua macchina, tranne quello che Claude Code stesso invia ad Anthropic.
+Rebel Company gira sul tuo computer. La apri nel browser su **http://localhost:4377** e niente esce dalla tua macchina, tranne quello che il motore AI scelto invia al suo fornitore (con Claude Code, ad Anthropic).
 
 ## Cosa ti serve
 
-- Un **abbonamento Claude** (lo stesso che usi con Claude Code). I dipendenti lo usano, quindi consumano i tuoi limiti.
+- Un **abbonamento Claude** (lo stesso che usi con Claude Code). I dipendenti lo usano, quindi consumano i tuoi limiti. È il motore principale; i dipendenti possono usare anche [altri modelli](06-consumi-e-modelli.md#altri-modelli).
 - Un Mac, un PC Windows (Windows 10 o successivo) o un computer Linux.
 - Nient'altro se usi l'app per Mac o l'installatore per Windows: **Node.js è già dentro**.
 
@@ -47,7 +47,7 @@ npm start
 
 Quando la pagina si apre trovi una breve **guida di avvio**. Fa tre cose:
 
-1. **Scegli il motore.** Claude Code è la scelta normale. Se non è installato, la guida lo installa per te.
+1. **Scegli il motore.** Claude Code è la scelta normale. Se non è installato, la guida lo installa per te. Puoi scegliere anche Codex, Antigravity o OpenCode.
 2. **Accedi** con il tuo abbonamento Claude.
 3. **Scrivi il primo messaggio** alla Direzione, il dipendente in alto a sinistra.
 

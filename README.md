@@ -4,15 +4,14 @@
 
 <p align="center">
   <b>Run your company with AI agents — comfortably, and with no lock-in.</b><br>
-  Hire AI employees that remember their job, talk to each other, ask before they act — and cost nothing while they wait. Your data stays on your machine, and you choose the model.
+  Hire AI employees that remember their job, talk to each other, ask before they act — and cost nothing while they wait. Your data stays on your machine, and you choose the AI: **Claude Code, OpenAI Codex, Google Antigravity, any OpenRouter model or a local one**, even a different one for each employee.
 </p>
 
 <p align="center">
   <a href="NOTICE.md"><img alt="License: PolyForm Shield 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-6366f1"></a>
   <img alt="Node 22.5+" src="https://img.shields.io/badge/node-%E2%89%A5%2022.5-10b981">
   <img alt="No npm dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-f59e0b">
-  <img alt="Uses your Claude subscription" src="https://img.shields.io/badge/runs%20on-your%20Claude%20Code%20subscription-ec4899">
-  <img alt="Any model through OpenRouter" src="https://img.shields.io/badge/also%20runs%20on-any%20model%20%C2%B7%20OpenRouter-8b5cf6">
+  <img alt="Works with Claude, Codex, Antigravity, OpenRouter and local models" src="https://img.shields.io/badge/works%20with-Claude%20%C2%B7%20Codex%20%C2%B7%20Antigravity%20%C2%B7%20OpenRouter%20%C2%B7%20local-8b5cf6">
   <img alt="English and Italian" src="https://img.shields.io/badge/UI-English%20%C2%B7%20Italiano-3b82f6">
   <a href="https://cyberrebellion.site/en/"><img alt="Made by Cyber Rebellion" src="https://img.shields.io/badge/made%20by-Cyber%20Rebellion-ef4444"></a>
 </p>
@@ -33,11 +32,11 @@
 
 ## The problem
 
-If you use Claude Code for real work, you probably have **ten terminals and ten chats open**. Each one forgets what the others know. Nobody knows who is doing what. You are the router, copy-pasting context between sessions, re-explaining the same background every morning. And the day you let an agent loose with full permissions, you hold your breath.
+If you use AI agents like Claude Code or Codex for real work, you probably have **ten terminals and ten chats open**. Each one forgets what the others know. Nobody knows who is doing what. You are the router, copy-pasting context between sessions, re-explaining the same background every morning. And the day you let an agent loose with full permissions, you hold your breath.
 
 ## What Rebel Company does
 
-It turns Claude Code sessions (and, if you want, any other model) into **employees**, gives them an **office**, and keeps you in charge. One screen, one company, one set of rules.
+It turns AI agent sessions (Claude Code, Codex, Antigravity, or any OpenRouter or local model through OpenCode) into **employees**, gives them an **office**, and keeps you in charge. One screen, one company, one set of rules.
 
 <p align="center"><img src="docs/tour.gif" alt="A quick tour of the dashboard: the company as a 3D building that you can turn and zoom, a chat with an employee, the activity and the traffic between colleagues, the task board, the Vault, the permissions and a new look" width="100%"><br><sub>A 30-second tour of the dashboard</sub></p>
 
@@ -66,7 +65,7 @@ It turns Claude Code sessions (and, if you want, any other model) into **employe
 | 🎨 **Make it yours** | Seven office looks (Classic, Paper, Minimal, Military, Cyberpunk, Terminal, Ocean) plus an accent color, or **describe a look and let Claude design it**, from colors only to an animated scene, and share it as a file; faces you edit detail by detail or replace with a picture; Markdown files previewed in the app, in your colors. |
 | ⚡ **Fast to use** | One round button opens every employee tool, and the same tools appear when you hover an employee in the list; the left panel has sections (employees, summoned, projects, offices) you fold with a click, and it stays still while you drag; **Ctrl/Cmd+K** jumps to any office or employee; the profile is split in tabs with permission switches you can read. |
 | 🌍 **English and Italian** | Switch the language in Settings: the interface and the employees follow. Add your own company name and logo. |
-| 🔓 **No lock-in** | Your company lives in plain files and one SQLite file per office, on your computer, with source code you can read: you can back it up, move it or change it for your own use. Employees run on your Claude Code subscription or on **any OpenRouter model**, so you are never tied to one provider or one price list. |
+| 🔓 **No lock-in** | Your company lives in plain files and one SQLite file per office, on your computer, with source code you can read: you can back it up, move it or change it for your own use. Employees run on your Claude subscription, on your ChatGPT or Google account (Codex, Antigravity), on **any OpenRouter model** or on a local one, so you are never tied to one provider or one price list. |
 | 🪶 **Zero dependencies, local first** | Pure Node.js, **no npm dependencies**, a SQLite file per office, your data stays on your computer. |
 
 ## 💼 Free and Pro
@@ -187,7 +186,7 @@ In the free app the Pro features show with a lock; with Pro they look like this.
 
 ## Quick start
 
-You need **Node ≥ 22.5** and the **Claude Code CLI** (`claude`) already logged in with your subscription. There is nothing to install: no npm dependencies.
+You need **Node ≥ 22.5** and an engine: the **Claude Code CLI** (`claude`) signed in with your subscription is the main one, or **OpenCode**. **Codex** and **Antigravity** can be added for single employees. There is nothing to install: no npm dependencies.
 
 ```bash
 git clone https://github.com/FrankEmiro/rebel-company-open.git
@@ -223,7 +222,7 @@ For people who don't use a terminal there is a real **Mac app** with an icon and
 1. From the [latest release](https://github.com/FrankEmiro/rebel-company-open/releases/latest), download the disk image (`.dmg`) or the zip for your Mac: `RebelCompany-mac-arm64` (Apple chip) or `RebelCompany-mac-x64` (Intel Mac). Not sure which? Apple menu → *About This Mac*.
 2. Unzip it and **drag `Rebel Company.app` to the desktop** (or *Applications*). You can move it anywhere: your data does not live inside the app.
 3. Double-click it. The first time macOS may say "unidentified developer": right-click the app → *Open* → *Open* (or *System Settings → Privacy & Security → Open Anyway*).
-4. After a few seconds the browser opens at **http://localhost:4377** with a **getting started guide**: it installs the engine you choose (Claude Code, which needs macOS 13 or later, or OpenCode), signs you in and takes you to the first message. No Terminal window appears: the program keeps running in the background. Double-clicking again just reopens the page.
+4. After a few seconds the browser opens at **http://localhost:4377** with a **getting started guide**: you choose the engine (Claude Code, which needs macOS 13 or later, Codex, Antigravity or OpenCode): it installs Claude Code or OpenCode for you, shows the commands for Codex and Antigravity, signs you in and takes you to the first message. No Terminal window appears: the program keeps running in the background. Double-clicking again just reopens the page.
 5. To turn it off, double-click **Ferma Rebel Company** ("Stop Rebel Company", in the same zip).
 
 Your data lives in `~/Library/Application Support/RebelCompany`, the employees' working folder in `~/Documents/Rebel Company` and the log in `~/Library/Logs/RebelCompany.log`, so you can update or move the app without losing anything.
@@ -236,13 +235,13 @@ Like the Mac app, with **Node already inside**: nothing to install by hand. Wind
 
 1. From the [latest release](https://github.com/FrankEmiro/rebel-company-open/releases/latest), download `RebelCompany-win-x64-<version>.zip` and **unzip it** (right-click → *Extract all*).
 2. Double-click **`Installa.bat`**. It installs for your user only (no administrator rights), creates *Rebel Company* on the desktop and in the Start menu, and starts it.
-3. The browser opens with a **getting started guide**: it installs the engine you choose (Claude Code or OpenCode), signs you in and takes you to the first message.
+3. The browser opens with a **getting started guide**: you choose the engine (Claude Code, Codex, Antigravity or OpenCode), sign in and takes you to the first message.
 4. The package is **not signed** with a paid certificate: the first time Windows shows a blue "Windows protected your PC" window. Click *More info* → *Run anyway*. It is a one-time step (`LEGGIMI.txt` in the zip explains it).
 5. The app lives at **http://localhost:4377**; no black window stays open. To turn it off use *Stop Rebel Company* in the Start menu. Your data lives in `%APPDATA%\RebelCompany` and the employees' working folder in `Documents\Rebel Company`: removing or reinstalling the program never touches them.
 
 > The Windows package is built from a Mac and has not been tried on a real Windows machine yet.
 
-> ⚠️ **Read this before using it.** Rebel Company makes Claude Code sessions run commands on your computer, with your file permissions. The app itself listens on `localhost` only and has **no login**: **never expose it to the internet** or to a network you do not control. The only exception is the server mode ([guide](docs/RUN-ON-A-SERVER.md)): it needs an access passphrase and is meant to be reached through a private network such as Tailscale. The optional *Linked apps* feature (Pro, off by default) opens a second, separate port for connected apps. The connection is encrypted by the app and needs a one-time code, but that encryption is our own code and has not been reviewed: use it inside a private network such as Tailscale, and do not forward a router port to the internet. Use it at your own risk, without warranty (see `LICENSE`). It uses your Claude Code subscription and consumes your limits.
+> ⚠️ **Read this before using it.** Rebel Company makes AI agent sessions run commands on your computer, with your file permissions. The app itself listens on `localhost` only and has **no login**: **never expose it to the internet** or to a network you do not control. The only exception is the server mode ([guide](docs/RUN-ON-A-SERVER.md)): it needs an access passphrase and is meant to be reached through a private network such as Tailscale. The optional *Linked apps* feature (Pro, off by default) opens a second, separate port for connected apps. The connection is encrypted by the app and needs a one-time code, but that encryption is our own code and has not been reviewed: use it inside a private network such as Tailscale, and do not forward a router port to the internet. Use it at your own risk, without warranty (see `LICENSE`). It uses your Claude Code subscription and consumes your limits.
 
 ### Optional: employees on other models
 
@@ -254,9 +253,9 @@ These employees are paid per use by OpenRouter, outside your Claude subscription
 
 **Or a model on your own computer.** In *Settings → Local model* press **Ollama** or **LM Studio** (or write the address of any OpenAI-compatible server), then give the employee a model starting with `local/`. No key and nothing to pay per use. Use a strong model with a context of at least 32,000: small ones often fail to do the work.
 
-**Or Google’s models with your Google account.** Install [Antigravity CLI](https://antigravity.google) (a free plan with a weekly quota exists), run `agy login` once in the Terminal, then choose **Engine → Antigravity** in the employee’s profile. The same allowed and forbidden tools apply; connected tools and skills are not available on this engine yet. Rebel Company never sees your password.
+**Or Google’s models with your Google account.** Install [Antigravity CLI](https://antigravity.google) (a free plan with a weekly quota exists), run `agy login` once in the Terminal, then choose **Engine → Antigravity** in the employee’s profile. The same allowed and forbidden tools apply; the tools (MCP) and skills installed in Antigravity can be ticked for each employee. Rebel Company never sees your password.
 
-**Or OpenAI’s models with your ChatGPT account.** Install [Codex CLI](https://chatgpt.com/codex), run `codex login` once in the Terminal, then choose **Engine → Codex** in the employee’s profile. It also works with a free ChatGPT account, with limited use. The Codex sandbox enforces permissions: it can read files and run commands, writes only in the working folders (if editing is allowed), reaches the internet only if Bash or web access is allowed. It has no list of allowed commands, only the forbidden ones. Connected tools and skills are not available on this engine yet.
+**Or OpenAI’s models with your ChatGPT account.** Install [Codex CLI](https://chatgpt.com/codex), run `codex login` once in the Terminal, then choose **Engine → Codex** in the employee’s profile. It also works with a free ChatGPT account, with limited use. The Codex sandbox enforces permissions: it can read files and run commands, writes only in the working folders (if editing is allowed), reaches the internet only if Bash or web access is allowed. It has no list of allowed commands, only the forbidden ones. Tools (MCP) and skills installed in Codex can be ticked for each employee in the profile.
 
 ### Optional: see Rebel Company from Claude Code
 
@@ -278,7 +277,7 @@ If you already work in Claude Code, the free `/rebel` mod brings your team there
 
 ## Good to know
 
-- **Cost:** every wake-up is a Claude Code session on your subscription (no pay-as-you-go). The app shows tokens and percentage of limit per office. Employees on OpenCode are paid by OpenRouter instead; employees on Antigravity use your Google quota, employees on Codex your ChatGPT limits.
+- **Cost:** on the Claude engine every wake-up is a Claude Code session on your subscription (no pay-as-you-go). The app shows tokens and percentage of limit per office. Employees on OpenCode are paid by OpenRouter instead; employees on Antigravity use your Google quota, employees on Codex your ChatGPT limits.
 - **Platforms:** built and used daily on macOS. On Windows the core, the Phone button, the ▶ Run buttons (Git Bash or PowerShell) and the self-update work and were fixed from real use; a few parts are still untested there (see [Known limits](docs/FEATURES.md#known-limits)). Linux should run the core.
 - **Status of the OpenCode engine:** tested with real agents through OpenRouter on macOS; local models tested with a real Ollama on macOS (small models often fail to use the tools), not yet with LM Studio or on Windows. The first wake-up with a provider may download its package from npm.
 - **Status of the Antigravity engine:** new, tried with a test employee on macOS 12 (messages, office commands, files, resumed conversation, refused commands); not yet on Windows or Linux, and not on long jobs.

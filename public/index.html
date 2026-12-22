@@ -1764,10 +1764,10 @@ function setupDraw() {
   const c = s.choice, j = s.job || {}, installing = j.kind === 'install' && j.running, signing = j.kind === 'login' && j.running;
   const err = (kind) => (j.kind === kind && j.error ? `<p style="color:var(--error)">${esc(j.error)}</p>${kind === 'install' && j.log ? `<pre>${esc(j.log)}</pre>` : ''}` : '');
   const step = (n, state, title, body) => `<div class="gstep ${state}"><div class="gn">${state === 'ok' ? '<i class="ph-bold ph-check"></i>' : n}</div><div><b>${title}</b>${body}</div></div>`;
-  const oc = !!c && c !== 'claude';
+  const cli = c === 'codex' || c === 'antigravity', oc = !!c && c !== 'claude' && !cli;
   const card = (v, on, title, text) => `<button class="gpick ${on ? 'on' : ''}" data-g="choose" data-v="${v}"><b>${title}</b><span>${text}</span></button>`;
   const first = step(1, c ? 'ok' : '', _t('Which program do you want to use?'),
-    `<div class="gpicks">${card('claude', c === 'claude', _t('Claude Code (recommended)'), _t('With your Claude Pro or Max subscription. The strongest and the simplest to set up.'))}${card(oc ? c : 'opencode', oc, 'OpenCode', _t('With other models: through OpenRouter, paid per use, or a model on your computer.'))}</div>`);
+    `<div class="gpicks">${card('claude', c === 'claude', _t('Claude Code (recommended)'), _t('With your Claude Pro or Max subscription. The strongest and the simplest to set up.'))}${card('codex', c === 'codex', 'Codex', _t('With your ChatGPT account, the free one too (small allowance). Uses the tools and skills installed in Codex.'))}${card('antigravity', c === 'antigravity', 'Antigravity', _t('With your Google account. Uses the tools and skills installed in Antigravity.'))}${card(oc ? c : 'opencode', oc, 'OpenCode', _t('With other models: through OpenRouter, paid per use, or a model on your computer.'))}</div>`);
   let mid = '', done = false;
   if (c === 'claude') {
     const signed = done = !!s.engine && s.loggedIn !== false;
@@ -1782,6 +1782,17 @@ function setupDraw() {
         <div style="display:flex;gap:8px"><input id="gCode" placeholder="${esc(_t('If the page gives you a code, paste it here'))}" style="flex:1" autocomplete="off"><button class="btn btn-secondary btn-sm" data-g="code">${_t('Confirm')}</button><button class="btn btn-ghost btn-sm" data-g="cancel">${_t('Cancel')}</button></div>`
         : `<button class="btn btn-primary btn-sm" data-g="login">${_t('Sign in')}</button>`)
       + err('login')));
+  } else if (cli) {
+    const x = c === 'codex', name = x ? 'Codex' : 'Antigravity', company = x ? 'OpenAI' : 'Google', win = s.platform === 'win32';
+    const install = x ? (win ? '' : 'curl -fsSL https://chatgpt.com/codex/install.sh | sh')
+      : win ? 'curl -fsSL https://antigravity.google/cli/install.cmd -o install.cmd && install.cmd && del install.cmd' : 'curl -fsSL https://antigravity.google/cli/install.sh | bash';
+    const login = s.path ? `"${s.path}" login` : '';
+    done = !!s.ready;
+    mid = (s.engine ? step(2, 'ok', _t('The engine is installed'), `<p>${name} ${esc(s.version)}</p>`) : step(2, '', _t('Install the engine'),
+      install ? `<p>${_t('Copy this command into the Terminal and press Enter. It is the official installer of {company}; Rebel Company is not affiliated with them.', { company })}</p><pre>${esc(install)}</pre>`
+        : `<p>${_t('Install it following the official page, then press “Check again”.')} <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">developers.openai.com/codex</a></p>`))
+    + (done ? step(3, 'ok', _t('You are signed in'), '') : step(3, s.engine ? '' : 'wait', _t('Sign in to your account'),
+      s.engine ? `<p>${_t('Copy this command into the Terminal and sign in on the page that opens. This window notices it by itself. Rebel Company never sees your password.')}</p><pre>${esc(login)}</pre><p class="note">${_t('What the employees read and write goes to {company}.', { company })}</p>` : ''));
   } else if (c) {
     const local = c === 'local', linked = local ? !!s.localUrl : !!s.keySet;
     done = !!s.ready;
@@ -1929,7 +1940,7 @@ const md = (s0) => {
     const shell = ['', 'bash', 'sh', 'zsh', 'shell', 'console', 'terminal'].includes(lang);
     // a Claude Code command (/plugin, /context…) is not a terminal command: /plugin runs as its command-line twin (claude plugin …),
     // the others go into the chat, where Claude Code runs them
-    const lines = code.split('\n').map((l) => l.trim()).filter(Boolean), slash = lines.length && lines.every((l) => /^\/[A-Za-z]/.test(l)), plug = slash && lines.every((l) => /^\/plugins?\s+\S/.test(l));
+    const lines = code.split('\n').map((l) => l.trim()).filter(Boolean), slash = lines.length && lines.every((l) => /^\/[A-Za-z][\w:-]*(\s|$)/.test(l)), plug = slash && lines.every((l) => /^\/plugins?\s+\S/.test(l));
     const runBtn = plug ? `<button class="btn btn-primary btn-sm" data-cmd-run data-cmd="${esc(code)}" title="${esc(_t('Runs it as “claude plugin …”, the same command without the interactive menu'))}"><i class="ph-bold ph-play"></i> ${_t('Run with Claude Code')}</button>`
       : slash ? `<button class="btn btn-primary btn-sm" data-cmd-chat data-cmd="${esc(lines[0])}" title="${esc(_t('Claude Code commands are written in the chat, not in the terminal'))}"><i class="ph-bold ph-chat-circle-text"></i> ${_t('Put in the chat')}</button>`
       : shell ? `<button class="btn btn-primary btn-sm" data-cmd-run data-cmd="${esc(code)}"><i class="ph-bold ph-play"></i> ${_t('Run')}</button>` : '';
@@ -5631,7 +5642,7 @@ function profileLayout(n, e) {
   const TABS = [
     ['id', 'user', _t('Identity'), ['#fName', '#fRole', '#fMoveBox', '#fGender', '#fVoiceBox', '#fColor', '#fActive']],
     ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
-    ['tools', 'plugs-connected', _t('Tools'), ['#fKit', '#fToolsBox']],
+    ['tools', 'plugs-connected', _t('Tools'), ['#fKit', '#fToolsBox', '#fExtraBox']],
     ['perm', 'shield-check', _t('Permissions'), ['#fPerm', '#fAllow', '#fDeny']],
     ...(n ? [] : [['mem', 'brain', _t('Memory'), ['#fPinned', '#fNotes']], ['sess', 'clock-counter-clockwise', _t('Session'), ['#fImport', '#fRuns']]]),
   ];
@@ -5671,7 +5682,7 @@ function profileLayout(n, e) {
   if (!n) permVisual();
   // unsaved changes: compare with what was there when the window opened
   const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
-  const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '');
+  const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '') + ($('#fExtraBox') && $('#fExtraBox').getExtras ? $('#fExtraBox').getExtras() : '');
   let base = null; setTimeout(() => { base = snap(); }, 400);   // after the tools list has loaded
   EMPDIRTY = () => base !== null && snap() !== base;
   const foot = $('#cEmp .modal-footer'); const flag = document.createElement('span'); flag.className = 'dirty'; flag.innerHTML = `<i class="ph-bold ph-circle-fill"></i> ${_t('Unsaved changes')}`; foot.prepend(flag);
@@ -5744,6 +5755,7 @@ function openEmp(e) {
     <div class="form-group"><label>${_t('Other accessible folders (comma-separated)')}</label><div style="display:flex;gap:8px"><input id="fDirs" value="${esc(e.add_dirs || '')}" placeholder="${_t('e.g. /path/to/another/folder')}"><button class="btn btn-secondary" id="fPickD" type="button"><i class="ph-bold ph-folder-plus"></i> ${_t('Add…')}</button></div><span class="note">${_t('Besides the working folder they can also read and write here (the session is not reset).')}</span></div>
     <div class="form-group" style="display:none"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fKit" ${e.full_kit ? 'checked' : ''}> ${_t('Full kit (connected tools: Gmail, Drive, Chrome… and skills)')}</label><span class="note">${_t('Off (recommended): each session starts at about 12,000 tokens. On: about 30,000 more tokens per session, for those who need the connected tools.')}</span></div>
     <div class="form-group" id="fToolsBox"><div id="fTools" class="note">…</div></div>
+    <div class="form-group" id="fExtraBox"></div>
     <div class="form-group"><label>${_t('Allowed tools (comma-separated)')}</label><textarea id="fAllow" style="min-height:70px">${esc(n ? '' : e.allowed_tools)}</textarea></div>
     <div class="form-group"><label>${_t('Forbidden tools (comma-separated)')}</label><textarea id="fDeny" style="min-height:56px">${esc(n ? '' : e.disallowed_tools)}</textarea>${n ? _t('<span class="note">If you leave both fields empty they get the basic permissions: read and write files, use the office commands, no commits, pushes or deletions.</span>') : ''}</div>
     ${n ? '' : `<div class="form-group"><label>${_t('Fixed notes (always shown first, never trimmed)')}</label><textarea id="fPinned" style="min-height:70px" maxlength="6000">${esc(e.pinned || '')}</textarea><span class="note">${_t('Write here what must never be forgotten: standing rules, available tools and connections, where the keys are kept (not the keys). Maximum 6,000 characters.')}</span></div>
@@ -5766,7 +5778,25 @@ function openEmp(e) {
     if (agy && !$('#agyModels').children.length) api('/api/antigravity').then((j) => { $('#agyModels').innerHTML = (j.models || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
     if (ocOnly && !$('#ocModels').children.length) api('/api/opencode/models').then((l) => { $('#ocModels').innerHTML = (l || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
   };
-  $('#fEngine').onchange = engSync; engSync();
+  // the other engines: what is installed for them, ticked one by one (kept apart from the Claude Code tools)
+  const extras = new Set(String(e.extras || '').split(',').filter(Boolean));
+  const drawExtras = async () => {
+    const box = $('#fExtraBox'), engine = $('#fEngine').value;
+    if (!box) return;
+    box.style.display = engine === 'claude' ? 'none' : '';
+    if (engine === 'claude') return;
+    const label = { codex: 'Codex', antigravity: 'Antigravity', opencode: 'OpenCode' }[engine];
+    let t; try { t = await api('/api/tools/engine?engine=' + engine); } catch { return; }
+    if ($('#fEngine').value !== engine) return;
+    const row = (x, hint) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" data-x="${esc(x.id)}" ${extras.has(x.id) ? 'checked' : ''}> <span><b>${esc(x.name)}</b>${hint ? `<span class="note" style="display:block">${esc(hint)}</span>` : ''}</span></label>`;
+    const list = (rows, none) => rows.length ? `<div style="max-height:180px;overflow:auto">${rows.join('')}</div>` : `<div class="note">${none}</div>`;
+    box.innerHTML = `<label>${_t('Tools (MCP) installed for {engine}', { engine: label })}</label>${list(t.connections.map((c) => row(c)), _t('None installed in {engine} on this computer.', { engine: label }))}
+      <label style="margin-top:10px">${_t('Skills available to {engine}', { engine: label })}</label>${list(t.skills.map((k) => row(k, k.description.slice(0, 90))), _t('None installed in {engine} on this computer.', { engine: label }))}
+      <span class="note">${_t('Nothing is turned on by itself: they get only what you tick. Claude account connections (Gmail, Drive, Chrome…) work with Claude Code only.')}</span>`;
+    box.querySelectorAll('[data-x]').forEach((c) => { c.onchange = () => { extras[c.checked ? 'add' : 'delete'](c.dataset.x); }; });
+  };
+  $('#fExtraBox').getExtras = () => [...extras].join(',');
+  $('#fEngine').onchange = () => { engSync(); drawExtras(); }; engSync(); drawExtras();
   {   // connected tools (read-only list) and skills of this employee
     let chosen = new Set(String(e.skills || '').split(',').map((x) => x.trim()).filter(Boolean)), conns = new Set(String(e.connections || '').split(',').map((x) => x.trim()).filter(Boolean)), tl = null, q = '', qc = '', los = [];
     const CN_IC = [[/gmail|mail/i, 'envelope-simple'], [/drive/i, 'google-drive-logo'], [/calendar/i, 'calendar-blank'], [/docs|document/i, 'file-text'], [/chrome|browser/i, 'browser'],
@@ -5989,6 +6019,7 @@ function openEmp(e) {
     if (n) { if ($('#fAllow').value.trim()) b.allowed_tools = $('#fAllow').value; if ($('#fDeny').value.trim()) b.disallowed_tools = $('#fDeny').value; }
     else { b.allowed_tools = $('#fAllow').value; b.disallowed_tools = $('#fDeny').value; b.notes = $('#fNotes').value; b.pinned = $('#fPinned').value; }
     if ($('#fToolsBox') && $('#fToolsBox').getSkills) { b.skills = $('#fToolsBox').getSkills(); b.connections = $('#fToolsBox').getConnections(); }
+    if (!n && $('#fExtraBox') && $('#fExtraBox').getExtras) b.extras = $('#fExtraBox').getExtras();
     if ($('#fAcc') && $('#fAcc').dataset.ok) b.account = $('#fAcc').value;
     b.day_limit = Number($('#fDay').value) * 1000; b.effort = $('#fEffort').value; b.gender = $('#fGender').value; b.engine = $('#fEngine').value; b.oc_model = $('#fOcModel').value.trim(); b.agy_model = $('#fAgyModel').value.trim(); b.codex_model = $('#fCodexModel').value.trim();
     if (b.engine === 'opencode' && !b.oc_model) { toast(_t('Write the model id for OpenCode.'), 'error'); return; }

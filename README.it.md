@@ -4,15 +4,14 @@
 
 <p align="center">
   <b>Gestisci la tua azienda con agenti AI — comodamente e senza lock-in.</b><br>
-  Assumi dipendenti AI che ricordano il loro lavoro, si parlano tra loro, chiedono prima di agire — e non costano nulla mentre aspettano. I dati restano sul tuo computer e il modello lo scegli tu.
+  Assumi dipendenti AI che ricordano il loro lavoro, si parlano tra loro, chiedono prima di agire — e non costano nulla mentre aspettano. I dati restano sul tuo computer e l’AI la scegli tu: **Claude Code, Codex di OpenAI, Antigravity di Google, qualsiasi modello OpenRouter o uno locale**, anche diversa per ogni dipendente.
 </p>
 
 <p align="center">
   <a href="NOTICE.md"><img alt="Licenza PolyForm Shield 1.0.0" src="https://img.shields.io/badge/licenza-PolyForm%20Shield%201.0.0-6366f1"></a>
   <img alt="Node 22.5+" src="https://img.shields.io/badge/node-%E2%89%A5%2022.5-10b981">
   <img alt="Nessuna dipendenza npm" src="https://img.shields.io/badge/dipendenze%20npm-0-f59e0b">
-  <img alt="Usa il tuo abbonamento Claude Code" src="https://img.shields.io/badge/usa-il%20tuo%20abbonamento%20Claude%20Code-ec4899">
-  <img alt="Anche qualsiasi modello tramite OpenRouter" src="https://img.shields.io/badge/anche-qualsiasi%20modello%20%C2%B7%20OpenRouter-8b5cf6">
+  <img alt="Funziona con Claude, Codex, Antigravity, OpenRouter e modelli locali" src="https://img.shields.io/badge/funziona%20con-Claude%20%C2%B7%20Codex%20%C2%B7%20Antigravity%20%C2%B7%20OpenRouter%20%C2%B7%20local-8b5cf6">
   <img alt="Inglese e italiano" src="https://img.shields.io/badge/UI-English%20%C2%B7%20Italiano-3b82f6">
   <a href="https://cyberrebellion.site"><img alt="Realizzato da Cyber Rebellion" src="https://img.shields.io/badge/realizzato%20da-Cyber%20Rebellion-ef4444"></a>
 </p>
@@ -33,11 +32,11 @@
 
 ## Il problema
 
-Se usi Claude Code per lavoro vero, probabilmente hai **dieci terminali e dieci chat aperti**. Ognuno dimentica quello che sanno gli altri. Nessuno sa chi sta facendo cosa. Sei tu il centralino: copi e incolli il contesto da una sessione all'altra, rispieghi ogni mattina le stesse cose. E il giorno in cui lasci un agente libero con tutti i permessi, trattieni il fiato.
+Se usi agenti AI come Claude Code o Codex per lavoro vero, probabilmente hai **dieci terminali e dieci chat aperti**. Ognuno dimentica quello che sanno gli altri. Nessuno sa chi sta facendo cosa. Sei tu il centralino: copi e incolli il contesto da una sessione all'altra, rispieghi ogni mattina le stesse cose. E il giorno in cui lasci un agente libero con tutti i permessi, trattieni il fiato.
 
 ## Cosa fa Rebel Company
 
-Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
+Trasforma le sessioni di agenti AI (Claude Code, Codex, Antigravity, o qualsiasi modello OpenRouter o locale tramite OpenCode) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
 
 <p align="center"><img src="docs/tour.gif" alt="Un giro veloce della dashboard: l’azienda come edificio 3D che si gira e si ingrandisce, la chat con un dipendente, l’attività e il traffico tra colleghi, la lavagna dei compiti, la Cassaforte, i permessi e un nuovo aspetto" width="100%"><br><sub>Un giro di 30 secondi nella dashboard</sub></p>
 
@@ -66,7 +65,7 @@ Trasforma le sessioni di Claude Code (e, se vuoi, qualsiasi altro modello) in **
 | 🎨 **Tutto a modo tuo** | Sette look per ufficio (Classico, Carta, Minimal, Militare, Cyberpunk, Terminale, Oceano) più un colore di accento, oppure **descrivi un look e lo disegna Claude**, dai soli colori a una scena animata, e lo condividi come file; volti da modificare dettaglio per dettaglio o da sostituire con un'immagine; file Markdown in anteprima nell'app, nei tuoi colori. |
 | ⚡ **Veloce da usare** | Un solo pulsante rotondo apre tutti gli strumenti del dipendente, e gli stessi strumenti compaiono passando sopra un dipendente nella lista; il pannello a sinistra ha sezioni (dipendenti, convocati, progetti, uffici) che chiudi con un clic e resta fermo mentre trascini; **Ctrl/Cmd+K** porta a qualsiasi ufficio o dipendente; la scheda è divisa in sezioni con interruttori per i permessi che si leggono. |
 | 🌍 **Inglese e italiano** | Cambi lingua dalle Impostazioni: interfaccia e dipendenti si adeguano. Aggiungi il nome e il logo della tua azienda. |
-| 🔓 **Nessun lock-in** | La tua azienda vive in file semplici e un file SQLite per ufficio, sul tuo computer, con codice sorgente che puoi leggere: lo salvi, lo sposti o lo modifichi per le tue esigenze. I dipendenti usano il tuo abbonamento Claude Code oppure **qualsiasi modello OpenRouter**, così non sei legato a un solo fornitore né a un solo listino. |
+| 🔓 **Nessun lock-in** | La tua azienda vive in file semplici e un file SQLite per ufficio, sul tuo computer, con codice sorgente che puoi leggere: lo salvi, lo sposti o lo modifichi per le tue esigenze. I dipendenti usano il tuo abbonamento Claude, il tuo account ChatGPT o Google (Codex, Antigravity), **qualsiasi modello OpenRouter** o uno locale, così non sei legato a un solo fornitore né a un solo listino. |
 | 🪶 **Zero dipendenze, prima di tutto in locale** | Solo Node.js, **nessuna dipendenza npm**, un file SQLite per ufficio, i dati restano sul tuo computer. |
 
 ## 💼 Gratis e Pro
@@ -187,7 +186,7 @@ Nell’app gratuita le funzioni Pro si vedono con il lucchetto; con Pro sono cos
 
 ## Avvio rapido
 
-Servono **Node ≥ 22.5** e la **CLI di Claude Code** (`claude`) già collegata con il tuo abbonamento. Non c'è niente da installare: nessuna dipendenza npm.
+Servono **Node ≥ 22.5** e un motore: il principale è la **CLI di Claude Code** (`claude`) collegata con il tuo abbonamento, in alternativa **OpenCode**. **Codex** e **Antigravity** si possono aggiungere per singoli dipendenti. Non c'è niente da installare: nessuna dipendenza npm.
 
 ```bash
 git clone https://github.com/FrankEmiro/rebel-company-open.git
@@ -255,9 +254,9 @@ Questi dipendenti sono pagati a consumo da OpenRouter, fuori dal tuo abbonamento
 
 **Oppure un modello sul tuo computer.** In *Impostazioni → Modello locale* premi **Ollama** o **LM Studio** (o scrivi l'indirizzo di un server compatibile OpenAI), poi dai al dipendente un modello che inizia con `local/`. Nessuna chiave e niente da pagare a consumo. Usa un modello potente con un contesto di almeno 32.000: quelli piccoli spesso non riescono a fare il lavoro.
 
-**Oppure i modelli di Google col tuo account Google.** Installa [Antigravity CLI](https://antigravity.google) (esiste un piano gratuito con quota settimanale), lancia una volta `agy login` nel Terminale, poi scegli **Motore → Antigravity** nel profilo del dipendente. Valgono gli stessi strumenti consentiti e vietati; strumenti collegati e skill non sono ancora disponibili su questo motore. Rebel Company non vede mai la tua password.
+**Oppure i modelli di Google col tuo account Google.** Installa [Antigravity CLI](https://antigravity.google) (esiste un piano gratuito con quota settimanale), lancia una volta `agy login` nel Terminale, poi scegli **Motore → Antigravity** nel profilo del dipendente. Valgono gli stessi strumenti consentiti e vietati; gli strumenti (MCP) e le skill installati in Antigravity si spuntano per ogni dipendente. Rebel Company non vede mai la tua password.
 
-**Oppure i modelli di OpenAI col tuo account ChatGPT.** Installa [Codex CLI](https://chatgpt.com/codex), lancia una volta `codex login` nel Terminale, poi scegli **Motore → Codex** nel profilo del dipendente. Funziona anche con un account ChatGPT gratuito, con uso limitato. I permessi li fa rispettare la sandbox di Codex: può leggere file e lanciare comandi, scrive solo nelle cartelle di lavoro (se può modificare), va su internet solo se Bash o il web sono consentiti. Non ha un elenco di comandi consentiti, solo quelli vietati. Strumenti collegati e skill non sono ancora disponibili su questo motore.
+**Oppure i modelli di OpenAI col tuo account ChatGPT.** Installa [Codex CLI](https://chatgpt.com/codex), lancia una volta `codex login` nel Terminale, poi scegli **Motore → Codex** nel profilo del dipendente. Funziona anche con un account ChatGPT gratuito, con uso limitato. I permessi li fa rispettare la sandbox di Codex: può leggere file e lanciare comandi, scrive solo nelle cartelle di lavoro (se può modificare), va su internet solo se Bash o il web sono consentiti. Non ha un elenco di comandi consentiti, solo quelli vietati. Gli strumenti (MCP) e le skill installati in Codex si spuntano per ogni dipendente nella scheda.
 
 ### Facoltativo: vedere Rebel Company da Claude Code
 
@@ -279,7 +278,7 @@ Se lavori già in Claude Code, il mod gratuito `/rebel` porta lì la tua squadra
 
 ## Da sapere
 
-- **Costo:** ogni risveglio è una sessione Claude Code sul tuo abbonamento (nessun costo a consumo). L'app mostra i token e la percentuale di limite per ufficio. I dipendenti su OpenCode sono invece pagati a OpenRouter; quelli su Antigravity usano la tua quota Google, quelli su Codex i limiti del tuo ChatGPT.
+- **Costo:** con il motore Claude ogni risveglio è una sessione Claude Code sul tuo abbonamento (nessun costo a consumo). L'app mostra i token e la percentuale di limite per ufficio. I dipendenti su OpenCode sono invece pagati a OpenRouter; quelli su Antigravity usano la tua quota Google, quelli su Codex i limiti del tuo ChatGPT.
 - **Piattaforme:** costruito e usato ogni giorno su macOS. Su Windows il nucleo, il pulsante Telefono, i pulsanti ▶ Esegui (Git Bash o PowerShell) e l'aggiornamento automatico funzionano e sono stati corretti dall'uso reale; alcune parti non sono ancora provate lì (vedi [Limiti noti](docs/FUNZIONALITA.md#limiti-noti)). Linux dovrebbe far girare il nucleo.
 - **Stato del motore OpenCode:** provato con agenti veri tramite OpenRouter su macOS; i modelli locali con un vero Ollama su macOS (quelli piccoli spesso non riescono a usare gli strumenti), non ancora con LM Studio né su Windows. Il primo risveglio con un fornitore può scaricare il suo pacchetto da npm.
 - **Stato del motore Antigravity:** nuovo, provato con un dipendente di prova su macOS 12 (messaggi, comandi d’ufficio, file, ripresa della conversazione, comandi rifiutati); non ancora su Windows o Linux, né su lavori lunghi.

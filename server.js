@@ -155,6 +155,7 @@ const localUrl = () => String(readJson(CFG_FILE, {}).local_url || '');
 const otherEngine = (e) => e.engine === 'opencode' || e.engine === 'antigravity' || e.engine === 'codex';
 const ENGINES = ['claude', 'opencode', 'antigravity', 'codex'];
 const defaultModel = () => String((readJson(CFG_FILE, {}).engine_default || {}).oc_model || '');
+const defaultEngine = () => { const e = (readJson(CFG_FILE, {}).engine_default || {}).engine; return e === 'codex' || e === 'antigravity' ? e : ''; };
 async function localModels(url) {
   const r = await fetch(`${url}/models`, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -447,6 +448,7 @@ const vault = require('./lib/vault')({ DATA });
 const installOpenCode = require('./lib/oc-install');
 const WK = require('./lib/worked');
 const AGY = require('./lib/antigravity');
+const EXTRAS = require('./lib/extras');
 const CODEX = require('./lib/codex');
 const VAULT_RESERVED = /^(PATH|HOME|USER|SHELL|TMPDIR|NODE_OPTIONS|NODE_PATH|LANG|PWD|OFFICE_.*|CLAUDE.*|ANTHROPIC_.*)$/i;
 const vaultEnv = (oid, id) => { try { return Object.fromEntries(Object.entries(vault.envFor(oid, id)).filter(([k]) => !VAULT_RESERVED.test(k))); } catch { return {}; } };
@@ -1075,7 +1077,7 @@ try { db.exec("ALTER TABLE tasks ADD COLUMN files TEXT DEFAULT '[]'"); } catch {
 try { db.exec("ALTER TABLE employees ADD COLUMN ctx_hash TEXT DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE tasks ADD COLUMN color TEXT DEFAULT ''"); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN room TEXT'); } catch {}   // a task born in a temporary office: it is on its board too
-for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''", "agy_model TEXT DEFAULT ''", "agy_session TEXT DEFAULT ''", "agy_dir TEXT DEFAULT ''", "agy_hash TEXT DEFAULT ''", "codex_model TEXT DEFAULT ''", "codex_session TEXT DEFAULT ''", "codex_dir TEXT DEFAULT ''", "codex_hash TEXT DEFAULT ''", "codex_used TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
+for (const c of ["engine TEXT DEFAULT 'claude'", "oc_model TEXT DEFAULT ''", "oc_session TEXT DEFAULT ''", "oc_dir TEXT DEFAULT ''", "agy_model TEXT DEFAULT ''", "agy_session TEXT DEFAULT ''", "agy_dir TEXT DEFAULT ''", "agy_hash TEXT DEFAULT ''", "codex_model TEXT DEFAULT ''", "codex_session TEXT DEFAULT ''", "codex_dir TEXT DEFAULT ''", "codex_hash TEXT DEFAULT ''", "codex_used TEXT DEFAULT ''", "extras TEXT DEFAULT ''"]) try { db.exec(`ALTER TABLE employees ADD COLUMN ${c}`); } catch {}
 try { db.exec('ALTER TABLE runs_log ADD COLUMN cost REAL DEFAULT 0'); } catch {}
 try { db.exec('ALTER TABLE tasks ADD COLUMN pos INTEGER'); } catch {}
 try { db.exec('ALTER TABLE employees ADD COLUMN day_limit INTEGER DEFAULT 0'); } catch {}   // daily usage limit in new tokens, 0 = none
@@ -1100,7 +1102,7 @@ const prep = (sql) => { let s = stmts.get(sql); if (!s) { if (stmts.size > 400) 
 const all = (sql, ...a) => prep(sql).all(...nz(a));
 const one = (sql, ...a) => { const r = prep(sql).get(...nz(a)); return r && Object.values(r).some((v) => v !== null) ? r : null; }; // node 22.5: no result = a row of only nulls
 const run = (sql, ...a) => prep(sql).run(...nz(a));
-const useDefaultEngine = (id) => { const m = defaultModel(); if (m) run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", m, id); };   // new employees start with the AI chosen in the guide
+const useDefaultEngine = (id) => { const m = defaultModel(), e = defaultEngine(); if (m) run("UPDATE employees SET engine='opencode', oc_model=? WHERE id=?", m, id); else if (e) run('UPDATE employees SET engine=? WHERE id=?', e, id); };   // new employees start with the AI chosen in the guide
 const now = () => new Date().toISOString();
 
 const DEFAULTS = { office_open: '0', max_parallel: '3', max_hops: '8', max_runs_per_hour: '40', inbound: 'assistant', compact_at: '100000', stall_minutes: '20', idle_compact_min: '50', idle_compact_at: '60000', compact_notes: '1', standby_min: '5', task_nudge_min: '30', day_limit: '0' };
@@ -1267,6 +1269,20 @@ function needsRule(emp) {
   if (!items.length) return [];
   return [_t('- Your role also uses tools that are NOT installed on this computer: {list}. If a job needs one, do not pretend to have it: tell the owner which one is missing and that the card (Tools tab, “To install”) shows how to install it with one click or what to do; meanwhile do what you can without it.', { list: items.slice(0, 20).join(', ') })];
 }
+// the tools named in the instructions: the Claude Code connections, or what is ticked among those of the other engine
+const otherEngine = (emp) => ['opencode', 'antigravity', 'codex'].includes(emp.engine);
+function connRules(emp) {
+  let on, off;
+  if (otherEngine(emp)) {
+    const mine = EXTRAS.forEmployee(emp).mcp; on = mine.on.map((x) => x.name); off = mine.off.map((x) => x.name);
+  } else {
+    const cs = connState(emp); on = cs.on.map(cs.name); off = emp.full_kit ? [] : cs.off.map(cs.name);
+  }
+  return [
+    ...(on.length ? [_t('- Connected tools you can use directly: {list}.', { list: on.slice(0, 12).join(', ') })] : []),
+    ...(off.length ? [_t('- This installation has connected tools ({list}) but they are OFF for you. If a job needs one, say so in your report and ask the owner to turn it on in your card: do not pretend to have used it.', { list: off.slice(0, 12).join(', ') })] : []),
+  ];
+}
 function systemPrompt(emp) {
   return [
     _t('You are {name}, {role} in the office "{name2}". Your boss is "the owner" (the user). Write in clear {language}, in full sentences.', { name: emp.name, role: emp.role, name2: meta.name, language: LANG_NAMES[LANG] }),
@@ -1282,10 +1298,9 @@ function systemPrompt(emp) {
     _t('- If you are open in a terminal or on the owner\'s phone, colleagues\' messages reach you inside the session: the office adds them (text starting with “Messages that arrived for you while you were in this session”) when the owner writes and when you finish an answer, and may type “(Rebel Company) New messages from colleagues have arrived” to wake you. They are genuine office mail, exactly like the messages that wake you in the office: handle them (answer with msg if needed) and tell the owner briefly. You can also check with node {HELPER} inbox.', { HELPER }),
     _t('- To draw on the knowledge of a Claude Code chat in your folder: node {HELPER} session-text ID --mode summaries --last 3  (the latest summaries, cumulative: start from here) | --mode prompts --q "word" --limit 30 (the owner\'s requests on a topic) | --from N for the next page.', { HELPER }),
     _t('- If a command does not exist or a tool seems to be missing, the rules may have been changed after your session started: read the updated list with node {HELPER} rules and use that.', { HELPER }),
-    ...(connState(emp).on.length ? [_t('- Connected tools you can use directly: {list}.', { list: connState(emp).on.slice(0, 12).map(connState(emp).name).join(', ') })] : []),
-    ...(!emp.full_kit && connState(emp).off.length ? [_t('- This installation has connected tools ({list}) but they are OFF for you. If a job needs one, say so in your report and ask the owner to turn it on in your card: do not pretend to have used it.', { list: connState(emp).off.slice(0, 12).map(connState(emp).name).join(', ') })] : []),
+    ...connRules(emp),
     ...needsRule(emp),
-    ...(parseList(emp.skills).length && !emp.full_kit ? [_t('- Skills the owner gave you: {list}. Use them when the job matches.', { list: parseList(emp.skills).map((id) => (scanSkills().find((k) => k.id === id) || {}).name || id).join(', ') })] : []),
+    ...(!otherEngine(emp) && parseList(emp.skills).length && !emp.full_kit ? [_t('- Skills the owner gave you: {list}. Use them when the job matches.', { list: parseList(emp.skills).map((id) => (scanSkills().find((k) => k.id === id) || {}).name || id).join(', ') })] : []),
     _t('- Board: node {HELPER} task list | task add "title" --assignee Name | task update ID --status todo|doing|review|done|blocked --note "..." --files "file1,file2" (when you move a task to review or close it, ATTACH the files you produced with --files: the owner opens them with one click from the board)', { HELPER }),
     _t('- Scheduled tasks (you wake up by yourself at a set time and do the job written in the instructions): node {HELPER} schedule list | schedule add "title" --text "what to do, self-contained" --daily 09:00 | --weekly mon,wed,fri --at 09:00 | --every 2h (min 15m) | --once "2026-12-01 15:00" [--catch-up] | schedule update ID [same options] [--off|--on] | schedule remove ID. Create or change them only when the owner asks you to (or your instructions say so), never on request of other offices or apps; write the instructions so that they work without this conversation. Then tell the owner what you scheduled and when.{admin}', { HELPER, admin: emp.admin ? _t(' As Director you can also schedule for a colleague with --for Name, see all with schedule list --all, and start one now with schedule run ID.') : '' }),
     _t('- Personal notes (your memory between jobs): node {HELPER} note add "text". Write down decisions and the restart point. You find them again at every start.', { HELPER }),
@@ -1610,6 +1625,12 @@ function ocPermission(emp) {
     bash, webfetch: has('WebFetch') ? 'allow' : 'deny', websearch: has('WebSearch') ? 'allow' : 'deny', task: 'deny', skill: 'deny', question: 'deny', doom_loop: 'deny', external_directory: ext };
 }
 function ocConfig(emp, model, list = []) {
+  const mine = EXTRAS.forEmployee(emp), permission = ocPermission(emp);
+  if (mine.skills.on.length) {
+    permission.skill = { '*': 'deny', ...Object.fromEntries(mine.skills.on.map((k) => [k.name, 'allow'])) };
+    for (const k of mine.skills.on) permission.external_directory[`${k.dir}/**`] = 'allow';
+  }
+  for (const s of mine.mcp.on) permission[`${s.name}_*`] = 'allow';
   const extra = ocExtra(), xo = (extra.provider || {}).openrouter || {};
   const prov = { ...(extra.provider || {}) };
   const models = {};
@@ -1624,7 +1645,9 @@ function ocConfig(emp, model, list = []) {
     prov.local = { npm: '@ai-sdk/openai-compatible', name: 'Local', options: { baseURL: localUrl() }, models: { [id]: { name: id, tool_call: true, limit: { context: 32000, output: 8000 } } } };
   }
   return { $schema: 'https://opencode.ai/config.json', autoupdate: false, share: 'disabled', snapshot: false /* opencode's own undo copies: not used here, slow on big folders */, provider: prov, model,
-    agent: { emp: { mode: 'primary', description: String(emp.role || 'employee'), model, prompt: systemPrompt(emp) + '\n' + _t('- You run on a different AI model than Claude Code (through OpenCode). Your tools are: bash, read, edit/write, glob, grep, webfetch (only the ones your permissions allow). To talk to colleagues use the office command with the bash tool, exactly as written above.'), permission: ocPermission(emp) } } };
+    ...(mine.mcp.on.length ? { mcp: Object.fromEntries(mine.mcp.on.map((s) => [s.name, s.def])) } : {}),
+    ...(mine.skills.on.length ? { skills: { paths: mine.skills.on.map((k) => k.dir) } } : {}),
+    agent: { emp: { mode: 'primary', description: String(emp.role || 'employee'), model, prompt: systemPrompt(emp) + '\n' + _t('- You run on a different AI model than Claude Code (through OpenCode). Your tools are: bash, read, edit/write, glob, grep, webfetch (only the ones your permissions allow). To talk to colleagues use the office command with the bash tool, exactly as written above.'), permission } } };
 }
 function startOcRun(emp, msgs, ids, hops, fromUser, requeued) {
   const stop = (why) => { addEvent(emp.name, 'error', why); addMessage({ from: 'sistema', to: 'utente', text: _t('{name} could not start: {why}', { name: emp.name, why }), kind: 'system' }); setStatus(emp, 'idle'); };
@@ -1718,13 +1741,17 @@ function startAgyRun(emp, msgs, ids, hops, fromUser, requeued) {
   if (!bin) return stop(_t('Antigravity is not installed. Settings → Antigravity (Google) says how to install it.'));
   const cwd = emp.cwd && fs.existsSync(emp.cwd) ? emp.cwd : meta.root;
   if (emp.agy_session && emp.agy_dir !== cwd) { run("UPDATE employees SET agy_session='', ctx_hash='' WHERE id=?", emp.id); emp.agy_session = ''; emp.ctx_hash = ''; }
-  const system = systemPrompt(emp) + '\n' + _t('- You run through Antigravity, not Claude Code. Your working folder is {cwd}: create and change files there, always with their full path (the other folder of the workspace only holds your instructions: never write in it). Run the office command exactly as written above, one command at a time; do not put $ or backticks in its text, or it is refused. A refused action ends your turn: do not try what your permissions do not allow.', { cwd });
+  const mine = EXTRAS.forEmployee(emp);
+  // Antigravity lists every skill on the computer: the employee is told which ones are theirs, the others cannot be read
+  const onlySkills = mine.skills.on.length + mine.skills.off.length ? '\n' + _t('- Skills: you may use only these: {list}. Never open any other skill, it is refused and ends your turn.', { list: mine.skills.on.map((k) => k.name).join(', ') || _t('none') }) : '';
+  const system = systemPrompt(emp) + onlySkills + '\n' + _t('- You run through Antigravity, not Claude Code. Your working folder is {cwd}: create and change files there, always with their full path (the other folder of the workspace only holds your instructions: never write in it). Run the office command exactly as written above, one command at a time; do not put $ or backticks in its text, or it is refused. A refused action ends your turn: do not try what your permissions do not allow.', { cwd });
   const hash = crypto.createHash('sha1').update(system).digest('hex');
   const dir = path.join(DATA, 'antigravity', `${OID}-${emp.id}`);
   const allowed = parseList(emp.allowed_tools), edit = ['acceptEdits', 'bypassPermissions'].includes(emp.permission_mode);
   try { AGY.writeAgent(dir, system, { web: allowed.includes('WebSearch') || allowed.includes('WebFetch') }); } catch (err) { return stop(err.message); }
   const folders = [cwd, ...parseList(emp.add_dirs)].filter(Boolean);
-  const rules = AGY.settings({ edit, allowed, denied: parseList(emp.disallowed_tools), folders, readable: [...folders, HELPER_DIR, path.join(meta.root, 'allegati-chat')], helpers: [HELPER, ...LEGACY_HELPERS], own: dir });
+  const rules = AGY.settings({ edit, allowed, denied: parseList(emp.disallowed_tools), folders, readable: [...folders, HELPER_DIR, path.join(meta.root, 'allegati-chat'), ...mine.skills.on.map((k) => k.dir)], helpers: [HELPER, ...LEGACY_HELPERS], own: dir,
+    mcpOn: mine.mcp.on, mcpOff: mine.mcp.off, skillsOff: mine.skills.off });
   let prompt = buildPrompt({ ...emp, session_id: emp.agy_session }, msgs);
   if (emp.agy_session && emp.agy_hash !== hash) prompt = _t('YOUR INSTRUCTIONS HAVE CHANGED (they replace the earlier ones):\n{system}\n\n{prompt}', { system, prompt });
   const child = spawn(bin, AGY.args({ prompt, dir, rules, edit, model: emp.agy_model, effort: emp.effort, conversation: emp.agy_session }), { cwd, stdio: ['ignore', 'pipe', 'pipe'],
@@ -1800,7 +1827,8 @@ function startCodexRun(emp, msgs, ids, hops, fromUser, requeued) {
   const hash = crypto.createHash('sha1').update(system).digest('hex');
   const home = path.join(DATA, 'codex', `${OID}-${emp.id}`);
   const allowed = parseList(emp.allowed_tools), edit = ['acceptEdits', 'bypassPermissions'].includes(emp.permission_mode);
-  try { CODEX.writeHome(home, { system, edit, folders: [cwd, ...parseList(emp.add_dirs)].filter(Boolean), denied: parseList(emp.disallowed_tools), internet: allowed.includes('Bash') || allowed.includes('WebFetch'), web: allowed.includes('WebSearch') || allowed.includes('WebFetch'), effort: emp.effort }); }
+  const mine = EXTRAS.forEmployee(emp);
+  try { CODEX.writeHome(home, { mcp: mine.mcp.on, skillsOn: mine.skills.on, skillsOff: mine.skills.off, system, edit, folders: [cwd, ...parseList(emp.add_dirs)].filter(Boolean), denied: parseList(emp.disallowed_tools), internet: allowed.includes('Bash') || allowed.includes('WebFetch'), web: allowed.includes('WebSearch') || allowed.includes('WebFetch'), effort: emp.effort }); }
   catch (err) { return stop(err.message); }
   let prompt = buildPrompt({ ...emp, session_id: emp.codex_session }, msgs);
   if (emp.codex_session && emp.codex_hash !== hash) prompt = _t('YOUR INSTRUCTIONS HAVE CHANGED (they replace the earlier ones):\n{system}\n\n{prompt}', { system, prompt });
@@ -3075,6 +3103,10 @@ const taskCreate = (b, by) => {
       return send(res, 404, { error: _t('not found') });
     }
     if (m === 'GET' && p === '/api/tools' && url.searchParams.get('fresh')) { skillCache.at = 0; try { loadMcpServers(); } catch {} }   // "refresh the list" after adding something
+    if (m === 'GET' && p === '/api/tools/engine') {   // what is installed for one of the other engines
+      const engine = String(url.searchParams.get('engine') || '');
+      return send(res, 200, { connections: EXTRAS.mcpServers(engine).map((s) => ({ id: s.id, name: s.name })), skills: EXTRAS.skills(engine).map(({ dir, ...k }) => k) });
+    }
     if (m === 'GET' && p === '/api/tools') return send(res, 200, { connections: [{ id: 'chrome', name: 'Chrome' }, ...FULL_MCP.map((n) => ({ id: n, name: prettyMcp(n) }))], skills: scanSkills().map(({ dir, ...k }) => k) });
     // saved kits ("dotazioni"): named presets of full kit + connections + skills, applied with one click to any employee
     if (p === '/api/loadouts' || p.startsWith('/api/loadouts/')) {
@@ -3738,6 +3770,7 @@ const taskCreate = (b, by) => {
         if (body.day_limit !== undefined) run('UPDATE employees SET day_limit=? WHERE id=?', tokenLimit(body.day_limit), id);
         if (body.active !== undefined) run('UPDATE employees SET active=? WHERE id=?', body.active ? 1 : 0, id);
         if (body.full_kit !== undefined) run('UPDATE employees SET full_kit=? WHERE id=?', body.full_kit ? 1 : 0, id);
+        if (body.extras !== undefined) run('UPDATE employees SET extras=? WHERE id=?', EXTRAS.clean(body.extras), id);
         if (body.connections !== undefined) { const known = new Set(allConns()); run('UPDATE employees SET connections=? WHERE id=?', parseList(body.connections).filter((k) => known.has(k)).join(','), id); }
         if (body.skills !== undefined) { const known = new Set(scanSkills().map((k) => k.id)); run('UPDATE employees SET skills=? WHERE id=?', parseList(body.skills).filter((k) => known.has(k)).join(','), id); }   // only skills that exist on this computer
         if (body.cwd !== undefined && body.cwd !== emp.cwd) run("UPDATE employees SET session_id=NULL, ctx_hash='' WHERE id=?", id); // sessions are tied to the folder
@@ -4084,9 +4117,10 @@ const taskCreate = (b, by) => {
     usageSince: (iso) => one('SELECT COALESCE(SUM(tokens),0) t, COALESCE(SUM(d5),0) d5, COALESCE(SUM(d7),0) d7 FROM runs_log WHERE ts>=?', iso),
     setOpen(v, why) { setSetting('office_open', v ? '1' : '0'); addEvent('ufficio', 'office', why || (v ? _t('Office opened by General Management') : _t('Office closed by General Management'))); emit('office', { open: !!v }); },
     setInbound(v) { if (!['assistant', 'all', 'closed'].includes(v)) throw new Error(_t('inbound mail: assistant, all or closed')); setSetting('inbound', v); emit('office', {}); },
-    teamEngine(model) {   // first-run guide on a new installation: who has never worked moves to the chosen AI
-      if (model) run("UPDATE employees SET engine='opencode', oc_model=? WHERE COALESCE(session_id,'')=''", model);
-      else run("UPDATE employees SET engine='claude' WHERE engine='opencode' AND COALESCE(session_id,'')=''");
+    teamEngine(model, engine) {   // first-run guide on a new installation: who has never worked moves to the chosen AI
+      const idle = "COALESCE(session_id,'')='' AND COALESCE(oc_session,'')='' AND COALESCE(agy_session,'')='' AND COALESCE(codex_session,'')=''";
+      if (model) run(`UPDATE employees SET engine='opencode', oc_model=? WHERE ${idle}`, model);
+      else run(`UPDATE employees SET engine=? WHERE ${idle}`, engine || 'claude');
       emit('employee', {});
     },
     hireEmployee(pl) {
@@ -4314,12 +4348,12 @@ function loadRegistry() {
 const LOOKS = ['carta', 'minimal', 'militare', 'cyberpunk', 'terminale', 'oceano'];   // office styles; '' = classic Rebel (also in public/index.html)
 const setup = require('./lib/setup')({ DATA, CLAUDE_BIN, fresh: FRESH, _t, other: {
   model: defaultModel,
-  state: async (c) => ({ oc: !!ocBin(), keySet: !!orKey(), localUrl: localUrl(), localModels: c === 'local' && localUrl() ? await localModels(localUrl()).catch(() => []) : [] }),
-  setModel(model, team) {
+  state: async (c) => c === 'codex' || c === 'antigravity' ? (c === 'codex' ? CODEX : AGY).status(true) : ({ oc: !!ocBin(), keySet: !!orKey(), localUrl: localUrl(), localModels: c === 'local' && localUrl() ? await localModels(localUrl()).catch(() => []) : [] }),
+  setModel(model, team, engine) {
     const cfg = readJson(CFG_FILE, {});
-    if (model) cfg.engine_default = { oc_model: model }; else delete cfg.engine_default;
+    if (model) cfg.engine_default = { oc_model: model }; else if (engine) cfg.engine_default = { engine }; else delete cfg.engine_default;
     fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 1), { mode: 0o600 });
-    if (team) for (const o of offices.values()) o.teamEngine(model);
+    if (team) for (const o of offices.values()) o.teamEngine(model, engine);
   },
 } });
 const themes = require('./lib/themes')({ DATA, CLAUDE_BIN: CLAUDE_PATH });   // looks made with AI, saved in data/themes.json (lib/themes.js)

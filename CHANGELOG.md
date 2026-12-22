@@ -3,6 +3,18 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.149.1
+- Commands that start with a full path (`/usr/local/bin/…`) now have the **Run** button again, instead of **Put in the chat**.
+
+## 0.149.0
+- **Tools and skills for Codex, Antigravity and OpenCode.** The employee’s profile lists the MCP servers and skills installed for their engine; tick what they may use. Nothing is on by default, and your own installations are never changed.
+- Employees on these engines no longer get every skill of the shared folder `~/.agents/skills`: only the ticked ones (Antigravity still shows the names, but cannot open the others).
+- Their instructions now name the tools of their own engine, not the Claude Code connections.
+
+## 0.148.0
+- The getting started guide now offers **Codex** and **Antigravity** too, next to Claude Code and OpenCode: it shows the official install and sign-in commands, notices by itself when you are done, and new employees start with the engine you chose.
+- README and user guide: Rebel Company is presented as multi-engine (Claude, Codex, Antigravity, OpenRouter, local models), not Claude only.
+
 ## 0.147.0
 
 - New engine: **Codex** (OpenAI’s `codex` CLI), also with a free ChatGPT account (limited use). Install it and run `codex login` yourself, then choose it in an employee’s profile; the model is optional. Permissions are enforced by the Codex sandbox: writing only in the working folders (and only if the employee may edit), internet only if Bash or web access is allowed, forbidden commands turned into Codex rules. Connected tools, skills and the first-run guide do not cover this engine yet.
