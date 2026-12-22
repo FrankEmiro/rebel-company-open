@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.155.2
+- **Softer 3D view**: the building and the landscape keep their light day colours even with the dark interface. Morning, day, evening and night are still different, and night stays easy to read.
+- Fixed: at startup the 3D view could be created twice, so the one on screen did not follow the time of day or the changes in the offices.
+
 ## 0.155.1
 - **Update button on a server**: an app installed with the server script (a clone of the public repository) can now update itself from the button, instead of saying it is a development copy. If you changed program files by hand, it leaves them alone and tells you. To get this fix, update once from the terminal.
 - The server install script can be run again to update (it no longer stops on git's folder ownership check).

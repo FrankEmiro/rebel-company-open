@@ -210,7 +210,8 @@ function blobTex() {   // a soft dark spot: the shadow where an object touches t
 }
 
 export function createOffice3D(host, handlers) {
-  const dark = (() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); const c = new THREE.Color(m || '#ffffff'); return (c.r + c.g + c.b) / 3 < 0.4; })();
+  const dimUI = (() => { const m = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(); const c = new THREE.Color(m || '#ffffff'); return (c.r + c.g + c.b) / 3 < 0.4; })();
+  const dark = false;   // the world outside keeps its soft day colours in both interface themes: only the time of day changes the light
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });   // throws without WebGL: the caller falls back to 2D
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -257,12 +258,13 @@ export function createOffice3D(host, handlers) {
   const COLD = new THREE.Color(0xa9b8ff), WARM = new THREE.Color(0xffa766), WHITE = new THREE.Color(0xffffff);
   function applySky() {
     const p = skyP; renderer.shadowMap.needsUpdate = true;
-    const lvl = p.night ? 0.3 : 0.12 + 0.88 * p.k;   // how much light the sun gives
+    const lvl = p.night ? 0.25 : 0.3 + 0.7 * p.k;   // how much light the sun gives
     sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1);
     sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
-    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.8 : 0.5 + 0.5 * p.k);
-    hemi.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm * 0.35);
-    renderer.toneMappingExposure = p.night ? 1.05 : 1;
+    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.55 : 0.7 + 0.3 * p.k);
+    scene.environmentIntensity = 0.4 * (p.night ? 0.45 : 0.6 + 0.4 * p.k);
+    hemi.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm * 0.6);
+    renderer.toneMappingExposure = (p.night ? 1.05 : 1) * (dimUI ? 0.95 : 1);   // a touch softer next to a dark interface
     if (sunC) { const a = (p.x - 0.5) * 2, e = 0.35 + p.y * 0.65;   // east to west across the sky, higher at midday
       sun.position.set(sunC.x + a * sunC.span * 1.1, sunC.H * 0.6 + (sunC.H * 1.2 + 6) * e, sunC.z + sunC.span * 1.0); }
   }
