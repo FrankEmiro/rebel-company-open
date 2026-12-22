@@ -2742,7 +2742,8 @@ function renderFeed() {
     const ctxKey = officeId + ':' + tab + ':' + sel;
     if (feed.__ctx !== ctxKey) SHOWN.delete(ctxKey);   // a conversation you open starts with its last messages only
     const from = Math.max(0, CH.length - (SHOWN.get(ctxKey) || PAGE));
-    parts = CH.slice(from).map((m, j) => { const i = from + j; return m.kind === 'scheduled' ? `<div class="sys" style="margin:8px auto"><i class="ph-bold ph-alarm ic"></i> ${hm(m.ts)} · ${esc(String(m.text).split('\n')[0].replace(/ \[#\d+\]$/, ''))}</div>`
+    parts = CH.slice(from).map((m, j) => { const i = from + j; return m.kind === 'webhook' ? `<details class="sys" style="margin:8px auto;max-width:90%"><summary><i class="ph-bold ph-webhooks-logo ic"></i> ${hm(m.ts)} · ${esc(String(m.text).split('\n')[0].replace(/ \[webhook \d+\]$/, ''))}</summary><div style="white-space:pre-wrap;text-align:left;overflow-wrap:anywhere">${esc(String(m.text).split('\n').slice(2).join('\n'))}</div></details>`
+: m.kind === 'scheduled' ? `<div class="sys" style="margin:8px auto"><i class="ph-bold ph-alarm ic"></i> ${hm(m.ts)} · ${esc(String(m.text).split('\n')[0].replace(/ \[#\d+\]$/, ''))}</div>`
 : m.kind === 'vault' ? vaultCard(m, e)
       : m.kind === 'compact' ? compactLine(m)
       : isCompactSum(m) ? `<div class="sys" style="margin:8px auto" title="${esc(_t('The employee\'s conversation was summarized to stay light: nothing to do for you.'))}"><i class="ph-bold ph-arrows-in-line-vertical ic"></i> ${hm(m.ts)} · ${_t('conversation compacted')}</div>`
@@ -5636,6 +5637,36 @@ const CAPS = [
   { k: 'bash', ic: 'terminal-window', l: 'Any terminal command', d: 'Bash: everything that is not forbidden below. Risky: prefer single commands.', t: ['Bash'] },
   { k: 'web', ic: 'globe', l: 'Search and read the web', d: 'WebSearch, WebFetch', t: ['WebSearch', 'WebFetch'] },
 ];
+// ── webhooks of an employee (profile > Webhook): saved at once, apart from the Save button ──
+async function drawHooks(e, editId) {
+  const box = $('#fHooks'); if (!box) return;
+  let list = []; try { list = await api(`/api/hooks?employee=${e.id}`); } catch { return; }
+  const ed = editId === 0 ? { id: 0, title: '', text: '' } : list.find((x) => x.id === editId);
+  const link = (x) => `${location.origin}/hook/${x.token}`;
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  box.innerHTML = `<p class="note">${_t('A webhook is a secret address: when another program calls it (a form on your site, n8n, a script), {name} wakes up and does the job you wrote, with the data received.', { name: esc(e.name) })}</p>
+    ${list.map((x) => `<div class="schrow ${x.enabled ? '' : 'off'}"><label class="sw" title="${_t('On / off')}"><input type="checkbox" data-htog="${x.id}" ${x.enabled ? 'checked' : ''}></label>
+      <div class="sbody"><b>${esc(x.title)}</b><small style="overflow-wrap:anywhere">${esc(link(x))}${x.runs ? ` · ${_t('{n} runs', { n: x.runs })}` : ''}</small></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-hcopy="${x.id}" title="${_t('Copy the address')}"><i class="ph-bold ph-copy"></i></button><button type="button" class="btn btn-ghost btn-sm" data-htest="${x.id}" title="${_t('Test now')}"><i class="ph-bold ph-play"></i></button><button type="button" class="btn btn-ghost btn-sm" data-hedit="${x.id}" title="${_t('Edit')}"><i class="ph-bold ph-pencil-simple"></i></button><button type="button" class="btn btn-ghost btn-sm" data-hdel="${x.id}" title="${_t('Delete')}"><i class="ph-bold ph-trash"></i></button></div>`).join('')}
+    ${ed ? `<div class="schform"><h4>${ed.id ? _t('Edit the webhook') : _t('New webhook')}</h4>
+      <div class="form-group"><label>${_t('Title')}</label><input id="hTitle" value="${esc(ed.title)}" placeholder="${_t('e.g. New request from the site')}"></div>
+      <div class="form-group"><label>${_t('What should {name} do?', { name: esc(e.name) })}</label><textarea id="hText" rows="4">${esc(ed.text)}</textarea></div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn btn-primary btn-sm" id="hSave">${_t('Save')}</button><button type="button" class="btn btn-secondary btn-sm" id="hCancel">${_t('Cancel')}</button></div></div>`
+    : `<button type="button" class="btn btn-primary btn-sm" id="hNew"><i class="ph-bold ph-plus"></i> ${_t('New webhook')}</button>`}
+    <p class="note" style="margin-top:12px">${_t('Send it with a POST request. Keep the address private: whoever has it can wake {name}, and every call uses your limits. Up to 60 calls an hour.', { name: esc(e.name) })}
+    ${local ? _t('This address only works for programs that run on this computer: an online service cannot reach it, unless you run Rebel Company on a server.') : ''}</p>`;
+  const again = (id) => drawHooks(e, id);
+  const find = (id) => list.find((x) => x.id === Number(id));
+  const call = async (u, m, b) => { try { await api(u, m, b); return true; } catch { return false; } };
+  box.querySelectorAll('[data-htog]').forEach((c) => { c.onchange = async () => { await call(`/api/hooks/${c.dataset.htog}`, 'PUT', { enabled: c.checked ? 1 : 0 }); again(); }; });
+  box.querySelectorAll('[data-hcopy]').forEach((b) => { b.onclick = () => navigator.clipboard.writeText(link(find(b.dataset.hcopy))).then(() => toast(_t('Address copied.'), 'ok')).catch(() => {}); });
+  box.querySelectorAll('[data-htest]').forEach((b) => { b.onclick = async () => { const r = await fetch(link(find(b.dataset.htest)), { method: 'POST', body: '{"test": true}' }).catch(() => null); toast(r && r.ok ? _t('Test sent.') : _t('Test not accepted: is the webhook on and the employee active?'), r && r.ok ? 'ok' : 'error'); again(); }; });
+  box.querySelectorAll('[data-hedit]').forEach((b) => { b.onclick = () => again(Number(b.dataset.hedit)); });
+  box.querySelectorAll('[data-hdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Delete this webhook? The address stops working.'))) return; await call(`/api/hooks/${b.dataset.hdel}`, 'DELETE'); again(); }; });
+  if ($('#hNew')) $('#hNew').onclick = () => again(0);
+  if ($('#hCancel')) $('#hCancel').onclick = () => again();
+  if ($('#hSave')) $('#hSave').onclick = async () => { if (await call(ed.id ? `/api/hooks/${ed.id}` : '/api/hooks', ed.id ? 'PUT' : 'POST', { employee_id: e.id, title: $('#hTitle').value, text: $('#hText').value })) { toast(_t('Saved.'), 'ok'); again(); } };
+}
 function profileLayout(n, e) {
   const body = $('#cEmp .modal-body'); if (!body) return;
   const grp = (sel) => { const el = $(sel); return el ? el.closest('.form-group') : null; };
@@ -5644,6 +5675,7 @@ function profileLayout(n, e) {
     ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
     ['tools', 'plugs-connected', _t('Tools'), ['#fKit', '#fToolsBox', '#fExtraBox']],
     ['perm', 'shield-check', _t('Permissions'), ['#fPerm', '#fAllow', '#fDeny']],
+    ...(n ? [] : [['hooks', 'webhooks-logo', _t('Webhook'), ['#fHooks']]]),
     ...(n ? [] : [['mem', 'brain', _t('Memory'), ['#fPinned', '#fNotes']], ['sess', 'clock-counter-clockwise', _t('Session'), ['#fImport', '#fRuns']]]),
   ];
   const faceNote = [...body.querySelectorAll(':scope > .note')].find((x) => x.id !== 'fPermNote');
@@ -5756,6 +5788,7 @@ function openEmp(e) {
     <div class="form-group" style="display:none"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fKit" ${e.full_kit ? 'checked' : ''}> ${_t('Full kit (connected tools: Gmail, Drive, Chrome… and skills)')}</label><span class="note">${_t('Off (recommended): each session starts at about 12,000 tokens. On: about 30,000 more tokens per session, for those who need the connected tools.')}</span></div>
     <div class="form-group" id="fToolsBox"><div id="fTools" class="note">…</div></div>
     <div class="form-group" id="fExtraBox"></div>
+    ${n ? '' : '<div class="form-group"><div id="fHooks"></div></div>'}
     <div class="form-group"><label>${_t('Allowed tools (comma-separated)')}</label><textarea id="fAllow" style="min-height:70px">${esc(n ? '' : e.allowed_tools)}</textarea></div>
     <div class="form-group"><label>${_t('Forbidden tools (comma-separated)')}</label><textarea id="fDeny" style="min-height:56px">${esc(n ? '' : e.disallowed_tools)}</textarea>${n ? _t('<span class="note">If you leave both fields empty they get the basic permissions: read and write files, use the office commands, no commits, pushes or deletions.</span>') : ''}</div>
     ${n ? '' : `<div class="form-group"><label>${_t('Fixed notes (always shown first, never trimmed)')}</label><textarea id="fPinned" style="min-height:70px" maxlength="6000">${esc(e.pinned || '')}</textarea><span class="note">${_t('Write here what must never be forgotten: standing rules, available tools and connections, where the keys are kept (not the keys). Maximum 6,000 characters.')}</span></div>
@@ -5766,6 +5799,7 @@ function openEmp(e) {
     </div>
     <div class="modal-footer">${n ? '' : _t('<button class="btn btn-danger btn-sm" id="fDel">Fire</button><button class="btn btn-secondary btn-sm" id="fReset">Reset session</button><button class="btn btn-secondary btn-sm" id="fRestart">Restart session</button>')}<span class="sp"></span><button class="btn btn-secondary" data-close>${_t('Close')}</button><button class="btn btn-primary" id="fSave">${n ? _t('Hire') : _t('Save')}</button></div>`;
   profileLayout(n, e);
+  if (!n) drawHooks(e);
   $('#mEmp').classList.add('open');
   const engSync = () => {
     const agy = $('#fEngine').value === 'antigravity', ocOnly = $('#fEngine').value === 'opencode', codex = $('#fEngine').value === 'codex', oc = ocOnly || agy || codex;   // oc = not Claude Code
