@@ -3486,12 +3486,19 @@ function openNewOffice() {
     <p class="note" style="margin-bottom:12px">${_t('Each office has its own employees, tasks, permissions and Director, separate from the others. Between offices they write with addresses like')} <code>${_t('Name@office')}</code>.</p>
     <div class="form-group"><label>${_t('Name')}</label><input id="oName" placeholder="${_t('e.g. Marketing, Sales…')}"></div>
     <div class="form-group"><label>${_t('Inside the office (optional)')}</label><select id="oPar">${parOptions('', '')}</select><p class="note">${_t('An office that holds other offices is a department: its Director leads them.')}</p></div>
+    <div class="form-group"><button type="button" class="btn btn-secondary btn-sm" id="oImport"><i class="ph-bold ph-download-simple"></i> ${_t('Or import offices from a file')}</button><input type="file" id="oImportFile" accept=".rebel-office,.json,application/json" hidden></div>
     <div class="form-group"><label>${_t('Starting team')}</label><select id="oTpl"><option value="solo">${_t('Director only (they hire, you approve)')}</option><option value="base">${_t('Basic team (lead, developer, sales, reviewer)')}</option></select></div>
     <div class="form-group"><label>${_t('Base folder (where they work by default)')}</label><div style="display:flex;gap:8px"><input id="oRoot" value="" placeholder="${esc(_t('Automatic: a folder with the name of the office, inside the company folder'))}"><button class="btn btn-secondary" id="oPick" type="button"><i class="ph-bold ph-folder-open"></i> ${_t('Browse…')}</button></div></div></div>
     <div class="modal-footer"><button class="btn btn-secondary" data-close>${_t('Cancel')}</button><button class="btn btn-primary" id="oCreate">${_t('Create and enter')}</button></div>`;
   $('#mOff').classList.add('open');
   $('#oName').focus();
   $('#oPick').onclick = () => pickFolder('#oRoot', '#oPick');
+  $('#oImport').onclick = () => $('#oImportFile').click();
+  $('#oImportFile').onchange = async (ev) => {
+    const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    let pkg; try { if (f.size > 20e6) throw 0; pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company office'), 'error'); }
+    closeModals(); officePreview(pkg);
+  };
   $('#oCreate').onclick = async () => {
     const o = await api('/api/offices', 'POST', { name: $('#oName').value, root: $('#oRoot').value, template: $('#oTpl').value, parent: ($('#oPar') || {}).value || '' });
     const dp = ($('#oPar') || {}).value; if (dp) await fetch(`/api/offices/${o.id}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ parent: dp }) });
@@ -3510,8 +3517,9 @@ $('#btnOffEdit').onclick = () => {
     ${co ? bldPicker() : ''}
     <div class="form-group"><label>${_t('Accent color (buttons, your messages)')}</label><div id="oAccents" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-secondary btn-sm" data-accent="" ${o.accent ? '' : 'disabled'}>${_t('Style default')}</button>${['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#14b8a6', '#a855f7', '#ef4444', '#84cc16', '#06b6d4'].map((c) => `<button type="button" class="swatch" data-accent="${c}" style="background:${c};${(o.accent || '').toLowerCase() === c ? 'outline:2px solid var(--text);outline-offset:2px' : ''}"></button>`).join('')}</div></div>
     ${co ? '' : `<p class="note">${_t('Base folder:')} <code>${esc(o.root)}</code> ${_t('(applies to new employees; each has their own profile)')}<br>${_t('Identifier for addresses:')} <code>${esc(officeId)}</code></p>`}</div>
-    <div class="modal-footer">${co ? '' : `<button class="btn btn-danger btn-sm" id="oDel">${_t('Delete office')}</button>`}<span class="sp"></span><button class="btn btn-secondary" data-close>${_t('Close')}</button>${co ? '' : `<button class="btn btn-primary" id="oSave">${_t('Save name')}</button>`}</div>`;
+    <div class="modal-footer">${co ? '' : `<button class="btn btn-danger btn-sm" id="oDel">${_t('Delete office')}</button>`}<button class="btn btn-secondary btn-sm" id="oExport"><i class="ph-bold ph-export"></i> ${co ? _t('Export the company') : _t('Export')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button><span class="sp"></span><button class="btn btn-secondary" data-close>${_t('Close')}</button>${co ? '' : `<button class="btn btn-primary" id="oSave">${_t('Save name')}</button>`}</div>`;
   $('#mOff').classList.add('open');
+  if ($('#oExport')) $('#oExport').onclick = () => officeOut(co ? null : officeId);
   const setBld = async (x) => { await putLook(x); if (tab === 'overview') renderOverview(); };
   if ($('#oShapes')) $('#oShapes').onclick = (ev) => {
     if (ev.target.closest('[data-shape-ai]')) return openThemeAi(isCustomLook(o.look) && LOOKS[o.look] ? o.look : null, async (x) => { await putLook({ ...x, building: '' }); if (tab === 'overview') renderOverview(); }, true);
@@ -3633,7 +3641,7 @@ function agDraw() {
         <div class="agtags"><span class="agtag"><i class="ph-bold ph-lightning"></i>${e.full_kit ? _t('all skills') : _t('{n} skills', { n: e.skills })}</span><span class="agtag"><i class="ph-bold ph-plugs-connected"></i>${e.connections < 0 ? _t('full kit') : _t('{n} conn.', { n: e.connections })}</span>${e.agent_origin ? `<span class="agtag" title="${esc(_t('Came from {a}', { a: e.agent_origin }))}"><i class="ph-bold ph-seal-check"></i>${esc(e.agent_origin)}</span>` : ''}</div>
         <div class="agacts"><button class="btn btn-secondary btn-sm" data-agx="${esc(e.office)}/${e.id}"><i class="ph-bold ph-export"></i> ${_t('Export')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button><button class="btn btn-primary btn-sm" data-ags="${esc(e.office)}/${e.id}" ${AG.peers.length || !REBEL.has('share') ? '' : `disabled title="${esc(_t('Link another company first (link button at the bottom left)'))}"`}><i class="ph-bold ph-paper-plane-tilt"></i> ${_t('Send to…')}${REBEL.has('share') ? '' : ' <i class="ph-bold ph-lock-simple"></i>'}</button></div></div>`).join('') || `<div class="note">${_t('No employee matches.')}</div>`}</div>`;
   } else if (AG.tab === 'import') {
-    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-user-plus"></i><b>${_t('Drop an employee (.rebel-agent) or team (.rebel-team) file here')}</b><br>${_t('or click to choose it. You see who they are before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.json,application/json" hidden></label>
+    body = `<label class="agdrop" id="agDrop"><i class="ph-bold ph-user-plus"></i><b>${_t('Drop an employee, team or office file here')}</b><br><small>.rebel-agent · .rebel-team · .rebel-office</small><br>${_t('or click to choose it. You see who they are before anything is added.')}<input type="file" id="agFile" accept=".rebel-agent,.rebel-team,.rebel-office,.json,application/json" hidden></label>
       <div class="agexplain"><div><i class="ph-bold ph-identification-card"></i> <b>${_t('What travels')}</b>${_t('Identity and face, instructions, model and permissions, their own skills (files included), and if chosen the fixed notes or notes.')}</div>
       <div><i class="ph-bold ph-lock-key"></i> <b>${_t('What never travels')}</b>${_t('The conversation, the computer\'s folders, your connections (only the list of what they need) and secrets: the export finds keys and passwords and removes them.')}</div>
       <div><i class="ph-bold ph-seal-check"></i> <b>${_t('Signed by the author')}</b>${_t('Every file is signed: you see “original by …” or a warning if someone changed it. A newer version of the same employee updates it instead of making a copy.')}</div></div>`;
@@ -3658,7 +3666,7 @@ function agDraw() {
   if ($('#agTeam')) $('#agTeam').onclick = () => teamOut();
   const drop = $('#agDrop');
   if (drop) {
-    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else agPreview({ pkg }); };
+    const take = async (f) => { if (!f) return; if (f.size > 20e6) return toast(_t('this file is not a Rebel Company employee'), 'error'); let pkg; try { pkg = JSON.parse(await f.text()); } catch { return toast(_t('this file is not a Rebel Company employee'), 'error'); } if (pkg && pkg.format === 'rebel-office') officePreview(pkg); else if (pkg && pkg.format === 'rebel-team') teamPreview(pkg); else agPreview({ pkg }); };
     $('#agFile').onchange = (ev) => { take(ev.target.files[0]); ev.target.value = ''; };
     drop.ondragover = (ev) => { ev.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = (ev) => { ev.preventDefault(); drop.classList.remove('over'); take(ev.dataTransfer.files[0]); };
@@ -3787,6 +3795,54 @@ async function teamPreview(pkg) {
       toast(_t('Hired: {names}', { names: r.added.join(', ') }), 'ok', 8000);
       $('#mAgent2').classList.remove('open'); await agLoad(); AG.tab = 'mine'; agDraw(); loadOffices(); loadState();
     } catch { $('#tmImp').disabled = false; }
+  };
+}
+// whole offices (.rebel-office): one office, a department with the offices inside, or the whole company
+function officeOut(id) {
+  if (!REBEL.has('share')) return openPro('share');
+  const o = id && OFFS.find((x) => x.id === id), kids = o ? OFFS.filter((x) => x.parent === o.id).length : 0;
+  closeModals();
+  ag2(`<div class="modal-header"><h3>${o ? _t('Export “{name}”', { name: esc(o.name) }) : _t('Export the whole company')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    ${kids ? `<label class="agopt"><input type="checkbox" id="ofKids" checked><span>${_t('With the offices inside')}<small>${_t('The whole department or division, with its tree.')}</small></span></label>` : ''}
+    <label class="agopt"><input type="checkbox" id="ofPin" checked><span>${_t('Fixed notes')}<small>${_t('The standing rules you wrote for them.')}</small></span></label>
+    <label class="agopt"><input type="checkbox" id="ofNotes"><span>${_t('Their notes and the project notes')}<small>${_t('What they learned while working: read them before sharing, they can name clients and people.')}</small></span></label>
+    <div class="note">${_t('In the file: the offices, their employees with skills, the projects and the look. Never: conversations, task board, files, credential values, webhooks, scheduled tasks. Keys and passwords found in the texts are removed.')}</div></div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="ofGo"><i class="ph-bold ph-download-simple"></i> ${_t('Download the file')}</button></div>`);
+  $('#ofGo').onclick = async () => {
+    $('#ofGo').disabled = true;
+    try {
+      const notes = $('#ofNotes').checked;
+      const r = await api('/api/plugin/pro-share/offices/export', 'POST', { office: id || '', scope: !o ? 'company' : $('#ofKids') && $('#ofKids').checked ? 'group' : 'office', pinned: $('#ofPin').checked, notes, projectNotes: notes });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.pkg)], { type: 'application/json' })); a.download = r.filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast(_t('File ready: {f}{v}', { f: r.filename, v: r.removed ? _t(' ({n} secret(s) removed)', { n: r.removed }) : '' }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open');
+    } catch { $('#ofGo').disabled = false; }
+  };
+}
+async function officePreview(pkg) {
+  let i; try { i = await api('/api/agents/office/inspect', 'POST', { pkg }); } catch { return; }
+  const sig = i.signature === 'ok' ? `<span class="agsig ok"><i class="ph-bold ph-seal-check"></i> ${i.mine ? _t('Yours, original') : _t('Original by {a}', { a: esc(i.author) })}</span>` : i.signature === 'changed' ? `<span class="agsig changed"><i class="ph-bold ph-warning"></i> ${_t('Changed after {a} signed it', { a: esc(i.author) })}</span>` : `<span class="agsig unsigned">${_t('Not signed')}</span>`;
+  const by = new Map(i.offices.map((x) => [x.key, x])), depth = (x) => (x.parent ? 1 + depth(by.get(x.parent)) : 0);
+  const ordered = [], walk = (p) => i.offices.filter((x) => x.parent === p).forEach((x) => { ordered.push(x); walk(x.key); }); walk('');
+  const card = (x, name, d) => `<div class="agopt" style="margin-left:${d * 18}px"><span><b>${esc(name)}</b><small>${x.members.map((m) => `${esc(m.name)} (${esc(m.role)})${m.risky ? ` <b class="agrisk">${_t('no permission checks')}</b>` : ''}`).join(', ')}${x.projects.length ? `<br>${_t('Projects: {list}', { list: esc(x.projects.join(', ')) })}` : ''}</small></span></div>`;
+  const all = [...i.offices, ...(i.company ? [i.company] : [])].flatMap((x) => x.members);
+  const creds = [...new Set(all.flatMap((m) => m.credentials))];
+  const tops = OFFS.filter((o) => !o.remote && !o.company);
+  ag2(`<div class="modal-header"><h3>${i.kind === 'company' ? _t('Import a company: {name}', { name: esc(i.name) }) : i.kind === 'group' ? _t('Import a department: {name}', { name: esc(i.name) }) : _t('Import an office: {name}', { name: esc(i.name) })}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    ${sig}
+    <div class="agsec"><b><i class="ph-bold ph-buildings"></i> ${_t('{o} offices · {p} employees', { o: i.offices.length, p: all.length })}</b>${ordered.map((x) => card(x, x.name, depth(x))).join('')}${i.company ? card(i.company, _t('General Management'), 0) : ''}</div>
+    ${i.company ? `<label class="agopt"><input type="checkbox" id="ofMgmt"><span>${_t('Also replace my General Director with the one in the file')}<small>${_t('Without the tick yours stays as it is.')}</small></span></label>` : ''}
+    ${i.kind === 'company' ? '' : `<div class="form-group"><label>${_t('Where to put it')}</label><select id="ofPar"><option value="">${_t('On its own')}</option>${tops.map((o) => `<option value="${esc(o.id)}">${_t('Inside {name}', { name: esc(o.name) })}</option>`).join('')}</select></div>`}
+    ${creds.length ? `<div class="note">${_t('Credentials they expect in your Vault: {list}', { list: `<code>${esc(creds.join(', '))}</code>` })}</div>` : ''}
+    <div class="note">${_t('New offices are added: nothing you have is deleted. Projects arrive as drafts. Instructions and skills are text your employees follow: accept only authors you trust.')}</div></div>
+    <div class="modal-footer"><span class="sp"></span><button class="btn btn-secondary" data-ag2x>${_t('Cancel')}</button><button class="btn btn-primary" id="ofImp"><i class="ph-bold ph-download-simple"></i> ${_t('Add to the company')}</button></div>`);
+  $('#ofImp').onclick = async () => {
+    $('#ofImp').disabled = true;
+    try {
+      const r = await api('/api/agents/office/import', 'POST', { pkg, parent: ($('#ofPar') || {}).value || '', management: !!($('#ofMgmt') || {}).checked });
+      toast(_t('Imported: {names}', { names: r.offices.join(', ') }), 'ok', 8000);
+      $('#mAgent2').classList.remove('open'); closeModals(); await loadOffices(); loadState(); agLoad();
+    } catch { $('#ofImp').disabled = false; }
   };
 }
 $('#btnAgents').onclick = () => openAgents();

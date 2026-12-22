@@ -4254,6 +4254,30 @@ const taskCreate = (b, by) => {
       emit('employee', { id });
       return { id, name: one('SELECT name FROM employees WHERE id=?', id).name };
     },
+    // ── whole offices (.rebel-office): what the import does inside one office ──
+    adoptDirector(pkg, o) {   // the Director of the file takes the place of the one a new office is born with
+      const cur = one('SELECT * FROM employees WHERE admin=1'); if (!cur) return this.importAgent(pkg, { ...o, mode: 'new' });
+      this.importAgent(pkg, { ...o, mode: 'update', target: cur.id });
+      const want = String(o.name || '').trim().slice(0, 40);
+      if (want && !empByName(want) && !RESERVED.includes(want.toLowerCase())) run('UPDATE employees SET name=? WHERE id=?', want, cur.id);
+      if (typeof pkg.employee.notes === 'string') run('UPDATE employees SET notes=? WHERE id=?', pkg.employee.notes, cur.id);
+      if (!pkg.employee.engine || pkg.employee.engine === 'claude') useDefaultEngine(cur.id);
+      emit('employee', { id: cur.id });
+      return { id: cur.id, name: one('SELECT name FROM employees WHERE id=?', cur.id).name };
+    },
+    setEmployeeActive(id, v) { run('UPDATE employees SET active=? WHERE id=?', v ? 1 : 0, id); emit('employee', { id }); },
+    adoptProject(j, refOf) {   // a project of the file, as a draft: it starts only when the owner says so
+      const fx = (t) => String(t || '').split('{PROJECT_FOLDER}').join(_t('the project folder'));
+      const steps = j.steps.map((st) => {
+        const ref = st.who ? refOf(st.who) : '', r = ref ? resolveAssignee(ref) : { ok: false };
+        const w = st.who || {}, assignee = r.ok ? r.canon : '';
+        return { title: fx(st.title), description: fx(st.description), step: st.step, deliver: fx(st.deliver), protocol: fx(st.protocol), criteria: fx(st.criteria), assignee,
+          needs: assignee ? '' : (fx(st.needs) || String(w.role || w.name || '') || _t('someone to take this step')) };
+      });
+      const pr = projectCreate({ name: String(j.name).slice(0, 200), goal: fx(j.goal), rules: fx(j.rules), folder: '', steps }, 'utente');
+      for (const n of (j.notes || []).slice(0, 100)) run('INSERT INTO project_notes(project_id,task_id,point,author,text,ts) VALUES(?,?,?,?,?,?)', pr.id, null, Number(n.point) >= 1 ? Math.round(Number(n.point)) : null, _t('imported'), fx(n.text).slice(0, 4000), now());
+      emit('project', {});
+    },
     employeeInfo(id) {
       const e = one('SELECT * FROM employees WHERE id=?', id);
       if (!e) return null;
@@ -5222,6 +5246,8 @@ const requestHandler = async (req, res) => {
           return send(res, 200, { ok: true, ...r });
         }
         if (m === 'POST' && p === '/api/agents/team/inspect') return send(res, 200, teamInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/office/inspect') return send(res, 200, officeInspect(b.pkg));
+        if (m === 'POST' && p === '/api/agents/office/import') { const r = officeInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'POST' && p === '/api/agents/team/import') { const r = teamInstall(b.pkg, b); gemit('agents', {}); gemit('offices', {}); return send(res, 200, { ok: true, ...r }); }
         if (m === 'DELETE' && (mm0 = p.match(/^\/api\/agents\/inbox\/([0-9a-f]{12})$/))) { try { fs.unlinkSync(path.join(AGENT_INBOX, `${mm0[1]}.json`)); } catch {} gemit('agents', {}); return send(res, 200, { ok: true }); }
         if (m === 'POST' && /^\/api\/agents\/(draft|export|export-team|send)$/.test(p)) return send(res, 403, { error: _t('Sharing employees is part of the Pro module “Share employees and projects”: the owner can unlock it from the Modules window.') });
@@ -5274,7 +5300,7 @@ const PLG = require('./lib/plugins').create({ DATA, port: PORT, send, readBody, 
 const plist = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const AGENT_INBOX = path.join(DATA, 'agents-inbox');
 const coName = () => String(readJson(path.join(DATA, 'config.json'), {}).company_name || '') || os.hostname();
-const agentErr = (code) => ({ not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
+const agentErr = (code) => ({ not_an_office: _t('this file is not a Rebel Company office'), not_a_team: _t('this file is not a Rebel Company team'), not_an_agent: _t('this file is not a Rebel Company employee'), newer_format: _t('this employee comes from a newer Rebel Company: update the app first'), bad_agent: _t('the employee in this file is not valid'), skill_too_big: _t('one of the skills is too big to travel (over 1.5 MB)'), no_skill_md: _t('one of the skills has no SKILL.md') }[code] || code);
 // what an incoming package means on THIS computer: signature, skills, connections, risks, same employee already here
 function agentInspect(pkg) {
   APK.check(pkg);
@@ -5337,6 +5363,105 @@ function teamInstall(pkg, b) {
     }
   });
   return { added };
+}
+// ── whole offices (.rebel-office): one office, a department or division (an office with the ones inside), or the whole company.
+// One signed file: the employee packages of each office, its projects, its look. Conversations, task board, files, credentials and webhooks never travel.
+const OFFICE_KINDS = ['office', 'group', 'company'];
+function officeCheck(pkg) {
+  if (!pkg || pkg.format !== 'rebel-office' || typeof pkg.v !== 'number') throw new Error('not_an_office');
+  if (pkg.v > 1) throw new Error('newer_format');
+  const list = pkg.offices;
+  if (!OFFICE_KINDS.includes(pkg.kind) || !String(pkg.name || '').trim() || !Array.isArray(list) || list.length > 40 || (!list.length && pkg.kind !== 'company')) throw new Error('not_an_office');
+  const block = (x) => {
+    if (!x || !Array.isArray(x.agents) || x.agents.length > 30) throw new Error('not_an_office');
+    for (const a of x.agents) APK.check(a.pkg);
+    if (!Array.isArray(x.projects || []) || (x.projects || []).length > 40) throw new Error('not_an_office');
+    for (const j of x.projects || []) if (!j || !String(j.name || '').trim() || !Array.isArray(j.steps) || j.steps.length > 40 || !j.steps.every((s) => s && typeof s === 'object') || JSON.stringify(j).length > 600e3) throw new Error('not_an_office');
+  };
+  const byKey = new Map(list.map((x) => [x && x.key, x]));
+  if (byKey.size !== list.length) throw new Error('not_an_office');
+  for (const x of list) {
+    block(x);
+    if (!String(x.name || '').trim() || !String(x.key || '')) throw new Error('not_an_office');
+    let n = 1, p = x.parent;
+    while (p) { if (!byKey.has(p) || ++n > MAX_LEVELS) throw new Error('not_an_office'); p = byKey.get(p).parent; }
+  }
+  if (pkg.company) block(pkg.company);
+}
+const officeLevels = (list) => { const by = new Map(list.map((x) => [x.key, x])); return Math.max(0, ...list.map((x) => { let n = 1, p = x.parent; while (p) { n++; p = by.get(p).parent; } return n; })); };
+function officeInspect(pkg) {
+  officeCheck(pkg);
+  const sig = APK.verify(pkg), author = (pkg.meta && pkg.meta.author) || {};
+  const view = (x) => ({ key: x.key || '', name: String(x.name || '').slice(0, 60), parent: x.parent || '', projects: (x.projects || []).map((j) => String(j.name).slice(0, 120)),
+    members: x.agents.map((a) => { const i = agentInspect(a.pkg); return { name: i.name, role: i.role, director: !!a.director, risky: i.risky, missing: i.missing, skills: i.skills.map((k) => k.name), credentials: i.credentials.filter((c) => !c.have).map((c) => c.name) }; }) });
+  return { kind: pkg.kind, name: String(pkg.name).slice(0, 80), author: String(author.name || ''), fingerprint: sig.fingerprint || '',
+    signature: !sig.signed ? 'unsigned' : sig.ok ? 'ok' : 'changed', mine: author.key === APK.authorKey(DATA).pub,
+    levels: officeLevels(pkg.offices), offices: pkg.offices.map(view), company: pkg.company ? view(pkg.company) : null };
+}
+const freeOfficeName = (name) => { const base = String(name).replace(/\s+/g, ' ').trim().slice(0, 36); for (let n = 1; ; n++) { const x = n === 1 ? base : `${base} ${n}`; if (!findOffice(x) && ![...offices.values()].some((o) => slug(o.meta.name) === slug(x))) return x; } };
+// b: { parent: id of an office to put them in (office / group only), management: also take the General Director's instructions (company only) }
+function officeInstall(pkg, b) {
+  officeCheck(pkg);
+  const parent = b.parent && pkg.kind !== 'company' ? offices.get(String(b.parent)) : null;
+  if (b.parent && pkg.kind !== 'company' && (!parent || parent.meta.company)) throw new Error(_t('office not found'));
+  if (parent && officeDepth(loadRegistry(), parent.id) + officeLevels(pkg.offices) > MAX_LEVELS) throw new Error(_t('too many levels: at most {n}', { n: MAX_LEVELS }));
+  const made = new Map(), names = new Map(), added = [];   // key in the file -> office here; "key/name in the file" -> name here
+  const hire = (o, key, a, director) => {
+    const e = a.pkg.employee, was = String(e.name).trim().slice(0, 36);
+    for (let n = 1; ; n++) {
+      const name = n === 1 ? was : `${was} ${n}`;
+      try {
+        const have = new Set(scanSkills().map((k) => k.id)), conns = new Set(allConns()), skills = [];
+        for (const sk of a.pkg.skills || []) skills.push(APK.installSkill(sk).id);
+        skillCache.at = 0;
+        for (const k of ((a.pkg.needs && a.pkg.needs.plugin_skills) || [])) if (have.has(k.id)) skills.push(k.id);
+        const opt = { name, mode: 'new', skills, connections: ((a.pkg.needs && a.pkg.needs.connections) || []).filter((id) => id !== '*' && conns.has(id)), needs: missingNeeds(a.pkg) };
+        const r = director ? o.adoptDirector(a.pkg, opt) : o.importAgent(a.pkg, opt);
+        if (a.active === false && !director) o.setEmployeeActive(r.id, false);
+        names.set(`${key}/${was.toLowerCase()}`, r.name); added.push(r.name);
+        return;
+      } catch (err) { if (err.message !== _t('name already used') || n >= 30) throw err; }
+    }
+  };
+  try {
+    for (const x of pkg.offices) {
+      const o = createOffice(freeOfficeName(x.name), '', 'solo');
+      made.set(x.key, o);
+      const reg = loadRegistry(), e = reg.find((q) => q.id === o.id);
+      const hex = (v) => (/^#[0-9a-fA-F]{6}$/.test(v || '') ? v.toLowerCase() : '');
+      const set = { look: LOOKS.includes(x.look) || themes.has(x.look) ? x.look : '', accent: hex(x.accent), building: ['tower', 'loft', 'house', 'campus'].includes(x.building) ? x.building : '', roof: hex(x.roof), ...(hex(x.color) ? { color: hex(x.color) } : {}) };
+      Object.assign(e, set); Object.assign(o.meta, set); saveRegistry(reg);
+      if (['assistant', 'all', 'closed'].includes(x.inbound)) o.setInbound(x.inbound);
+      for (const a of x.agents) hire(o, x.key, a, !!a.director);
+    }
+    // the tree, from the top down
+    const byKey = new Map(pkg.offices.map((x) => [x.key, x])), depth = (x) => (x.parent ? 1 + depth(byKey.get(x.parent)) : 0);
+    for (const x of [...pkg.offices].sort((a, c) => depth(a) - depth(c))) {
+      const up = x.parent ? made.get(x.parent) : parent;
+      if (up) officeUpdateDept(made.get(x.key), { parent: up.id, ...(x.deptColor && up !== parent ? { deptColor: x.deptColor } : {}) });
+    }
+    for (const x of pkg.offices) if (x.deptColor && !x.parent && !parent) officeUpdateDept(made.get(x.key), { deptColor: x.deptColor });
+    for (const x of pkg.offices) {
+      const o = made.get(x.key);
+      for (const j of x.projects || []) o.adoptProject(j, (w) => names.get(`${x.key}/${String(w.name || '').toLowerCase()}`) || '');
+    }
+    const co = pkg.company, hq = [...offices.values()].find((o) => o.meta.company);
+    if (co && hq) {
+      for (const a of co.agents) {
+        if (a.director) { if (b.management) hire(hq, '@', a, true); else names.set(`@/${String(a.pkg.employee.name).trim().toLowerCase()}`, (hq.agentList().find((q) => q.admin) || {}).name || ''); }
+        else hire(hq, '@', a, false);
+      }
+      for (const j of co.projects || []) hq.adoptProject(j, (w) => {   // in the company a step goes to "Name@office"
+        const key = w.office && made.has(w.office) ? w.office : '@', nm = names.get(`${key}/${String(w.name || '').toLowerCase()}`) || '';
+        return !nm ? '' : key === '@' ? nm : `${nm}@${made.get(key).id}`;
+      });
+    }
+  } catch (err) {   // all or nothing: the offices made by this import are removed again
+    for (const o of [...made.values()].reverse()) { try { deleteOffice(o); } catch {} }
+    throw err;
+  }
+  deptSync(); deptLinks();
+  return { offices: [...made.values()].map((o) => o.meta.name), added, first: made.size ? [...made.values()][0].id : '' };
 }
 // ── what an employee from another computer uses and this one lacks: remembered on the employee, with how to install it ──
 const SAFE_NAME = /^[A-Za-z0-9_.-]{1,64}$/;

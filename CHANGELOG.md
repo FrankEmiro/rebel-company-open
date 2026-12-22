@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.152.0
+- **Offices as files** (`.rebel-office`): one office, a whole department or division (with its tree), or the entire company, in one signed file with employees, skills, projects and look.
+- **Import is free**: in *New office* or in *Employees > Import*. You see who is inside before anything is added; new offices are added, nothing is deleted, projects arrive as drafts, and if something goes wrong nothing is left half done.
+- **Export** is in the office settings (needs the Pro module *Share employees and projects* 1.2.0). Conversations, task board, files, credential values, webhooks and scheduled tasks never go in the file.
+
 ## 0.151.0
 - **Webhooks**: in an employee's profile, **Webhook** tab, create a secret address. When another program calls it (POST), the employee wakes up and does the job you wrote, with the data received, marked as outside data. Up to 60 calls an hour and 20 waiting; on, off, test and delete. On your own computer the address works only for programs running there; in server mode online services can call it too.
 
