@@ -2827,5 +2827,10 @@
  "Skills available to {engine}": "Skill disponibili per {engine}",
  "None installed in {engine} on this computer.": "Nessuno installato in {engine} su questo computer.",
  "Nothing is turned on by itself: they get only what you tick. Claude account connections (Gmail, Drive, Chrome…) work with Claude Code only.": "Niente si attiva da solo: ha solo quello che spunti. I collegamenti dell'account Claude (Gmail, Drive, Chrome…) funzionano solo con Claude Code.",
- "- Skills: you may use only these: {list}. Never open any other skill, it is refused and ends your turn.": "- Skill: puoi usare solo queste: {list}. Non aprire mai altre skill: viene rifiutato e il tuo turno finisce."
+ "- Skills: you may use only these: {list}. Never open any other skill, it is refused and ends your turn.": "- Skill: puoi usare solo queste: {list}. Non aprire mai altre skill: viene rifiutato e il tuo turno finisce.",
+ "Shared folder (~/.agents/skills)": "Cartella condivisa (~/.agents/skills)",
+ "Each one adds to the tokens of every session: turn on only what the role needs.": "Ognuno aggiunge token a ogni sessione: attiva solo quello che serve al ruolo.",
+ "Only the ticked ones load.": "Si caricano solo quelle spuntate.",
+ "Add it in {engine}, then press “Refresh the list”:": "Aggiungilo in {engine}, poi premi «Aggiorna l'elenco»:",
+ "A skill is a folder with a SKILL.md file. Put it here, then press “Refresh the list”:": "Una skill è una cartella con un file SKILL.md. Mettila qui, poi premi «Aggiorna l'elenco»:"
 }

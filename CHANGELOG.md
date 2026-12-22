@@ -3,6 +3,10 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.149.2
+- The **Tools** tab of Codex, Antigravity and OpenCode employees now looks like the Claude one: cards to tick, search, counter, refresh and “How to add one”.
+- Skill descriptions written on more than one line are now shown.
+
 ## 0.149.1
 - Commands that start with a full path (`/usr/local/bin/…`) now have the **Run** button again, instead of **Put in the chat**.
 

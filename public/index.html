@@ -5778,32 +5778,64 @@ function openEmp(e) {
     if (agy && !$('#agyModels').children.length) api('/api/antigravity').then((j) => { $('#agyModels').innerHTML = (j.models || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
     if (ocOnly && !$('#ocModels').children.length) api('/api/opencode/models').then((l) => { $('#ocModels').innerHTML = (l || []).map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''); }).catch(() => {});
   };
+  // icon of a connection card, by name (Claude Code and the other engines look the same)
+  const CN_IC = [[/gmail|mail/i, 'envelope-simple'], [/drive/i, 'google-drive-logo'], [/calendar/i, 'calendar-blank'], [/docs|document/i, 'file-text'], [/chrome|browser/i, 'browser'],
+    [/slack/i, 'slack-logo'], [/notion/i, 'notion-logo'], [/shopify|store/i, 'storefront'], [/figma/i, 'figma-logo'], [/github/i, 'github-logo'], [/stripe|paypal|square|payment|quickbooks|xero|expensify|ramp/i, 'credit-card'],
+    [/whatsapp/i, 'whatsapp-logo'], [/canva/i, 'paint-brush'], [/trello|monday|asana|jira|atlassian/i, 'kanban'], [/crm|hubspot|salesforce|zoho|close|apollo|clay/i, 'address-book'], [/vapi|voice|call/i, 'phone-call'],
+    [/n8n|zapier|make/i, 'flow-arrow'], [/analytics|amplitude|similarweb|ahrefs|semrush/i, 'chart-line-up'], [/tiktok|instagram|social|youtube/i, 'share-network'], [/ghost|blog|wordpress/i, 'article']];
+  const cnIcon = (c) => (CN_IC.find(([re]) => re.test(c.name + ' ' + c.id)) || [0, 'plugs-connected'])[1];
   // the other engines: what is installed for them, ticked one by one (kept apart from the Claude Code tools)
   const extras = new Set(String(e.extras || '').split(',').filter(Boolean));
-  const drawExtras = async () => {
+  let xl = null, xEngine = '', xq = '', xsq = '', xHelp = '';
+  const drawExtras = async (fresh) => {
     const box = $('#fExtraBox'), engine = $('#fEngine').value;
     if (!box) return;
     box.style.display = engine === 'claude' ? 'none' : '';
     if (engine === 'claude') return;
+    if (fresh || xEngine !== engine) {
+      let t; try { t = await api('/api/tools/engine?engine=' + engine); } catch { return; }
+      if ($('#fEngine').value !== engine) return;
+      xl = t; xEngine = engine;
+    }
     const label = { codex: 'Codex', antigravity: 'Antigravity', opencode: 'OpenCode' }[engine];
-    let t; try { t = await api('/api/tools/engine?engine=' + engine); } catch { return; }
-    if ($('#fEngine').value !== engine) return;
-    const row = (x, hint) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="checkbox" data-x="${esc(x.id)}" ${extras.has(x.id) ? 'checked' : ''}> <span><b>${esc(x.name)}</b>${hint ? `<span class="note" style="display:block">${esc(hint)}</span>` : ''}</span></label>`;
-    const list = (rows, none) => rows.length ? `<div style="max-height:180px;overflow:auto">${rows.join('')}</div>` : `<div class="note">${none}</div>`;
-    box.innerHTML = `<label>${_t('Tools (MCP) installed for {engine}', { engine: label })}</label>${list(t.connections.map((c) => row(c)), _t('None installed in {engine} on this computer.', { engine: label }))}
-      <label style="margin-top:10px">${_t('Skills available to {engine}', { engine: label })}</label>${list(t.skills.map((k) => row(k, k.description.slice(0, 90))), _t('None installed in {engine} on this computer.', { engine: label }))}
+    const how = {
+      cn: { codex: 'codex mcp add <name> -- <command>', antigravity: '~/.gemini/config/mcp_config.json', opencode: '~/.config/opencode/opencode.json' }[engine],
+      sk: { codex: '~/.codex/skills', antigravity: '~/.gemini/config/skills', opencode: '~/.config/opencode/skills' }[engine],
+    };
+    const on = (id) => extras.has(id), count = (l) => l.filter((x) => on(x.id)).length;
+    const match = (x, f) => !f || (x.name + ' ' + (x.description || '')).toLowerCase().includes(f);
+    const head = (icon, title, list, key) => `<div class="tsh"><i class="ph-bold ph-${icon}"></i><b>${title}</b><span class="tcount" data-count="${key}">${_t('{n} on', { n: count(list) })}</span><span class="sp"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-xhelp="${xHelp === key ? '' : key}"><i class="ph-bold ph-plus-circle"></i> ${_t('How to add one')}</button><button type="button" class="btn btn-ghost btn-sm xRefresh" title="${esc(_t('Refresh the list'))}"><i class="ph-bold ph-arrows-clockwise"></i></button></div>`;
+    const tick = (x, list) => `<input type="checkbox" data-x="${esc(x.id)}" data-list="${list}" ${on(x.id) ? 'checked' : ''}>`;
+    const cnCards = xl.connections.filter((c) => match(c, xq)).map((c) => `<label class="tcard ${on(c.id) ? 'on' : ''}" title="${esc(c.name)}">${tick(c, 'cn')}<i class="ph-bold ph-${cnIcon(c)} tci"></i><span class="tcn">${esc(c.name)}</span><i class="ph-bold ph-check-circle tck"></i></label>`).join('');
+    const skGroup = (shared, icon, title) => {
+      const l = xl.skills.filter((k) => !!k.shared === shared && match(k, xsq));
+      return l.length ? `<div class="tgh"><i class="ph-bold ph-${icon}"></i> ${esc(title)} <span>${l.length}</span></div><div class="tgrid sk">${l.map((k) => `<label class="tcard sk ${on(k.id) ? 'on' : ''}">${tick(k, 'sk')}<span class="tsk"><b>${esc(k.name)}</b><small title="${esc(k.description)}">${esc(k.description || _t('(no description)'))}</small></span><i class="ph-bold ph-check-circle tck"></i></label>`).join('')}</div>` : '';
+    };
+    const skCards = skGroup(false, 'user', label) + skGroup(true, 'users-three', _t('Shared folder (~/.agents/skills)'));
+    const none = (l) => `<div class="note">${l.length ? _t('Nothing found.') : _t('None installed in {engine} on this computer.', { engine: label })}</div>`;
+    box.innerHTML = `<div class="tsec">${head('plugs-connected', _t('Connections'), xl.connections, 'cn')}
+        <div class="note">${_t('Tools (MCP) installed for {engine}', { engine: label })}. ${_t('Each one adds to the tokens of every session: turn on only what the role needs.')}</div>
+        ${xHelp === 'cn' ? `<div class="thelp">${_t('Add it in {engine}, then press “Refresh the list”:', { engine: label })} <code>${esc(how.cn)}</code></div>` : ''}
+        <input id="xCnQ" class="tq" placeholder="${_t('Search connections…')}" value="${esc(xq)}">${cnCards ? `<div class="tgrid">${cnCards}</div>` : none(xl.connections)}</div>
+      <div class="tsec">${head('lightning', _t('Skills'), xl.skills, 'sk')}
+        <div class="note">${_t('Skills available to {engine}', { engine: label })}. ${_t('Only the ticked ones load.')}</div>
+        ${xHelp === 'sk' ? `<div class="thelp">${_t('A skill is a folder with a SKILL.md file. Put it here, then press “Refresh the list”:')} <code>${esc(how.sk)}</code></div>` : ''}
+        <input id="xSkQ" class="tq" placeholder="${_t('Search skills…')}" value="${esc(xsq)}">${skCards || none(xl.skills)}</div>
       <span class="note">${_t('Nothing is turned on by itself: they get only what you tick. Claude account connections (Gmail, Drive, Chrome…) work with Claude Code only.')}</span>`;
-    box.querySelectorAll('[data-x]').forEach((c) => { c.onchange = () => { extras[c.checked ? 'add' : 'delete'](c.dataset.x); }; });
+    box.querySelectorAll('[data-x]').forEach((c) => { c.onchange = () => {
+      extras[c.checked ? 'add' : 'delete'](c.dataset.x); c.closest('.tcard').classList.toggle('on', c.checked);
+      box.querySelector(`[data-count="${c.dataset.list}"]`).textContent = _t('{n} on', { n: count(c.dataset.list === 'cn' ? xl.connections : xl.skills) });
+    }; });
+    box.querySelectorAll('[data-xhelp]').forEach((x) => { x.onclick = () => { xHelp = x.dataset.xhelp; drawExtras(); }; });
+    box.querySelectorAll('.xRefresh').forEach((x) => { x.onclick = async () => { x.disabled = true; await drawExtras(true); toast(_t('List refreshed.'), 'ok'); }; });
+    const search = (id, set) => { const i = $(id); i.oninput = async () => { set(i.value.trim().toLowerCase()); await drawExtras(); const n = $(id); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }; };
+    search('#xCnQ', (v) => { xq = v; }); search('#xSkQ', (v) => { xsq = v; });
   };
   $('#fExtraBox').getExtras = () => [...extras].join(',');
   $('#fEngine').onchange = () => { engSync(); drawExtras(); }; engSync(); drawExtras();
   {   // connected tools (read-only list) and skills of this employee
     let chosen = new Set(String(e.skills || '').split(',').map((x) => x.trim()).filter(Boolean)), conns = new Set(String(e.connections || '').split(',').map((x) => x.trim()).filter(Boolean)), tl = null, q = '', qc = '', los = [];
-    const CN_IC = [[/gmail|mail/i, 'envelope-simple'], [/drive/i, 'google-drive-logo'], [/calendar/i, 'calendar-blank'], [/docs|document/i, 'file-text'], [/chrome|browser/i, 'browser'],
-      [/slack/i, 'slack-logo'], [/notion/i, 'notion-logo'], [/shopify|store/i, 'storefront'], [/figma/i, 'figma-logo'], [/github/i, 'github-logo'], [/stripe|paypal|square|payment|quickbooks|xero|expensify|ramp/i, 'credit-card'],
-      [/whatsapp/i, 'whatsapp-logo'], [/canva/i, 'paint-brush'], [/trello|monday|asana|jira|atlassian/i, 'kanban'], [/crm|hubspot|salesforce|zoho|close|apollo|clay/i, 'address-book'], [/vapi|voice|call/i, 'phone-call'],
-      [/n8n|zapier|make/i, 'flow-arrow'], [/analytics|amplitude|similarweb|ahrefs|semrush/i, 'chart-line-up'], [/tiktok|instagram|social|youtube/i, 'share-network'], [/ghost|blog|wordpress/i, 'article']];
-    const cnIcon = (c) => (CN_IC.find(([re]) => re.test(c.name + ' ' + c.id)) || [0, 'plugs-connected'])[1];
     let gh = { q: '', res: null, repo: null, prev: null, busy: '', err: '' };   // search of skills on GitHub
     let ffData = null;
     let help = '';   // which "how to add" guide is open: '', 'cn', 'sk', 'new'
