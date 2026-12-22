@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.157.1
+- **Notification bell**: a bit bigger, with the number on top of the icon, the same look as the Keeper button next to it. Fixed: with the left list hidden, the numbers on these two buttons disappeared.
+
 ## 0.157.0
 - **More desks in the 3D view**: eight shapes (wood panels, steel legs, corner desk, drawer unit, trestles, executive, glass, coloured top), four screen setups (one, two, wide, laptop) and things on the desk: mug, books, plant, lamp, papers. Each employee always keeps the same one.
 
