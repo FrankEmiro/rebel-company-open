@@ -26,7 +26,7 @@
   <img src="docs/screenshots/home-3d.png" alt="Rebel Company di giorno: l'azienda come un edificio 3D di vetro in un paesaggio, ogni ufficio una stanza con le persone alle scrivanie, la lista degli uffici a sinistra e la bacheca con i post-it a destra" width="100%">
 </p>
 
-<p align="center"><a href="https://youtu.be/LFCDLuqJdUY"><img src="docs/video-play-it.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 3 minuti (in inglese)</sub></p>
+<p align="center"><a href="https://youtu.be/LFCDLuqJdUY"><img src="docs/video-play-it-v2.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 3 minuti (in inglese)</sub></p>
 
 <p align="center"><b>⭐ Se Rebel Company ti fa risparmiare tempo, <a href="https://github.com/FrankEmiro/rebel-company-open">lascia una stella su GitHub</a>.</b> Ci vogliono due secondi ed è il modo migliore per aiutare altri a trovarlo.</p>
 
