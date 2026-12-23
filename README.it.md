@@ -103,7 +103,7 @@ Gli uffici aperti sono illuminati, di notte le persone brillano come neon, un fu
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="L'azienda come un edificio 3D di vetro di notte: uffici illuminati con persone alle scrivanie, fumetti su chi lavora, compiti sui cartellini, in un paesaggio con alberi e colline" width="100%"></p>
 
 ### Vision: la pagina si apre intorno a te
-Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo schermo e si piega in una parete curva di vetro intorno a te. La chat resta davanti, persone e uffici a sinistra, la lavagna a destra, e tutto continua a funzionare. Più a sinistra vedi chi sta lavorando adesso, più a destra le decisioni che ti aspettano, una alla volta. Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
+Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo schermo e si piega in una parete curva di vetro intorno a te. La chat resta davanti, persone e uffici a sinistra, la lavagna a destra, e tutto continua a funzionare. Più a sinistra vedi chi sta lavorando adesso, più a destra le decisioni che ti aspettano, una alla volta. Premi un pannello per allargarlo; premi un compito, una persona o un ufficio e ti compare davanti come scheda grande. Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
 <p align="center"><img src="docs/screenshots/vision-wall.jpg" alt="Vision nel tema chiaro: la chat con un Direttore su una lastra di vetro al centro, elenco dei dipendenti e lavagna inclinati ai lati, una luce con il Direttore generale in alto e una piccola barra per guardarsi intorno in basso" width="100%"></p>
 
 ### Una lavagna per il lavoro

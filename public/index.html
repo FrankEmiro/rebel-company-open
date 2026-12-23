@@ -397,6 +397,7 @@ body.pdrag .pdrop { display: block; }
 .board .task[data-st="blocked"] { --note: var(--c-blocked, #f0b3b3); }
 .board .task[data-st="done"] { --note: var(--c-done, #bfe3bd); opacity: .82; }
 .board .task[data-st="done"] .tt { text-decoration: line-through; text-decoration-thickness: 2px; }
+#tasks > .tcol { display: contents; }
 .board .task .tt { font-family: var(--hand); font-size: 16px; line-height: 1.25; font-weight: 700; color: var(--note-ink); }
 .board .task .nt { color: rgba(43,42,34,.82); font-family: var(--hand); font-size: 14px; }
 .board .task select { background: rgba(255,255,255,.55); color: #2b2a22; border: 1px solid rgba(0,0,0,.18); }
@@ -2855,7 +2856,7 @@ function renderTasks() {
     const all_ = TK.filter((t) => t.status === st && shown(t)), list = all_.slice(0, st === 'done' ? 8 : 100);
     if (!list.length) continue;
     const shut = BCLOSED.has(st) && !BF.st;
-    html += `<div class="tgroup ${shut ? 'shut' : ''}" data-grp="${st}" data-st="${st}"><i class="ph-bold ph-caret-down"></i><i class="ph-bold ph-${ST_IC[st]}"></i> ${STATUS[st]} <span class="tgn">${all_.length}</span></div>` + (shut ? '' : list.map((t) => {
+    html += `<div class="tcol"><div class="tgroup ${shut ? 'shut' : ''}" data-grp="${st}" data-st="${st}"><i class="ph-bold ph-caret-down"></i><i class="ph-bold ph-${ST_IC[st]}"></i> ${STATUS[st]} <span class="tgn">${all_.length}</span></div>` + (shut ? '' : list.map((t) => {
       const a = who_(t), rm = !rc && t.room ? ROOMS.find((r) => r.id === t.room) : null;
       return `<div class="task" data-id="${t.id}"${rc ? ` data-off="${esc(t.office)}"` : ''} data-st="${esc(t.status)}"${/^#[0-9a-f]{6}$/i.test(t.color || '') ? ` style="--note:${t.color}"` : ''}>
         <div style="display:flex;gap:8px;align-items:flex-start">${rc ? '' : `<span class="grip" title="${_t('Drag to change the order')}">⠿</span>`}<div class="tt" data-act="toggle" style="flex:1">#${t.id} ${esc(t.title)}${rc ? ` <span class="pjchip">${esc(t.office_name)}</span>` : ''}${rm ? ` <span class="pjchip" title="${esc(_t('Temporary office'))}"><i class="ph-bold ph-door-open"></i> ${esc(rm.name)}</span>` : ''}${t.project_id ? ` <span class="pjchip" title="${esc(_t('Project step'))}"><i class="ph-bold ph-flow-arrow"></i> ${esc(projName(t.project_id))} · ${t.step || 1}</span>` : ''}</div>${a ? `<span title="${esc(a.name)}">${face(a, 24, false)}</span>` : ''}<button class="pal-btn" data-act="pal" title="${_t('Color of this note')}"></button></div>
@@ -2868,7 +2869,7 @@ function renderTasks() {
         </div>
         <div class="nt" hidden>${esc(t.description)}${t.notes ? `\n\n${esc(t.notes)}` : ''}</div>
       </div>`;
-    }).join(''));
+    }).join('')) + '</div>';
   }
   if (!html && tot) html = `<div class="empty">${_t('No task with this filter.')}<br><button type="button" class="btn btn-ghost btn-sm" data-bclear>${_t('Show all')}</button></div>`;
   const openIds = [...document.querySelectorAll('.task .nt:not([hidden])')].map((n) => n.parentNode.dataset.id);
@@ -3291,12 +3292,12 @@ async function visionSet(want) {
       const m = await import('/assets/vision.js');
       VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
         mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; },
-        propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
+        md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); }, propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
     }
     if (VZ) await (want ? VZ.open() : VZ.close());
   } catch (e) { console.error(e); VZON = false; $('#btnVision').setAttribute('aria-pressed', false); toast(_t('Vision could not open: {error}', { error: e.message }), 'error'); } finally { vzBusy = false; }
 }
-$('#btnVision').onclick = () => visionSet(!VZON);
+$('#btnVision').onclick = () => visionSet(!VZON); $('#btnVision').onpointerenter = () => { import('/assets/vision.js').catch(() => {}); };
 let routed = false;
 async function route() {
   const vz = location.hash.match(/^#\/vision(?:\/([a-z0-9-]+)(?:\/(\d+))?)?/);   // a saved Vision address: the page it was looking at, with Vision on

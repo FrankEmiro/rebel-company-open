@@ -103,7 +103,7 @@ Open offices are lit, people glow like neon at night, a speech bubble marks whoe
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"></p>
 
 ### Vision: the page opens up around you
-Press the planet in the top bar: the page you are on lifts off the screen and bends into a curved wall of glass around you. The chat stays in front, people and offices on the left, the board on the right, and everything keeps working. Look further left to see who is working right now, further right for the decisions that wait for you, one at a time. It follows your theme and needs a window wider than 1100 pixels.
+Press the planet in the top bar: the page you are on lifts off the screen and bends into a curved wall of glass around you. The chat stays in front, people and offices on the left, the board on the right, and everything keeps working. Look further left to see who is working right now, further right for the decisions that wait for you, one at a time. Press a panel to open it wide; press a task, a person or an office and it comes to you as a large card. It follows your theme and needs a window wider than 1100 pixels.
 <p align="center"><img src="docs/screenshots/vision-wall.jpg" alt="Vision in the light theme: the chat with a Director on a glass panel in the center, the list of employees and the task board angled at its sides, a glowing light with the General Director above and a small bar to look around below" width="100%"></p>
 
 ### A whiteboard for the work

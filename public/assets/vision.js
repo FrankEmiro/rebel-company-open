@@ -10,12 +10,13 @@ const CSS = `
 [data-theme=light] #vz-sky .st{opacity:.7;background:radial-gradient(38% 9% at 22% 62%,#fff,transparent),radial-gradient(30% 7% at 74% 57%,#fff,transparent),radial-gradient(22% 6% at 50% 70%,#fff,transparent)}
 #vz-sky .fl{left:50%;top:80%;width:240vw;height:120vw;margin-left:-120vw;border-radius:50%;background:radial-gradient(50% 50% at 50% 0,color-mix(in srgb,var(--accent) 30%,transparent),transparent 40%),linear-gradient(color-mix(in srgb,var(--accent) 22%,#0a1120),#060a14 24%);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--accent) 60%,#fff),0 -20px 80px color-mix(in srgb,var(--accent) 40%,transparent)}
 [data-theme=light] #vz-sky .fl{background:linear-gradient(#fff,color-mix(in srgb,var(--accent) 10%,#d5e6f7) 20%);box-shadow:inset 0 2px 0 #fff,0 -14px 70px #fff}
-body.vz.vz-in #vz-sky{opacity:1}
+body.vz #vz-sky{opacity:.01}body.vz.vz-in #vz-sky{opacity:1}
 body.vz{--glass:color-mix(in srgb,var(--surface) 58%,transparent);--rim:color-mix(in srgb,var(--text) 18%,transparent);--shine:rgba(255,255,255,.1);--lift:0 40px 70px -34px rgba(0,0,0,.6)}
 [data-theme=light] body.vz,body.vz[data-theme=light]{--glass:color-mix(in srgb,var(--surface) 46%,transparent);--rim:#fff;--shine:rgba(255,255,255,.75);--lift:0 40px 70px -34px rgba(52,92,140,.45)}
 body.vz #officeApp{position:relative;z-index:1;overflow:visible}
 body.vz :is(#officeApp,.main,.work,.center){transform-style:preserve-3d;overflow:visible}
-body.vz :is(.sidebar,.board,.sidebar-logo,.navsec,.sidebar-agents,.sidebar-user,.topbar-title,.topbar-side){transition:background-color .9s,border-radius .9s,box-shadow .9s}
+body.vz :is(.sidebar,.board,.topbar,.vz-far){transition:opacity .4s}
+body.vz-move :is(.sidebar,.board,.topbar,.comp,.vz-far){will-change:transform}
 body.vz .center::before{content:'';position:absolute;inset:0 0 calc(var(--vz-comp,100px) - 2px) 0;border-radius:24px;background:linear-gradient(var(--shine),transparent 170px),var(--glass);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);opacity:0;transform:translateZ(-1px);transition:opacity .9s .3s;pointer-events:none}
 body.vz-in .center::before{opacity:1}
 body.vz .center{position:relative}
@@ -55,8 +56,29 @@ body.vz-turn{cursor:grabbing;user-select:none;-webkit-user-select:none}
 
 body.vz #projScreen::-webkit-scrollbar-corner,body.vz .scroll::-webkit-scrollbar-corner{background:transparent}
 body.vz-in #projScreen{border-radius:26px;background:color-mix(in srgb,var(--surface) 46%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
+
+/* one panel opened wide: more of it, and the others step back */
+body.vz-wide :is(.sidebar,.board,.vz-far,.topbar):not(.vz-w){opacity:.22}
+body.vz :is(.center,#projScreen)>*{transition:opacity .4s}body.vz-wide.vz-side :is(.center,#projScreen)>*{opacity:.22}
+body.vz-in:not(.vz-wide) .vz-front :is(.board-h,header),body.vz-in .center.vz-front .tabs{cursor:zoom-in}body.vz-wide .vz-w :is(.board-h,header),body.vz-wide .center.vz-w .tabs{cursor:zoom-out}
+.board.vz-w #tasks:not([hidden]){display:flex;gap:6px;align-items:flex-start}.board.vz-w #tasks>.tcol{display:block;flex:1 1 0;min-width:200px}.board.vz-w #tasks>.pjcard{flex:0 0 200px}.board.vz-w #tasks>.empty{flex:1}
+.board.vz-w .task .nt:not(:empty){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sidebar.vz-w .sidebar-nav{display:block;columns:2;column-gap:10px}.sidebar.vz-w .navsec{margin-bottom:10px;break-inside:avoid}.sidebar.vz-w #offSection{break-inside:auto}
+.vz-far.vz-w .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px}.vz-far.vz-w .in>:is(h3,.vz-card,.vz-link){grid-column:1/-1;justify-self:start}.vz-far.vz-w .vz-card{width:100%}.vz-far.vz-w .vz-row .s{-webkit-line-clamp:5}
+/* the thing you pressed, in front of you */
+#vz-veil{position:fixed;inset:0;z-index:58;background:color-mix(in srgb,var(--bg) 58%,transparent);opacity:0;transition:opacity .35s}#vz-veil.on{opacity:1}
+#vz-sheet{position:fixed;z-index:59;left:50%;top:calc(50% - 22px);width:min(720px,calc(100vw - 80px));max-height:calc(100vh - 120px);translate:-50% -50%;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;color:var(--text);font-size:14.5px;line-height:1.5;outline:0;background:linear-gradient(var(--shine),transparent 170px),color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:inset 0 0 0 1px var(--rim),0 60px 120px -40px rgba(0,0,0,.6)}
+#vz-sheet>header{display:flex;gap:14px;align-items:center;padding:22px 24px 14px}#vz-sheet>header>div:not(.face){flex:1;min-width:0}#vz-sheet h2{font-size:21px;line-height:1.25;font-weight:650;letter-spacing:-.015em;overflow-wrap:anywhere}#vz-sheet header p{color:var(--muted);font-size:13px}
+#vz-sheet .x{width:36px;height:36px;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent);color:inherit;cursor:pointer;flex:none;align-self:flex-start}
+#vz-sheet .bd{flex:1;min-height:0;overflow:auto;padding:2px 24px 20px;overscroll-behavior:contain}#vz-sheet h3{font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 6px}
+#vz-sheet .tx{white-space:pre-wrap;overflow-wrap:anywhere}#vz-sheet footer{display:flex;gap:8px;padding:12px 24px 20px;align-items:flex-end}#vz-sheet footer textarea{flex:1;min-height:44px;max-height:130px;resize:none;border-radius:22px;padding:11px 16px;font:inherit}
+#vz-sheet footer .btn{min-height:44px;border-radius:22px;padding:0 18px;flex:none}
+.vz-seg{display:flex;flex-wrap:wrap;gap:6px}.vz-seg button{border:0;border-radius:17px;min-height:34px;padding:0 14px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit;background:color-mix(in srgb,var(--text) 8%,transparent)}.vz-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
+#vz-sheet select{font:inherit;padding:8px 12px;border-radius:14px;min-width:220px}
+.vz-msg{margin:0 0 10px;padding:10px 14px;border-radius:18px 18px 18px 5px;background:color-mix(in srgb,var(--text) 6%,transparent);max-width:88%;width:fit-content;overflow-wrap:anywhere}.vz-msg.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:var(--accent);color:var(--on-accent,#fff)}.vz-msg small{display:block;opacity:.65;font-size:11.5px}
+#vz-sheet :is([data-cmd-run],[data-cmd-chat],[data-act=unfile]){display:none}#vz-sheet .vz-card{padding:0}
 `;
-const P = 1250, GAP = 20, STOPS = [-42, -25, 0, 25, 42];   // distance of the eye, space between the panels, where the look rests (degrees, set by plan)
+const P = 1250, GAP = 20, SIDE = 330;   // distance of the eye, space between the panels, width of the two outer ones
 
 export function createVision(H) {
   const { t, esc } = H, mk = (tag, id, cls, html = '') => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -66,9 +88,9 @@ export function createVision(H) {
   const sky = mk('div', 'vz-sky', '', '<i class="st"></i><i class="fl"></i>'), cv = mk('canvas', 'vz-beam'), g = cv.getContext('2d');
   const now = mk('section', 'vz-now', 'vz-far'), you = mk('section', 'vz-you', 'vz-far'), orb = mk('button', 'vz-orb');
   now.setAttribute('aria-label', t('Right now')); you.setAttribute('aria-label', t('For you')); orb.type = 'button';
-  const dock = mk('nav', 'vz-dock', '', `<button data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
+  const dock = mk('nav', 'vz-dock', '', `<button data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
   dock.setAttribute('aria-label', t('Look around'));
-  let on = false, busy = 0, yaw = 0, want = 0, W = 0, Hh = 0, ro = null;
+  let on = false, busy = 0, want = 2, wide = -1, W = 0, Hh = 0, ro = null;
 
   // ── the wall: each panel is hinged to the one before it ──
   const vis = (e) => !!e && e.offsetWidth > 0;
@@ -76,16 +98,27 @@ export function createVision(H) {
   const FLAT = 'translate3d(0px,0px,0px) rotateX(0deg) rotateY(0deg) scale(1)';
   const T = (x, y, z, rx, ry, k = 1) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${k.toFixed(3)})`;
   const scene = (a, x, y, z) => `perspective(${P}px) translate3d(0px,0px,${P}px) rotateY(${a.toFixed(2)}deg) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(z - P).toFixed(1)}px)`;
-  let shift = { x: 0, y: 0, z: 0 };
+  // CAM: for every panel, where you stand to see it straight. PAN: the panels, from far left to far right (missing when hidden)
+  let CAM = [], PAN = [];
+  const flex = (e, w) => { const s = e.matches('.sidebar') ? 'marginRight' : 'marginLeft'; e.style.width = e.style[s] = ''; if (w) { const d = w - e.offsetWidth; if (d > 0) { e.style.width = `${w}px`; e.style[s] = `${-d}px`; } } };   // wider without pushing the chat
   function plan() {   // where everything stands, from the flat layout
     const mid = [$('.center'), $('#projScreen')].find(vis), out = []; if (!mid) return out;
     const c = box(mid), side = $('.sidebar'), board = $('.board'), bar = $('.topbar'), comp = $('.comp'), fh = Math.min(c.h, 620);
-    for (const f of [now, you]) { f.style.width = '330px'; f.style.height = `${fh}px`; f.style.top = `${c.y + (c.h - fh) / 2}px`; }
+    for (const [f, i] of [[now, 0], [you, 4]]) { f.style.width = `${wide === i ? Math.min(900, W - 140) : SIDE}px`; f.style.height = `${fh}px`; f.style.top = `${c.y + (c.h - fh) / 2}px`; }
     const depth = Math.max(190, (c.w - 760) * .6);
-    shift = { x: W / 2 - (c.x + c.w / 2), y: Hh / 2 - (c.y - 36 + c.h / 2) - 2, z: -depth };
+    const stand = (x, y, z, a, k) => { const r = a * Math.PI / 180, d = P / k; return { a, x: W / 2 - x + Math.sin(r) * d, y: Hh / 2 - y - 24 / k, z: P - z - Math.cos(r) * d }; };   // in front of (x,y,z), looking straight at it, at scale k
+    const fit = (w, h, max) => Math.min(max, (Hh - 84) / h, (W - 90) / w);
+    CAM = []; PAN = [now, side, mid, board, you].map((e) => (vis(e) ? e : null));
+    CAM[2] = wide === 2 ? stand(c.x + c.w / 2, c.y + c.h / 2, 0, 0, fit(c.w, c.h, 1.15)) : { a: 0, x: W / 2 - (c.x + c.w / 2), y: Hh / 2 - (c.y - 36 + c.h / 2) - 2, z: -depth };
     const wall = (list, s) => {   // s: 1 to the right, -1 to the left. The list runs the full height: a little smaller, so its top clears the bar
       let px = s > 0 ? c.x + c.w + GAP : c.x - GAP, pz = 0, a = 34;
-      for (const e of list) { const i = list.indexOf(e); if (!vis(e)) { STOPS[2 + s * (i + 1)] = STOPS[2 + s * i]; continue; } const b = box(e), r = a * Math.PI / 180, x0 = s > 0 ? b.x : b.x + b.w, k = e === side ? 1 - 74 / b.h : 1; b.w *= k; e.style.transformOrigin = `${s > 0 ? 0 : 100}% ${k < 1 ? 100 : 50}%`; out.push([e, T(px - x0, 0, pz, 0, -s * a, k)]); STOPS[2 + s * (i + 1)] = Math.atan2(px + s * b.w / 2 * Math.cos(r) - c.x - c.w / 2, P + depth - pz - b.w / 2 * Math.sin(r)) * 180 / Math.PI * (i ? .94 : .8); px += s * (b.w + GAP) * Math.cos(r); pz += (b.w + GAP) * Math.sin(r); a += 31; }
+      list.forEach((e, i) => {
+        const at = 2 + s * (i + 1); if (!vis(e)) { CAM[at] = CAM[at - s]; return; }
+        const b = box(e), r = a * Math.PI / 180, x0 = s > 0 ? b.x : b.x + b.w, k = e === side ? 1 - 74 / b.h : 1, w = b.w * k, h = b.h * k; e.style.transformOrigin = `${s > 0 ? 0 : 100}% ${k < 1 ? 100 : 50}%`;
+        out.push([e, T(px - x0, 0, pz, 0, -s * a, k)]);
+        CAM[at] = stand(px + s * w / 2 * Math.cos(r), k < 1 ? b.y + b.h - h / 2 : b.y + b.h / 2, pz + w / 2 * Math.sin(r), s * a, fit(w, h, wide === at ? 1.05 : 1));
+        px += s * (w + GAP) * Math.cos(r); pz += (w + GAP) * Math.sin(r); a += 31;
+      });
     };
     wall([side, now], -1); wall([board, you], 1);
     if (vis(bar)) { const b = box(bar); bar.style.transformOrigin = '50% 100%'; out.push([bar, T(c.x + c.w / 2 - b.x - b.w / 2, -12, 34, -14, 0)]); }
@@ -94,24 +127,43 @@ export function createVision(H) {
     orb.style.transformOrigin = '50% 50%'; out.push([orb, T(c.x + c.w / 2 - 27, c.y - 64 - 41, 40, 0, 0)]);
     return out;
   }
-  const look = () => { app.style.transform = scene(yaw, shift.x, shift.y, shift.z); sky.firstChild.style.transform = `translateX(${(-yaw * 7).toFixed(1)}px)`; sky.lastChild.style.transform = `translateX(${(-yaw * 11).toFixed(1)}px)`; };
+  const eye = () => { const v = Math.max(0, Math.min(4, want)), i = Math.min(3, Math.floor(v)), f = v - i, A = CAM[i], B = CAM[i + 1], m = (k) => A[k] + (B[k] - A[k]) * f; return { a: m('a') + (want - v) * 25, x: m('x'), y: m('y'), z: m('z') }; };
+  const look = () => { if (!CAM.length) return; const c = eye(); app.style.transform = scene(c.a, c.x, c.y, c.z); sky.firstChild.style.transform = `translateX(${(-c.a * 7).toFixed(1)}px)`; sky.lastChild.style.transform = `translateX(${(-c.a * 11).toFixed(1)}px)`; };
   function place() { if (!on || busy) return; for (const [e, m] of plan()) e.style.transform = m; look(); }
   let mv = 0;
   const moving = (ms) => { body.classList.add('vz-move'); clearTimeout(mv); mv = setTimeout(() => body.classList.remove('vz-move'), ms); };
-  function turn(v, ms = 750) {   // the browser glides there by itself, off the main thread: smooth even while the page is busy
-    want = yaw = Math.max(STOPS[0] - 3, Math.min(STOPS[4] + 3, v)); marks(); if (busy) return; moving(ms + 80);
-    const tr = calm.matches ? 'none' : `transform ${ms}ms ${ms > 300 ? 'cubic-bezier(.25,.9,.25,1)' : 'ease-out'}`; [app, sky.firstChild, sky.lastChild].forEach((e) => { e.style.transition = tr; }); look();
+  const glide = (ms) => { const tr = calm.matches ? 'none' : `transform ${ms}ms ${ms > 300 ? 'cubic-bezier(.25,.9,.25,1)' : 'ease-out'}`; [app, sky.firstChild, sky.lastChild].forEach((e) => { e.style.transition = tr; }); };
+  function turn(v, ms = 850) {   // want: 0 far left … 2 the center … 4 far right. The browser glides there by itself, off the main thread: smooth even while the page is busy
+    const lo = PAN.findIndex(Boolean), hi = 4 - [...PAN].reverse().findIndex(Boolean); want = Math.max(lo - .12, Math.min(hi + .12, v)); marks(); if (busy) return; moving(ms + 80); glide(ms); look();
   }
-  const at = () => STOPS.reduce((b, s, i) => (Math.abs(s - want) < Math.abs(STOPS[b] - want) ? i : b), 0);
-  const toStop = (i) => turn(STOPS[Math.max(0, Math.min(4, i))]), stop = at;   // positive: looking right
-  function marks() { const s = stop(); dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s)); }
+  const at = () => { let b = 2; PAN.forEach((e, i) => { if (e && Math.abs(i - want) < Math.abs(b - want)) b = i; }); return b; }, stop = at;
+  let front = 2;
+  function toStop(i) {
+    i = Math.max(0, Math.min(4, i)); if (!PAN[i]) i = i > 2 ? (PAN[3] ? 3 : 2) : (PAN[1] ? 1 : 2);
+    if (wide >= 0 && wide !== i) widen(-1);
+    const from = front; front = i; turn(i);
+    if (from !== i && !calm.matches && !busy) { const s = Math.sign(i - from) * (i === 2 ? .45 : 1); PAN[i].animate([[14, 0], [14, .1], [-3.2, .55], [1, .78], [0, 1]].map(([d, offset]) => ({ transform: `rotateY(${d * s}deg)`, offset, easing: 'ease-in-out' })), { duration: 1500, composite: 'add' }); moving(1600); }   // the panel turns to you a moment after you do, sways once and rests
+  }
+  const step = (d) => { let i = at() + d; while (i > 0 && i < 4 && !PAN[i]) i += d; toStop(PAN[i] ? i : at()); };
+  function marks() { const s = at(); dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s)); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); PAN.forEach((e, i) => e && e.classList.toggle('vz-front', i === s)); }
+  // ── a panel opened wide ──
+  function widen(i) {
+    if (i === wide || busy) return; const was = PAN[wide], e = PAN[i], w0 = e ? e.offsetWidth : 0;
+    if (was) { was.classList.remove('vz-w'); if (was.matches('.board,.sidebar')) flex(was); }
+    wide = e ? i : -1; body.classList.toggle('vz-wide', wide >= 0); body.classList.toggle('vz-side', wide >= 0 && wide !== 2);
+    if (e) { e.classList.add('vz-w'); if (i === 3) flex(e, Math.min(W - 120, Math.max(620, e.querySelectorAll('.tcol').length * 235 + 30))); if (i === 1) flex(e, 620); }
+    const parts = plan(); moving(750); glide(700);
+    for (const [x, m] of parts) { if (!calm.matches && x !== e) x.style.transition = 'transform .7s cubic-bezier(.25,.9,.25,1),opacity .4s'; x.style.transform = m; } setTimeout(() => { if (on && !busy) parts.forEach(([x]) => { x.style.transition = ''; }); }, 760);
+    look(); marks();
+    if (e && i !== 2 && !calm.matches) { const c = `${((1 - w0 / e.offsetWidth) * 100).toFixed(1)}%`; e.animate([{ clipPath: i > 2 ? `inset(0 ${c} 0 0 round 24px)` : `inset(0 0 0 ${c} round 24px)` }, { clipPath: 'inset(0 0 0 0 round 24px)' }], { duration: 620, easing: 'cubic-bezier(.25,.9,.25,1)' }); }   // the glass slides open from its hinge
+  }
 
   // ── from flat to round, and back ──
   function morph(open) {
-    const parts = plan(), D = calm.matches ? 1 : open ? 1700 : 950; moving(D + 300); const end = scene(0, shift.x, shift.y, shift.z), flat = scene(0, 0, 0, 0), E = 'cubic-bezier(.3,0,.1,1)', jobs = [];
+    const parts = plan(), D = calm.matches ? 1 : open ? 1700 : 950; moving(D + 300); const M = CAM[2], e0 = eye(), end = scene(0, M.x, M.y, M.z), flat = scene(0, 0, 0, 0), E = 'cubic-bezier(.3,0,.1,1)', jobs = [];
     const run = (e, k, o) => { const a = e.animate(k, { duration: D, easing: E, fill: 'both', ...o }); jobs.push(a); return a; };
     const from = app.style.transform || flat;
-    run(app, open ? [{ transform: flat }, { transform: scene(0, shift.x * .5, shift.y * .5, shift.z - 230), offset: .42 }, { transform: end }] : [{ transform: from }, { transform: scene(yaw * .3, shift.x * .5, shift.y * .5, shift.z - 120), offset: .5 }, { transform: flat }]);
+    run(app, open ? [{ transform: flat }, { transform: scene(0, M.x * .5, M.y * .5, M.z - 230), offset: .42 }, { transform: end }] : [{ transform: from }, { transform: scene(e0.a * .3, M.x * .5, M.y * .5, M.z - 120), offset: .5 }, { transform: flat }]);
     for (const [e, m] of parts) {
       const far = e === now || e === you || e === orb, big = far ? .14 : e.matches('.comp,.topbar') ? .1 : 0;
       if (far) { const start = e === orb ? m.replace(/,40\.0px\)/, ',-700px)') : m.replace(/rotateY\([^)]*\)/, 'rotateY(0deg)').replace(/,([\d.-]+)px\) rotateX/, ',-900px) rotateX'); run(e, open ? [{ transform: start, opacity: 0 }, { transform: start, opacity: 0, offset: .28 + big }, { transform: m, opacity: 1 }] : [{ transform: m, opacity: 1 }, { transform: start, opacity: 0, offset: .7 }, { transform: start, opacity: 0 }]); }
@@ -160,23 +212,26 @@ export function createVision(H) {
     if (cur >= props.length) cur = 0; const c = props[cur], nw = news();
     const row = (x) => { const o = off(x.office), e = o && (o.team || []).find((y) => y.id === x.emp); return `<button class="vz-row" data-note="${x.id}">${e ? H.face(e, 38, false) : ''}<div><b>${esc(x.title)}</b><span class="s">${esc(plain(x.body))}</span></div></button>`; };
     you.innerHTML = `<header><h2>${c ? t('Waiting for you') : t('For you')}</h2><p>${c ? `${esc(c.o.name)}${props.length > 1 ? ` · ${t('{i} of {n}', { i: cur + 1, n: props.length })} <button class="vz-link" data-a="later">${t('Next one')}</button>` : ''}` : t('Nothing to decide')}</p></header><div class="in">${c ? `<div class="vz-card">${H.propCard(c.s, c.p)}</div>` : ''}${peer().map(row).join('')}${nw.length ? `<h3>${t('Finished for you')}</h3>${nw.slice(0, 12).map(row).join('')}<button class="vz-link" data-a="readall">${t('Mark all as read')}</button>` : ''}</div>`;
-    const ok = you.querySelector('[data-pa=approve]'); if (ok) { ok.classList.add('hold'); ok.innerHTML = `<i></i><span>${t('Hold to approve')}</span>`; hold(ok, () => settle(c, 'approve')); }
-    const no = you.querySelector('[data-pa=reject]'); if (no) no.onclick = () => settle(c, 'reject');
+    wire(you, c);
+  }
+  function wire(box, c) {
+    const ok = box.querySelector('[data-pa=approve]'); if (ok) { ok.classList.add('hold'); ok.innerHTML = `<i></i><span>${t('Hold to approve')}</span>`; hold(ok, () => settle(c, 'approve', box)); }
+    const no = box.querySelector('[data-pa=reject]'); if (no) no.onclick = () => settle(c, 'reject', box);
   }
   function hold(b, done) {
     let tm = 0; const up = () => { clearTimeout(tm); tm = 0; holding = false; b.classList.remove('dn'); }, dn = () => { if (tm || b.disabled) return; holding = true; b.classList.add('dn'); tm = setTimeout(() => { up(); done(); }, 800); };
     b.onpointerdown = (e) => { if (e.button === 0) dn(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = b.onblur = up; b.oncontextmenu = (e) => e.preventDefault();
     b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) dn(); } }; b.onkeyup = up;
   }
-  async function settle(c, what) {
-    const card = you.querySelector('.vz-card'), pp = card.querySelector('input.pp'), body = {};
+  async function settle(c, what, box) {
+    const card = box.querySelector('.vz-card'), pp = card.querySelector('input.pp'), body = {};
     if (c.p.kind === 'plan') { body.steps = [...card.querySelectorAll('input[type=checkbox]')].filter((x) => x.checked).map((x) => Number(x.dataset.i)); if (what === 'approve' && !body.steps.length) return H.toast(t('Select at least one step.'), 'error'); }
     if (pp && what === 'approve') { if (!pp.value) { pp.focus(); return H.toast(t('Enter the key passphrase.'), 'error'); } body.passphrase = pp.value; }
     const bs = card.querySelectorAll('button'); bs.forEach((x) => { x.disabled = true; });
     try { await req(c.o.id, `/api/proposals/${c.p.id}/${what}`, 'POST', body); } catch (e) { bs.forEach((x) => { x.disabled = false; }); if (pp) pp.value = ''; return H.toast(e.message, 'error'); }
     body.passphrase = ''; if (pp) pp.value = '';
     card.classList.add('go'); beam(mid(card), mid(orb), what === 'approve' ? '#5fd39a' : '#ff9a8a'); H.toast(what === 'approve' ? t('Approved and applied (takes effect at the next wake-up).') : t('Rejected.'), 'ok');
-    setTimeout(async () => { await H.reload(); loadYou(true); }, 420);
+    setTimeout(async () => { if (sheet && sheet.dec) shut(); await H.reload(); loadYou(true); }, 420);
   }
 
   // ── messages in the air: from person to person, through the Director's light when one of them is not on the wall ──
@@ -196,7 +251,7 @@ export function createVision(H) {
   let deb = 0;
   const later = () => { clearTimeout(deb); deb = setTimeout(() => { if (on && !busy) drawNow(); }, 400); };
   function event(d) {
-    if (!on) return; const o = off(d.office);
+    if (!on) return; const o = off(d.office); if (o) fresh(o.id);
     if (d.type === 'employee' && d.activity && o) { const e = (o.team || []).find((x) => x.id === d.id); if (e) { e.working = true; doing.set(`${o.id}/${e.id}`, human(d.activity)); later(); } }
     if (d.type === 'message' && d.message && o) {
       const m = d.message, side = (n) => { const i = String(n).lastIndexOf('@'); return i > 0 ? [n.slice(i + 1), n.slice(0, i)] : [o.id, n]; }, [fo, fn] = side(m.from_name), [ot, tn] = side(m.to_name), k = `${fo}/${fn}>${ot}/${tn}${String(m.text).slice(0, 60)}`, ts = Date.now();
@@ -205,55 +260,146 @@ export function createVision(H) {
     }
   }
   function refresh() { if (!on || busy) return; drawNow(); loadYou(); }
+  let deb2 = 0;
+  const fresh = (o) => { if (!sheet || !sheet.load || sheet.office !== o) return; clearTimeout(deb2); deb2 = setTimeout(() => { if (sheet && sheet.load) sheet.load(); }, 700); };
 
   // ── hands ──
   function onClick(ev) {
     const b = ev.target.closest('button,a'); if (!b) return;
     if (b.closest('.vz-card') && b.matches('a.fref,[data-cmd-run],[data-cmd-chat]')) { ev.stopPropagation(); ev.preventDefault(); if (props[cur]) H.leave(`#/office/${props[cur].o.id}`); toStop(2); return; }   // files and commands belong to the office they come from
     const D = b.dataset;
-    if (D.go) { const [o, e] = D.go.split('/'); H.leave(`#/summoned/${o}/${e}`); toStop(2); }
-    else if (D.off) { const o = off(D.off); H.leave(o && o.company ? '#/' : `#/office/${D.off}`); toStop(2); }
+    if (D.go) { const [o, e] = D.go.split('/'); if (b === orb) { H.leave(`#/summoned/${o}/${e}`); toStop(2); } else person(o, Number(e), b); }
+    else if (D.off) office(D.off, b);
     else if (D.note) { const x = H.notifs().find((y) => y.id === Number(D.note)); if (!x) return; H.mark(x.id); if (x.office && x.emp && off(x.office)) H.leave(`#/summoned/${x.office}/${x.emp}`); else H.open(x); toStop(2); }
     else if (D.s) toStop(Number(D.s));
     else if (D.a === 'later') { cur = (cur + 1) % props.length; drawYou(true); }
     else if (D.a === 'readall') { news().forEach((x) => H.mark(x.id)); drawYou(); }
+    else if (D.a === 'wide') widen(wide >= 0 ? -1 : at());
     else if (D.a === 'exit') H.exit();
     else if (D.a === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   }
   [now, you, orb, dock].forEach((e) => e.addEventListener('click', onClick));
   const typing = (e) => e && e.closest && e.closest('input,textarea,select,[contenteditable=true]');
-  let front = false;   // something was open in front when the key went down: Esc closes that, not Vision
-  const onKeyFirst = () => { front = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu'); };
+  let busyUi = false;   // something was open in front when the key went down: Esc closes that, not Vision
+  const onKeyFirst = (ev) => { if (sheet && ev.key === 'Escape' && !document.querySelector('.modal-overlay.open')) { ev.preventDefault(); ev.stopImmediatePropagation(); shut(); return; } busyUi = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu'); };
   const onKey = (ev) => {
     if (ev.key === 'Escape' && document.querySelector('#bellPanel:not([hidden])')) { document.getElementById('btnBell').click(); ev.preventDefault(); return; }
-    if (ev.defaultPrevented || ev.isComposing || typing(ev.target) || ev.metaKey || ev.ctrlKey || ev.altKey || front) return;
-    if (ev.key === 'ArrowLeft') toStop(stop() - 1); else if (ev.key === 'ArrowRight') toStop(stop() + 1); else if (ev.key === 'Escape') { if (stop() !== 2) toStop(2); else H.exit(); } else return; ev.preventDefault();
+    if (ev.defaultPrevented || ev.isComposing || typing(ev.target) || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi || sheet) return;
+    if (ev.key === 'ArrowLeft') step(-1); else if (ev.key === 'ArrowRight') step(1); else if (ev.key === 'Escape') { if (wide >= 0) widen(-1); else if (stop() !== 2) toStop(2); else H.exit(); } else return; ev.preventDefault();
   };
+  // A panel at the side only comes to the front with the first press, so nothing is pressed by mistake. In front, its things open here, and an empty spot opens it wide
+  const which = (x) => PAN.findIndex((e) => e && e.contains(x));
+  const guard = (ev) => { const i = which(ev.target); if (i >= 0 && i !== at() && !ev.target.closest('.comp')) { ev.preventDefault(); ev.stopPropagation(); } };
+  const FULL = 'button,a,input,select,textarea,label,summary,details,canvas,.nav-item,.task,.tgroup,.vz-row,.vz-card,.prop,.nav-section,.pgroup,.pjcard,[data-act],[data-room],[data-ghead]';
+  function onPick(ev) {
+    if (!ev.detail) return; const x = ev.target, i = which(x); if (i < 0) return;   // detail 0: pressed from the keyboard or by the page itself
+    const stopIt = () => { ev.preventDefault(); ev.stopPropagation(); };
+    if (i !== at()) { if (x.closest('.comp')) { toStop(2); return; } stopIt(); toStop(i); return; }
+    let e;
+    if (i === 3 && (e = x.closest('.task')) && !x.closest('select,button,a,input,.grip,.pal,.tf')) { stopIt(); return task(e); }
+    if (i === 1 && !x.closest('button,[data-ofold],.dcol,[data-qa]')) {
+      if ((e = x.closest('#emps .nav-item[data-id]'))) { stopIt(); return person(H.here(), Number(e.dataset.id), e); }
+      if ((e = x.closest('#pinList [data-pin]'))) { stopIt(); const [o, n] = e.dataset.pin.split('/'); return person(o, Number(n), e); }
+      if ((e = x.closest('#offList [data-off]')) && off(e.dataset.off)) { stopIt(); return office(e.dataset.off, e); }
+      if (x.closest('.nav-item,.pgroup')) { setTimeout(() => toStop(2), 0); return; }
+    }
+    if (i === 4 && (e = x.closest('.vz-card')) && !x.closest(FULL.replace('.vz-card,.prop,', '')) && props[cur]) { stopIt(); return decision(props[cur], e); }
+    if (String(getSelection()) || (i === 2 ? !x.matches('.tabs,.center,#projScreen') : x.closest(FULL))) return;
+    widen(wide >= 0 ? -1 : i);
+  }
+
+  // ── the thing you pressed, in front of you: a task, a person, an office, a decision ──
+  let sheet = null;
+  const veil = mk('div', 'vz-veil');
+  const fly0 = (src) => { const a = src && src.isConnected && src.getBoundingClientRect(), b = sheet.el.getBoundingClientRect(); return a && a.width ? `translate(${(a.left + a.width / 2 - b.left - b.width / 2).toFixed(1)}px,${(a.top + a.height / 2 - b.top - b.height / 2).toFixed(1)}px) scale(${Math.max(.12, a.width / b.width).toFixed(3)},${Math.max(.08, a.height / b.height).toFixed(3)})` : 'scale(.9)'; };
+  function show(src, html, more) {
+    if (sheet) shut(true);
+    const el = mk('section', 'vz-sheet', '', html); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', el.querySelector('h2').textContent); el.tabIndex = -1;
+    body.append(veil, el); sheet = { el, src, back: document.activeElement, ...more }; const me = sheet; void el.offsetWidth; veil.classList.add('on'); veil.onclick = () => shut();
+    el.onclick = (ev) => { if (ev.target.closest('.x')) shut(); };
+    el.onkeydown = (ev) => { if (ev.key !== 'Tab') return; const l = [...el.querySelectorAll('button,a[href],input,select,textarea')].filter((y) => y.offsetWidth && !y.disabled), f = l[0], z = l[l.length - 1]; if (ev.shiftKey ? document.activeElement === f || document.activeElement === el : document.activeElement === z) { ev.preventDefault(); (ev.shiftKey ? z : f).focus(); } };
+    moving(560); if (!calm.matches) el.animate([{ transform: fly0(src), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' }); el.focus({ preventScroll: true });
+    return me;
+  }
+  function shut(now_) {
+    const s = sheet; if (!s) return; s.el.inert = true; veil.classList.remove('on'); const to = fly0(s.src); sheet = null; const end = () => { s.el.remove(); if (!sheet) veil.remove(); }; if (s.back && s.back.isConnected && s.back !== body) s.back.focus({ preventScroll: true });
+    if (now_ || calm.matches || busy) return end(); s.el.id = 'vz-sheet'; s.el.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished.then(end, end);
+  }
+  const head = (pic, title, sub) => `<header>${pic}<div><h2>${esc(title)}</h2><p>${sub}</p></div><button type="button" class="x" title="${t('Close')}" aria-label="${t('Close')}">${I('x')}</button></header>`;
+  const enter = (o) => { shut(); H.leave(o.company ? '#/' : `#/office/${o.id}`); toStop(2); };
+  function chat(o, id) { shut(); const e = H.here() === o && app.querySelector(`#emps [data-id="${id}"]`); if (e) e.click(); else H.leave(`#/summoned/${o}/${id}`); toStop(2); }
+  const fail = (e) => H.toast(e.message, 'error');
+
+  function task(e) {
+    const x = H.task(e); if (!x) return; const { t: k, office: o, who } = x, sel = e.querySelector('select[data-act=assignee]');
+    const s = show(e, `${head(who ? H.face(who, 46, false) : '', k.title, `#${k.id}${k.assignee ? ` · ${esc(k.assignee)}` : ''}`)}<div class="bd"><div class="vz-seg">${Object.entries(H.status).map(([v, n]) => `<button type="button" data-st="${v}" aria-pressed="${v === k.status}">${esc(n)}</button>`).join('')}</div>${k.description ? `<h3>${t('What to do')}</h3><div class="tx">${esc(k.description)}</div>` : ''}${k.notes ? `<h3>${t('Notes')}</h3><div class="tx">${esc(k.notes)}</div>` : ''}${H.files(k) ? `<h3>${t('Files')}</h3>${H.files(k)}` : ''}${sel ? `<h3>${t('Assigned to')}</h3><select>${sel.innerHTML}</select>` : ''}${!k.description && !k.notes ? `<p class="s" style="margin-top:16px;color:var(--muted)">${t('No details written yet.')}</p>` : ''}</div>`);
+    const put = async (b) => { try { await req(o, `/api/tasks/${k.id}`, 'PUT', b); H.redraw(); return true; } catch (er) { fail(er); return false; } };
+    s.el.querySelectorAll('[data-st]').forEach((b) => { b.onclick = async () => { if (await put({ status: b.dataset.st })) s.el.querySelectorAll('[data-st]').forEach((y) => y.setAttribute('aria-pressed', y === b)); }; });
+    const f = s.el.querySelector('select'); if (f) { f.value = sel.value; f.onchange = async () => { if (!await put({ assignee: f.value })) f.value = sel.value; }; }
+  }
+  async function person(o, id, src) {
+    const u = off(o), e0 = u && (u.team || []).find((y) => y.id === id); if (!e0) return;
+    const s = show(src, `${head(H.face(e0, 52, false), e0.name, `<span data-r></span>`)}<div class="bd"><div data-now></div><div data-m></div></div><footer><textarea rows="1" placeholder="${esc(t('Write to {name}…', { name: e0.name }))}" aria-label="${esc(t('Write to {name}…', { name: e0.name }))}"></textarea><button type="button" class="btn btn-primary" data-send>${t('Send')}</button><button type="button" class="btn btn-secondary" data-chat>${t('Open chat')}</button></footer>`, { office: o });
+    const q = (y) => s.el.querySelector(y), ta = q('textarea'); q('[data-chat]').onclick = () => chat(o, id); let sig = '';
+    s.load = async () => {
+      try {
+        const [st, m] = await Promise.all([req(o, '/api/state'), req(o, `/api/messages?employee=${id}`)]); if (sheet !== s) return; const e = st.employees.find((y) => y.id === id); if (!e) return;
+        q('[data-r]').textContent = [e.role, u.name].filter(Boolean).join(' · ');
+        const open = st.tasks.filter((y) => y.assignee === e.name && y.status !== 'done' && !y.project_id);
+        q('[data-now]').innerHTML = `<div class="vz-seg" style="color:var(--muted);font-size:13.5px"><span>${e.working ? esc(human(e.activity) || t('Working…')) : t('Waiting for a message')}</span>${open.length ? `<span>· ${open.length === 1 ? t('1 open task') : t('{n} open tasks', { n: open.length })}</span>` : ''}</div>`;
+        const l = m.slice(-6), k = l.map((y) => y.id).join(); if (k === sig) return; sig = k;
+        q('[data-m]').innerHTML = l.length ? `<h3>${t('Latest messages')}</h3>${l.map((y) => { const me = y.from_name === 'utente', br = !me && String(y.text).match(/\[BRIEF\]([\s\S]*?)(?:\[\/BRIEF\]|$)/i), tx = br ? br[1].trim() : String(y.text); return `<div class="vz-msg${me ? ' me' : ''}">${me ? `<div class="tx">${esc(tx.slice(0, 700))}${tx.length > 700 ? '…' : ''}</div>` : H.md(tx.length > 1100 ? `${tx.slice(0, 1100)}…` : tx)}<small>${H.when(y.ts)}</small></div>`; }).join('')}` : `<p style="margin-top:16px;color:var(--muted)">${t('No messages with {name}.', { name: esc(e.name) })}</p>`;
+        const bd = q('.bd'); bd.scrollTop = bd.scrollHeight;
+      } catch (er) { if (sheet === s) fail(er); }
+    };
+    const send = async () => { const text = ta.value.trim(), b = q('[data-send]'); if (!text || b.disabled) return; b.disabled = true; try { await req(o, '/api/send', 'POST', { to: e0.name, text }); ta.value = ''; await s.load(); } catch (er) { fail(er); } b.disabled = false; ta.focus({ preventScroll: true }); };
+    q('[data-send]').onclick = send; ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } }; ta.oninput = () => { ta.style.height = ''; ta.style.height = `${Math.min(130, ta.scrollHeight + 2)}px`; }; ta.focus({ preventScroll: true }); s.load();
+  }
+  async function office(id, src) {
+    const o = off(id); if (!o) return;
+    const s = show(src, `${head(`<span class="vz-dot" style="--c:${esc(o.color || '#8fb4ff')};width:16px;height:16px"></span>`, o.company ? t('Company') : o.name, '<span data-r></span>')}<div class="bd"></div><footer><span style="flex:1"></span><button type="button" class="btn btn-primary" data-enter>${t('Enter the office')}</button></footer>`, { office: id });
+    s.el.querySelector('[data-enter]').onclick = () => enter(o);
+    s.load = async () => {
+      try {
+        const st = await req(id, '/api/state'); if (sheet !== s) return; const w = st.employees.filter((e) => e.working), tk = st.tasks.filter((y) => y.status !== 'done' && !y.project_id), bd = s.el.querySelector('.bd'), y0 = bd.scrollTop;
+        s.el.querySelector('[data-r]').textContent = o.open ? (w.length ? t('{n} at work', { n: w.length }) : t('All quiet')) : t('Off');
+        bd.innerHTML = `${st.proposals.length ? `<button type="button" class="vz-row" data-dec>${I('hand-palm')}<div><b>${t('Waiting for you')}</b><span class="s">${st.proposals.length === 1 ? t('1 decision') : t('{n} decisions', { n: st.proposals.length })}</span></div></button>` : ''}<h3>${t('People')}</h3>${st.employees.filter((e) => e.active).sort((a, b) => b.working - a.working).map((e) => `<button type="button" class="vz-row${e.working ? ' busy' : ''}" data-e="${e.id}">${H.face(e, 38, false)}<div><b>${esc(e.name)}</b><span class="s">${e.working ? esc(human(e.activity) || t('Working…')) : esc(e.role || '')}</span></div></button>`).join('')}${tk.length ? `<h3>${t('Open tasks')}</h3>${tk.slice(0, 12).map((y) => `<div class="vz-row" style="cursor:default"><div><b>#${y.id} ${esc(y.title)}</b><span class="s">${esc([H.status[y.status], y.assignee].filter(Boolean).join(' · '))}</span></div></div>`).join('')}` : ''}`;
+        bd.scrollTop = y0; bd.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => person(id, Number(b.dataset.e), b); }); const d = bd.querySelector('[data-dec]'); if (d) d.onclick = () => { const i = props.findIndex((y) => y.o.id === id); if (i >= 0) cur = i; shut(); toStop(4); drawYou(true); };
+      } catch (er) { if (sheet === s) fail(er); }
+    };
+    s.load();
+  }
+  function decision(c, src) {
+    const s = show(src, `${head('', t('Waiting for you'), esc(c.o.name))}<div class="bd"><div class="vz-card">${H.propCard(c.s, c.p)}</div></div>`); s.dec = true; wire(s.el, c);
+  }
+
   let settleT = 0;
   const onWheel = (ev) => {   // two fingers sideways: look around
     if (ev.ctrlKey || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) * 1.2 || !ev.target.closest('#officeApp,#vz-dock,#vz-sky') && ev.target !== body) return;
     for (let n = ev.target; n && n !== app && n.nodeType === 1; n = n.parentNode) if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX) && !n.matches('.sidebar,.scroll')) return;
-    ev.preventDefault(); turn(want + ev.deltaX * .055, 160); clearTimeout(settleT); settleT = setTimeout(() => toStop(stop()), 260);
+    ev.preventDefault(); turn(want + ev.deltaX * .0024, 160); clearTimeout(settleT); settleT = setTimeout(() => toStop(stop()), 260);
   };
   let drag = null;
   const onDown = (ev) => { if (ev.button || ev.target !== body && ev.target !== app && !ev.target.matches('.main,.work,.center,.comp')) return; drag = { x: ev.clientX, w: want }; body.classList.add('vz-turn'); };
-  const onMove = (ev) => { if (drag) turn(drag.w - (ev.clientX - drag.x) * .06, 120); };
+  const onMove = (ev) => { if (drag) turn(drag.w - (ev.clientX - drag.x) * .0028, 120); };
   const onUp = () => { if (!drag) return; drag = null; body.classList.remove('vz-turn'); toStop(stop()); };
   const size = () => { W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh; if (W <= 1100 && on) { H.exit(); return; } place(); };
-  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp]];
+  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true]];
 
   let token = 0;
   return {
     get on() { return on; }, event, refresh, place, turn,
     async open() {
-      if (on) return; const my = ++token; on = true; busy = 1; yaw = want = 0; W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh;
-      body.prepend(sky); body.append(cv, dock); app.append(now, you, orb); body.classList.add('vz'); drawNow(); drawYou(true); marks(); void app.offsetWidth; body.classList.add('vz-in');
-      const free = await morph(true); if (my !== token) return; busy = 0; place(); free();
+      if (on) return; const my = ++token; on = true; busy = 1; want = front = 2; W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh;
+      body.prepend(sky); body.append(cv, dock); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.classList.add('vz-in'); moving(9000);
+      await new Promise((ok) => { const t0 = performance.now(); let l = t0, good = 0; const f = (n) => { good = n - l < 34 ? good + 1 : 0; l = n; if (good > 2 || n - t0 > 900) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(ok, 1000); });   // everything is painted first (faint, in its place), until the frames run steady: then it only has to move
+      if (my !== token) return;   // the glass is painted once, then it only moves
+      const free = await morph(true); [now, you, orb].forEach((e) => { e.style.opacity = ''; }); if (my !== token) return; busy = 0; place(); free();
       EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow();
     },
     async close() {
-      if (!on) return; const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = ''; }); [sky, cv, dock, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
+      if (!on) return; if (sheet) shut(true); widen(-1); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
 }

@@ -3,6 +3,14 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.164.0
+- **Vision: panels face you.** When you look to a side you now move in front of that panel, and it turns to you with one soft sway. The panels next to it stay angled, so the wall is still a wall.
+- **Open a panel wide**: press its title or an empty spot (or the new button in the bottom bar). The board becomes columns with the details of each task, the list and the two outer panels show more, and the other panels step back. Press again, or Esc, to close it.
+- **What you press comes to you**: a task, a person, an office or a decision opens as a large card in front of you. Change the status or the assignee of a task, read the latest messages of a person and write back, see who is working in an office, hold to approve a decision. Esc or a press outside puts it back.
+- A panel at the side only comes to the front with the first press, so nothing is pressed by mistake.
+- Vision opens much more smoothly: everything is painted first, then it only moves.
+- In Vision, pressing a person or an office now opens their card. "Open chat" and "Enter the office" take you there.
+
 ## 0.163.0
 - **Vision, rebuilt**: press the planet in the top bar and the page you are on lifts off the screen and bends around you. The list, the chat and the board become glass panels on a curved wall, and every button keeps working as before. It replaces the Vision of 0.162.
 - Two more panels stand further out: **Right now** (who is working and on what, and every office) on the left, **For you** (decisions one at a time, hold to approve, and finished jobs) on the right. The light above the chat is the General Director: press it to talk.
