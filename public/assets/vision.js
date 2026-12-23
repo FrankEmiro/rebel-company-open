@@ -98,6 +98,8 @@ body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:n
 .vz-new{animation:vznew 4s ease-out;border-radius:8px}@keyframes vznew{0%,35%{background:color-mix(in srgb,var(--accent) 26%,transparent)}100%{background:transparent}}@media(prefers-reduced-motion:reduce){.vz-new{animation:none;box-shadow:-3px 0 0 var(--accent)}}
 #vz-sheet :is([data-cmd-run],[data-cmd-chat],[data-act=unfile]){display:none}#vz-sheet .vz-card{padding:0}
 body.vz :is(.vz-cur,.vz-hand){outline:2.5px solid var(--accent)!important;outline-offset:-2.5px}
+#vz-keys{position:fixed;right:14px;bottom:10px;z-index:50;box-sizing:border-box;max-width:calc(50vw - 292px);min-width:206px;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;padding:7px 34px 7px 12px;border-radius:20px;font-size:12.5px;color:var(--text);background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);opacity:0;transition:opacity .5s .7s}body.vz-in #vz-keys{opacity:1}#vz-keys[hidden]{display:none}#vz-keys span{display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
+#vz-keys kbd{font:inherit;font-weight:650;min-width:21px;height:21px;line-height:20px;text-align:center;border-radius:6px;margin-right:2px;background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--text) 16%,transparent)}#vz-keys button{position:absolute;right:6px;top:7px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}#vz-keys button:hover{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 #vz-dock button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
 #vz-sheet .hl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}#vz-sheet .hl li{display:flex;gap:12px;align-items:center;line-height:1.4}#vz-sheet .hl i{font-size:22px;flex:none;color:var(--accent)}#vz-sheet .hn{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.45}
 `;
@@ -111,8 +113,11 @@ export function createVision(H) {
   const sky = mk('div', 'vz-sky', '', '<i class="st"></i><i class="fl"></i>'), cv = mk('canvas', 'vz-beam'), g = cv.getContext('2d');
   const now = mk('section', 'vz-now', 'vz-far'), you = mk('section', 'vz-you', 'vz-far'), orb = mk('button', 'vz-orb'), doing_ = mk('section', 'vz-doing', 'vz-far out'), made = mk('section', 'vz-made', 'vz-far out');
   now.setAttribute('aria-label', t('Right now')); you.setAttribute('aria-label', t('For you')); orb.type = 'button'; doing_.setAttribute('aria-label', t('At work')); made.setAttribute('aria-label', t('Files'));
-  const dock = mk('nav', 'vz-dock', '', `<button data-k data-a="back" hidden>${I('arrow-left')}<span>${t('Everyone')}</span></button><button data-k data-s="1" hidden>${I('pulse')}<span>${t('At work')}</span></button><button data-w data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-w data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-k data-s="3" hidden>${I('files')}<span>${t('Files')}</span></button><button data-k data-a="more" hidden title="${t('Memory, permissions, model')}">${I('user-gear')}<span>${t('Profile')}</span></button><button data-w data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-w data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="hand" aria-pressed="false" title="${t('Use your hand (camera)')}" aria-label="${t('Use your hand (camera)')}">${I('hand-pointing')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
+  const dock = mk('nav', 'vz-dock', '', `<button data-k data-a="back" hidden>${I('arrow-left')}<span>${t('Everyone')}</span></button><button data-k data-s="1" hidden>${I('pulse')}<span>${t('At work')}</span></button><button data-w data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-w data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-k data-s="3" hidden>${I('files')}<span>${t('Files')}</span></button><button data-k data-a="more" hidden title="${t('Memory, permissions, model')}">${I('user-gear')}<span>${t('Profile')}</span></button><button data-w data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-w data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="hand" aria-pressed="false" title="${t('Use your hand (camera)')}" aria-label="${t('Use your hand (camera)')}">${I('hand-pointing')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="keys" aria-pressed="false" title="${t('Keyboard keys')}" aria-label="${t('Keyboard keys')}">${I('keyboard')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
   dock.setAttribute('aria-label', t('Look around'));
+  const leg = mk('aside', 'vz-keys', '', `${[['← →', t('look around')], ['↑ ↓', t('choose')], ['W', t('opens')], ['S', t('goes back')]].map(([k, x]) => `<span>${k.split(' ').map((y) => `<kbd>${y}</kbd>`).join('')}${x}</span>`).join('')}<button type="button" title="${t('Hide the keys')}" aria-label="${t('Hide the keys')}">${I('x')}</button>`); leg.setAttribute('aria-label', t('Keyboard keys'));
+  function legend(v, save = true) { leg.hidden = !v; dock.querySelector('[data-a=keys]').setAttribute('aria-pressed', v); if (save) try { localStorage.setItem('vision-legend', v ? '1' : '0'); } catch {} }   // shown until you hide it
+  leg.querySelector('button').onclick = () => legend(false);
   let desk = null;   // the person whose desk is open: { o, id, file }
   let on = false, busy = 0, want = 2, wide = -1, W = 0, Hh = 0, ro = null;
 
@@ -319,6 +324,7 @@ export function createVision(H) {
     else if (D.a === 'readall') { news().forEach((x) => H.mark(x.id)); drawYou(); }
     else if (D.a === 'wide') widen(wide >= 0 ? -1 : at());
     else if (D.a === 'hand') handSet(b);
+    else if (D.a === 'keys') legend(leg.hidden);
     else if (D.a === 'exit') H.exit();
     else if (D.a === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   }
@@ -366,23 +372,26 @@ export function createVision(H) {
   // ── the hand: a light follows the index finger seen by the camera. Off every time Vision opens; its code is loaded only when asked ──
   let hand = null, handBusy = false, lit = null, sc = null;
   const blocked = () => !on || busy || !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu');
-  const HANDY = `${PICK},[data-a=later],.tabs button`, INHAND = `${INSIDE},header .x`;
+  const HANDY = `${PICK},[data-a=later],.tabs button,.b2-room,.center a.fref`, INHAND = `${INSIDE},header .x`;
   function under(x) {   // what the light can press: things that lead somewhere, never approve, reject or change a status
     if (!x || !x.closest) return null; if (sheet) { const e = x.closest(INHAND); return e && sheet.el.contains(e) ? e : null; }
-    const d = x.closest('#vz-dock button'); if (d) return /^(full|hand|more|exit)$/.test(d.dataset.a) ? null : d; if (x.closest('#vz-orb')) return orb; if (x.closest('.comp')) return vis($('#txt')) ? $('#txt') : null;
+    const d = x.closest('#vz-dock button'); if (d) return /^(full|hand|keys|more|exit)$/.test(d.dataset.a) ? null : d; if (x.closest('#vz-orb')) return orb; if (x.closest('#btnHome')) return $('#btnHome'); if (x.closest('.comp')) return vis($('#txt')) ? $('#txt') : null;
     const i = which(x); if (i < 0) return null; if (i !== at() && !free_(x)) return x.closest('#vz-doing,#vz-made') && desk ? null : PAN[i];
+    if (x.matches('#off3d canvas')) return x;   // the 3D building finds the room by itself
     const e = x.closest(desk && desk.file && i === 3 ? 'header [data-a=list]' : HANDY); return e && PAN[i].contains(e) && !e.disabled ? e : null;
   }
   const NEAR = [[0, 0], [0, -14], [0, 14], [-14, 0], [14, 0], [0, -28], [0, 28], [-28, 0], [28, 0]];   // a finger in the air is less precise than a mouse: what is close counts too
-  function light(e) { if (lit && lit !== e) lit.classList.remove('vz-hand'); lit = e; if (e) e.classList.add('vz-hand'); }
+  let ax = 0, ay = 0; const in3d = (e, detail) => e.dispatchEvent(new CustomEvent('hand', { detail }));
+  function light(e) { if (lit && lit !== e) { lit.classList.remove('vz-hand'); if (lit.matches('canvas')) in3d(lit, null); } lit = e; if (e) { if (e.matches('canvas')) in3d(e, { x: ax, y: ay }); else e.classList.add('vz-hand'); } }
   function aim(x, y) {
-    if (x === null) return light(null); const at_ = ([a, b]) => under(document.elementFromPoint(Math.max(1, Math.min(W - 2, x + a)), Math.max(1, Math.min(Hh - 2, y + b)))); let e = at_(NEAR[0]);
+    if (x === null) return light(null); ax = x; ay = y; const at_ = ([a, b]) => under(document.elementFromPoint(Math.max(1, Math.min(W - 2, x + a)), Math.max(1, Math.min(Hh - 2, y + b)))); let e = at_(NEAR[0]);
     if (!e) for (const n of NEAR) { const f = at_(n); if (f && (f === lit || !e)) e = f; if (e && e === lit) break; }
     light(e);
   }
   function handPress() {
-    const e = lit; if (!e || !e.isConnected) return; light(null); choose(null); if (e.id === 'txt') return e.focus({ preventScroll: true });
-    kb = true; const i = PAN.indexOf(e); if (i >= 0) return toStop(i); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    const e = lit; if (!e || !e.isConnected) return false; if (e.matches('canvas')) { const d = { x: ax, y: ay, press: true }; in3d(e, d); return !!d.done; }
+    light(null); choose(null); if (e.id === 'txt') { e.focus({ preventScroll: true }); return true; }
+    kb = true; const i = PAN.indexOf(e); if (i >= 0) toStop(i); else e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return true;
   }
   function handScroll(d, ts) {   // the light kept at the top or at the bottom: the list moves
     if (!d || (lit && lit.closest('#vz-dock'))) { sc = null; return; } if (!sc || sc.d !== d) { sc = { d, ts, n: undefined }; return; } if (ts - sc.ts < 350) return;
@@ -653,16 +662,15 @@ export function createVision(H) {
     get on() { return on; }, event, refresh, place, turn, file,
     async open() {
       if (on) return; const my = ++token; on = true; busy = 1; want = front = 2; W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh;
-      body.prepend(sky); body.append(cv, dock); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.classList.add('vz-in'); moving(9000);
+      body.prepend(sky); let show_ = true; try { show_ = localStorage.getItem('vision-legend') !== '0'; } catch {} legend(show_, false); body.append(cv, dock, leg); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.classList.add('vz-in'); moving(9000);
       await new Promise((ok) => { const t0 = performance.now(); let l = t0, good = 0; const f = (n) => { good = n - l < 34 ? good + 1 : 0; l = n; if (good > 2 || n - t0 > 900) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(ok, 1000); });   // everything is painted first (faint, in its place), until the frames run steady: then it only has to move
       if (my !== token) return;   // the glass is painted once, then it only moves
       const free = await morph(true); [now, you, orb].forEach((e) => { e.style.opacity = ''; }); if (my !== token) return; busy = 0; place(); free();
       EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow();
-      try { if (!localStorage.getItem('vision-keys')) { localStorage.setItem('vision-keys', '1'); H.toast(t('← → look around · ↑ ↓ choose · W opens · S goes back'), '', 9000); } } catch {}
     },
     async close() {
       if (!on) return; handOff(); kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
+      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, leg, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
 }

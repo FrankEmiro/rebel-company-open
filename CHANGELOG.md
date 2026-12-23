@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.168.1
+- **Vision with your hand: the press with thumb and index finger now works.** When the index finger bent to meet the thumb it was taken for a closed hand and ignored. "Touching" now also adapts to how open your hand usually is, and a quick touch is enough on slow computers.
+- With the hand you can also enter the offices of the building (2D and 3D), change tab, open a file named in the chat and go back to the company.
+- The light gets smaller while your fingers close and makes a ring when the press is seen. If there is nothing to open there, it says so.
+- **Keyboard keys always in sight in Vision**: a small legend at the bottom right. Hide it with ×, bring it back with the keyboard button in the bar; your choice is remembered.
+- The Vision planet in the top bar is as big as the bell.
+
 ## 0.168.0
 - **Vision with your hand (optional, off by default).** Press the hand in the bottom bar: the camera sees your index finger and a light follows it. Touch thumb and index finger to open what is lit, hold an open hand still to go back, bring the light to the left or right edge to turn, to the top or bottom to scroll.
 - **Calibrate**: point where your arm is comfortable and that becomes the center of the screen. It is remembered.

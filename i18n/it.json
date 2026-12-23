@@ -3121,5 +3121,13 @@
   "The camera is not allowed. Press the icon beside the address, allow the camera and try again.": "La camera non è permessa. Premi l’icona accanto all’indirizzo, consenti la camera e riprova.",
   "No camera found.": "Non trovo una camera.",
   "Another program is using the camera.": "Un altro programma sta usando la camera.",
-  "The camera was disconnected.": "La camera è stata scollegata."
+  "The camera was disconnected.": "La camera è stata scollegata.",
+  "Nothing to open here": "Qui non c’è niente da aprire",
+  "First close the window in front": "Prima chiudi la finestra davanti",
+  "Keyboard keys": "Tasti della tastiera",
+  "Hide the keys": "Nascondi i tasti",
+  "look around": "ti giri",
+  "choose": "scegli",
+  "opens": "entra",
+  "goes back": "torna indietro"
 }

@@ -644,6 +644,9 @@ export function createOffice3D(host, handlers) {
   }
   const onLeave = () => { down = null; setHover(null); };
   const cv = renderer.domElement;
+  cv.addEventListener('hand', (ev) => {   // Vision with the hand: the light over a room, and the press
+    const d = ev.detail; if (!d) return setHover(null); if (down || zoom) return; const p = { clientX: d.x, clientY: d.y }, m = pick(p); if (d.press) { d.done = !!m && m.userData.type !== 'new'; if (d.done) { down = { x: d.x, y: d.y }; onUp(p); } } else if (m !== hover) setHover(m, p);
+  });
   cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointerleave', onLeave);
   cv.style.cursor = 'grab';
 
