@@ -42,3 +42,9 @@ licence does not allow, write to **info@cyberrebellion.site**.
 
 Contributions are welcome. So that Rebel Company can also be offered under other licences, contributions
 are accepted only together with a contributor licence agreement: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Third-party software downloaded on request
+
+Vision with your hand uses [MediaPipe](https://github.com/google-ai-edge/mediapipe) Tasks Vision 0.10.21 and its Hand
+Landmarker model, by Google, under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). They are not
+part of this package: the app downloads them, unmodified, only when someone turns the hand on.

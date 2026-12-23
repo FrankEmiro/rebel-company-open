@@ -4752,6 +4752,7 @@ function peerStart(initFn) {
   peer = impl; return impl;
 }
 function peerDrop(impl) { if (peer === impl) { try { impl.stop(); } catch {} peer = NOPEER; } }
+const HAND = require('./lib/hand.js')({ DATA, t: _t });
 const requestHandler = async (req, res) => {
   try {
     if (!hostOk(req.headers.host)) return send(res, 403, { error: _t('host not allowed') });
@@ -4776,9 +4777,11 @@ const requestHandler = async (req, res) => {
       if (!/(\.m?js|LICENSE|README\.txt)$/.test(p) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return send(res, 404, { error: 'not found' });
       const st = fs.statSync(f), tag = `"${st.size}-${Math.floor(st.mtimeMs)}"`;
       if (req.headers['if-none-match'] === tag) { res.writeHead(304, { etag: tag }); return res.end(); }
-      res.writeHead(200, { 'content-type': /\.m?js$/.test(p) ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'no-cache', etag: tag, 'x-content-type-options': 'nosniff' });
+      res.writeHead(200, { 'content-type': /\.m?js$/.test(p) ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'no-cache', etag: tag, 'x-content-type-options': 'nosniff', ...(p === '/assets/hand-worker.js' ? { 'content-security-policy': "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" } : {}) });   // who sees the camera images can talk only to this server
       return res.end(fs.readFileSync(f));
     }
+    if (m === 'GET' && p.startsWith('/hand/')) { if (!HAND.serve(p.slice(6), res)) send(res, 404, { error: 'not found' }); return; }   // the hand in Vision, downloaded on request
+    if (m === 'GET' && p === '/api/hand') return send(res, 200, HAND.status());
     if (m === 'GET' && p === '/api/notifications') return send(res, 200, { items: NOTIFS.slice(-100).reverse() });
     if (m === 'POST' && p === '/api/notifications/read') { const b = await readBody(req); const id = Number(b.id); notifRead((x) => b.all || x.id === id); return send(res, 200, { ok: true }); }
     if (m === 'GET' && p === '/api/stream') {
@@ -4798,6 +4801,7 @@ const requestHandler = async (req, res) => {
     }
     if (p.startsWith('/api/') && !isHelper && m !== 'GET' && p !== '/api/peer/send' && !String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: _t('JSON required') });
 
+    if (p === '/api/hand' && m === 'POST') { try { await HAND.install(); return send(res, 200, HAND.status()); } catch (err) { return send(res, 502, { error: _t('Download failed: {error}', { error: err.message }) }); } }
     // --- folder picker: opens the system window (Finder, Explorer) on the computer where the server runs ---
     if (p === '/api/pick-folder' && m === 'POST') {
       if (REMOTE) return send(res, 400, { error: _t('On a server there is no window to choose a folder: write the path of the folder.') });

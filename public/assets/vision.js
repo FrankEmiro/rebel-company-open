@@ -97,7 +97,9 @@ body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:n
 .vz-file .none{display:grid;justify-items:center;gap:14px;text-align:center;padding:60px 24px;color:var(--muted)}.vz-file table{border-collapse:collapse;font-size:12.5px}.vz-file .csvw{overflow:auto;max-height:100%}.vz-file .csvw :is(td,th){padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 .vz-new{animation:vznew 4s ease-out;border-radius:8px}@keyframes vznew{0%,35%{background:color-mix(in srgb,var(--accent) 26%,transparent)}100%{background:transparent}}@media(prefers-reduced-motion:reduce){.vz-new{animation:none;box-shadow:-3px 0 0 var(--accent)}}
 #vz-sheet :is([data-cmd-run],[data-cmd-chat],[data-act=unfile]){display:none}#vz-sheet .vz-card{padding:0}
-body.vz .vz-cur{outline:2.5px solid var(--accent)!important;outline-offset:-2.5px}
+body.vz :is(.vz-cur,.vz-hand){outline:2.5px solid var(--accent)!important;outline-offset:-2.5px}
+#vz-dock button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
+#vz-sheet .hl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}#vz-sheet .hl li{display:flex;gap:12px;align-items:center;line-height:1.4}#vz-sheet .hl i{font-size:22px;flex:none;color:var(--accent)}#vz-sheet .hn{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.45}
 `;
 const P = 1250, GAP = 20, SIDE = 330;   // distance of the eye, space between the panels, width of the two outer ones
 
@@ -109,7 +111,7 @@ export function createVision(H) {
   const sky = mk('div', 'vz-sky', '', '<i class="st"></i><i class="fl"></i>'), cv = mk('canvas', 'vz-beam'), g = cv.getContext('2d');
   const now = mk('section', 'vz-now', 'vz-far'), you = mk('section', 'vz-you', 'vz-far'), orb = mk('button', 'vz-orb'), doing_ = mk('section', 'vz-doing', 'vz-far out'), made = mk('section', 'vz-made', 'vz-far out');
   now.setAttribute('aria-label', t('Right now')); you.setAttribute('aria-label', t('For you')); orb.type = 'button'; doing_.setAttribute('aria-label', t('At work')); made.setAttribute('aria-label', t('Files'));
-  const dock = mk('nav', 'vz-dock', '', `<button data-k data-a="back" hidden>${I('arrow-left')}<span>${t('Everyone')}</span></button><button data-k data-s="1" hidden>${I('pulse')}<span>${t('At work')}</span></button><button data-w data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-w data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-k data-s="3" hidden>${I('files')}<span>${t('Files')}</span></button><button data-k data-a="more" hidden title="${t('Memory, permissions, model')}">${I('user-gear')}<span>${t('Profile')}</span></button><button data-w data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-w data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
+  const dock = mk('nav', 'vz-dock', '', `<button data-k data-a="back" hidden>${I('arrow-left')}<span>${t('Everyone')}</span></button><button data-k data-s="1" hidden>${I('pulse')}<span>${t('At work')}</span></button><button data-w data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-w data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-k data-s="3" hidden>${I('files')}<span>${t('Files')}</span></button><button data-k data-a="more" hidden title="${t('Memory, permissions, model')}">${I('user-gear')}<span>${t('Profile')}</span></button><button data-w data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-w data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="hand" aria-pressed="false" title="${t('Use your hand (camera)')}" aria-label="${t('Use your hand (camera)')}">${I('hand-pointing')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
   dock.setAttribute('aria-label', t('Look around'));
   let desk = null;   // the person whose desk is open: { o, id, file }
   let on = false, busy = 0, want = 2, wide = -1, W = 0, Hh = 0, ro = null;
@@ -316,6 +318,7 @@ export function createVision(H) {
     else if (D.a === 'later') { cur = (cur + 1) % props.length; drawYou(true); }
     else if (D.a === 'readall') { news().forEach((x) => H.mark(x.id)); drawYou(); }
     else if (D.a === 'wide') widen(wide >= 0 ? -1 : at());
+    else if (D.a === 'hand') handSet(b);
     else if (D.a === 'exit') H.exit();
     else if (D.a === 'full') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   }
@@ -343,8 +346,9 @@ export function createVision(H) {
     const b = pane(); if (!b) return; const l = things(b);
     if (l.length) { let i = pick && pick.box === b ? l.indexOf(pick.e) : -1; i = i < 0 ? Math.max(0, l.findIndex((e) => e.matches('.nav-item.active'))) : Math.max(0, Math.min(l.length - 1, i + d)); return choose(l[i], b); }
     const n = [...b.querySelectorAll('.in,.bd,.scroll,.csvw')].filter((e) => e.offsetHeight && e.scrollHeight > e.clientHeight + 4).pop(); if (!n) return;
-    const ts = performance.now(), y = Math.max(0, Math.min(n.scrollHeight - n.clientHeight, (roll && roll.n === n && ts - roll.ts < 450 ? roll.y : n.scrollTop) + d * 140)); roll = { n, y, ts }; n.scrollTo({ top: y, behavior: fast || calm.matches ? 'auto' : 'smooth' });   // quick presses add up
+    roller(n, d * 140, fast);
   }
+  function roller(n, px, fast) { const ts = performance.now(), y = Math.max(0, Math.min(n.scrollHeight - n.clientHeight, (roll && roll.n === n && ts - roll.ts < 450 ? roll.y : n.scrollTop) + px)); roll = { n, y, ts }; n.scrollTo({ top: y, behavior: fast || calm.matches ? 'auto' : 'smooth' }); }   // quick presses add up
   function goIn() {
     const b = pane(); if (pick && pick.box === b && pick.e.isConnected) { const e = pick.e; choose(null); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return; }
     if (sheet) { const x = sheet.el.querySelector('footer textarea:not([hidden])'); if (x) x.focus({ preventScroll: true }); return; }
@@ -358,6 +362,51 @@ export function createVision(H) {
     if (ev.shiftKey && arrow) return false; kb = true; if (tx) tx.blur();
     if (ud) updown(ud, ev.repeat); else if (side) { if (!sheet) { choose(null); step(side); } } else if (!ev.repeat) { if (k === 's') back(); else goIn(); }
     return true;
+  }
+  // ── the hand: a light follows the index finger seen by the camera. Off every time Vision opens; its code is loaded only when asked ──
+  let hand = null, handBusy = false, lit = null, sc = null;
+  const blocked = () => !on || busy || !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu');
+  const HANDY = `${PICK},[data-a=later],.tabs button`, INHAND = `${INSIDE},header .x`;
+  function under(x) {   // what the light can press: things that lead somewhere, never approve, reject or change a status
+    if (!x || !x.closest) return null; if (sheet) { const e = x.closest(INHAND); return e && sheet.el.contains(e) ? e : null; }
+    const d = x.closest('#vz-dock button'); if (d) return /^(full|hand|more|exit)$/.test(d.dataset.a) ? null : d; if (x.closest('#vz-orb')) return orb; if (x.closest('.comp')) return vis($('#txt')) ? $('#txt') : null;
+    const i = which(x); if (i < 0) return null; if (i !== at() && !free_(x)) return x.closest('#vz-doing,#vz-made') && desk ? null : PAN[i];
+    const e = x.closest(desk && desk.file && i === 3 ? 'header [data-a=list]' : HANDY); return e && PAN[i].contains(e) && !e.disabled ? e : null;
+  }
+  const NEAR = [[0, 0], [0, -14], [0, 14], [-14, 0], [14, 0], [0, -28], [0, 28], [-28, 0], [28, 0]];   // a finger in the air is less precise than a mouse: what is close counts too
+  function light(e) { if (lit && lit !== e) lit.classList.remove('vz-hand'); lit = e; if (e) e.classList.add('vz-hand'); }
+  function aim(x, y) {
+    if (x === null) return light(null); const at_ = ([a, b]) => under(document.elementFromPoint(Math.max(1, Math.min(W - 2, x + a)), Math.max(1, Math.min(Hh - 2, y + b)))); let e = at_(NEAR[0]);
+    if (!e) for (const n of NEAR) { const f = at_(n); if (f && (f === lit || !e)) e = f; if (e && e === lit) break; }
+    light(e);
+  }
+  function handPress() {
+    const e = lit; if (!e || !e.isConnected) return; light(null); choose(null); if (e.id === 'txt') return e.focus({ preventScroll: true });
+    kb = true; const i = PAN.indexOf(e); if (i >= 0) return toStop(i); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  }
+  function handScroll(d, ts) {   // the light kept at the top or at the bottom: the list moves
+    if (!d || (lit && lit.closest('#vz-dock'))) { sc = null; return; } if (!sc || sc.d !== d) { sc = { d, ts, n: undefined }; return; } if (ts - sc.ts < 350) return;
+    if (sc.n === undefined || (sc.n && !sc.n.isConnected)) { const b = pane(); sc.n = b ? [b, ...b.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 80 && /auto|scroll/.test(getComputedStyle(e).overflowY)).sort((x, y) => y.clientHeight * y.clientWidth - x.clientHeight * x.clientWidth)[0] || null : null; }
+    if (sc.n) roller(sc.n, d * 60);
+  }
+  const handMark = (v) => dock.querySelector('[data-a=hand]').setAttribute('aria-pressed', v);
+  function handOff(msg) { if (hand) hand.stop(); light(null); sc = null; handMark(false); if (msg) H.toast(msg, 'error', 9000); }
+  async function handOn() {
+    if (handBusy || !on) return; handBusy = true;
+    try {
+      if (!hand) { const m = await import('/assets/hand.js'); hand = m.createHand({ t, aim, press: handPress, back: () => back(), turn: (d) => { if (!sheet) { choose(null); step(d); } }, scroll: handScroll, busy: blocked, still: () => on, off: handOff }); }
+      await hand.start(); handMark(hand.on);
+    } catch (e) { handOff(e.message); } finally { handBusy = false; }
+  }
+  async function handSet(b) {
+    if (hand && hand.on) return handOff(); if (handBusy) return; let s; try { s = await req('', '/api/hand'); } catch (e) { return fail(e); }
+    let known = false; try { known = !!localStorage.getItem('vision-hand'); } catch {} if (s.ready && known) return handOn(); if (!on) return;
+    const li = (i, x) => `<li>${I(i)}<span>${x}</span></li>`, me = show(b, `${head('', t('Vision with your hand'), t('A light follows your index finger'))}<div class="bd"><ul class="hl">${li('hand-pointing', t('Point your index finger: the light goes where you point.'))}${li('hand-tap', t('Touch your thumb with your index finger: it opens.'))}${li('hand-palm', t('Open hand, still for a moment: it goes back.'))}${li('arrows-left-right', t('Light at the left or right edge: you turn. At the top or bottom: the list scrolls.'))}</ul><p class="hn">${t('The camera images stay on this device: nothing is recorded or sent. On slow computers the light can jerk: if it bothers you, turn it off with the same button.')}${s.ready ? '' : ` ${t('The first time it downloads {n} MB, then it also works without internet.', { n: s.mb })}`}</p></div><footer class="vd"><span style="flex:1"></span><button type="button" class="btn btn-primary" data-on>${t('Turn the camera on')}</button></footer>`), ok = me.el.querySelector('[data-on]');
+    ok.onclick = async () => {
+      ok.disabled = true; const poll = s.ready ? 0 : setInterval(async () => { try { const x = await req('', '/api/hand'); if (ok.disabled && !x.ready) ok.textContent = t('Downloading… {n}%', { n: x.done }); } catch {} }, 700);
+      try { if (!s.ready) { ok.textContent = t('Downloading… {n}%', { n: 0 }); await req('', '/api/hand', 'POST', {}); } } catch (e) { ok.disabled = false; ok.textContent = t('Turn the camera on'); return fail(e); } finally { clearInterval(poll); }
+      if (sheet !== me) return; try { localStorage.setItem('vision-hand', '1'); } catch {} shut(); handOn();   // closed while downloading: the camera stays off
+    };
   }
   const onHand = () => { kb = false; choose(null); };
   const onKey = (ev) => {
@@ -612,7 +661,7 @@ export function createVision(H) {
       try { if (!localStorage.getItem('vision-keys')) { localStorage.setItem('vision-keys', '1'); H.toast(t('← → look around · ↑ ↓ choose · W opens · S goes back'), '', 9000); } } catch {}
     },
     async close() {
-      if (!on) return; kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (!on) return; handOff(); kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };

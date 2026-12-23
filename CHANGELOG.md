@@ -3,6 +3,14 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.168.0
+- **Vision with your hand (optional, off by default).** Press the hand in the bottom bar: the camera sees your index finger and a light follows it. Touch thumb and index finger to open what is lit, hold an open hand still to go back, bring the light to the left or right edge to turn, to the top or bottom to scroll.
+- **Calibrate**: point where your arm is comfortable and that becomes the center of the screen. It is remembered.
+- The camera never starts by itself, a red dot shows when it is on, and it goes off when you leave Vision or hide the page for half a minute. The images stay on your device: nothing is recorded or sent.
+- The hand reader (Google MediaPipe, 18 MB) is downloaded only the first time someone turns the hand on, checked, and then works without internet.
+- On slow computers the light can jerk: the app says so, and the same button turns it off.
+- With the hand you cannot approve, reject or change the status of a task, so nothing is decided by mistake.
+
 ## 0.167.0
 - **Vision with the keyboard.** ← → look around (A and D do the same). ↑ ↓ choose: a person, a task, an office, a file, a line in a card; in a chat or an open file they scroll. **W** (or Enter) opens what you chose; with nothing chosen it opens the panel wide or, in the middle, puts you in the text box. **S** goes back one step at a time and never leaves Vision. A short reminder appears the first time.
 - While you write, letters are letters: the keys move you only when you are not typing. In an empty text box the arrows still look around.
