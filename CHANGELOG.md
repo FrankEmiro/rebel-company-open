@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.165.0
+- **Vision: a desk for every person.** Press someone and you sit at their desk: the whole chat in the middle, ready to write; on the left what they are doing in plain words, their open tasks, the messages still to read and, only when needed, what waits for you; on the right the latest files they made, newest first, with a preview. A side with nothing to say is not shown.
+- **A file beside the chat**: press a file (or a file named in the chat) and it opens next to the conversation. Write the changes while you look at it: the file is attached to your next message by itself (remove it with ×), and when the person edits it, it updates in front of you with the new parts lit up for a moment. Markdown, text, tables, web pages, images, PDF, audio and video open here; other files open in their own program.
+- **Profile** in the bottom bar opens memory, permissions and model. Esc goes back one step at a time: file, desk, everyone, normal page.
+- Pressing someone of another office still opens their card first, to have a look; "Open chat" takes you to their desk.
+- Long file paths in the activity line now keep the name of the file instead of cutting it off.
+
 ## 0.164.0
 - **Vision: panels face you.** When you look to a side you now move in front of that panel, and it turns to you with one soft sway. The panels next to it stay angled, so the wall is still a wall.
 - **Open a panel wide**: press its title or an empty spot (or the new button in the bottom bar). The board becomes columns with the details of each task, the list and the two outer panels show more, and the other panels step back. Press again, or Esc, to close it.

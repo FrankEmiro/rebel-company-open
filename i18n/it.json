@@ -3063,5 +3063,15 @@
   "1 decision": "1 decisione",
   "{n} decisions": "{n} decisioni",
   "People": "Persone",
-  "Open tasks": "Compiti aperti"
+  "Open tasks": "Compiti aperti",
+  "At work": "Al lavoro",
+  "Everyone": "Tutti",
+  "Memory, permissions, model": "Memoria, permessi, modello",
+  "just now": "proprio ora",
+  "A decision to take": "Una decisione da prendere",
+  "Tasks": "Compiti",
+  "Still to read": "Ancora da leggere",
+  "The latest first": "Dal più recente",
+  "This kind of file opens in its own program.": "Questo tipo di file si apre con il suo programma.",
+  "Close the file": "Chiudi il file"
 }

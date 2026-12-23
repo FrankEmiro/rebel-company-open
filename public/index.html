@@ -3126,6 +3126,7 @@ document.addEventListener('click', async (ev) => {
     try { const j = await apiOff(tOff, '/api/open-file', 'POST', { path: rawP }); toast(j.directory ? (WIN ? _t('Folder opened in Explorer.') : _t('Folder opened in the Finder.')) : _t('File opened.'), 'ok'); } catch {}
     return;
   }
+  if (VZON && VZ && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) && a.closest('.center') && await VZ.file(rawP)) return;   // Vision: beside the chat
   if (/\.(md|markdown|txt|csv|tsv)$/i.test(rawP) && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) && await openDoc(rawP)) return;   // Markdown/text/CSV: preview in the app (with a modifier key: the editor, as before)
   try { const j = await api('/api/open-file', 'POST', { path: a.dataset.p.replace(/&amp;/g, '&'), emp: sel }); toast(j.directory ? (WIN ? _t('Folder opened in Explorer.') : _t('Folder opened in the Finder.')) : _t('File opened.'), 'ok'); } catch {}
 });
@@ -3292,7 +3293,10 @@ async function visionSet(want) {
       const m = await import('/assets/vision.js');
       VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
         mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; },
-        md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); }, propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
+        md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); },
+        state: () => S, sel: () => ({ id: sel, tab, pv: !!PV }), profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
+        talk: (o, id) => { const h = `#/summoned/${o}/${id}`; if (officeId === o && !PV) { sel = id; tab = 'chat'; syncTabs(); renderAll(); loadTab(); } else if (location.hash === h) route(); else location.hash = h; },
+        attach: (p) => { if (!ATT.some((a) => a.path === p)) { ATT.push({ path: p, name: p.split(/[\\/]/).pop(), auto: true }); renderAtt(); } }, detach: () => { for (let i = ATT.length - 1; i >= 0; i--) if (ATT[i].auto) ATT.splice(i, 1); renderAtt(); }, propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
     }
     if (VZ) await (want ? VZ.open() : VZ.close());
   } catch (e) { console.error(e); VZON = false; $('#btnVision').setAttribute('aria-pressed', false); toast(_t('Vision could not open: {error}', { error: e.message }), 'error'); } finally { vzBusy = false; }

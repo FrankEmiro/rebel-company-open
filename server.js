@@ -447,6 +447,7 @@ const ACCESS = ACCESS_LIB.create({ DATA, PORT, _t, send, readBody, guests: () =>
 const vault = require('./lib/vault')({ DATA });
 const installOpenCode = require('./lib/oc-install');
 const WK = require('./lib/worked');
+const briefAct = (x) => { x = String(x); return x.length > 90 && /^(\/|[A-Za-z]:\\)[^\n|;&<>]*$/.test(x) ? `…/${x.split(/[\\/]/).slice(-2).join('/').slice(-88)}` : x.slice(0, 90); };   // a long path keeps its end: the name of the file is what matters
 const AGY = require('./lib/antigravity');
 const EXTRAS = require('./lib/extras');
 const makeWeather = require('./lib/weather');
@@ -1704,7 +1705,7 @@ function spawnOc(emp, msgs, ids, hops, fromUser, requeued, bin, model, list) {
       } else if (e.type === 'tool_use' && part.state && (part.state.status === 'completed' || part.state.status === 'error')) {
         const inp = part.state.input || {}, brief = inp.command || inp.filePath || inp.path || inp.pattern || inp.url || '';
         if (part.state.status === 'completed') noteTouched(emp, part.tool, inp, info.boardRoom, true);
-        info.last = `${part.tool}: ${String(brief).slice(0, 90)}`; addEvent(emp.name, 'tool', `${part.tool} ${String(brief).slice(0, 300)}${part.state.status === 'error' ? ` — ${String(part.state.error || '').slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
+        info.last = `${part.tool}: ${briefAct(brief)}`; addEvent(emp.name, 'tool', `${part.tool} ${String(brief).slice(0, 300)}${part.state.status === 'error' ? ` — ${String(part.state.error || '').slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
       } else if (e.type === 'step_finish') {
         const t = part.tokens || {}; tok += (t.input || 0) + (t.output || 0) + ((t.cache || {}).write || 0) + (t.reasoning || 0); cost += Number(part.cost) || 0;
         lastCtx = (t.input || 0) + ((t.cache || {}).read || 0) + ((t.cache || {}).write || 0); finished = part.reason === 'stop';
@@ -1785,7 +1786,7 @@ function startAgyRun(emp, msgs, ids, hops, fromUser, requeued) {
         const t = AGY.toolStep(s);
         if (t.error && /permission/i.test(t.error)) denied = `${t.name} ${t.brief}`.trim().slice(0, 200);
         else if (!t.error && t.written) noteTouched(emp, 'write', { filePath: t.written }, info.boardRoom, true);
-        info.last = `${t.name}: ${t.brief.slice(0, 90)}`; addEvent(emp.name, 'tool', `${t.name} ${t.brief.slice(0, 300)}${t.error ? ` — ${t.error.slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
+        info.last = `${t.name}: ${briefAct(t.brief)}`; addEvent(emp.name, 'tool', `${t.name} ${t.brief.slice(0, 300)}${t.error ? ` — ${t.error.slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
       }
     }
   });
@@ -1864,7 +1865,7 @@ function startCodexRun(emp, msgs, ids, hops, fromUser, requeued) {
         const t = CODEX.step(e.item);
         if (!t) continue;
         for (const file of t.written) noteTouched(emp, 'write', { filePath: file }, info.boardRoom, true);
-        info.last = `${t.name}: ${t.brief.slice(0, 90)}`; addEvent(emp.name, 'tool', `${t.name} ${t.brief.slice(0, 300)}${t.error ? ` — ${t.error.slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
+        info.last = `${t.name}: ${briefAct(t.brief)}`; addEvent(emp.name, 'tool', `${t.name} ${t.brief.slice(0, 300)}${t.error ? ` — ${t.error.slice(0, 120)}` : ''}`); emit('employee', { id: emp.id, activity: info.last });
       }
     }
   });
@@ -1993,7 +1994,7 @@ function startRun(emp, requeued = false) {
           if (b.type === 'tool_use') {
             const inp = b.input || {};
             const brief = inp.command || inp.file_path || inp.pattern || inp.query || inp.url || '';
-            info.last = `${b.name}: ${String(brief).slice(0, 90)}`;
+            info.last = `${b.name}: ${briefAct(brief)}`;
             addEvent(emp.name, 'tool', `${b.name} ${String(brief).slice(0, 300)}`);
             noteTouched(emp, b.name, inp, info.boardRoom);
           }
@@ -3539,9 +3540,24 @@ const taskCreate = (b, by) => {
       items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
       return send(res, 200, { items: items.slice(0, 500), more: Math.max(0, items.length - 500) });
     }
+    if (m === 'POST' && p === '/api/made') {   // the latest files one employee created or changed, or attached to a task: newest first (Vision, next to the chat)
+      const e = one('SELECT id, name, cwd FROM employees WHERE id=?', Number(body.emp)); if (!e) return send(res, 404, { error: _t('not found') });
+      const real = (x) => { try { return fs.realpathSync(x); } catch { return null; } }, keep = real(meta.root), seen = new Map(), files = [];
+      const rows = (await offices.get(OID).worked(e.name, '')).map((r) => ({ path: r.path, ts: r.ts }));
+      for (const x of all('SELECT files, updated_at, ts FROM tasks WHERE assignee=?', e.name)) for (const f of (() => { try { const l = JSON.parse(x.files || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } })()) rows.push({ path: path.resolve(e.cwd || meta.root, String(f)), ts: x.updated_at || x.ts || '', task: true });
+      for (const r of rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)))) {
+        if (files.length >= 24) break;
+        const f = real(r.path); if (!f || seen.has(f) || (WK.noise(f, keep) && !r.task)) continue; seen.set(f, 1);
+        let st; try { st = fs.statSync(f); } catch { continue; } if (!st.isFile()) continue;
+        const it = { path: f, name: path.basename(f), ts: Math.min(Date.parse(r.ts) || st.mtimeMs, r.task ? st.mtimeMs : Infinity), size: st.size };
+        if (/\.(md|markdown|txt|csv|tsv)$/i.test(f)) { try { const fd = fs.openSync(f, 'r'), b = Buffer.alloc(700); const n = fs.readSync(fd, b, 0, 700, 0); fs.closeSync(fd); it.peek = b.toString('utf8', 0, n).replace(/\uFFFD+$/, '').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/[*_`#>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 220); } catch {} }
+        files.push(it);
+      }
+      return send(res, 200, { files: files.sort((a, b) => b.ts - a.ts) });
+    }
     if (m === 'POST' && p === '/api/read-file') {   // text preview inside the app (Markdown / plain text / CSV table): no editor needed
       const L = locateFile(); if (L.error) return send(res, L.code, { error: L.error });
-      if (L.st.isDirectory() || !/\.(md|markdown|txt|csv|tsv)$/i.test(L.found)) return send(res, 415, { error: _t('only Markdown, text and CSV files can be previewed') });
+      if (L.st.isDirectory() || !/\.(md|markdown|txt|csv|tsv|html?)$/i.test(L.found)) return send(res, 415, { error: _t('only Markdown, text and CSV files can be previewed') });
       if (L.st.size > 2e6) return send(res, 413, { error: _t('the file is too big to preview (over 2 MB)') });
       return send(res, 200, { ok: true, path: L.found, name: path.basename(L.found), text: fs.readFileSync(L.found, 'utf8'), mtime: L.st.mtime.toISOString() });
     }
