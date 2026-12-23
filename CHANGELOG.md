@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.167.0
+- **Vision with the keyboard.** ← → look around (A and D do the same). ↑ ↓ choose: a person, a task, an office, a file, a line in a card; in a chat or an open file they scroll. **W** (or Enter) opens what you chose; with nothing chosen it opens the panel wide or, in the middle, puts you in the text box. **S** goes back one step at a time and never leaves Vision. A short reminder appears the first time.
+- While you write, letters are letters: the keys move you only when you are not typing. In an empty text box the arrows still look around.
+- Approving, rejecting and changing the status of a task are never reached with ↑ ↓ and W, so nothing is decided by mistake.
+
 ## 0.166.0
 - **Vision: "While you were away".** Press the light of the General Director: everything since you last looked, from every office, in one card. What to decide, what to check, what was finished, what is stopped. Open one thing, settle it, and you are back on the list. The light shows how many decisions and finished jobs are new. "Write to" the Director is in the same card.
 - **Tasks to check: "Looks good" or "Redo".** Looks good closes the task. Redo asks what should change, writes it on the task and sends it to the person in charge.

@@ -3092,5 +3092,6 @@
   "Off, with 1 message waiting": "Spento, con 1 messaggio in attesa",
   "Off, with {n} messages waiting": "Spento, con {n} messaggi in attesa",
   "Nothing new. All quiet.": "Niente di nuovo. Tutto tranquillo.",
-  "No messages between them.": "Nessun messaggio tra loro."
+  "No messages between them.": "Nessun messaggio tra loro.",
+  "← → look around · ↑ ↓ choose · W opens · S goes back": "← → guardati intorno · ↑ ↓ scegli · W entra · S esci"
 }

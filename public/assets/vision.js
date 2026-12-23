@@ -97,6 +97,7 @@ body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:n
 .vz-file .none{display:grid;justify-items:center;gap:14px;text-align:center;padding:60px 24px;color:var(--muted)}.vz-file table{border-collapse:collapse;font-size:12.5px}.vz-file .csvw{overflow:auto;max-height:100%}.vz-file .csvw :is(td,th){padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 .vz-new{animation:vznew 4s ease-out;border-radius:8px}@keyframes vznew{0%,35%{background:color-mix(in srgb,var(--accent) 26%,transparent)}100%{background:transparent}}@media(prefers-reduced-motion:reduce){.vz-new{animation:none;box-shadow:-3px 0 0 var(--accent)}}
 #vz-sheet :is([data-cmd-run],[data-cmd-chat],[data-act=unfile]){display:none}#vz-sheet .vz-card{padding:0}
+body.vz .vz-cur{outline:2.5px solid var(--accent)!important;outline-offset:-2.5px}
 `;
 const P = 1250, GAP = 20, SIDE = 330;   // distance of the eye, space between the panels, width of the two outer ones
 
@@ -322,11 +323,48 @@ export function createVision(H) {
   const typing = (e) => e && e.closest && e.closest('input,textarea,select,[contenteditable=true]');
   let busyUi = false;   // something was open in front when the key went down: Esc closes that, not Vision
   const onKeyFirst = (ev) => { if (sheet && ev.key === 'Escape' && !document.querySelector('.modal-overlay.open')) { ev.preventDefault(); ev.stopImmediatePropagation(); shut(); return; } busyUi = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu'); };
+  // ── keys: ← → look around, ↑ ↓ choose, W goes in, S comes back. A and D do the same as ← and → ──
+  let kb = false, pick = null, roll = null;   // kb: moving with the keys. pick: the thing chosen with ↑ ↓ { e, k, box }
+  const PICK = '.vz-row:not(:disabled),.vz-top,.vz-card,.nav-item,.task,.pjcard,.row[data-fr],[data-j]', INSIDE = '.bd .vz-row,.bd .vz-ppl button,.bd .vz-link,.bd a.fref,footer :is([data-enter],[data-dir],[data-chat])';   // in a card, only what leads somewhere: approving, rejecting and changing a status stay with the hand
+  const pane = () => (sheet ? sheet.el : desk && desk.file ? made : PAN[at()]), things = (b) => (b === made && desk && desk.file ? [] : [...b.querySelectorAll(sheet ? INSIDE : PICK)].filter((e) => e.offsetWidth && e.offsetHeight));
+  const name_ = (e) => JSON.stringify(e.dataset) + e.id, eyes = new MutationObserver(() => {   // the panel was redrawn: the same thing stays chosen
+    if (!pick) return; if (!pick.box.isConnected) return choose(null); if (!pick.e.isConnected) { const e = things(pick.box).find((x) => name_(x) === pick.k); if (!e) return choose(null); pick.e = e; } if (!pick.e.classList.contains('vz-cur')) pick.e.classList.add('vz-cur');
+  });
+  function choose(e, box) {
+    eyes.disconnect(); if (pick) pick.e.classList.remove('vz-cur'); pick = e ? { e, k: name_(e), box } : null; if (!e) return; e.classList.add('vz-cur'); eyes.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (e.matches('button,a')) e.focus({ preventScroll: true }); else if (document.activeElement !== body) document.activeElement.blur();
+    for (let n = e.parentElement; n && box.contains(n); n = n.parentElement) {   // only the lists scroll: the page itself, being in 3D, must stay still
+      const c = getComputedStyle(n); if (!/auto|scroll/.test(c.overflowY + c.overflowX)) continue; let x = 0, y = 0, m = e; while (m && m !== n && n.contains(m)) { x += m.offsetLeft; y += m.offsetTop; m = m.offsetParent; } if (m !== n) { x -= n.offsetLeft; y -= n.offsetTop; }
+      if (y < n.scrollTop + 40) n.scrollTop = y - 40; else if (y + e.offsetHeight > n.scrollTop + n.clientHeight - 40) n.scrollTop = Math.min(y - 40, y + e.offsetHeight - n.clientHeight + 40);
+      if (n.scrollWidth > n.clientWidth + 4) { if (x < n.scrollLeft) n.scrollLeft = x - 16; else if (x + e.offsetWidth > n.scrollLeft + n.clientWidth) n.scrollLeft = x + e.offsetWidth - n.clientWidth + 16; }
+    }
+  }
+  function updown(d, fast) {
+    const b = pane(); if (!b) return; const l = things(b);
+    if (l.length) { let i = pick && pick.box === b ? l.indexOf(pick.e) : -1; i = i < 0 ? Math.max(0, l.findIndex((e) => e.matches('.nav-item.active'))) : Math.max(0, Math.min(l.length - 1, i + d)); return choose(l[i], b); }
+    const n = [...b.querySelectorAll('.in,.bd,.scroll,.csvw')].filter((e) => e.offsetHeight && e.scrollHeight > e.clientHeight + 4).pop(); if (!n) return;
+    const ts = performance.now(), y = Math.max(0, Math.min(n.scrollHeight - n.clientHeight, (roll && roll.n === n && ts - roll.ts < 450 ? roll.y : n.scrollTop) + d * 140)); roll = { n, y, ts }; n.scrollTo({ top: y, behavior: fast || calm.matches ? 'auto' : 'smooth' });   // quick presses add up
+  }
+  function goIn() {
+    const b = pane(); if (pick && pick.box === b && pick.e.isConnected) { const e = pick.e; choose(null); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return; }
+    if (sheet) { const x = sheet.el.querySelector('footer textarea:not([hidden])'); if (x) x.focus({ preventScroll: true }); return; }
+    const x = $('#txt'); if (at() === 2 && vis(x)) x.focus({ preventScroll: true }); else if (at() !== 2 && wide < 0) widen(at());
+  }
+  const back = () => { choose(null); if (sheet) shut(); else if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else return false; return true; };
+  function keys(ev) {   // true when the key was for moving around
+    const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key, arrow = k.startsWith('Arrow'), tx = typing(ev.target); if (tx && !(arrow && tx.matches('#txt,#vz-sheet footer textarea') && !tx.value)) return false;   // in an empty text box the arrows still move you
+    const side = k === 'ArrowLeft' || k === 'a' ? -1 : k === 'ArrowRight' || k === 'd' ? 1 : 0, ud = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0, act = ev.target.closest && ev.target.closest('button,a,summary');
+    if (!side && !ud && k !== 'w' && k !== 's' && !(k === 'Enter' && pick && (!act || act === pick.e))) return false;
+    if (ev.shiftKey && arrow) return false; kb = true; if (tx) tx.blur();
+    if (ud) updown(ud, ev.repeat); else if (side) { if (!sheet) { choose(null); step(side); } } else if (!ev.repeat) { if (k === 's') back(); else goIn(); }
+    return true;
+  }
+  const onHand = () => { kb = false; choose(null); };
   const onKey = (ev) => {
     if (ev.key === 'Escape' && document.querySelector('#bellPanel:not([hidden])')) { document.getElementById('btnBell').click(); ev.preventDefault(); return; }
     const box = ev.key === 'Escape' && desk && !ev.defaultPrevented && !ev.isComposing && !busyUi && !sheet && ev.target.id === 'txt'; if (box) { ev.target.blur(); if (ev.target.value.trim()) { ev.preventDefault(); return; } }   // with something written, Esc only leaves the text box; empty, it goes back one step
-    if (ev.defaultPrevented || ev.isComposing || (!box && typing(ev.target)) || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi || sheet) return;
-    if (ev.key === 'ArrowLeft') step(-1); else if (ev.key === 'ArrowRight') step(1); else if (ev.key === 'Escape') { if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else H.exit(); } else return; ev.preventDefault();
+    if (ev.defaultPrevented || ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi) return;
+    if (keys(ev)) return ev.preventDefault(); if (sheet || ev.key !== 'Escape' || (!box && typing(ev.target))) return; if (!back()) H.exit(); ev.preventDefault();
   };
   // A panel at the side only comes to the front with the first press, so nothing is pressed by mistake. In front, its things open here, and an empty spot opens it wide
   const which = (x) => PAN.findIndex((e) => e && e.contains(x));
@@ -411,7 +449,7 @@ export function createVision(H) {
       } catch (er) { if (sheet === s) fail(er); }
     };
     const send = async () => { const text = ta.value.trim(), b = q('[data-send]'); if (!text || b.disabled) return; b.disabled = true; try { await req(o, '/api/send', 'POST', { to: e0.name, text }); ta.value = ''; await s.load(); } catch (er) { fail(er); } b.disabled = false; ta.focus({ preventScroll: true }); };
-    q('[data-send]').onclick = send; ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } }; ta.oninput = () => { ta.style.height = ''; ta.style.height = `${Math.min(130, ta.scrollHeight + 2)}px`; }; ta.focus({ preventScroll: true }); s.load();
+    q('[data-send]').onclick = send; ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } }; ta.oninput = () => { ta.style.height = ''; ta.style.height = `${Math.min(130, ta.scrollHeight + 2)}px`; }; if (!kb) ta.focus({ preventScroll: true }); s.load();
   }
   const jobRow = (y) => `<button type="button" class="vz-row" data-j="${y.id}"${y.office ? ` data-jo="${esc(y.office)}"` : ''}><div><b>${esc(y.title)}</b><span class="s">${esc([y.assignee, y.office ? (off(y.office) || {}).name : H.status[y.status]].filter(Boolean).join(' · '))}${y.office ? [ago(Date.parse(y.updated_at || y.ts))].filter(Boolean).map((x) => ` · ${x}`).join('') : ''}</span></div></button>`;
   async function office(id, src) {
@@ -479,7 +517,7 @@ export function createVision(H) {
     const fresh_ = !desk; desk = { o, id, file: null, left: false, right: false, trail: [], files: [], queue: [], url: '' }; const me = desk;
     if (fresh_) { app.append(doing_, made); body.classList.add('vz-desk'); }
     doing_.innerHTML = made.innerHTML = ''; [doing_, made].forEach((e) => { e.__h = ''; e.classList.add('out'); }); front = want = 2; H.talk(o, id); flow(); deskCheck(); loadDesk();
-    setTimeout(() => { if (desk === me && !sheet && !document.querySelector('.modal-overlay.open')) { const x = $('#txt'); if (vis(x)) x.focus({ preventScroll: true }); } }, 900);
+    setTimeout(() => { if (desk === me && !kb && !sheet && !document.querySelector('.modal-overlay.open')) { const x = $('#txt'); if (vis(x)) x.focus({ preventScroll: true }); } }, 900);
   }
   function deskCheck() {   // the page went somewhere else by itself (a link, a notification): the desk closes
     if (!desk) return; const s = H.sel(), here = H.here() === desk.o && s.id === desk.id && !s.pv;
@@ -559,7 +597,7 @@ export function createVision(H) {
   const onMove = (ev) => { if (drag) turn(drag.w - (ev.clientX - drag.x) * .0028, 120); };
   const onUp = () => { if (!drag) return; drag = null; body.classList.remove('vz-turn'); toStop(stop()); };
   const size = () => { W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh; if (W <= 1100 && on) { H.exit(); return; } place(); };
-  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true]];
+  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'pointerdown', onHand, true], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true]];
 
   let token = 0;
   return {
@@ -571,9 +609,10 @@ export function createVision(H) {
       if (my !== token) return;   // the glass is painted once, then it only moves
       const free = await morph(true); [now, you, orb].forEach((e) => { e.style.opacity = ''; }); if (my !== token) return; busy = 0; place(); free();
       EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow();
+      try { if (!localStorage.getItem('vision-keys')) { localStorage.setItem('vision-keys', '1'); H.toast(t('← → look around · ↑ ↓ choose · W opens · S goes back'), '', 9000); } } catch {}
     },
     async close() {
-      if (!on) return; if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (!on) return; kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
