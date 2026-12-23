@@ -651,6 +651,7 @@ export function createOffice3D(host, handlers) {
   function loop(ms) {
     if (disposed) return; raf = requestAnimationFrame(loop);
     if (document.hidden || !host.offsetParent || !visible) return;   // hidden tab, another screen or scrolled out of view: nothing to draw
+    if (!zoom && document.body.classList.contains('vz-move')) return;   // Vision is moving the whole page: the building holds its picture meanwhile
     if (zoom) stepZoom(performance.now());
     else if (!down && ms - lastAct > 4000 && ms - lastDraw < 33) return;   // nobody is touching it: 30 frames a second are enough (less heat and battery)
     lastDraw = ms;

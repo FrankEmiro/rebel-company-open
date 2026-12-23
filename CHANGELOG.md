@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.163.0
+- **Vision, rebuilt**: press the planet in the top bar and the page you are on lifts off the screen and bends around you. The list, the chat and the board become glass panels on a curved wall, and every button keeps working as before. It replaces the Vision of 0.162.
+- Two more panels stand further out: **Right now** (who is working and on what, and every office) on the left, **For you** (decisions one at a time, hold to approve, and finished jobs) on the right. The light above the chat is the General Director: press it to talk.
+- Look around with the left and right arrows, two fingers sideways, by dragging the background, or with the small bar at the bottom. Esc returns to the center, then to the normal page.
+- It follows your theme: light, dark and your own accent color. Messages between people fly across the wall as they are sent.
+- Vision now needs a window wider than 1100 pixels, so it is not available on phones. Old Vision links open the matching page with Vision on (on narrower windows, just the page).
+
 ## 0.162.0
 - **Vision**, a new full-screen way to run the company (button next to 2D / 3D): offices are glass lenses around General management, and messages fly between them live. Press an office to go in, press a person to talk; one field at the bottom always writes to whoever you are looking at.
 - **Waiting for you**: decisions arrive one at a time with all their details. Hold the button to approve, so a stray click approves nothing. Finished jobs are listed below.

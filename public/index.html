@@ -1673,6 +1673,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
     <span class="stat" id="stats"></span>
     <div class="topbar-actions">
       <span id="headActs"></span>
+      <button class="btn btn-ghost btn-sm" id="btnVision" type="button" aria-pressed="false" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i></button>
       <button class="btn btn-ghost btn-sm" id="btnBell" title="Notifications"><i class="ph-bold ph-bell"></i><span class="nav-badge" id="bellBadge" hidden></span></button>
       <button class="btn btn-ghost btn-sm" id="btnKeeper" title="The Keeper: what is worth fixing on this computer and in your offices"><i class="ph-bold ph-broom"></i> <span>Keeper</span><span class="nav-badge" id="kpBadge" hidden></span></button>
       <button class="btn office-btn" id="toggle"><span class="dot"></span><i class="ph-bold ph-power"></i><span id="toggleTxt">Office closed</span></button>
@@ -1690,7 +1691,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
         <button class="btn btn-secondary btn-sm" id="btnBoard" type="button"><i class="ph-bold ph-chalkboard"></i> <span id="btnBoardLbl">Task board</span></button>
       </div>
       <div id="props"></div>
-      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: your company live, full screen"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
+      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
       <div id="selBar" hidden><span id="selCount"></span><span class="note">Shift: everything in between</span><button class="btn btn-ghost btn-sm" id="selAll" type="button">All / none</button><button class="btn btn-secondary btn-sm" id="selCancel" type="button">Cancel</button><button class="btn btn-primary btn-sm" id="selCopy" type="button"><i class="ph-bold ph-copy"></i> Copy</button></div>
@@ -3282,25 +3283,24 @@ async function loadOffices() {
 }
 function enterOffice(id) { location.hash = `#/office/${id}`; }
 // ── Vision: the live full-screen view (public/assets/vision.js, loaded only when asked) ──
-let VZ = null, VZON = false;
-async function visionSync(want) {
-  VZON = want;
-  if (!want) { if (VZ) VZ.close(); return; }
+let VZ = null, VZON = false, vzBusy = false;
+async function visionSet(want) {
+  if (vzBusy) return; vzBusy = true; VZON = want; $('#btnVision').setAttribute('aria-pressed', want);
   try {
-    if (!VZ) {
+    if (want && !VZ) {
       const m = await import('/assets/vision.js');
-      if (!VZ) VZ = m.createVision({ t: _t, esc, md: mdc, face, hm, toast, locale: LOCALE, sky: skyNow, brief: splitBrief, company: () => CNAME, offices: () => OFFS, reload: loadOffices, notifs: () => NT.items,
-        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => { location.hash = '#/'; setTimeout(() => ntGo(x), 0); }, leave: (h) => { location.hash = h; },
+      VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
+        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; },
         propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
     }
-    if (!OFFS.length) await loadOffices();
-    if (VZON) VZ.open();
-  } catch (e) { console.error(e); VZON = false; toast(_t('Vision could not open: {error}', { error: e.message }), 'error'); location.hash = '#/'; }
+    if (VZ) await (want ? VZ.open() : VZ.close());
+  } catch (e) { console.error(e); VZON = false; $('#btnVision').setAttribute('aria-pressed', false); toast(_t('Vision could not open: {error}', { error: e.message }), 'error'); } finally { vzBusy = false; }
 }
+$('#btnVision').onclick = () => visionSet(!VZON);
 let routed = false;
 async function route() {
-  const vz = /^#\/vision(\/|$)/.test(location.hash); visionSync(vz);
-  if (vz && routed && officeId === COMPANY) return;
+  const vz = location.hash.match(/^#\/vision(?:\/([a-z0-9-]+)(?:\/(\d+))?)?/);   // a saved Vision address: the page it was looking at, with Vision on
+  if (vz) { history.replaceState(null, '', vz[2] ? `#/summoned/${vz[1]}/${vz[2]}` : vz[1] ? `#/office/${vz[1]}` : '#/'); setTimeout(() => { if (innerWidth > 1100) visionSet(true); }, 600); }
   const mp = location.hash.match(/^#\/(?:summoned|convocato)\/([a-z0-9-]+)\/(\d+)/);   // summoned employee: you talk to them from the home
   const mt = location.hash.match(/^#\/(?:office|ufficio)\/([a-z0-9-]+)/);
   const mj = location.hash.match(/^#\/project\/([a-z0-9-]+)\/(\d+)/);   // project screen: what is happening in a group working together
@@ -3448,12 +3448,11 @@ setInterval(applySky, 60000);
 $('#b3bar').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-vw]'); if (!b) return; const v = b.dataset.vw;
   if (v === 'reset') { if (O3) O3.resetView(); return; }
-  if (v === 'vision') { location.hash = '#/vision'; return; }
+  if (v === 'vision') { visionSet(!VZON); return; }
   VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
 });
 syncView(); applySky(); $('#wxBtn').onclick = wxPop; loadWx(); setInterval(loadWx, 20 * 60000);
 async function renderOverview() {
-  if (VZON) return;   // Vision covers the page: nothing to redraw underneath
   fetch(usageUrl()).then((r) => r.json()).then(renderUsage).catch(() => {});
   const offices = OFFS.filter((o) => !o.company && !o.remote), remoteOffs = OFFS.filter((o) => !o.company && o.remote), co = OFFS.find((o) => o.company);
   const seatOf = (e) => `<div class="b2-seat ${e.working ? 'b2-busy' : e.pending ? 'b2-msg' : ''}" title="${esc(e.name)}${e.working ? ' · ' + esc(_t('working')) : e.pending ? ' · ' + esc(_t('{n} queued', { n: e.pending })) : ''}">${face(e, 46)}<div class="b2-desk"><i class="b2-mon"></i></div></div>`;

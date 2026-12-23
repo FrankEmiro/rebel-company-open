@@ -102,9 +102,9 @@ Questions: **info@cyberrebellion.site**
 Open offices are lit, people glow like neon at night, a speech bubble marks whoever is working and each room's sign shows its open tasks. Drag to rotate, click a room to go in.
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"></p>
 
-### Vision: the whole company, live and calm
-A full-screen view to run everything from one place. Offices are glass lenses, messages fly between them as they are sent, and decisions wait for you one at a time. Go into an office, then to a person, and write from the same field.
-<p align="center"><img src="docs/screenshots/vision.jpg" alt="Vision at night: eight offices as glass lenses with their people inside, around General management; small lights fly between offices that are writing to each other, a button says one decision is waiting, and a message field sits at the bottom" width="100%"></p>
+### Vision: the page opens up around you
+Press the planet in the top bar: the page you are on lifts off the screen and bends into a curved wall of glass around you. The chat stays in front, people and offices on the left, the board on the right, and everything keeps working. Look further left to see who is working right now, further right for the decisions that wait for you, one at a time. It follows your theme and needs a window wider than 1100 pixels.
+<p align="center"><img src="docs/screenshots/vision-wall.jpg" alt="Vision in the light theme: the chat with a Director on a glass panel in the center, the list of employees and the task board angled at its sides, a glowing light with the General Director above and a small bar to look around below" width="100%"></p>
 
 ### A whiteboard for the work
 Tasks are sticky notes you can drag anywhere on a full-screen board. Pull a dot from one note onto another to link them ("this waits for that"), group notes in frames you can zoom into, and let the Director suggest links. Pick the Office style or the Detective cork board.

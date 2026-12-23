@@ -102,9 +102,9 @@ Domande: **info@cyberrebellion.site**
 Gli uffici aperti sono illuminati, di notte le persone brillano come neon, un fumetto indica chi sta lavorando e il cartellino di ogni stanza mostra i compiti aperti. Trascini per ruotare, clicchi una stanza per entrare.
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="L'azienda come un edificio 3D di vetro di notte: uffici illuminati con persone alle scrivanie, fumetti su chi lavora, compiti sui cartellini, in un paesaggio con alberi e colline" width="100%"></p>
 
-### Vision: tutta l'azienda, dal vivo e con calma
-Una vista a tutto schermo per gestire tutto da un solo posto. Gli uffici sono lenti di vetro, i messaggi volano da uno all'altro mentre partono e le decisioni ti aspettano una alla volta. Entri in un ufficio, poi da una persona, e scrivi sempre dallo stesso campo.
-<p align="center"><img src="docs/screenshots/vision.jpg" alt="Vision di notte: otto uffici come lenti di vetro con le persone dentro, attorno alla Direzione generale; piccole luci volano tra gli uffici che si scrivono, un pulsante segnala una decisione in attesa e in basso c'è il campo per scrivere" width="100%"></p>
+### Vision: la pagina si apre intorno a te
+Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo schermo e si piega in una parete curva di vetro intorno a te. La chat resta davanti, persone e uffici a sinistra, la lavagna a destra, e tutto continua a funzionare. Più a sinistra vedi chi sta lavorando adesso, più a destra le decisioni che ti aspettano, una alla volta. Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
+<p align="center"><img src="docs/screenshots/vision-wall.jpg" alt="Vision nel tema chiaro: la chat con un Direttore su una lastra di vetro al centro, elenco dei dipendenti e lavagna inclinati ai lati, una luce con il Direttore generale in alto e una piccola barra per guardarsi intorno in basso" width="100%"></p>
 
 ### Una lavagna per il lavoro
 I compiti sono post-it che trascini dove vuoi su una lavagna a tutto schermo. Tira il pallino di una nota su un'altra per collegarle ("questa aspetta quella"), raggruppa le note in cornici con zoom e fatti proporre i collegamenti dal Direttore. Scegli lo stile Ufficio o la bacheca Detective di sughero.
