@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.161.0
+- **Edit a temporary office**: a new **Edit** button opens one window with name, goal, shared folder, message budget, how you talk with them and who takes part. Add or remove several people and save once.
+
 ## 0.160.0
 - **Employees and Directors can open temporary offices** (Pro module “Temporary offices” 1.2 or later), with the command `room`. You get a notice and can add messages or close it. Limits: one open at a time each, at most 40 messages, never switches on an office that is off.
 - **Directors can take part** in a temporary office, also in the ones you open.

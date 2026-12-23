@@ -4869,7 +4869,7 @@ const requestHandler = async (req, res) => {
       nextRoomFolder = { path: d, at: Date.now() };
       return send(res, 200, { ok: true });
     }
-    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|reopen|remove|board|folder|drop))?$/);
+    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|reopen|remove|board|folder|drop|edit))?$/);
     if (mr) {
       const r = roomById(mr[1]);
       if (!r) return send(res, 404, { error: _t('not found') });
@@ -4902,6 +4902,22 @@ const requestHandler = async (req, res) => {
         if (r.members.length <= 2) return send(res, 409, { error: _t('at least two employees must stay: close the temporary office instead') });
         roomPatch(r.id, (x) => { x.members = x.members.filter((y) => y !== q); x.past = [...new Set([...(x.past || []), q])]; x.briefed = []; });   // the others get the new list at their next message, without being woken now
         const [name, oid] = q.split('@'), o = offices.get(oid); if (o) o.roomDrop(r.id, name);
+        return send(res, 200, { ok: true });
+      }
+      if (mr[3] === 'edit') {   // { name, goal, max, remove: [Name@officeid], adding } the settings of an open temporary office; new members are added by the module
+        if (!PLG.has('rooms')) return send(res, 403, { error: _t('Temporary offices are part of the Pro module “Temporary offices”: the owner can unlock it from the Modules window.') });
+        if (r.status === 'closed') return send(res, 409, { error: _t('this temporary office is closed') });
+        const name = String(b.name ?? '').trim().slice(0, 60) || r.name, goal = String(b.goal ?? r.goal).trim().slice(0, 4000);
+        if (!goal) return send(res, 400, { error: _t('write what they have to do together') });
+        const max = b.max === undefined ? r.max : Math.max(4, Math.min(500, Math.round(Number(b.max)) || r.max));
+        const out = (Array.isArray(b.remove) ? b.remove : []).map(normA), gone = r.members.filter((q) => out.includes(normA(q)));
+        if (gone.length && r.members.length - gone.length + (Number(b.adding) || 0) < 2) return send(res, 409, { error: _t('at least two employees must stay: close the temporary office instead') });
+        roomPatch(r.id, (x) => {
+          if (gone.length || name !== x.name || goal !== x.goal) x.briefed = [];   // told again at their next message, without being woken now
+          Object.assign(x, { name, goal, max, status: (x.used || 0) < max ? 'open' : 'paused' });
+          x.members = x.members.filter((q) => !gone.includes(q)); if (gone.length) x.past = [...new Set([...(x.past || []), ...gone])];
+        });
+        for (const q of gone) { const [n, oid] = q.split('@'), o = offices.get(oid); if (o) o.roomDrop(r.id, n); }
         return send(res, 200, { ok: true });
       }
       if (mr[3] === 'remove') { if (r.status !== 'closed') return send(res, 409, { error: _t('close it first') }); saveRooms(rooms().filter((x) => x.id !== r.id)); gemit('rooms', {}); return send(res, 200, { ok: true }); }

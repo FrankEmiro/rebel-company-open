@@ -2988,5 +2988,8 @@
   "there are already too many temporary offices opened by employees: ask the owner": "ci sono già troppi uffici temporanei aperti dai dipendenti: chiedi al titolare",
   "these offices are switched off, ask the owner to open them: {list}": "questi uffici sono spenti, chiedi al titolare di aprirli: {list}",
   "{who} opened the temporary office “{name}” with {list}. Goal: {goal}": "{who} ha aperto l’ufficio temporaneo «{name}» con {list}. Obiettivo: {goal}",
-  "Put employees and Directors together: they write to each other directly. They keep their own office, memory and tools. When you close it, the direct line ends.": "Metti insieme dipendenti e Direttori: si scrivono direttamente. Restano nel proprio ufficio, con la loro memoria e i loro strumenti. Quando lo chiudi, il filo diretto finisce."
+  "Put employees and Directors together: they write to each other directly. They keep their own office, memory and tools. When you close it, the direct line ends.": "Metti insieme dipendenti e Direttori: si scrivono direttamente. Restano nel proprio ufficio, con la loro memoria e i loro strumenti. Quando lo chiudi, il filo diretto finisce.",
+  "Temporary office settings": "Impostazioni dell’ufficio temporaneo",
+  "They read the changes with their next message.": "Leggono le modifiche al loro prossimo messaggio.",
+  "Temporary office updated": "Ufficio temporaneo aggiornato"
 }

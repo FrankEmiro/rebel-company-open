@@ -6666,10 +6666,11 @@ function drawRoomStrip() {   // above the chat of a member, when the temporary o
   const e = tab === 'chat' && !PV && sel ? emp(sel) : null;
   const r = e ? roomCtx() : null;
   el.hidden = !r; if (!r) { el.__memo = ''; return; }
-  const html = `<i class="ph-bold ph-door-open"></i><b>${esc(r.name)}</b>${r.people.filter((p) => !p.missing).map((p) => `<span class="rmp ${p.office === officeId && p.name === e.name ? 'on' : ''}" data-rmat="${esc(p.addr)}">${face(p, 22)}<b>${esc(p.name)}</b></span>`).join('')}<span class="grow"></span><button type="button" class="btn btn-secondary btn-sm" data-rmlogbtn><i class="ph-bold ph-chats"></i> ${_t('What they write to each other')} (${r.used}/${r.max})</button>${modeButtons(r)}`;
+  const html = `<i class="ph-bold ph-door-open"></i><b>${esc(r.name)}</b>${r.people.filter((p) => !p.missing).map((p) => `<span class="rmp ${p.office === officeId && p.name === e.name ? 'on' : ''}" data-rmat="${esc(p.addr)}">${face(p, 22)}<b>${esc(p.name)}</b></span>`).join('')}<span class="grow"></span><button type="button" class="btn btn-secondary btn-sm" data-rmlogbtn><i class="ph-bold ph-chats"></i> ${_t('What they write to each other')} (${r.used}/${r.max})</button><button type="button" class="btn btn-secondary btn-sm" data-rmeditbtn><i class="ph-bold ph-gear"></i> ${_t('Edit')}</button>${modeButtons(r)}`;
   if (el.__memo === html) return; el.__memo = html; el.innerHTML = html;
   el.querySelectorAll('[data-rmat]').forEach((b) => { b.onclick = () => goMember(r, b.dataset.rmat); });
   el.querySelector('[data-rmlogbtn]').onclick = () => openRoom(r.id);
+  el.querySelector('[data-rmeditbtn]').onclick = () => { $('#mRoom').classList.add('open'); openRoomEdit(r); };
   el.querySelectorAll('[data-rmmode]').forEach((b) => { b.onclick = () => setRoomMode(r, b.dataset.rmmode); });
 }
 async function openRoomNew() {
@@ -6715,25 +6716,52 @@ function drawRoomNew() {
     try { await api('/api/room-folder-next', 'POST', { path: $('#rmFolder').value.trim() }); const r = await api('/api/plugin/pro-rooms/open', 'POST', { name: $('#rmName').value, goal, members: [...ROOM.pick], starter: mode === 'single' ? 'none' : $('#rmStart').value, max: Number($('#rmMax').value), open_offices: $('#rmOpenRow').style.display !== 'none' && $('#rmOpenOff').checked }); roomPrefSet('room-mode', r.id, mode); await loadOffices(); await loadRooms(); if (mode === 'single') goMember(ROOMS.find((x) => x.id === r.id) || r); else openRoom(r.id); } catch { $('#rmGo').disabled = false; }
   };
 }
-async function openRoomAdd(r) {   // put more employees into a temporary office that is already open
+async function openRoomEdit(r) {   // every setting of an open temporary office in one window
   if (!REBEL.has('rooms')) return openPro('rooms');
-  Object.assign(ROOM, { view: 'add', id: r.id, pick: new Set() });
+  Object.assign(ROOM, { view: 'edit', id: r.id, pick: new Set(r.people.map((p) => p.addr)) });
   try { const [d, o] = await Promise.all([fetch('/api/directory').then((x) => x.json()), fetch('/api/offices').then((x) => x.json())]);
     ROOM.dir = (d.items || []).filter((e) => !e.admin || REBEL.has('rooms-agents')).map((e) => { const of = o.find((x) => x.id === e.office) || {}; const t = (of.team || []).find((x) => x.name === e.name) || {}; return { ...e, ...t, role: e.role, addr: `${e.name}@${e.office}`, office_open: !!of.open }; });
   } catch { return toast(_t('Could not load the employees.'), 'error'); }
-  const here = new Set(r.people.map((p) => p.addr.toLowerCase())), room = 8 - r.people.length;
-  const free = ROOM.dir.filter((e) => !here.has(e.addr.toLowerCase())), groups = new Map();
-  for (const e of free) { if (!groups.has(e.office_name)) groups.set(e.office_name, []); groups.get(e.office_name).push(e); }
-  $('#cRoom').innerHTML = `<div class="rmhead"><div><h3>${esc(r.name)}</h3><div class="note">${_t('Who joins now (up to {n} more): they read the goal and write to the others directly.', { n: room })}</div></div><button class="modal-close" data-close>×</button></div>
-    <div class="rmform"><div class="form-group">${[...groups].map(([n, l]) => `<div class="rmoff">${esc(n)}</div><div class="rmpick">${l.map((e) => `<label><input type="checkbox" value="${esc(e.addr)}">${face(e, 28, false)}<span><b>${esc(e.name)}</b><small>${esc(e.role || '')}</small></span></label>`).join('')}</div>`).join('') || `<div class="note">${_t('Everybody is already in.')}</div>`}</div>
-    <label id="rmaOpenRow" style="display:none;gap:8px;align-items:flex-start;margin:4px 0 12px"><input type="checkbox" id="rmaOpen" checked><span id="rmaOpenTxt"></span></label>
-    <div style="display:flex;justify-content:space-between;gap:8px"><button class="btn btn-secondary" id="rmaBack">${_t('Back')}</button><button class="btn btn-primary" id="rmaGo" disabled><i class="ph-bold ph-user-plus"></i> ${_t('Add to the temporary office')}</button></div></div>`;
-  const upd = () => { const sel = free.filter((e) => ROOM.pick.has(e.addr)), shut = [...new Set(sel.filter((e) => !e.office_open).map((e) => e.office_name))];
-    $('#rmaOpenRow').style.display = shut.length ? 'flex' : 'none'; $('#rmaOpenTxt').textContent = _t('Also open the closed offices: {list} (messages already queued there will wake their employees too)', { list: shut.join(', ') });
-    $('#rmaGo').disabled = !sel.length || sel.length > room; };
+  const low = (a) => a.toLowerCase(), here = new Map(r.people.map((p) => [low(p.addr), p.addr]));
+  const list = ROOM.dir.map((e) => ({ ...e, addr: here.get(low(e.addr)) || e.addr }));
+  for (const p of r.people) if (!list.some((e) => e.addr === p.addr)) list.push({ ...p, role: p.missing ? _t('no longer there') : p.role, office_open: true });   // someone already in it who is not in the list any more
+  const groups = new Map(); for (const e of list) { if (!groups.has(e.office_name)) groups.set(e.office_name, []); groups.get(e.office_name).push(e); }
+  const ordered = [...groups].sort((x, y) => Number(y[1].some((e) => ROOM.pick.has(e.addr))) - Number(x[1].some((e) => ROOM.pick.has(e.addr))));   // the offices that already take part come first
+  $('#cRoom').innerHTML = `<div class="rmhead"><div><h3>${_t('Temporary office settings')}</h3><div class="note">${_t('They read the changes with their next message.')}</div></div><button class="modal-close" data-close>×</button></div>
+    <div class="rmform">
+      <div class="form-group"><label>${_t('Name')}</label><input type="text" id="rmeName" maxlength="60" value="${esc(r.name)}"></div>
+      <div class="form-group"><label>${_t('What they have to do together')}</label><textarea id="rmeGoal" rows="4">${esc(r.goal)}</textarea></div>
+      <div class="form-group"><label>${_t('Shared folder')}</label><div style="display:flex;gap:8px"><input type="text" id="rmeFolder" value="${esc(r.folder || '')}" style="flex:1"><button type="button" class="btn btn-secondary btn-sm" id="rmePick">${_t('Choose…')}</button></div></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="form-group" style="flex:1;min-width:200px"><label>${_t('How you talk with them')}</label><select id="rmeMode"><option value="group">${_t('All together: one shared chat')}</option><option value="single">${_t('One at a time: each in their own chat, as in a normal office')}</option></select></div>
+      <div class="form-group" style="width:200px"><label title="${_t('Every message between them wakes a colleague and costs: when they are used up, the temporary office waits for you.')}">${_t('Messages they can exchange')}</label><input type="number" id="rmeMax" min="4" max="500" value="${r.max}"></div></div>
+      <div class="form-group"><label>${_t('Who takes part (2 to 8)')}</label>${ordered.map(([n, l]) => `<div class="rmoff">${esc(n)}</div><div class="rmpick">${l.map((e) => `<label class="${ROOM.pick.has(e.addr) ? 'on' : ''}"><input type="checkbox" value="${esc(e.addr)}" ${ROOM.pick.has(e.addr) ? 'checked' : ''}>${face(e.missing ? null : e, 28, false)}<span><b>${esc(e.name)}</b><small>${esc(e.role || '')}</small></span></label>`).join('')}</div>`).join('')}</div>
+      <label id="rmeOpenRow" style="display:none;gap:8px;align-items:flex-start;margin:4px 0 12px"><input type="checkbox" id="rmeOpen" checked><span id="rmeOpenTxt"></span></label>
+      <div style="display:flex;justify-content:space-between;gap:8px"><button class="btn btn-secondary" id="rmeBack">${_t('Back')}</button><button class="btn btn-primary" id="rmeGo"><i class="ph-bold ph-check"></i> ${_t('Save')}</button></div>
+    </div>`;
+  $('#rmeMode').value = roomMode(r);
+  const added = () => list.filter((e) => ROOM.pick.has(e.addr) && !here.has(low(e.addr)));
+  const upd = () => { const shut = [...new Set(added().filter((e) => !e.office_open).map((e) => e.office_name))];
+    $('#rmeOpenRow').style.display = shut.length ? 'flex' : 'none'; $('#rmeOpenTxt').textContent = _t('Also open the closed offices: {list} (messages already queued there will wake their employees too)', { list: shut.join(', ') });
+    $('#rmeGo').disabled = ROOM.pick.size < 2 || ROOM.pick.size > 8; };
   $('#cRoom').querySelectorAll('.rmpick input').forEach((c) => { c.onchange = () => { c.checked ? ROOM.pick.add(c.value) : ROOM.pick.delete(c.value); c.closest('label').classList.toggle('on', c.checked); upd(); }; });
-  $('#rmaBack').onclick = () => openRoom(r.id);
-  $('#rmaGo').onclick = async () => { $('#rmaGo').disabled = true; try { await api(`/api/plugin/pro-rooms/${r.id}/add`, 'POST', { members: [...ROOM.pick], open_offices: $('#rmaOpenRow').style.display !== 'none' && $('#rmaOpen').checked }); await loadOffices(); await loadRooms(); } catch { $('#rmaGo').disabled = false; return; } openRoom(r.id); };
+  upd();
+  $('#rmePick').onclick = () => pickFolder('#rmeFolder', '#rmePick');
+  $('#rmeBack').onclick = () => openRoom(r.id);
+  $('#rmeGo').onclick = async () => {
+    const goal = $('#rmeGoal').value.trim(); if (!goal) { $('#rmeGoal').focus(); return toast(_t('write what they have to do together'), 'error'); }
+    const add = added().map((e) => e.addr), gone = r.people.filter((p) => !ROOM.pick.has(p.addr));
+    if (gone.length && !confirm(_t('Remove {name} from the temporary office? They stay in their own office; messages of this temporary office still queued for them are not delivered.', { name: gone.map((p) => p.name).join(', ') }))) return;
+    $('#rmeGo').disabled = true;
+    const remove = gone.map((p) => p.addr), addFirst = r.people.length + add.length <= 8, folder = $('#rmeFolder').value.trim(), mode = $('#rmeMode').value;
+    try {
+      if (folder && folder !== (r.folder || '')) await api(`/api/rooms/${r.id}/folder`, 'POST', { path: folder });
+      await api(`/api/rooms/${r.id}/edit`, 'POST', { name: $('#rmeName').value, goal, max: Number($('#rmeMax').value), remove: addFirst ? [] : remove, adding: add.length });
+      if (add.length) await api(`/api/plugin/pro-rooms/${r.id}/add`, 'POST', { members: add, open_offices: $('#rmeOpenRow').style.display !== 'none' && $('#rmeOpen').checked });
+      if (addFirst && remove.length) await api(`/api/rooms/${r.id}/edit`, 'POST', { remove });
+    } catch { $('#rmeGo').disabled = false; return; }
+    roomPrefSet('room-mode', r.id, mode); await loadOffices(); await loadRooms(); toast(_t('Temporary office updated'), 'ok');
+    if (mode === 'single') goMember(ROOMS.find((x) => x.id === r.id) || r); else openRoom(r.id);
+  };
 }
 function openRoom(id) {
   Object.assign(ROOM, { view: 'view', id, data: null });
@@ -6755,12 +6783,12 @@ function drawRoom() {
   const put = (sel, html) => { const el = $(sel); if (el.__memo === html) return false; el.__memo = html; el.innerHTML = html; return true; };
   put('#rmHead', `<div class="rmhead"><div style="min-width:0"><h3>${esc(r.name)}</h3><div class="note">${esc(r.goal)}</div></div><button class="modal-close" data-close>×</button></div>`);
   put('#rmPeople', r.people.map((p) => `<div class="rmp" data-rmgo="${esc(p.office)}|${esc(p.name)}" title="${esc(_t('Open their chat'))}">${face(p.missing ? null : p, 30)}<span><b>${esc(p.name)}</b><small>${esc(p.office_name)} · ${esc(p.missing ? _t('no longer there') : !p.office_open ? _t('office closed') : p.working ? _t('working') : p.pending ? _t('message waiting') : _t('waiting'))}</small></span>${closed ? '' : `<button type="button" class="rmx" data-rmdrop="${esc(p.addr)}" data-name="${esc(p.name)}" title="${esc(_t('Remove from the temporary office'))}" aria-label="${esc(_t('Remove from the temporary office'))}"><i class="ph-bold ph-x"></i></button>`}</div>`).join(''));
-  if (put('#rmBar', `${closed ? '' : modeButtons(r)}<b>${esc(roomState(r))}</b><span class="note" style="margin:0">${_t('{used} of {max} messages', { used: r.used, max: r.max })}</span><span class="grow"></span>${closed ? `<button class="btn btn-primary btn-sm" data-rmact="reopen"><i class="ph-bold ph-door-open"></i> ${_t('Reopen')}</button><button class="btn btn-ghost btn-sm" data-rmact="remove"><i class="ph-bold ph-x"></i> ${_t('Remove from the list')}</button>` : `<button class="btn btn-secondary btn-sm" data-rmfolder title="${esc(r.folder || '')}"><i class="ph-bold ph-folder"></i> ${r.folder ? esc(r.folder.split(/[\\/]/).pop()) : _t('Shared folder')}</button><button class="btn btn-secondary btn-sm" data-rmadd><i class="ph-bold ph-user-plus"></i> ${_t('Add employees')}</button><button class="btn btn-secondary btn-sm" data-rmact="extend"><i class="ph-bold ph-plus"></i> ${_t('20 messages')}</button><button class="btn btn-secondary btn-sm" data-rmact="close"><i class="ph-bold ph-door"></i> ${_t('Close the temporary office')}</button>`}`)) {
+  if (put('#rmBar', `${closed ? '' : modeButtons(r)}<b>${esc(roomState(r))}</b><span class="note" style="margin:0">${_t('{used} of {max} messages', { used: r.used, max: r.max })}</span><span class="grow"></span>${closed ? `<button class="btn btn-primary btn-sm" data-rmact="reopen"><i class="ph-bold ph-door-open"></i> ${_t('Reopen')}</button><button class="btn btn-ghost btn-sm" data-rmact="remove"><i class="ph-bold ph-x"></i> ${_t('Remove from the list')}</button>` : `<button class="btn btn-secondary btn-sm" data-rmfolder title="${esc(r.folder || '')}"><i class="ph-bold ph-folder"></i> ${r.folder ? esc(r.folder.split(/[\\/]/).pop()) : _t('Shared folder')}</button><button class="btn btn-secondary btn-sm" data-rmedit><i class="ph-bold ph-gear"></i> ${_t('Edit')}</button><button class="btn btn-secondary btn-sm" data-rmact="extend"><i class="ph-bold ph-plus"></i> ${_t('20 messages')}</button><button class="btn btn-secondary btn-sm" data-rmact="close"><i class="ph-bold ph-door"></i> ${_t('Close the temporary office')}</button>`}`)) {
     $('#rmBar').querySelectorAll('[data-rmact]').forEach((b) => { b.onclick = async () => { const a = b.dataset.rmact; if (a === 'close' && !confirm(_t('Close the temporary office? They stop writing to each other directly; messages still queued are not delivered.'))) return; if (a === 'reopen' && !REBEL.has('rooms')) return openPro('rooms'); try { await api(`/api/rooms/${ROOM.id}/${a}`, 'POST', {}); } catch { return; } if (a === 'remove') closeModals(); await loadRooms(); if (a === 'reopen') toast(r.people.some((p) => !p.missing && !p.office_open) ? _t('Temporary office reopened. Some offices are closed: open them so those employees can work.') : _t('Temporary office reopened: write to them to start again.'), 'ok'); }; });
   }
   $('#rmBar').querySelectorAll('[data-rmmode]').forEach((b) => { b.onclick = () => setRoomMode(r, b.dataset.rmmode); });
   $('#rmBar').querySelectorAll('[data-rmfolder]').forEach((b) => { b.onclick = async () => { try { await roomFolderChoose(r.id, false); await loadRoom(); } catch {} }; });
-  $('#rmBar').querySelectorAll('[data-rmadd]').forEach((b) => { b.onclick = () => openRoomAdd(r); });
+  $('#rmBar').querySelectorAll('[data-rmedit]').forEach((b) => { b.onclick = () => openRoomEdit(r); });
   $('#rmPeople').querySelectorAll('[data-rmdrop]').forEach((b) => { b.onclick = async (ev) => {
     ev.stopPropagation();
     if (!REBEL.has('rooms')) return openPro('rooms');
