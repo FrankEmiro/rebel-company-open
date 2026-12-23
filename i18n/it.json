@@ -2972,5 +2972,10 @@
  "Import the kit": "Importa il kit",
  "Kit saved: {name}": "Kit salvato: {name}",
  "this file is not a Rebel Company kit": "questo file non è un kit di Rebel Company",
- "this kit is too big to travel": "questo kit è troppo grande per viaggiare"
+ "this kit is too big to travel": "questo kit è troppo grande per viaggiare",
+  "this employee is not in the temporary office": "questo dipendente non è nell’ufficio temporaneo",
+  "at least two employees must stay: close the temporary office instead": "devono restare almeno due dipendenti: chiudi l’ufficio temporaneo",
+  "Remove from the temporary office": "Togli dall’ufficio temporaneo",
+  "Remove {name} from the temporary office? They stay in their own office; messages of this temporary office still queued for them are not delivered.": "Togliere {name} dall’ufficio temporaneo? Resta nel suo ufficio; i messaggi di questo ufficio temporaneo ancora in coda per questa persona non vengono consegnati.",
+  "{name} has left the temporary office": "{name} è fuori dall’ufficio temporaneo"
 }

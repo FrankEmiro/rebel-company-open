@@ -4042,7 +4042,7 @@ const taskCreate = (b, by) => {
     workedDirs: () => all('SELECT DISTINCT path FROM touched').map((r) => path.dirname(r.path)),
     roomNotice({ room, text }) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
-    roomDrop(id) { run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed: nobody is woken by what was still queued
+    roomDrop(id, name) { if (name) run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0 AND to_name=?', id, name); else run('UPDATE messages SET delivered=1 WHERE room=? AND delivered=0', id); emit('office', {}); },   // closed, or one taken out: nobody is woken by what was still queued
     managerOff, managerHeld, accOf: () => accIdOf(null), accPrep: (id) => accPrepare(id),
     // the same Claude account for the whole office: the office's choice and every employee's own choice
     // employees that have a connection matching rx ticked (computer control); connDrop unticks it for all of them
@@ -4860,12 +4860,12 @@ const requestHandler = async (req, res) => {
       nextRoomFolder = { path: d, at: Date.now() };
       return send(res, 200, { ok: true });
     }
-    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|reopen|remove|board|folder))?$/);
+    const mr = p.match(/^\/api\/rooms\/(r[a-f0-9]+)(\/(say|extend|close|reopen|remove|board|folder|drop))?$/);
     if (mr) {
       const r = roomById(mr[1]);
       if (!r) return send(res, 404, { error: _t('not found') });
-      if (m === 'GET' && !mr[3]) return send(res, 200, { room: roomView(r), messages: r.members.map((q) => q.split('@')[1]).filter((v, i, a) => a.indexOf(v) === i).flatMap((id) => (offices.get(id) ? offices.get(id).roomLog(r.id) : [])).sort((x, y) => (x.ts < y.ts ? -1 : 1)).slice(-300) });
-      if (m === 'GET' && mr[3] === 'board') return send(res, 200, { tasks: [...new Set(r.members.map((q) => q.split('@')[1]))].flatMap((id) => (offices.get(id) ? offices.get(id).roomTasks(r.id) : [])).sort((x, y) => (x.ts < y.ts ? 1 : -1)) });
+      if (m === 'GET' && !mr[3]) return send(res, 200, { room: roomView(r), messages: [...r.members, ...(r.past || [])].map((q) => q.split('@')[1]).filter((v, i, a) => a.indexOf(v) === i).flatMap((id) => (offices.get(id) ? offices.get(id).roomLog(r.id) : [])).sort((x, y) => (x.ts < y.ts ? -1 : 1)).slice(-300) });
+      if (m === 'GET' && mr[3] === 'board') return send(res, 200, { tasks: [...new Set([...r.members, ...(r.past || [])].map((q) => q.split('@')[1]))].flatMap((id) => (offices.get(id) ? offices.get(id).roomTasks(r.id) : [])).sort((x, y) => (x.ts < y.ts ? 1 : -1)) });
       if (m !== 'POST') return send(res, 404, { error: _t('not found') });
       let b; try { b = await readBody(req); } catch { return send(res, 400, { error: _t('invalid JSON') }); }
       if (mr[3] === 'folder') {   // { path } an existing folder, or { create: true }
@@ -4883,6 +4883,16 @@ const requestHandler = async (req, res) => {
         if (r.status !== 'closed') return send(res, 409, { error: _t('this temporary office is already open') });
         if (roomView(r).people.filter((q) => !q.missing).length < 2) return send(res, 409, { error: _t('too few of its employees are still there: open a new temporary office') });
         roomPatch(r.id, (x) => { x.status = 'open'; delete x.closed_ts; x.max = Math.max(x.max, (x.used || 0) + 20); x.briefed = []; });   // briefed again at their next message; used-up messages get 20 more
+        return send(res, 200, { ok: true });
+      }
+      if (mr[3] === 'drop') {   // { member: Name@officeid } takes one employee out of an open temporary office
+        if (!PLG.has('rooms')) return send(res, 403, { error: _t('Temporary offices are part of the Pro module “Temporary offices”: the owner can unlock it from the Modules window.') });
+        if (r.status === 'closed') return send(res, 409, { error: _t('this temporary office is closed') });
+        const q = r.members.find((x) => normA(x) === normA(String(b.member || '')));
+        if (!q) return send(res, 404, { error: _t('this employee is not in the temporary office') });
+        if (r.members.length <= 2) return send(res, 409, { error: _t('at least two employees must stay: close the temporary office instead') });
+        roomPatch(r.id, (x) => { x.members = x.members.filter((y) => y !== q); x.past = [...new Set([...(x.past || []), q])]; x.briefed = []; });   // the others get the new list at their next message, without being woken now
+        const [name, oid] = q.split('@'), o = offices.get(oid); if (o) o.roomDrop(r.id, name);
         return send(res, 200, { ok: true });
       }
       if (mr[3] === 'remove') { if (r.status !== 'closed') return send(res, 409, { error: _t('close it first') }); saveRooms(rooms().filter((x) => x.id !== r.id)); gemit('rooms', {}); return send(res, 200, { ok: true }); }

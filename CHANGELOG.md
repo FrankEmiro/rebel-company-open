@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.159.0
+- **Take an employee out of a temporary office** (Pro module “Temporary offices”): each name at the top has an **×**. The employee stays in their own office; the messages already exchanged and the board stay. At least two must remain.
+
 ## 0.158.0
 - **Reopen a temporary office** (Pro module “Temporary offices”): a closed one now has a **Reopen** button. Same employees, goal, folder and history; if its messages were used up it gets 20 more.
 
