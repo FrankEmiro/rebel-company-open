@@ -102,6 +102,10 @@ Questions: **info@cyberrebellion.site**
 Open offices are lit, people glow like neon at night, a speech bubble marks whoever is working and each room's sign shows its open tasks. Drag to rotate, click a room to go in.
 <p align="center"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"></p>
 
+### Vision: the whole company, live and calm
+A full-screen view to run everything from one place. Offices are glass lenses, messages fly between them as they are sent, and decisions wait for you one at a time. Go into an office, then to a person, and write from the same field.
+<p align="center"><img src="docs/screenshots/vision.jpg" alt="Vision at night: eight offices as glass lenses with their people inside, around General management; small lights fly between offices that are writing to each other, a button says one decision is waiting, and a message field sits at the bottom" width="100%"></p>
+
 ### A whiteboard for the work
 Tasks are sticky notes you can drag anywhere on a full-screen board. Pull a dot from one note onto another to link them ("this waits for that"), group notes in frames you can zoom into, and let the Director suggest links. Pick the Office style or the Detective cork board.
 <p align="center"><img src="docs/screenshots/board-wall.png" alt="The full-screen task board in the Office style: sticky notes with employee faces, arrows showing which task waits for which, and a frame called Booking page" width="100%"></p>

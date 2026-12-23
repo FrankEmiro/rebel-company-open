@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.162.0
+- **Vision**, a new full-screen way to run the company (button next to 2D / 3D): offices are glass lenses around General management, and messages fly between them live. Press an office to go in, press a person to talk; one field at the bottom always writes to whoever you are looking at.
+- **Waiting for you**: decisions arrive one at a time with all their details. Hold the button to approve, so a stray click approves nothing. Finished jobs are listed below.
+- What people do is said in plain words ("Writes newsletter.md"), under the name of their office. You choose what to see: activity, messages between colleagues, answers for you.
+- Moves: Esc or pinch to go back, arrows or a sideways swipe for the next office, `/` to jump to anyone. The sky follows the time of day. On a slow or busy computer the ornaments switch off by themselves.
+- Offices of linked apps are not shown in Vision yet: find them in the 2D and 3D views.
+
 ## 0.161.0
 - **Edit a temporary office**: a new **Edit** button opens one window with name, goal, shared folder, message budget, how you talk with them and who takes part. Add or remove several people and save once.
 
