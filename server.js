@@ -3540,20 +3540,31 @@ const taskCreate = (b, by) => {
       items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
       return send(res, 200, { items: items.slice(0, 500), more: Math.max(0, items.length - 500) });
     }
-    if (m === 'POST' && p === '/api/made') {   // the latest files one employee created or changed, or attached to a task: newest first (Vision, next to the chat)
-      const e = one('SELECT id, name, cwd FROM employees WHERE id=?', Number(body.emp)); if (!e) return send(res, 404, { error: _t('not found') });
+    if (m === 'POST' && p === '/api/made') {   // the latest files one employee created or changed, or attached to a task: newest first (Vision, next to the chat). all: of the whole office, with who made each one
+      const team = body.all ? all('SELECT id, name, cwd FROM employees WHERE active=1') : all('SELECT id, name, cwd FROM employees WHERE id=?', Number(body.emp)); if (!team.length) return send(res, 404, { error: _t('not found') });
       const real = (x) => { try { return fs.realpathSync(x); } catch { return null; } }, keep = real(meta.root), seen = new Map(), files = [];
-      const rows = (await offices.get(OID).worked(e.name, '')).map((r) => ({ path: r.path, ts: r.ts }));
-      for (const x of all('SELECT files, updated_at, ts FROM tasks WHERE assignee=?', e.name)) for (const f of (() => { try { const l = JSON.parse(x.files || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } })()) rows.push({ path: path.resolve(e.cwd || meta.root, String(f)), ts: x.updated_at || x.ts || '', task: true });
+      const rows = [];
+      for (const e of team) {
+        for (const r of await offices.get(OID).worked(e.name, '')) rows.push({ path: r.path, ts: r.ts, emp: e.id });
+        for (const x of all('SELECT files, updated_at, ts FROM tasks WHERE assignee=?', e.name)) for (const f of (() => { try { const l = JSON.parse(x.files || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } })()) rows.push({ path: path.resolve(e.cwd || meta.root, String(f)), ts: x.updated_at || x.ts || '', task: true, emp: e.id });
+      }
       for (const r of rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)))) {
         if (files.length >= 24) break;
         const f = real(r.path); if (!f || seen.has(f) || (WK.noise(f, keep) && !r.task)) continue; seen.set(f, 1);
         let st; try { st = fs.statSync(f); } catch { continue; } if (!st.isFile()) continue;
-        const it = { path: f, name: path.basename(f), ts: Math.min(Date.parse(r.ts) || st.mtimeMs, r.task ? st.mtimeMs : Infinity), size: st.size };
+        const it = { path: f, name: path.basename(f), emp: r.emp, ts: Math.min(Date.parse(r.ts) || st.mtimeMs, r.task ? st.mtimeMs : Infinity), size: st.size };
         if (/\.(md|markdown|txt|csv|tsv)$/i.test(f)) { try { const fd = fs.openSync(f, 'r'), b = Buffer.alloc(700); const n = fs.readSync(fd, b, 0, 700, 0); fs.closeSync(fd); it.peek = b.toString('utf8', 0, n).replace(/\uFFFD+$/, '').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/[*_`#>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 220); } catch {} }
         files.push(it);
       }
       return send(res, 200, { files: files.sort((a, b) => b.ts - a.ts) });
+    }
+    if (m === 'POST' && p === '/api/exchange') {   // what two colleagues wrote to each other
+      const a = String(body.a || ''), b = String(body.b || '');
+      return send(res, 200, all("SELECT id, ts, from_name, to_name, text, task_id FROM messages WHERE kind='delegation' AND ((from_name=? AND to_name=?) OR (from_name=? AND to_name=?)) ORDER BY id DESC LIMIT 80", a, b, b, a).reverse());
+    }
+    if (m === 'POST' && p === '/api/away') {   // every office at once: what was finished since a moment, what waits to be checked, what is stopped
+      const since = new Date(Math.max(Number(body.since) || 0, Date.now() - 7 * 86400e3)).toISOString();
+      return send(res, 200, { tasks: [...offices.values()].flatMap((o) => o.awayTasks(since)).sort((x, y) => String(y.updated_at || y.ts).localeCompare(String(x.updated_at || x.ts))).slice(0, 120) });
     }
     if (m === 'POST' && p === '/api/read-file') {   // text preview inside the app (Markdown / plain text / CSV table): no editor needed
       const L = locateFile(); if (L.error) return send(res, L.code, { error: L.error });
@@ -4064,6 +4075,7 @@ const taskCreate = (b, by) => {
       if (!room) { touchedFromLog(); await scanTouched(e); }
       return all('SELECT path, first, ts FROM touched WHERE emp=? AND room=?', e.id, room || '').map((r) => ({ ...r, who: e.name }));
     },
+    awayTasks: (since) => all("SELECT * FROM tasks WHERE project_id IS NULL AND (status IN ('review','blocked') OR (status='done' AND updated_at>?)) ORDER BY COALESCE(updated_at,ts) DESC LIMIT 60", since).map((t) => ({ ...t, office: OID, notes: String(t.notes || '').slice(-3000), description: String(t.description || '').slice(0, 3000) })),
     workedDirs: () => all('SELECT DISTINCT path FROM touched').map((r) => path.dirname(r.path)),
     roomNotice({ room, text }) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles

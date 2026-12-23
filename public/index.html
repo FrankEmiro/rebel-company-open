@@ -2789,7 +2789,7 @@ function renderFeed() {
   } else {
     const mix = [...TR.map((m) => ({ ts: m.ts, k: 'm', m })), ...EV.filter((v) => ['start', 'done', 'error', 'denied', 'office'].includes(v.type)).map((v) => ({ ts: v.ts, k: 'e', v }))].sort((a, b) => a.ts.localeCompare(b.ts)).slice(-250);
     html = mix.map((x) => x.k === 'm'
-      ? (x.m.kind === 'system' ? `<div class="sys" style="margin:8px auto">${esc(x.m.text)}</div>` : `<div class="row"><span class="t">${hm(x.ts)}</span><span class="who">${esc(x.m.from_name)} → ${esc(x.m.to_name)}</span><span>${md(x.m.text.slice(0, 500))}</span></div>`)
+      ? (x.m.kind === 'system' ? `<div class="sys" style="margin:8px auto">${esc(x.m.text)}</div>` : `<div class="row" data-fr="${esc(x.m.from_name)}" data-to="${esc(x.m.to_name)}"><span class="t">${hm(x.ts)}</span><span class="who">${esc(x.m.from_name)} → ${esc(x.m.to_name)}</span><span>${md(x.m.text.slice(0, 500))}</span></div>`)
       : `<div class="row ${esc(x.v.type)}"><span class="t">${hm(x.ts)}</span><span class="who">${esc(x.v.employee === 'ufficio' ? _t('office') : x.v.employee)}</span><span>${esc(x.v.text.slice(0, 200))}</span></div>`).join('') || _t('<div class="empty">No traffic yet.</div>');
   }
   const sig = html.replace(/ new"/g, '"') + '|' + tab + '|' + sel;

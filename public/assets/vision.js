@@ -74,6 +74,10 @@ body.vz-in:not(.vz-wide) .vz-front :is(.board-h,header),body.vz-in .center.vz-fr
 #vz-sheet .tx{white-space:pre-wrap;overflow-wrap:anywhere}#vz-sheet footer{display:flex;gap:8px;padding:12px 24px 20px;align-items:flex-end}#vz-sheet footer textarea{flex:1;min-height:44px;max-height:130px;resize:none;border-radius:22px;padding:11px 16px;font:inherit}
 #vz-sheet footer .btn{min-height:44px;border-radius:22px;padding:0 18px;flex:none}
 .vz-seg{display:flex;flex-wrap:wrap;gap:6px}.vz-seg button{border:0;border-radius:17px;min-height:34px;padding:0 14px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit;background:color-mix(in srgb,var(--text) 8%,transparent)}.vz-seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
+#vz-sheet footer.vd{flex-wrap:wrap}#vz-sheet footer.vd .btn:not(.btn-primary){color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}#vz-sheet footer.vd textarea{flex:1 1 100%}#vz-sheet footer[hidden]{display:none}
+.vz-ppl{display:flex;flex-wrap:wrap;gap:6px}.vz-ppl button{display:flex;gap:8px;align-items:center;padding:5px 14px 5px 6px;border:0;border-radius:22px;font:inherit;font-size:13.5px;color:inherit;cursor:pointer;background:color-mix(in srgb,var(--text) 6%,transparent)}.vz-ppl button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#vz-orb em{position:absolute;right:-6px;top:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;font:700 12px/20px inherit;font-style:normal;background:var(--warning);color:#1b1204}
+body.vz .center .row[data-fr]{cursor:pointer}
 #vz-sheet select{font:inherit;padding:8px 12px;border-radius:14px;min-width:220px}
 .vz-msg{margin:0 0 10px;padding:10px 14px;border-radius:18px 18px 18px 5px;background:color-mix(in srgb,var(--text) 6%,transparent);max-width:88%;width:fit-content;overflow-wrap:anywhere}.vz-msg.me{margin-left:auto;border-radius:18px 18px 5px 18px;background:var(--accent);color:var(--on-accent,#fff)}.vz-msg small{display:block;opacity:.65;font-size:11.5px}
 /* one person's desk: what they are doing, the chat, what they made. With a file open the two stand like an open book */
@@ -224,14 +228,14 @@ export function createVision(H) {
   function drawNow() {
     const l = offs(), w = l.flatMap((o) => (o.team || []).filter((e) => e.working).map((e) => ({ o, e }))), html = `<header><h2>${t('Right now')}</h2><p>${w.length ? t('{n} at work', { n: w.length }) : t('All quiet')}</p></header><div class="in">${w.map(({ o, e }) => `<button class="vz-row busy" data-go="${esc(o.id)}/${e.id}">${H.face(e, 38, false)}<div><b>${esc(e.name)}</b><span class="s">${esc(doing.get(`${o.id}/${e.id}`) || t('Working…'))}</span></div></button>`).join('')}<h3>${t('Offices')}</h3>${l.map((o) => { const s = o.proposals ? t('Waiting for you') : o.working ? t('{n} at work', { n: o.working }) : !o.open ? t('Off') : o.pending ? (o.pending === 1 ? t('1 message to read') : t('{n} messages to read', { n: o.pending })) : t('All quiet'); return `<button class="vz-row${o.open ? '' : ' off'}" data-off="${esc(o.id)}"><span class="vz-dot" style="--c:${esc(o.color || '#8fb4ff')}"></span><div><b>${esc(o.name)}</b><span class="s">${s}</span></div></button>`; }).join('')}</div>`;
     if (now.__h === html) return; now.__h = html; const old = now.querySelector('.in'), y = old ? old.scrollTop : 0; now.innerHTML = html; now.querySelector('.in').scrollTop = y;
-    const g0 = l.find((o) => o.company), d = g0 && lead(g0), k = d ? `${d.id}${d.name}${d.avatar}` : ''; if (orb.dataset.k !== k) { orb.dataset.k = k; orb.innerHTML = d ? H.face(d, 40, false) : ''; orb.title = d ? t('Message to {name}', { name: d.name }) : ''; orb.setAttribute('aria-label', orb.title); orb.dataset.go = d ? `${g0.id}/${d.id}` : ''; }
+    const g0 = l.find((o) => o.company), d = g0 && lead(g0), k = d ? `${d.id}${d.name}${d.avatar}` : ''; const nn = d ? offs().reduce((a, o) => a + (o.proposals || 0), 0) + peer().length + jobsSince(awayAt()).length : 0, kk = `${k}/${nn}`; if (orb.dataset.k !== kk) { orb.dataset.k = kk; orb.innerHTML = d ? `${H.face(d, 40, false)}${nn ? `<em>${nn > 99 ? '99+' : nn}</em>` : ''}` : ''; orb.title = d ? t('While you were away') : ''; orb.setAttribute('aria-label', orb.title); orb.dataset.go = d ? `${g0.id}/${d.id}` : ''; }
   }
   let props = [], seq = 0, cur = 0, key = '', holding = false;
   const peer = () => H.notifs().filter((x) => !x.read && x.kind === 'decide' && x.type !== 'proposal'), news = () => H.notifs().filter((x) => !x.read && x.kind !== 'decide');
   async function loadYou(force) {
     const my = ++seq, out = [];
     await Promise.all(offs().filter((o) => o.proposals).map(async (o) => { try { const s = await req(o.id, '/api/state'); s.proposals.forEach((p) => out.push({ o, s, p })); } catch {} }));
-    if (my !== seq || !on) return; out.sort((a, b) => (a.p.ts < b.p.ts ? -1 : 1)); props = out; drawYou(force);
+    if (my !== seq || !on) return; out.sort((a, b) => (a.p.ts < b.p.ts ? -1 : 1)); props = out; drawYou(force); if (sheet && sheet.draw) sheet.draw();
   }
   function drawYou(force) {
     const n = offs().reduce((a, o) => a + (o.proposals || 0), 0) + peer().length, em = dock.querySelector('em'); em.hidden = !n; em.textContent = n;
@@ -296,12 +300,13 @@ export function createVision(H) {
     const b = ev.target.closest('button,a'); if (!b) return;
     if (b.closest('.vz-card') && b.matches('a.fref,[data-cmd-run],[data-cmd-chat]')) { ev.stopPropagation(); ev.preventDefault(); if (props[cur]) H.leave(`#/office/${props[cur].o.id}`); toStop(2); return; }   // files and commands belong to the office they come from
     const D = b.dataset;
-    if (D.go) { const [o, e] = D.go.split('/'); if (b === orb) sit(o, Number(e)); else person(o, Number(e), b); }
+    if (D.go) { const [o, e] = D.go.split('/'); if (b === orb) away(b, true); else person(o, Number(e), b); }
     else if (D.off) office(D.off, b);
     else if (D.note) { const x = H.notifs().find((y) => y.id === Number(D.note)); if (!x) return; H.mark(x.id); if (x.office && x.emp && off(x.office)) sit(x.office, x.emp); else { H.open(x); toStop(2); } }
     else if (D.file) openFile(D.file);
     else if (D.job) { const x = H.state().tasks.find((y) => y.id === Number(D.job)); if (x) task(b, { t: x, office: desk.o, who: H.state().employees.find((y) => y.name === x.assignee) }); }
     else if (D.ask) { const st = H.state(), p = st.proposals.find((y) => y.id === Number(D.ask)); if (p) decision({ o: off(desk.o), s: st, p }, b); }
+    else if (D.fr) { const e = H.state().employees.find((y) => y.id === desk.id); if (e) exchange(desk.o, D.fr, e.name, b); }
     else if (D.a === 'back') undesk();
     else if (D.a === 'more') H.profile();
     else if (D.a === 'list') closeFile();
@@ -319,8 +324,8 @@ export function createVision(H) {
   const onKeyFirst = (ev) => { if (sheet && ev.key === 'Escape' && !document.querySelector('.modal-overlay.open')) { ev.preventDefault(); ev.stopImmediatePropagation(); shut(); return; } busyUi = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu'); };
   const onKey = (ev) => {
     if (ev.key === 'Escape' && document.querySelector('#bellPanel:not([hidden])')) { document.getElementById('btnBell').click(); ev.preventDefault(); return; }
-    if (ev.key === 'Escape' && desk && !ev.defaultPrevented && !busyUi && !sheet && ev.target.id === 'txt') { ev.target.blur(); ev.preventDefault(); return; }   // first out of the text box, then back one step at a time
-    if (ev.defaultPrevented || ev.isComposing || typing(ev.target) || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi || sheet) return;
+    const box = ev.key === 'Escape' && desk && !ev.defaultPrevented && !ev.isComposing && !busyUi && !sheet && ev.target.id === 'txt'; if (box) { ev.target.blur(); if (ev.target.value.trim()) { ev.preventDefault(); return; } }   // with something written, Esc only leaves the text box; empty, it goes back one step
+    if (ev.defaultPrevented || ev.isComposing || (!box && typing(ev.target)) || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi || sheet) return;
     if (ev.key === 'ArrowLeft') step(-1); else if (ev.key === 'ArrowRight') step(1); else if (ev.key === 'Escape') { if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else H.exit(); } else return; ev.preventDefault();
   };
   // A panel at the side only comes to the front with the first press, so nothing is pressed by mistake. In front, its things open here, and an empty spot opens it wide
@@ -340,6 +345,7 @@ export function createVision(H) {
       if ((e = x.closest('#offList [data-off]')) && off(e.dataset.off)) { stopIt(); return office(e.dataset.off, e); }
       if (x.closest('.nav-item,.pgroup')) { setTimeout(() => toStop(2), 0); return; }
     }
+    if (i === 2 && !x.closest('a,button') && (e = x.closest('.row[data-fr]')) && !String(getSelection())) { stopIt(); return exchange(H.here(), e.dataset.fr, e.dataset.to, e); }
     if (i === 4 && (e = x.closest('.vz-card')) && !x.closest(FULL.replace('.vz-card,.prop,', '')) && props[cur]) { stopIt(); return decision(props[cur], e); }
     if (String(getSelection()) || (i === 2 ? !x.matches('.tabs,.center,#projScreen') : x.closest(FULL))) return;
     widen(wide >= 0 ? -1 : i);
@@ -353,26 +359,41 @@ export function createVision(H) {
     if (sheet) shut(true);
     const el = mk('section', 'vz-sheet', '', html); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', el.querySelector('h2').textContent); el.tabIndex = -1;
     body.append(veil, el); sheet = { el, src, back: document.activeElement, ...more }; const me = sheet; void el.offsetWidth; veil.classList.add('on'); veil.onclick = () => shut();
-    el.onclick = (ev) => { if (ev.target.closest('.x')) shut(); };
+    el.onclick = (ev) => { if (ev.target.closest('.x')) shut(); const a = ev.target.closest('a.fref'); if (a && me.who && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) { ev.preventDefault(); ev.stopPropagation(); goFile(me.o, me.who, a.dataset.p); } };
     el.onkeydown = (ev) => { if (ev.key !== 'Tab') return; const l = [...el.querySelectorAll('button,a[href],input,select,textarea')].filter((y) => y.offsetWidth && !y.disabled), f = l[0], z = l[l.length - 1]; if (ev.shiftKey ? document.activeElement === f || document.activeElement === el : document.activeElement === z) { ev.preventDefault(); (ev.shiftKey ? z : f).focus(); } };
     moving(560); if (!calm.matches) el.animate([{ transform: fly0(src), opacity: 0 }, { opacity: 1, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' }); el.focus({ preventScroll: true });
     return me;
   }
   function shut(now_) {
-    const s = sheet; if (!s) return; s.el.inert = true; veil.classList.remove('on'); const to = fly0(s.src); sheet = null; const end = () => { s.el.remove(); if (!sheet) veil.remove(); }; if (s.back && s.back.isConnected && s.back !== body) s.back.focus({ preventScroll: true });
+    const s = sheet; if (!s) return; s.el.inert = true; veil.classList.remove('on'); const to = fly0(s.src); sheet = null; const end = () => { s.el.remove(); if (!sheet) veil.remove(); }; if (!now_ && s.ret && on && !busy) { s.el.remove(); s.ret(); return; } if (s.back && s.back.isConnected && s.back !== body) s.back.focus({ preventScroll: true });
     if (now_ || calm.matches || busy) return end(); s.el.id = 'vz-sheet'; s.el.animate([{ transform: 'none', opacity: 1 }, { transform: to, opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).finished.then(end, end);
   }
   const head = (pic, title, sub) => `<header>${pic}<div><h2>${esc(title)}</h2><p>${sub}</p></div><button type="button" class="x" title="${t('Close')}" aria-label="${t('Close')}">${I('x')}</button></header>`;
-  const enter = (o) => { shut(); H.leave(o.company ? '#/' : `#/office/${o.id}`); toStop(2); };
-  const chat = (o, id) => { shut(); sit(o, id); };
+  const gone = () => { if (sheet) sheet.ret = null; shut(); };   // the sheet leads somewhere else: no going back to the list
+  const enter = (o) => { gone(); H.leave(o.company ? '#/' : `#/office/${o.id}`); toStop(2); };
+  const chat = (o, id) => { gone(); sit(o, id); };
+  async function goFile(o, id, p) {   // a file from a task or an office: at the desk of who made it, beside the chat
+    gone(); sit(o, id); if (await openFile(p)) return; if (mine(o, id)) req(o, '/api/open-file', 'POST', { path: p, emp: id, tree: true }).then(() => H.toast(t('File opened.'), 'ok'), fail);
+  }
   const fail = (e) => H.toast(e.message, 'error');
 
-  function task(e, x = H.task(e)) {
-    if (!x) return; const { t: k, office: o, who } = x, sel = e.querySelector('select[data-act=assignee]');
-    const s = show(e, `${head(who ? H.face(who, 46, false) : '', k.title, `#${k.id}${k.assignee ? ` · ${esc(k.assignee)}` : ''}`)}<div class="bd"><div class="vz-seg">${Object.entries(H.status).map(([v, n]) => `<button type="button" data-st="${v}" aria-pressed="${v === k.status}">${esc(n)}</button>`).join('')}</div>${k.description ? `<h3>${t('What to do')}</h3><div class="tx">${esc(k.description)}</div>` : ''}${k.notes ? `<h3>${t('Notes')}</h3><div class="tx">${esc(k.notes)}</div>` : ''}${H.files(k) ? `<h3>${t('Files')}</h3>${H.files(k)}` : ''}${sel ? `<h3>${t('Assigned to')}</h3><select>${sel.innerHTML}</select>` : ''}${!k.description && !k.notes ? `<p class="s" style="margin-top:16px;color:var(--muted)">${t('No details written yet.')}</p>` : ''}</div>`);
-    const put = async (b) => { try { await req(o, `/api/tasks/${k.id}`, 'PUT', b); H.redraw(); return true; } catch (er) { fail(er); return false; } };
-    s.el.querySelectorAll('[data-st]').forEach((b) => { b.onclick = async () => { if (await put({ status: b.dataset.st })) s.el.querySelectorAll('[data-st]').forEach((y) => y.setAttribute('aria-pressed', y === b)); }; });
-    const f = s.el.querySelector('select'); if (f) { f.value = sel.value; f.onchange = async () => { if (!await put({ assignee: f.value })) f.value = sel.value; }; }
+  function task(e, x = H.task(e), ret) {
+    if (!x) return; const { t: k, office: o, who } = x, sel = e.querySelector('select[data-act=assignee]'), check = !k.project_id;
+    const s = show(e, `${head(who ? H.face(who, 46, false) : '', k.title, `#${k.id}${k.assignee ? ` · ${esc(k.assignee)}` : ''}${ret && off(o) ? ` · ${esc(off(o).name)}` : ''}`)}<div class="bd"><div class="vz-seg">${Object.entries(H.status).map(([v, n]) => `<button type="button" data-st="${v}" aria-pressed="${v === k.status}">${esc(n)}</button>`).join('')}</div>${H.files(k) ? `<h3>${t('Files')}</h3>${H.files(k)}` : ''}${k.notes ? `<h3>${t('Notes')}</h3><div class="tx">${esc(k.notes)}</div>` : ''}${k.description ? `<h3>${t('What to do')}</h3><div class="tx">${esc(k.description)}</div>` : ''}${sel ? `<h3>${t('Assigned to')}</h3><select>${sel.innerHTML}</select>` : ''}${!k.description && !k.notes ? `<p class="s" style="margin-top:16px;color:var(--muted)">${t('No details written yet.')}</p>` : ''}</div>${check ? `<footer class="vd"${k.status === 'review' ? '' : ' hidden'}><textarea hidden rows="2" placeholder="${esc(t('What should change?'))}" aria-label="${esc(t('What should change?'))}"></textarea><span style="flex:1"></span><button type="button" class="btn" data-redo>${t('Redo')}</button><button type="button" class="btn btn-primary" data-ok>${t('Looks good')}</button></footer>` : ''}`, { o, who: who && who.id, ret });
+    const q = (y) => s.el.querySelector(y), put = async (b) => { try { await req(o, `/api/tasks/${k.id}`, 'PUT', b); H.redraw(); return true; } catch (er) { fail(er); return false; } };
+    s.el.querySelectorAll('[data-st]').forEach((b) => { b.onclick = async () => { if (await put({ status: b.dataset.st })) { s.el.querySelectorAll('[data-st]').forEach((y) => y.setAttribute('aria-pressed', y === b)); if (check) q('footer').hidden = b.dataset.st !== 'review'; } }; });
+    const f = q('.bd select'); if (f) { f.value = sel.value; f.onchange = async () => { if (!await put({ assignee: f.value })) f.value = sel.value; }; }
+    if (!check) return; const ta = q('textarea'), ok = q('[data-ok]'), re = q('[data-redo]');
+    ok.onclick = async () => { ok.disabled = re.disabled = true; if (!ta.hidden) { ta.hidden = true; re.hidden = false; ok.textContent = t('Looks good'); ok.disabled = re.disabled = false; return redo(); } if (await put({ status: 'done' })) { H.toast(t('Task closed.'), 'ok'); if (sheet === s) shut(); } else ok.disabled = re.disabled = false; };
+    re.onclick = () => { ta.hidden = false; re.hidden = true; ok.textContent = t('Send back'); ta.focus(); };
+    ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ok.click(); } };
+    async function redo() {   // back to the person, with the reason: written on the task and sent to them
+      const why = ta.value.trim(); if (!why) { re.click(); return H.toast(t('Write what should change.'), 'error'); } ok.disabled = true;
+      const i = String(k.assignee).lastIndexOf('@'), to = i > 0 ? k.assignee.slice(0, i) : k.assignee, so = i > 0 ? k.assignee.slice(i + 1) : o, there = off(so) && (off(so).team || []).some((y) => y.name === to && y.active);
+      if (!await put({ status: 'todo', note: t('To redo: {why}', { why }) })) { re.click(); ok.disabled = false; return; }
+      try { if (there) await req(so, '/api/send', 'POST', { to, text: t('Task #{id} “{title}” is to be redone: {why}', { id: k.id, title: k.title, why }), ...(so === o ? { task_id: k.id } : {}) }); H.toast(there ? t('Sent back to {name}.', { name: to }) : t('The task is open again, but nobody is in charge of it.'), there ? 'ok' : 'error'); } catch (er) { fail(er); }
+      if (sheet === s) shut();
+    }
   }
   async function person(o, id, src) {
     const u = off(o), e0 = u && (u.team || []).find((y) => y.id === id); if (!e0) return; if (o === H.here()) return chat(o, id);   // someone of this office: straight to their desk. Of another one: a card, to have a look
@@ -392,15 +413,18 @@ export function createVision(H) {
     const send = async () => { const text = ta.value.trim(), b = q('[data-send]'); if (!text || b.disabled) return; b.disabled = true; try { await req(o, '/api/send', 'POST', { to: e0.name, text }); ta.value = ''; await s.load(); } catch (er) { fail(er); } b.disabled = false; ta.focus({ preventScroll: true }); };
     q('[data-send]').onclick = send; ta.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); } }; ta.oninput = () => { ta.style.height = ''; ta.style.height = `${Math.min(130, ta.scrollHeight + 2)}px`; }; ta.focus({ preventScroll: true }); s.load();
   }
+  const jobRow = (y) => `<button type="button" class="vz-row" data-j="${y.id}"${y.office ? ` data-jo="${esc(y.office)}"` : ''}><div><b>${esc(y.title)}</b><span class="s">${esc([y.assignee, y.office ? (off(y.office) || {}).name : H.status[y.status]].filter(Boolean).join(' · '))}${y.office ? [ago(Date.parse(y.updated_at || y.ts))].filter(Boolean).map((x) => ` · ${x}`).join('') : ''}</span></div></button>`;
   async function office(id, src) {
     const o = off(id); if (!o) return;
     const s = show(src, `${head(`<span class="vz-dot" style="--c:${esc(o.color || '#8fb4ff')};width:16px;height:16px"></span>`, o.company ? t('Company') : o.name, '<span data-r></span>')}<div class="bd"></div><footer><span style="flex:1"></span><button type="button" class="btn btn-primary" data-enter>${t('Enter the office')}</button></footer>`, { office: id });
     s.el.querySelector('[data-enter]').onclick = () => enter(o);
     s.load = async () => {
       try {
-        const st = await req(id, '/api/state'); if (sheet !== s) return; const w = st.employees.filter((e) => e.working), tk = st.tasks.filter((y) => y.status !== 'done' && !y.project_id), bd = s.el.querySelector('.bd'), y0 = bd.scrollTop;
+        const st = await req(id, '/api/state'); if (sheet !== s) return; const w = st.employees.filter((e) => e.working), stop = st.tasks.filter((y) => y.status === 'blocked' && !y.project_id), tk = st.tasks.filter((y) => !['done', 'blocked'].includes(y.status) && !y.project_id), who = (n) => (st.employees.find((z) => z.id === n) || {}).name || '', filesOf = (l) => (l && l.length ? `<h3>${t('Latest files')}</h3>${l.slice(0, 6).map((y) => `<button type="button" class="vz-row" data-f="${esc(y.path)}" data-e2="${y.emp}" title="${esc(y.path)}"><span class="vz-ic">${I(icon(y.name))}</span><div><b>${esc(y.name)}</b><span class="s">${esc(who(y.emp))} · ${ago(y.ts)}</span></div></button>`).join('')}` : ''), bd = s.el.querySelector('.bd'), y0 = bd.scrollTop;
         s.el.querySelector('[data-r]').textContent = o.open ? (w.length ? t('{n} at work', { n: w.length }) : t('All quiet')) : t('Off');
-        bd.innerHTML = `${st.proposals.length ? `<button type="button" class="vz-row" data-dec>${I('hand-palm')}<div><b>${t('Waiting for you')}</b><span class="s">${st.proposals.length === 1 ? t('1 decision') : t('{n} decisions', { n: st.proposals.length })}</span></div></button>` : ''}<h3>${t('People')}</h3>${st.employees.filter((e) => e.active).sort((a, b) => b.working - a.working).map((e) => `<button type="button" class="vz-row${e.working ? ' busy' : ''}" data-e="${e.id}">${H.face(e, 38, false)}<div><b>${esc(e.name)}</b><span class="s">${e.working ? esc(human(e.activity) || t('Working…')) : esc(e.role || '')}</span></div></button>`).join('')}${tk.length ? `<h3>${t('Open tasks')}</h3>${tk.slice(0, 12).map((y) => `<div class="vz-row" style="cursor:default"><div><b>#${y.id} ${esc(y.title)}</b><span class="s">${esc([H.status[y.status], y.assignee].filter(Boolean).join(' · '))}</span></div></div>`).join('')}` : ''}`;
+        bd.innerHTML = `${st.proposals.length ? `<button type="button" class="vz-row" data-dec>${I('hand-palm')}<div><b>${t('Waiting for you')}</b><span class="s">${st.proposals.length === 1 ? t('1 decision') : t('{n} decisions', { n: st.proposals.length })}</span></div></button>` : ''}<h3>${t('People')}</h3>${w.map((e) => `<button type="button" class="vz-row busy" data-e="${e.id}">${H.face(e, 38, false)}<div><b>${esc(e.name)}</b><span class="s">${esc(human(e.activity) || t('Working…'))}</span></div></button>`).join('')}<div class="vz-ppl">${st.employees.filter((e) => e.active && !e.working).map((e) => `<button type="button" data-e="${e.id}" title="${esc(e.role || '')}">${H.face(e, 30, false)}<span>${esc(e.name)}</span></button>`).join('')}</div>${stop.length ? `<h3>${t('Stopped')}</h3>${stop.slice(0, 8).map(jobRow).join('')}` : ''}<div data-fl>${filesOf(s.fl)}</div>${tk.length ? `<h3>${t('Open tasks')}</h3>${tk.slice(0, 12).map(jobRow).join('')}` : ''}`;
+        bd.onclick = (ev) => { const f = ev.target.closest('[data-f]'), j = ev.target.closest('[data-j]'); if (f) goFile(id, Number(f.dataset.e2), f.dataset.f); else if (j) { const y = st.tasks.find((z) => z.id === Number(j.dataset.j)); task(j, { t: y, office: id, who: st.employees.find((z) => z.name === y.assignee) }, () => office(id)); } };
+        if (!s.asked) { s.asked = true; req(id, '/api/made', 'POST', { all: true }).then((r) => { s.fl = r.files; const b = s.el.querySelector('[data-fl]'); if (b) b.innerHTML = filesOf(s.fl); }, () => {}); }
         bd.scrollTop = y0; bd.querySelectorAll('[data-e]').forEach((b) => { b.onclick = () => person(id, Number(b.dataset.e), b); }); const d = bd.querySelector('[data-dec]'); if (d) d.onclick = () => { const i = props.findIndex((y) => y.o.id === id); if (i >= 0) cur = i; shut(); toStop(4); drawYou(true); };
       } catch (er) { if (sheet === s) fail(er); }
     };
@@ -410,9 +434,43 @@ export function createVision(H) {
     const s = show(src, `${head('', t('Waiting for you'), esc(c.o.name))}<div class="bd"><div class="vz-card">${H.propCard(c.s, c.p)}</div></div>`); s.dec = true; wire(s.el, c);
   }
 
+  // ── while you were away: everything since you last looked, in one place ──
+  const AWAY = 'vision-away', DAY = 86400e3, awayAt = () => { let v = 0; try { v = Number(localStorage.getItem(AWAY)); } catch {} return Math.max(v || Date.now() - DAY, Date.now() - 7 * DAY); };
+  const jobsSince = (ts) => H.notifs().filter((x) => x.type === 'agent' && Date.parse(x.ts) > ts && off(x.office)).reverse();
+  let since = 0;
+  async function away(src, first) {
+    if (first) { since = awayAt(); try { localStorage.setItem(AWAY, Date.now()); } catch {} }
+    const g0 = offs().find((o) => o.company), d = lead(g0), again = () => away(orb), all_ = new Set();
+    const s = show(src, `${head(d ? H.face(d, 52, false) : '', t('While you were away'), t('Since {when}', { when: new Date(since).toLocaleString(lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' }) }))}<div class="bd"></div>${d ? `<footer><span style="flex:1"></span><button type="button" class="btn btn-primary" data-dir>${t('Write to {name}', { name: esc(d.name) })}</button></footer>` : ''}`);
+    const bd = s.el.querySelector('.bd'), b0 = s.el.querySelector('[data-dir]'); if (b0) b0.onclick = () => chat(g0.id, d.id); let tasks = null;
+    const draw = () => {
+      if (sheet !== s) return; const sec = (k, title, l, n = 5) => (l.length ? `<h3>${title}</h3>${(all_.has(k) ? l : l.slice(0, n)).join('')}${l.length > n && !all_.has(k) ? `<button type="button" class="vz-link" data-more="${k}">${t('Show all {n}', { n: l.length })}</button>` : ''}` : '');
+      const T = tasks || [], ask = [...props.map((x, i) => `<button type="button" class="vz-row ask" data-p="${i}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${esc(x.o.name)}</b><span class="s">${esc(plain(x.p.why) || t('A decision to take'))}</span></div></button>`), ...peer().map((x) => `<button type="button" class="vz-row ask" data-n="${x.id}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${esc(x.title)}</b><span class="s">${esc(plain(x.body))}</span></div></button>`)];
+      const jobs = jobsSince(since).map((x) => { const o = off(x.office), e = (o.team || []).find((y) => y.id === x.emp); return `<button type="button" class="vz-row" data-n="${x.id}">${e ? H.face(e, 38, false) : ''}<div><b>${esc(e ? e.name : x.title)}</b><span class="s">${esc(plain(x.body))}</span></div></button>`; });
+      const wait = offs().filter((o) => !o.open && o.pending).map((o) => `<button type="button" class="vz-row" data-o="${esc(o.id)}"><div><b>${esc(o.name)}</b><span class="s">${o.pending === 1 ? t('Off, with 1 message waiting') : t('Off, with {n} messages waiting', { n: o.pending })}</span></div></button>`);
+      const y0 = bd.scrollTop, html = sec('a', t('To decide'), ask) + sec('c', t('To check'), T.filter((x) => x.status === 'review').map(jobRow)) + sec('j', t('Finished'), [...jobs, ...T.filter((x) => x.status === 'done').map(jobRow)]) + sec('s', t('Stopped'), [...T.filter((x) => x.status === 'blocked').map(jobRow), ...wait]);
+      bd.innerHTML = html || `<p style="margin:16px 0;color:var(--muted)">${tasks ? t('Nothing new. All quiet.') : t('Loading…')}</p>`; bd.scrollTop = y0;
+    };
+    bd.onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b) return; const D = b.dataset;
+      if (D.more) { all_.add(D.more); draw(); }
+      else if (D.j) { const y = tasks.find((z) => z.id === Number(D.j) && z.office === D.jo); task(b, { t: y, office: y.office, who: (off(y.office).team || []).find((z) => z.name === y.assignee) }, again); }
+      else if (D.p) { const c = props[Number(D.p)]; if (c) { decision(c, b); sheet.ret = again; } }
+      else if (D.o) office(D.o, b);
+      else if (D.n) { const x = H.notifs().find((y) => y.id === Number(D.n)); if (!x) return; H.mark(x.id); if (x.office && x.emp && off(x.office)) chat(x.office, x.emp); else { gone(); H.open(x); } }
+    };
+    s.draw = draw; draw(); drawNow(); s.load = async () => { try { const r = await req(g0 ? g0.id : H.here(), '/api/away', 'POST', { since }); tasks = r.tasks; draw(); } catch (e) { if (sheet === s) fail(e); } }; s.load();
+  }
+  // ── what two colleagues wrote to each other ──
+  function exchange(o, a, b, src) {
+    const u = off(o), f = (n) => ((u && u.team) || []).find((e) => e.name === n), fa = f(a), s = show(src, `${head(fa ? H.face(fa, 46, false) : '', `${a} ↔ ${b}`, esc(u ? u.name : ''))}<div class="bd"></div>`, { office: o }), bd = s.el.querySelector('.bd'); let sig = '';
+    s.load = async () => { try { const l = await req(o, '/api/exchange', 'POST', { a, b }); if (sheet !== s) return; const k = l.map((x) => x.id).join(); if (k === sig && k) return; sig = k; bd.innerHTML = l.map((x) => `<div class="vz-msg${x.from_name === b ? ' me' : ''}">${H.md(x.text)}<small>${esc(x.from_name)} · ${ago(Date.parse(x.ts))}</small></div>`).join('') || `<p style="color:var(--muted)">${t('No messages between them.')}</p>`; bd.scrollTop = bd.scrollHeight; } catch (e) { if (sheet === s) fail(e); } };
+    s.load();
+  }
+
   // ── the desk of one person ──
   const mine = (o, id) => desk && desk.o === o && desk.id === id, lang = document.documentElement.lang || 'en', rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'long' });
-  const ago = (ts) => { const m = (ts - Date.now()) / 6e4, a = Math.abs(m); return a < 1 ? t('just now') : a < 60 ? rel.format(Math.round(m), 'minute') : a < 1440 ? rel.format(Math.round(m / 60), 'hour') : a < 10080 ? rel.format(Math.round(m / 1440), 'day') : new Date(ts).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const ago = (ts) => { if (!ts) return ''; const m = (ts - Date.now()) / 6e4, a = Math.abs(m); return a < 1 ? t('just now') : a < 60 ? rel.format(Math.round(m), 'minute') : a < 1440 ? rel.format(Math.round(m / 60), 'hour') : a < 10080 ? rel.format(Math.round(m / 1440), 'day') : new Date(ts).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); };
   const KIND = [[/\.(md|markdown|txt|rtf|docx?|pages)$/i, 'file-text'], [/\.(csv|tsv|xlsx?|numbers)$/i, 'table'], [/\.(png|jpe?g|gif|webp|svg|heic|tiff?)$/i, 'image'], [/\.pdf$/i, 'file-pdf'], [/\.(mp4|m4v|mov|webm|mkv|avi)$/i, 'film-strip'], [/\.(mp3|m4a|wav|aac|ogg|flac)$/i, 'music-notes'], [/\.(pptx?|key)$/i, 'presentation-chart'], [/\.html?$/i, 'browser']];
   const icon = (n) => (KIND.find(([r]) => r.test(n)) || [0, 'file'])[1], IMG = /\.(png|jpe?g|gif|webp|svg)$/i;
   function sit(o, id) {
@@ -440,7 +498,7 @@ export function createVision(H) {
   function drawDoing() {
     if (!desk || H.here() !== desk.o) return; const st = H.state(), e = st && st.employees.find((y) => y.id === desk.id); if (!e) return;
     const live = e.working ? desk.trail[0] || human(e.activity) || t('Working…') : '', ask = st.proposals.filter((p) => p.from_name === e.name), jobs = st.tasks.filter((y) => y.assignee === e.name && y.status !== 'done' && !y.project_id).sort((a, b) => (b.status === 'doing') - (a.status === 'doing')), q = e.pending ? desk.queue : [];
-    const html = !live && !ask.length && !jobs.length && !q.length ? '' : `<header class="p">${H.face(e, 44, false)}<div><h2>${esc(e.name)}</h2><p>${live ? t('At work') : esc(e.role || '')}</p></div></header><div class="in">${ask.map((p) => `<button class="vz-row ask" data-ask="${p.id}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${t('Waiting for you')}</b><span class="s">${esc(plain(p.why) || t('A decision to take'))}</span></div></button>`).join('')}${live ? `<div class="vz-live"><b>${esc(live)}</b>${desk.trail.slice(1).map((y) => `<div class="s">${esc(y)}</div>`).join('')}</div>` : ''}${jobs.length ? `<h3>${t('Tasks')}</h3>${jobs.slice(0, 12).map((y) => `<button class="vz-row" data-job="${y.id}"><div><b>${esc(y.title)}</b><span class="s">${esc(H.status[y.status] || '')}</span></div></button>`).join('')}` : ''}${q.length ? `<h3>${t('Still to read')}</h3>${q.slice(0, 8).map((y) => `<div class="vz-row" style="cursor:default"><div><b>${esc(y.from_name === 'utente' ? t('You') : y.from_name)}</b><span class="s">${esc(plain(y.text).slice(0, 200))}</span></div></div>`).join('')}` : ''}</div>`;
+    const html = !live && !ask.length && !jobs.length && !q.length ? '' : `<header class="p">${H.face(e, 44, false)}<div><h2>${esc(e.name)}</h2><p>${live ? t('At work') : esc(e.role || '')}</p></div></header><div class="in">${ask.map((p) => `<button class="vz-row ask" data-ask="${p.id}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${t('Waiting for you')}</b><span class="s">${esc(plain(p.why) || t('A decision to take'))}</span></div></button>`).join('')}${live ? `<div class="vz-live"><b>${esc(live)}</b>${desk.trail.slice(1).map((y) => `<div class="s">${esc(y)}</div>`).join('')}</div>` : ''}${jobs.length ? `<h3>${t('Tasks')}</h3>${jobs.slice(0, 12).map((y) => `<button class="vz-row" data-job="${y.id}"><div><b>${esc(y.title)}</b><span class="s">${esc(H.status[y.status] || '')}</span></div></button>`).join('')}` : ''}${q.length ? `<h3>${t('Still to read')}</h3>${q.slice(0, 8).map((y) => `<button class="vz-row" data-fr="${esc(y.from_name)}"${/^(utente|sistema)$/.test(y.from_name) ? ' disabled style="cursor:default"' : ''}><div><b>${esc(y.from_name === 'utente' ? t('You') : y.from_name)}</b><span class="s">${esc(plain(y.text).slice(0, 200))}</span></div></button>`).join('')}` : ''}</div>`;
     if (doing_.__h !== html) { const y = (doing_.querySelector('.in') || {}).scrollTop || 0; doing_.__h = html; if (html) { doing_.innerHTML = html; doing_.querySelector('.in').scrollTop = y; } } sides();
   }
   function drawMade() {

@@ -3,6 +3,14 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.166.0
+- **Vision: "While you were away".** Press the light of the General Director: everything since you last looked, from every office, in one card. What to decide, what to check, what was finished, what is stopped. Open one thing, settle it, and you are back on the list. The light shows how many decisions and finished jobs are new. "Write to" the Director is in the same card.
+- **Tasks to check: "Looks good" or "Redo".** Looks good closes the task. Redo asks what should change, writes it on the task and sends it to the person in charge.
+- A file attached to a task opens at the desk of the person in charge, beside the chat.
+- **Offices** now show who is working, what is stopped and the latest files of everyone.
+- **Messages between colleagues**: in the "Traffic between colleagues" tab, press a line to read the whole exchange between the two.
+- Esc on a desk goes back at once when the text box is empty.
+
 ## 0.165.0
 - **Vision: a desk for every person.** Press someone and you sit at their desk: the whole chat in the middle, ready to write; on the left what they are doing in plain words, their open tasks, the messages still to read and, only when needed, what waits for you; on the right the latest files they made, newest first, with a preview. A side with nothing to say is not shown.
 - **A file beside the chat**: press a file (or a file named in the chat) and it opens next to the conversation. Write the changes while you look at it: the file is attached to your next message by itself (remove it with ×), and when the person edits it, it updates in front of you with the new parts lit up for a moment. Markdown, text, tables, web pages, images, PDF, audio and video open here; other files open in their own program.
