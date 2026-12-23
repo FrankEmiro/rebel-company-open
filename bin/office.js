@@ -185,6 +185,20 @@ async function call(path, body) {
     if (!name) { console.error('Usage: vault-request NAME "what it is for"   (e.g. vault-request STRIPE_KEY "payments of the CRM")'); process.exit(2); }
     const j = await call('/api/h/vault-request', { name, description: why });
     console.log(j.note || 'Request sent.');
+  } else if (cmd === 'room') {
+    if (sub === 'open') {
+      const goal = pos.slice(2).join(' ').trim();
+      if (!goal || !flags.members) { console.error('Usage: room open "goal" --members "Name,Name@office" [--name "..."] [--messages N]'); process.exit(2); }
+      const j = await call('/api/h/room', { action: 'open', goal, members: flags.members, name: flags.name, max: flags.messages });
+      console.log(`Temporary office ${j.id} “${j.name}” opened (${j.left} messages). Write to them now, the goal reaches them with your first message:\n${j.members.map((q) => `msg "${q}" "..."`).join('\n')}`);
+    } else if (sub === 'list') {
+      const l = await call('/api/h/room', { action: 'list' });
+      if (!l.length) console.log('(no open temporary offices)');
+      l.forEach((r) => console.log(`${r.id} [${r.status}] ${r.name}${r.mine ? ' (opened by you)' : ''} · ${r.left} messages left · ${r.members.join(', ')}`));
+    } else if (sub === 'close' && pos[2]) {
+      await call('/api/h/room', { action: 'close', id: pos[2] });
+      console.log('Temporary office closed.');
+    } else { console.error('Usage: room open "goal" --members "Name,Name@office" | room list | room close ID'); process.exit(2); }
   } else if (cmd === 'inbox') {
     const q = await call('/api/h/inbox');
     if (!q.length) console.log('(no queued messages)');

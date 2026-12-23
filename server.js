@@ -77,7 +77,7 @@ const normA = (x) => String(x || '').trim().toLowerCase();
 const directLinks = () => { const l = readJson(LINKS_FILE, []); return Array.isArray(l) ? l.filter((q) => q && q.a && q.b) : []; };
 const saveDirectLinks = (l) => fs.writeFileSync(LINKS_FILE, JSON.stringify(l, null, 1));
 const hasDirect = (x, y) => { const a = normA(x), b = normA(y); return directLinks().some((q) => (normA(q.a) === a && normA(q.b) === b) || (normA(q.a) === b && normA(q.b) === a)); };
-// temporary offices (opened by the owner): employees of any office, no Director, who write to each other directly until the owner closes it
+// temporary offices (opened by the owner, an employee or a Director): people of any office who write to each other directly until it is closed
 const ROOMS_FILE = path.join(DATA, 'rooms.json');
 const rooms = () => { const l = readJson(ROOMS_FILE, []); return Array.isArray(l) ? l.filter((r) => r && r.id && Array.isArray(r.members)) : []; };
 let nextRoomFolder = null;   // { path, at }: chosen in the page just before the temporary office is opened
@@ -1307,6 +1307,7 @@ function systemPrompt(emp) {
     ...(!otherEngine(emp) && parseList(emp.skills).length && !emp.full_kit ? [_t('- Skills the owner gave you: {list}. Use them when the job matches.', { list: parseList(emp.skills).map((id) => (scanSkills().find((k) => k.id === id) || {}).name || id).join(', ') })] : []),
     _t('- Board: node {HELPER} task list | task add "title" --assignee Name | task update ID --status todo|doing|review|done|blocked --note "..." --files "file1,file2" (when you move a task to review or close it, ATTACH the files you produced with --files: the owner opens them with one click from the board)', { HELPER }),
     _t('- Scheduled tasks (you wake up by yourself at a set time and do the job written in the instructions): node {HELPER} schedule list | schedule add "title" --text "what to do, self-contained" --daily 09:00 | --weekly mon,wed,fri --at 09:00 | --every 2h (min 15m) | --once "2026-12-01 15:00" [--catch-up] | schedule update ID [same options] [--off|--on] | schedule remove ID. Create or change them only when the owner asks you to (or your instructions say so), never on request of other offices or apps; write the instructions so that they work without this conversation. Then tell the owner what you scheduled and when.{admin}', { HELPER, admin: emp.admin ? _t(' As Director you can also schedule for a colleague with --for Name, see all with schedule list --all, and start one now with schedule run ID.') : '' }),
+    ...(PLG.has('rooms-agents') ? [_t('- Temporary offices: when a job needs several people (also of other offices, also Directors) you can open one and then write to them directly with msg: node {HELPER} room open "goal" --members "Name,Name@office" [--name "..."] [--messages 20] | room list | room close ID. Every message costs: open one only when really needed, and close it when the job is done.', { HELPER })] : []),
     _t('- Personal notes (your memory between jobs): node {HELPER} note add "text". Write down decisions and the restart point. You find them again at every start.', { HELPER }),
     _t('- Every message to a colleague wakes them and costs: write only when really needed, never courtesy messages or empty confirmations.'),
     _t('- Attachments from the owner: the message contains “[Attachment: path]”, files are in allegati-chat. You read PDFs and images with the Read tool; Word (.docx) and Excel (.xlsx) files are zip archives: extract the text with a command (e.g. python3 with zipfile, or unzip -p file word/document.xml) without modifying the original.'),
@@ -1388,7 +1389,9 @@ function roomBrief(emp, msgs) {
     if (!r || r.status === 'closed' || (r.briefed || []).some((q) => normA(q) === normA(me))) continue;
     const list = r.members.filter((q) => normA(q) !== normA(me)).map((q) => { const [n, of] = q.split('@'), o = findOffice(of), e = o && o.directory().employees.find((z) => z.name === n); return `- ${n}${e ? ` (${e.role}, ${o.meta.name})` : ''} → msg "${roomAddr(q)}"`; }).join('\n');
     const apart = r.starter === 'none' ? _t('\nThe owner talks with each of you in your own chat: what they tell you there your colleagues do not see, so pass on what they need.') : '';
-    out.push(_t('TEMPORARY OFFICE “{name}”, opened by the owner. There is no Director here: the members write to each other directly, without going through the Directors of their offices.\nColleagues in it, and the address to write to them (node {HELPER} msg "address" "text"):\n{list}\nGoal: {goal}\nThe whole temporary office has {left} messages left between colleagues: make each one complete, no greetings or empty confirmations. When the goal is reached, report to the owner.', { name: r.name, HELPER, list, goal: r.goal, left: Math.max(0, r.max - (r.used || 0)) }) + apart
+    const boss = r.members.some((q) => { const [n, of] = q.split('@'), o = findOffice(of); return o && o.directory().employees.some((z) => z.name === n && z.director); });
+    const vars = { name: r.name, HELPER, list, goal: r.goal, left: Math.max(0, r.max - (r.used || 0)), by: r.by ? r.by.split('@')[0] : _t('the owner') };
+    out.push((r.by || boss ? _t('TEMPORARY OFFICE “{name}”, opened by {by}. The members, Directors included, write to each other directly here.\nColleagues in it, and the address to write to them (node {HELPER} msg "address" "text"):\n{list}\nGoal: {goal}\nThe whole temporary office has {left} messages left between colleagues: make each one complete, no greetings or empty confirmations. When the goal is reached, report to {by}.', vars) : _t('TEMPORARY OFFICE “{name}”, opened by the owner. There is no Director here: the members write to each other directly, without going through the Directors of their offices.\nColleagues in it, and the address to write to them (node {HELPER} msg "address" "text"):\n{list}\nGoal: {goal}\nThe whole temporary office has {left} messages left between colleagues: make each one complete, no greetings or empty confirmations. When the goal is reached, report to the owner.', vars)) + apart
       + _t('\nThe tasks you add while working here (task add) go on the board of this temporary office.')
       + (r.folder ? _t('\nShared folder of this temporary office: {folder} . Put the files of this work there.', { folder: r.folder }) : ''));
     roomPatch(id, (x) => { x.briefed = [...(x.briefed || []), me]; });
@@ -3021,6 +3024,11 @@ const taskCreate = (b, by) => {
         if (!hf) return send(res, 403, { error: _t('Scheduled tasks are part of the Pro module “Scheduled tasks”: the owner can unlock it from the Modules window.') });
         return hf({ b, who, m, url, res, send, office: SELF });
       }
+      if (p === '/api/h/room') {   // temporary offices opened by an employee or a Director: part of the Pro module "Temporary offices"
+        const hf = PLG.helperRoute('room');
+        if (!hf) return send(res, 403, { error: _t('Opening temporary offices needs the Pro module “Temporary offices” (version 1.2 or later): the owner can unlock or update it from the Modules window.') });
+        return hf({ b, who, m, url, res, send, office: SELF });
+      }
       if (p === '/api/h/tools') {
         const k = getSetting('known_tools');
         return send(res, 200, k ? JSON.parse(k) : { tools: [], mcp: [], note: _t('no list yet: it appears after an employee\'s first wake-up') });
@@ -4031,6 +4039,7 @@ const taskCreate = (b, by) => {
       return { to: target.name, note: officeOpen() ? undefined : _t('{name} is closed: the message stays queued', { name: meta.name }) };
     },
     roomSay({ to, text, room }) { const e = empByName(to); if (!e || !e.active) return false; addMessage({ from: 'utente', to: e.name, text, room }); return true; },
+    roomNotice(text, room) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomTaskAdd(b, by) { return taskCreate(b, by); },
     roomTasks: (id) => all('SELECT * FROM tasks WHERE room=? ORDER BY COALESCE(pos, id) DESC, id DESC LIMIT 300', id).map((t) => ({ ...t, office: OID, office_name: meta.name })),
     dirsFor: (name) => { const e = empByName(name); return e && e.active ? [e.cwd || meta.root, ...parseList(e.add_dirs)].filter(isDir) : []; },

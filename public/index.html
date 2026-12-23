@@ -6678,13 +6678,13 @@ async function openRoomNew() {
   const box = $('#cRoom'); box.innerHTML = `<div class="rmhead"><h3>${_t('New temporary office')}</h3><button class="modal-close" data-close>×</button></div><div class="rmform note">${_t('Loading…')}</div>`;
   $('#mRoom').classList.add('open');
   try { const [d, o] = await Promise.all([fetch('/api/directory').then((r) => r.json()), fetch('/api/offices').then((r) => r.json())]);
-    ROOM.dir = (d.items || []).filter((e) => !e.admin).map((e) => { const of = o.find((x) => x.id === e.office) || {}; const t = (of.team || []).find((x) => x.name === e.name) || {}; return { ...e, ...t, role: e.role, addr: `${e.name}@${e.office}`, office_open: !!of.open }; });
+    ROOM.dir = (d.items || []).filter((e) => !e.admin || REBEL.has('rooms-agents')).map((e) => { const of = o.find((x) => x.id === e.office) || {}; const t = (of.team || []).find((x) => x.name === e.name) || {}; return { ...e, ...t, role: e.role, addr: `${e.name}@${e.office}`, office_open: !!of.open }; });
   } catch { return toast(_t('Could not load the employees.'), 'error'); }
   if (ROOM.view === 'new') drawRoomNew();
 }
 function drawRoomNew() {
   const groups = new Map(); for (const e of ROOM.dir) { if (!groups.has(e.office_name)) groups.set(e.office_name, []); groups.get(e.office_name).push(e); }
-  $('#cRoom').innerHTML = `<div class="rmhead"><div><h3>${_t('New temporary office')}</h3><div class="note">${_t('Put the employees together: there is no Director, they write to each other directly. They keep their own office, memory and tools. When you close it, the direct line ends.')}</div></div><button class="modal-close" data-close>×</button></div>
+  $('#cRoom').innerHTML = `<div class="rmhead"><div><h3>${_t('New temporary office')}</h3><div class="note">${REBEL.has('rooms-agents') ? _t('Put employees and Directors together: they write to each other directly. They keep their own office, memory and tools. When you close it, the direct line ends.') : _t('Put the employees together: there is no Director, they write to each other directly. They keep their own office, memory and tools. When you close it, the direct line ends.')}</div></div><button class="modal-close" data-close>×</button></div>
     <div class="rmform">
       <div class="form-group"><label>${_t('Who takes part (2 to 8)')}</label>${[...groups].map(([n, l]) => `<div class="rmoff">${esc(n)}</div><div class="rmpick">${l.map((e) => `<label data-rma="${esc(e.addr)}"><input type="checkbox" value="${esc(e.addr)}">${face(e, 28, false)}<span><b>${esc(e.name)}</b><small>${esc(e.role || '')}</small></span></label>`).join('')}</div>`).join('') || `<div class="note">${_t('There are no employees to put together yet.')}</div>`}</div>
       <div class="form-group"><label>${_t('What they have to do together')}</label><textarea id="rmGoal" rows="4" placeholder="${_t('Goal, files involved and when the work is done')}"></textarea></div>
@@ -6719,7 +6719,7 @@ async function openRoomAdd(r) {   // put more employees into a temporary office 
   if (!REBEL.has('rooms')) return openPro('rooms');
   Object.assign(ROOM, { view: 'add', id: r.id, pick: new Set() });
   try { const [d, o] = await Promise.all([fetch('/api/directory').then((x) => x.json()), fetch('/api/offices').then((x) => x.json())]);
-    ROOM.dir = (d.items || []).filter((e) => !e.admin).map((e) => { const of = o.find((x) => x.id === e.office) || {}; const t = (of.team || []).find((x) => x.name === e.name) || {}; return { ...e, ...t, role: e.role, addr: `${e.name}@${e.office}`, office_open: !!of.open }; });
+    ROOM.dir = (d.items || []).filter((e) => !e.admin || REBEL.has('rooms-agents')).map((e) => { const of = o.find((x) => x.id === e.office) || {}; const t = (of.team || []).find((x) => x.name === e.name) || {}; return { ...e, ...t, role: e.role, addr: `${e.name}@${e.office}`, office_open: !!of.open }; });
   } catch { return toast(_t('Could not load the employees.'), 'error'); }
   const here = new Set(r.people.map((p) => p.addr.toLowerCase())), room = 8 - r.people.length;
   const free = ROOM.dir.filter((e) => !here.has(e.addr.toLowerCase())), groups = new Map();
