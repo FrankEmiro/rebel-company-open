@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.170.0
+- **Vision: press the text to read it up close.** Press the chat, or the document open beside it, and it comes in front of you with much larger text: no more zooming on small screens. The paragraph you were reading stays under your eyes.
+- With a document open, ← and → pass from the document to the chat and back; W brings the document close. You can write and dictate with the chat up close.
+- Esc, S or a press outside puts everything back. PDFs, web pages and tables have an enlarge button at the top of their panel.
+- Links, buttons and selecting text with the mouse work as before.
+
 ## 0.169.0
 - **Vision: press M to talk.** M turns the microphone on and brings you back to the chat; M again turns it off. What you say is written in the message box: press Enter to send it. If "send by itself" is on for dictation, it leaves when you turn the microphone off.
 - While you are typing, M is just a letter. The key is in the small legend at the bottom right.

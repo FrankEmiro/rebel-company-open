@@ -64,7 +64,8 @@ body.vz-in:not(.vz-wide) .vz-front :is(.board-h,header),body.vz-in .center.vz-fr
 .board.vz-w #tasks:not([hidden]){display:flex;gap:6px;align-items:flex-start}.board.vz-w #tasks>.tcol{display:block;flex:1 1 0;min-width:200px}.board.vz-w #tasks>.pjcard{flex:0 0 200px}.board.vz-w #tasks>.empty{flex:1}
 .board.vz-w .task .nt:not(:empty){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .sidebar.vz-w .sidebar-nav{display:block;columns:2;column-gap:10px}.sidebar.vz-w .navsec{margin-bottom:10px;break-inside:avoid}.sidebar.vz-w #offSection{break-inside:auto}
-.vz-far.vz-w .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px}.vz-far.vz-w .in>:is(h3,.vz-card,.vz-link){grid-column:1/-1;justify-self:start}.vz-far.vz-w .vz-card{width:100%}.vz-far.vz-w .vz-row .s{-webkit-line-clamp:5}
+.vz-far.vz-w:not(.vz-file) .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px}.vz-far.vz-w .in>:is(h3,.vz-card,.vz-link){grid-column:1/-1;justify-self:start}.vz-far.vz-w .vz-card{width:100%}.vz-far.vz-w .vz-row .s{-webkit-line-clamp:5}
+body.vz-wide.vz-book .center.vz-w{opacity:1}body.vz-in:not(.vz-wide) :is(.center.vz-front #body,.vz-file .in){cursor:zoom-in}body.vz-wide .vz-file.vz-w>header{cursor:zoom-out}
 /* the thing you pressed, in front of you */
 #vz-veil{position:fixed;inset:0;z-index:58;background:color-mix(in srgb,var(--bg) 58%,transparent);opacity:0;transition:opacity .35s}#vz-veil.on{opacity:1}
 #vz-sheet{position:fixed;z-index:59;left:50%;top:calc(50% - 22px);width:min(720px,calc(100vw - 80px));max-height:calc(100vh - 120px);translate:-50% -50%;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;color:var(--text);font-size:14.5px;line-height:1.5;outline:0;background:linear-gradient(var(--shine),transparent 170px),color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:inset 0 0 0 1px var(--rim),0 60px 120px -40px rgba(0,0,0,.6)}
@@ -92,7 +93,7 @@ body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:n
 .vz-top .cap{display:block;padding:10px 16px 13px}.vz-top b{display:block;font-weight:600;overflow-wrap:anywhere}
 .vz-file>header{display:flex;gap:10px;align-items:center;padding:14px 14px 10px 16px}.vz-file>header>div{flex:1;min-width:0}.vz-file>header h2{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vz-file .rb{width:36px;height:36px;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent);color:inherit;cursor:pointer;flex:none}.vz-file .rb:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
-.vz-file .in{padding:0;margin:0 10px 10px;border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent)}.vz-file .mdview,.vz-file pre{padding:20px 24px;margin:0}.vz-file pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.vz-file .in{overflow-anchor:none;padding:0;margin:0 10px 10px;border-radius:16px;background:color-mix(in srgb,var(--surface) 88%,transparent)}.vz-file .mdview,.vz-file pre{padding:20px 24px;margin:0}.vz-file pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .vz-file .in>:is(img,video){display:block;max-width:100%;margin:auto}.vz-file .in>iframe{display:block;width:100%;height:100%;border:0;background:#fff}.vz-file .in>audio{display:block;width:calc(100% - 32px);margin:24px 16px}
 .vz-file .none{display:grid;justify-items:center;gap:14px;text-align:center;padding:60px 24px;color:var(--muted)}.vz-file table{border-collapse:collapse;font-size:12.5px}.vz-file .csvw{overflow:auto;max-height:100%}.vz-file .csvw :is(td,th){padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 .vz-new{animation:vznew 4s ease-out;border-radius:8px}@keyframes vznew{0%,35%{background:color-mix(in srgb,var(--accent) 26%,transparent)}100%{background:transparent}}@media(prefers-reduced-motion:reduce){.vz-new{animation:none;box-shadow:-3px 0 0 var(--accent)}}
@@ -103,7 +104,7 @@ body.vz :is(.vz-cur,.vz-hand){outline:2.5px solid var(--accent)!important;outlin
 #vz-dock button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
 #vz-sheet .hl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}#vz-sheet .hl li{display:flex;gap:12px;align-items:center;line-height:1.4}#vz-sheet .hl i{font-size:22px;flex:none;color:var(--accent)}#vz-sheet .hn{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.45}
 `;
-const P = 1250, GAP = 20, SIDE = 330;   // distance of the eye, space between the panels, width of the two outer ones
+const P = 1250, GAP = 20, SIDE = 330, NEAR_K = 1.4;   // distance of the eye, space between the panels, width of the two outer ones
 
 export function createVision(H) {
   const { t, esc } = H, mk = (tag, id, cls, html = '') => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; e.innerHTML = html; return e; };
@@ -130,17 +131,21 @@ export function createVision(H) {
   // CAM: for every panel, where you stand to see it straight. PAN: the panels, from far left to far right (missing when hidden)
   let CAM = [], PAN = [];
   const flex = (e, w) => { const s = e.matches('.sidebar') ? 'marginRight' : 'marginLeft'; e.style.width = e.style[s] = ''; if (w) { const d = w - e.offsetWidth; if (d > 0) { e.style.width = `${w}px`; e.style[s] = `${-d}px`; } } };   // wider without pushing the chat
+  // Up close: the chat gets lower, so it can come nearer and still fit the window. It keeps its bottom edge, and what you were reading stays where it was
+  const upClose = () => wide === 2 && vis($('.center')) && vis($('#body'));
+  function tight(h) { const e = $('.center'), v = h ? `${Math.round(h)}px` : ''; if (e.style.height === v) return; const b = $('#body'), y = b.scrollTop, o = b.clientHeight; e.style.height = v; e.style.alignSelf = h ? 'flex-end' : ''; if (vis(b)) b.scrollTop = y + o - b.clientHeight; }
   function plan() {   // where everything stands, from the flat layout
     const mid = [$('.center'), $('#projScreen')].find(vis), out = []; if (!mid) return out;
-    const c = box(mid), side = $('.sidebar'), board = $('.board'), bar = $('.topbar'), comp = $('.comp'), fh = Math.min(c.h, 620);
+    const near = upClose(), nk = near ? Math.min(NEAR_K, (W - 60) / mid.offsetWidth) : 1; tight(0); const c = box(mid), nh = Math.min(c.h, (Hh - 84) / nk); if (near) tight(nh);
+    const side = $('.sidebar'), board = $('.board'), bar = $('.topbar'), comp = $('.comp'), fh = Math.min(c.h, 620);
     for (const [f, i] of [[now, 0], [you, 4]]) { f.style.width = `${wide === i ? Math.min(900, W - 140) : SIDE}px`; f.style.height = `${fh}px`; f.style.top = `${c.y + (c.h - fh) / 2}px`; }
-    const book = desk && desk.file, dl = desk && desk.left && !book, dr = desk && (desk.right || book), dw = Math.max(460, Math.min(680, W * .42));
-    if (desk) for (const [f, i] of [[doing_, 1], [made, 3]]) { f.style.width = `${i === 3 && book ? dw : wide === i ? Math.min(900, W - 140) : 304}px`; f.style.height = `${c.h}px`; f.style.top = `${c.y}px`; f.classList.toggle('out', i === 1 ? !dl : !dr); }
+    const book = desk && desk.file, dl = desk && desk.left && !book, dr = desk && (desk.right || book), fk = book && wide === 3 ? NEAR_K : 1, fw = Math.min(/\.(md|markdown|txt)$/i.test(book ? desk.file.name : '') ? 780 : 1300, (W - 60) / fk), fileH = (Hh - 84) / fk, dw = fk > 1 ? fw : Math.max(460, Math.min(680, W * .42));
+    if (desk) for (const [f, i] of [[doing_, 1], [made, 3]]) { f.style.width = `${i === 3 && book ? dw : wide === i ? Math.min(900, W - 140) : 304}px`; const h = i === 3 && fk > 1 ? fileH : c.h; f.style.height = `${h}px`; f.style.top = `${c.y + (c.h - h) / 2}px`; f.classList.toggle('out', i === 1 ? !dl : !dr); }
     const depth = Math.max(190, (c.w - 760) * .6);
     const stand = (x, y, z, a, k) => { const r = a * Math.PI / 180, d = P / k; return { a, x: W / 2 - x + Math.sin(r) * d, y: Hh / 2 - y - 24 / k, z: P - z - Math.cos(r) * d }; };   // in front of (x,y,z), looking straight at it, at scale k
     const fit = (w, h, max) => Math.min(max, (Hh - 84) / h, (W - 90) / w);
     CAM = []; PAN = (desk ? [null, dl && doing_, mid, dr && made, null] : [now, side, mid, board, you]).map((e) => (vis(e) ? e : null));
-    CAM[2] = wide === 2 ? stand(c.x + c.w / 2, c.y + c.h / 2, 0, 0, fit(c.w, c.h, 1.15)) : { a: 0, x: W / 2 - (c.x + c.w / 2), y: Hh / 2 - (c.y - 36 + c.h / 2) - 2, z: -depth };
+    CAM[2] = near ? stand(c.x + c.w / 2, c.y + c.h - nh / 2, 0, 0, nk) : wide === 2 ? stand(c.x + c.w / 2, c.y + c.h / 2, 0, 0, fit(c.w, c.h, 1.15)) : { a: 0, x: W / 2 - (c.x + c.w / 2), y: Hh / 2 - (c.y - 36 + c.h / 2) - 2, z: -depth };
     const wall = (list, s) => {   // s: 1 to the right, -1 to the left. The list runs the full height: a little smaller, so its top clears the bar
       let px = s > 0 ? c.x + c.w + GAP : c.x - GAP, pz = 0, a = 34;
       list.forEach((e, i) => {
@@ -153,12 +158,12 @@ export function createVision(H) {
     };
     if (book) {   // chat and file side by side, turned a little towards you
       const A = 5, r = 2 * A * Math.PI / 180, x0 = c.x + c.w + GAP * .7, tot = x0 - c.x + dw * Math.cos(r); made.style.transformOrigin = '0 50%'; out.push([made, T(x0, 0, 0, 0, -2 * A)]);
-      CAM = Array(5).fill(stand(c.x + tot / 2, c.y + c.h / 2, dw * Math.sin(r) * .35, A, fit(tot + 40, c.h, 1)));
+      CAM = Array(5).fill(near ? CAM[2] : fk > 1 ? stand(x0 + dw / 2 * Math.cos(r), c.y + c.h / 2, dw / 2 * Math.sin(r), 2 * A, fk) : stand(c.x + tot / 2, c.y + c.h / 2, dw * Math.sin(r) * .35, A, fit(tot + 40, c.h, 1)));
     } else if (desk) { wall([PAN[1], null], -1); wall([PAN[3], null], 1); }
     else { wall([side, now], -1); wall([board, you], 1); }
     if (vis(bar)) { const b = box(bar); bar.style.transformOrigin = '50% 100%'; out.push([bar, T(c.x + c.w / 2 - b.x - b.w / 2, -12, 34, -14, 0)]); }
     $('.center').style.setProperty('--vz-comp', vis(comp) ? `${comp.offsetHeight}px` : '14px');
-    if (vis(comp)) { comp.style.transformOrigin = '50% 0'; out.push([comp, T(0, 6, 8, 24, 0)]); }
+    if (vis(comp)) { comp.style.transformOrigin = '50% 0'; out.push([comp, near ? FLAT : T(0, 6, 8, 24, 0)]); }
     orb.style.transformOrigin = '50% 50%'; out.push([orb, T(c.x + c.w / 2 - 27, c.y - 64 - 41, 40, 0, 0)]);
     return out;
   }
@@ -180,8 +185,8 @@ export function createVision(H) {
     const from = front; front = i; turn(i);
     if (from !== i && !calm.matches && !busy) { const s = Math.sign(i - from) * (i === 2 ? .45 : 1); PAN[i].animate([[14, 0], [14, .1], [-3.2, .55], [1, .78], [0, 1]].map(([d, offset]) => ({ transform: `rotateY(${d * s}deg)`, offset, easing: 'ease-in-out' })), { duration: 1500, composite: 'add' }); moving(1600); }   // the panel turns to you a moment after you do, sways once and rests
   }
-  const step = (d) => { let i = at() + d; while (i > 0 && i < 4 && !PAN[i]) i += d; toStop(PAN[i] ? i : at()); };
-  function marks() { const s = at(); body.classList.toggle('vz-book', !!(desk && desk.file)); dock.querySelectorAll('[data-k],[data-w]').forEach((b) => { b.hidden = !!desk !== ('k' in b.dataset) || (desk && b.dataset.s && !PAN[b.dataset.s]); }); dock.querySelector('[data-a=wide]').hidden = !!(desk && desk.file); dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s)); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); app.querySelectorAll('.vz-front').forEach((e) => e !== PAN[s] && e.classList.remove('vz-front')); if (PAN[s]) PAN[s].classList.add('vz-front'); }
+  const step = (d) => { if (desk && desk.file && wide >= 0) return widen(d < 0 ? 2 : 3); let i = at() + d; while (i > 0 && i < 4 && !PAN[i]) i += d; toStop(PAN[i] ? i : at()); };
+  function marks() { const s = at(); body.classList.toggle('vz-book', !!(desk && desk.file)); dock.querySelectorAll('[data-k],[data-w]').forEach((b) => { b.hidden = !!desk !== ('k' in b.dataset) || (desk && b.dataset.s && !PAN[b.dataset.s]); }); dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s)); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); app.querySelectorAll('.vz-front').forEach((e) => e !== PAN[s] && e.classList.remove('vz-front')); if (PAN[s]) PAN[s].classList.add('vz-front'); }
   function flow(skip) {   // everything glides to its new place
     const parts = plan(); moving(750); glide(700);
     for (const [x, m] of parts) { if (!calm.matches && !(Array.isArray(skip) ? skip.includes(x) : x === skip)) x.style.transition = 'transform .7s cubic-bezier(.25,.9,.25,1),opacity .4s'; x.style.transform = m; } setTimeout(() => { if (on && !busy) parts.forEach(([x]) => { x.style.transition = ''; }); }, 760);
@@ -189,11 +194,11 @@ export function createVision(H) {
   }
   // ── a panel opened wide ──
   function widen(i) {
-    if (i === wide || busy) return; const was = PAN[wide], e = PAN[i], w0 = e ? e.offsetWidth : 0;
+    if (i === wide || busy) return; const doc = desk && desk.file && made.querySelector('.in'), top = doc && [...doc.querySelectorAll('.mdview>*')].find((x) => x.offsetTop + x.offsetHeight > doc.scrollTop), y0 = top && top.offsetTop; const was = PAN[wide], e = PAN[i], w0 = e ? e.offsetWidth : 0;
     if (was) { was.classList.remove('vz-w'); if (was.matches('.board,.sidebar')) flex(was); }
     wide = e ? i : -1; body.classList.toggle('vz-wide', wide >= 0); body.classList.toggle('vz-side', wide >= 0 && wide !== 2);
     if (e) { e.classList.add('vz-w'); if (e.matches('.board')) flex(e, Math.min(W - 120, Math.max(620, e.querySelectorAll('.tcol').length * 235 + 30))); if (e.matches('.sidebar')) flex(e, 620); }
-    flow(e);
+    flow(e); if (top) doc.scrollTop += top.offsetTop - y0;   // the lines are longer or shorter now: the same paragraph stays under your eyes
     if (e && i !== 2 && !calm.matches) { const c = `${((1 - w0 / e.offsetWidth) * 100).toFixed(1)}%`; e.animate([{ clipPath: i > 2 ? `inset(0 ${c} 0 0 round 24px)` : `inset(0 0 0 ${c} round 24px)` }, { clipPath: 'inset(0 0 0 0 round 24px)' }], { duration: 620, easing: 'cubic-bezier(.25,.9,.25,1)' }); }   // the glass slides open from its hinge
   }
 
@@ -322,7 +327,7 @@ export function createVision(H) {
     else if (D.s) { if (desk && desk.file) closeFile(); toStop(Number(D.s)); }
     else if (D.a === 'later') { cur = (cur + 1) % props.length; drawYou(true); }
     else if (D.a === 'readall') { news().forEach((x) => H.mark(x.id)); drawYou(); }
-    else if (D.a === 'wide') widen(wide >= 0 ? -1 : at());
+    else if (D.a === 'wide') widen(wide >= 0 ? -1 : desk && desk.file ? 3 : at());
     else if (D.a === 'hand') handSet(b);
     else if (D.a === 'keys') legend(leg.hidden);
     else if (D.a === 'exit') H.exit();
@@ -335,7 +340,7 @@ export function createVision(H) {
   // ── keys: ← → look around, ↑ ↓ choose, W goes in, S comes back. A and D do the same as ← and → ──
   let kb = false, pick = null, roll = null;   // kb: moving with the keys. pick: the thing chosen with ↑ ↓ { e, k, box }
   const PICK = '.vz-row:not(:disabled),.vz-top,.vz-card,.nav-item,.task,.pjcard,.row[data-fr],[data-j]', INSIDE = '.bd .vz-row,.bd .vz-ppl button,.bd .vz-link,.bd a.fref,footer :is([data-enter],[data-dir],[data-chat])';   // in a card, only what leads somewhere: approving, rejecting and changing a status stay with the hand
-  const pane = () => (sheet ? sheet.el : desk && desk.file ? made : PAN[at()]), things = (b) => (b === made && desk && desk.file ? [] : [...b.querySelectorAll(sheet ? INSIDE : PICK)].filter((e) => e.offsetWidth && e.offsetHeight));
+  const pane = () => (sheet ? sheet.el : desk && desk.file ? (wide === 2 ? PAN[2] : made) : PAN[at()]), things = (b) => (b === made && desk && desk.file ? [] : [...b.querySelectorAll(sheet ? INSIDE : PICK)].filter((e) => e.offsetWidth && e.offsetHeight));
   const name_ = (e) => JSON.stringify(e.dataset) + e.id, eyes = new MutationObserver(() => {   // the panel was redrawn: the same thing stays chosen
     if (!pick) return; if (!pick.box.isConnected) return choose(null); if (!pick.e.isConnected) { const e = things(pick.box).find((x) => name_(x) === pick.k); if (!e) return choose(null); pick.e = e; } if (!pick.e.classList.contains('vz-cur')) pick.e.classList.add('vz-cur');
   });
@@ -358,6 +363,7 @@ export function createVision(H) {
   function goIn() {
     const b = pane(); if (pick && pick.box === b && pick.e.isConnected) { const e = pick.e; choose(null); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return; }
     if (sheet) { const x = sheet.el.querySelector('footer textarea:not([hidden])'); if (x) x.focus({ preventScroll: true }); return; }
+    if (desk && desk.file && wide !== 2) return widen(3);
     const x = $('#txt'); if (at() === 2 && vis(x)) x.focus({ preventScroll: true }); else if (at() !== 2 && wide < 0) widen(at());
   }
   const back = () => { choose(null); if (sheet) shut(); else if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else return false; return true; };
@@ -434,9 +440,18 @@ export function createVision(H) {
   // A panel at the side only comes to the front with the first press, so nothing is pressed by mistake. In front, its things open here, and an empty spot opens it wide
   const which = (x) => PAN.findIndex((e) => e && e.contains(x));
   const free_ = (x) => desk && (desk.file || x.closest('#vz-doing button,#vz-made button'));   // on a desk everything answers to the first press
-  const guard = (ev) => { if (free_(ev.target)) return; const i = which(ev.target); if (i >= 0 && i !== at() && !ev.target.closest('.comp')) { ev.preventDefault(); ev.stopPropagation(); } };
+  let px = 0, py = 0;   // where the press began: a drag selects text, it is not a click
+  const guard = (ev) => { px = ev.clientX; py = ev.clientY; if (free_(ev.target)) return; const i = which(ev.target); if (i >= 0 && i !== at() && !ev.target.closest('.comp')) { ev.preventDefault(); ev.stopPropagation(); } };
   const FULL = 'button,a,input,select,textarea,label,summary,details,canvas,.nav-item,.task,.tgroup,.vz-row,.vz-card,.prop,.nav-section,.pgroup,.pjcard,[data-act],[data-room],[data-ghead]';
+  const reading = (ev, x = ev.target) => Math.hypot(ev.clientX - px, ev.clientY - py) < 6 && !x.closest(FULL) && !String(getSelection()) && !vis($('#selBar'));   // a press on the text itself, not on something in it and not to select it
+  function onBook(ev) {   // chat and file side by side: the one you press comes up close, the other waits
+    const x = ev.target, i = which(x), stopIt = () => { ev.preventDefault(); ev.stopPropagation(); }; if (i !== 2 && i !== 3) return;
+    if (wide >= 0 && wide !== i) { stopIt(); return widen(i); }
+    if (wide < 0 ? reading(ev) && !x.closest('.comp') : !x.closest(FULL) && x.closest('.tabs,.vz-file>header')) widen(wide < 0 ? i : -1);
+  }
+  const onAway = (ev) => { if (wide >= 0 && !sheet && (ev.target === body || ev.target === app || ev.target.matches('.main,.work,#vz-sky,#vz-sky *'))) widen(-1); };   // a press outside: back as it was
   function onPick(ev) {
+    if (ev.detail && desk && desk.file) return onBook(ev);
     if (!ev.detail || free_(ev.target)) return; const x = ev.target, i = which(x); if (i < 0) return;   // detail 0: pressed from the keyboard or by the page itself
     const stopIt = () => { ev.preventDefault(); ev.stopPropagation(); };
     if (i !== at()) { if (x.closest('.comp')) { toStop(2); return; } stopIt(); toStop(i); return; }
@@ -450,6 +465,7 @@ export function createVision(H) {
     }
     if (i === 2 && !x.closest('a,button') && (e = x.closest('.row[data-fr]')) && !String(getSelection())) { stopIt(); return exchange(H.here(), e.dataset.fr, e.dataset.to, e); }
     if (i === 4 && (e = x.closest('.vz-card')) && !x.closest(FULL.replace('.vz-card,.prop,', '')) && props[cur]) { stopIt(); return decision(props[cur], e); }
+    if (i === 2 && wide < 0 && x.closest('#body') && reading(ev)) return widen(2);
     if (String(getSelection()) || (i === 2 ? !x.matches('.tabs,.center,#projScreen') : x.closest(FULL))) return;
     widen(wide >= 0 ? -1 : i);
   }
@@ -595,7 +611,7 @@ export function createVision(H) {
   }
   function appear(e, s) { if (!calm.matches) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); e.animate([{ transform: `translateX(${s * 90}px) rotateY(${-s * 22}deg)` }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,.9,.25,1)', composite: 'add' }); } }
   function sides() {   // a side with nothing to say is not there
-    const l = !!doing_.__h, r = !!desk.files.length; if (l === desk.left && r === desk.right) return; const nl = l && !desk.left && !desk.file, nr = r && !desk.right && !desk.file; if (!l && wide === 1 || !r && wide === 3) widen(-1); desk.left = l; desk.right = r; if (!PAN[at()]) want = front = 2;
+    const l = !!doing_.__h, r = !!desk.files.length; if (l === desk.left && r === desk.right) return; const nl = l && !desk.left && !desk.file, nr = r && !desk.right && !desk.file; if (!l && wide === 1 || !r && !desk.file && wide === 3) widen(-1); desk.left = l; desk.right = r; if (!PAN[at()]) want = front = 2;
     flow([nl && doing_, nr && made]); if (nl) appear(doing_, -1); if (nr) appear(made, 1); if (want !== 2 && !PAN[want]) toStop(2);
   }
   function drawDoing() {
@@ -626,7 +642,7 @@ export function createVision(H) {
     H.attach(f.path); front = want = 2; flow(was || me.right ? null : [made]); if (!was) { if (!me.right) appear(made, 1); else if (!calm.matches) made.animate([{ clipPath: 'inset(0 45% 0 0 round 24px)' }, { clipPath: 'inset(0 0 0 0 round 24px)' }], { duration: 620, easing: 'cubic-bezier(.25,.9,.25,1)' }); }
     return true;
   }
-  function closeFile() { if (!desk || !desk.file) return; desk.file = null; H.detach(); drop(); made.__h = ''; made.classList.remove('vz-file'); desk.right = !!desk.files.length; if (!desk.right) made.classList.add('out'); front = want = 2; drawMade(); flow(); }
+  function closeFile() { if (!desk || !desk.file) return; if (wide >= 0) widen(-1); desk.file = null; H.detach(); drop(); made.__h = ''; made.classList.remove('vz-file'); desk.right = !!desk.files.length; if (!desk.right) made.classList.add('out'); front = want = 2; drawMade(); flow(); }
   async function readFile(again) {   // again: the person may have changed it, so what is new lights up for a moment
     const me = desk, f = me.file, info = me.files.find((y) => y.path === f.path), sig = info ? `${info.ts}/${info.size}` : ''; if (again && VIEW.test(f.name) && (!info || sig === f.sig)) return true;
     let html = '', url = '';
@@ -641,7 +657,7 @@ export function createVision(H) {
     if (desk !== me || me.file !== f) { if (url) URL.revokeObjectURL(url); return true; }
     if (!again) f.sig = sig; else if (!TEXT.test(f.name)) f.sig = sig;
     const old = again && made.querySelector('.in'), y = old ? old.scrollTop : 0, had = old && new Set([...made.querySelectorAll('.mdview>:not(ul,ol,table,div),.mdview li,tbody>tr')].map((x) => x.outerHTML)); drop(); me.url = url;
-    made.classList.add('vz-file'); made.__h = 'file'; made.innerHTML = `<header><button class="rb" data-a="list" title="${t('Close the file')}" aria-label="${t('Close the file')}">${I('x')}</button><div><h2 title="${esc(f.path)}">${esc(f.name)}</h2><p>${f.ts ? ago(f.ts) : ''}</p></div><button class="rb" data-a="ext" title="${t('Open with the default app of this computer')}" aria-label="${t('Open with the default app of this computer')}">${I('arrow-square-out')}</button></header><div class="in">${html}</div>`;
+    made.classList.add('vz-file'); made.__h = 'file'; made.innerHTML = `<header><button class="rb" data-a="list" title="${t('Close the file')}" aria-label="${t('Close the file')}">${I('x')}</button><div><h2 title="${esc(f.path)}">${esc(f.name)}</h2><p>${f.ts ? ago(f.ts) : ''}</p></div><button class="rb" data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button class="rb" data-a="ext" title="${t('Open with the default app of this computer')}" aria-label="${t('Open with the default app of this computer')}">${I('arrow-square-out')}</button></header><div class="in">${html}</div>`;
     const bd = made.querySelector('.in'), fr = bd.querySelector('iframe[sandbox]'); if (fr) fr.srcdoc = f.text; bd.scrollTop = y;
     if (had) { const nw = [...bd.querySelectorAll('.mdview>:not(ul,ol,table,div),.mdview li,tbody>tr')].filter((x) => !had.has(x.outerHTML)); nw.forEach((x) => x.classList.add('vz-new')); if (nw.length && !nw.some((x) => x.offsetTop + x.offsetHeight > y && x.offsetTop < y + bd.clientHeight)) bd.scrollTo({ top: Math.max(0, nw[0].offsetTop - 60), behavior: calm.matches ? 'auto' : 'smooth' }); }
     return true;
@@ -662,7 +678,7 @@ export function createVision(H) {
   const onMove = (ev) => { if (drag) turn(drag.w - (ev.clientX - drag.x) * .0028, 120); };
   const onUp = () => { if (!drag) return; drag = null; body.classList.remove('vz-turn'); toStop(stop()); };
   const size = () => { W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh; if (W <= 1100 && on) { H.exit(); return; } place(); };
-  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'pointerdown', onHand, true], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true]];
+  const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'pointerdown', onHand, true], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true], [window, 'click', onAway]];
 
   let token = 0;
   return {
