@@ -115,7 +115,7 @@ export function createVision(H) {
   now.setAttribute('aria-label', t('Right now')); you.setAttribute('aria-label', t('For you')); orb.type = 'button'; doing_.setAttribute('aria-label', t('At work')); made.setAttribute('aria-label', t('Files'));
   const dock = mk('nav', 'vz-dock', '', `<button data-k data-a="back" hidden>${I('arrow-left')}<span>${t('Everyone')}</span></button><button data-k data-s="1" hidden>${I('pulse')}<span>${t('At work')}</span></button><button data-w data-s="0">${I('pulse')}<span>${t('Right now')}</span></button><button data-w data-s="1" title="${t('List')}" aria-label="${t('List')}">${I('list')}</button><button data-s="2">${I('chat-circle')}<span>${t('Center')}</span></button><button data-k data-s="3" hidden>${I('files')}<span>${t('Files')}</span></button><button data-k data-a="more" hidden title="${t('Memory, permissions, model')}">${I('user-gear')}<span>${t('Profile')}</span></button><button data-w data-s="3" title="${t('Task board')}" aria-label="${t('Task board')}">${I('chalkboard')}</button><button data-w data-s="4">${I('hand-palm')}<span>${t('For you')}</span><em hidden></em></button><button data-a="wide" title="${t('Enlarge this panel')}" aria-label="${t('Enlarge this panel')}">${I('frame-corners')}</button><button data-a="hand" aria-pressed="false" title="${t('Use your hand (camera)')}" aria-label="${t('Use your hand (camera)')}">${I('hand-pointing')}</button><button data-a="full" title="${t('Full screen')}" aria-label="${t('Full screen')}">${I('arrows-out')}</button><button data-a="keys" aria-pressed="false" title="${t('Keyboard keys')}" aria-label="${t('Keyboard keys')}">${I('keyboard')}</button><button data-a="exit" title="${t('Back to the normal view')}" aria-label="${t('Back to the normal view')}">${I('x')}</button>`);
   dock.setAttribute('aria-label', t('Look around'));
-  const leg = mk('aside', 'vz-keys', '', `${[['← →', t('look around')], ['↑ ↓', t('choose')], ['W', t('opens')], ['S', t('goes back')]].map(([k, x]) => `<span>${k.split(' ').map((y) => `<kbd>${y}</kbd>`).join('')}${x}</span>`).join('')}<button type="button" title="${t('Hide the keys')}" aria-label="${t('Hide the keys')}">${I('x')}</button>`); leg.setAttribute('aria-label', t('Keyboard keys'));
+  const leg = mk('aside', 'vz-keys', '', `${[['← →', t('look around')], ['↑ ↓', t('choose')], ['W', t('opens')], ['S', t('goes back')], ['M', t('microphone')]].map(([k, x]) => `<span>${k.split(' ').map((y) => `<kbd>${y}</kbd>`).join('')}${x}</span>`).join('')}<button type="button" title="${t('Hide the keys')}" aria-label="${t('Hide the keys')}">${I('x')}</button>`); leg.setAttribute('aria-label', t('Keyboard keys'));
   function legend(v, save = true) { leg.hidden = !v; dock.querySelector('[data-a=keys]').setAttribute('aria-pressed', v); if (save) try { localStorage.setItem('vision-legend', v ? '1' : '0'); } catch {} }   // shown until you hide it
   leg.querySelector('button').onclick = () => legend(false);
   let desk = null;   // the person whose desk is open: { o, id, file }
@@ -361,9 +361,16 @@ export function createVision(H) {
     const x = $('#txt'); if (at() === 2 && vis(x)) x.focus({ preventScroll: true }); else if (at() !== 2 && wide < 0) widen(at());
   }
   const back = () => { choose(null); if (sheet) shut(); else if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else return false; return true; };
+  let said = false;   // something was dictated with M: Enter sends it, without going into the text box
+  function mic() {
+    const x = $('#txt'), b = $('#btnMic'); if (sheet || !vis(x) || !vis(b)) return; said = true; if (H.mic()) return b.click();
+    choose(null); if (wide >= 0) widen(-1); if (at() !== 2) toStop(2); b.click();
+  }
   function keys(ev) {   // true when the key was for moving around
     const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key, arrow = k.startsWith('Arrow'), tx = typing(ev.target); if (tx && !(arrow && tx.matches('#txt,#vz-sheet footer textarea') && !tx.value)) return false;   // in an empty text box the arrows still move you
     const side = k === 'ArrowLeft' || k === 'a' ? -1 : k === 'ArrowRight' || k === 'd' ? 1 : 0, ud = k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0, act = ev.target.closest && ev.target.closest('button,a,summary');
+    if (k === 'm' && !ev.shiftKey) { if (!ev.repeat) { kb = true; mic(); } return true; }
+    if (k === 'Enter' && !ev.repeat && said && !pick && !sheet && (!act || act.id === 'btnMic') && at() === 2 && $('#txt').value.trim()) { said = false; $('#btnSend').click(); return true; }
     if (!side && !ud && k !== 'w' && k !== 's' && !(k === 'Enter' && pick && (!act || act === pick.e))) return false;
     if (ev.shiftKey && arrow) return false; kb = true; if (tx) tx.blur();
     if (ud) updown(ud, ev.repeat); else if (side) { if (!sheet) { choose(null); step(side); } } else if (!ev.repeat) { if (k === 's') back(); else goIn(); }
@@ -669,7 +676,7 @@ export function createVision(H) {
       EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow();
     },
     async close() {
-      if (!on) return; handOff(); kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (!on) return; handOff(); H.micOff(); said = false; kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, leg, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };

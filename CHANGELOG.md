@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.169.0
+- **Vision: press M to talk.** M turns the microphone on and brings you back to the chat; M again turns it off. What you say is written in the message box: press Enter to send it. If "send by itself" is on for dictation, it leaves when you turn the microphone off.
+- While you are typing, M is just a letter. The key is in the small legend at the bottom right.
+- Leaving Vision turns the microphone off and keeps your words in the box, without sending them.
+
 ## 0.168.1
 - **Vision with your hand: the press with thumb and index finger now works.** When the index finger bent to meet the thumb it was taken for a closed hand and ignored. "Touching" now also adapts to how open your hand usually is, and a quick touch is enough on slow computers.
 - With the hand you can also enter the offices of the building (2D and 3D), change tab, open a file named in the chat and go back to the company.
