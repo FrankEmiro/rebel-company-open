@@ -4238,6 +4238,35 @@ async function openFiles(rel, off) {
 }
 $('#btnFiles').onclick = () => { FL.office = ''; openFiles(''); };
 
+// ── Automatic backup: off by default, it starts only after choosing a folder ──
+async function openBackup() {
+  let j; try { j = await api('/api/backup'); } catch { return; }
+  const sz = (n) => n < 1048576 ? Math.ceil(n / 1024) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(0) + ' MB' : (n / 1073741824).toFixed(1) + ' GB', when = (d) => new Date(d).toLocaleString(LANG, { dateStyle: 'medium', timeStyle: 'short' });
+  const lock = j.running ? 'disabled' : '', bad = (x) => `<div class="note" style="color:#ef4444;margin-top:8px">${x}</div>`;
+  const state = j.running ? `<div class="note" style="margin-top:8px"><i class="ph-bold ph-spinner"></i> ${esc(j.step)}…</div>` : j.error ? bad(`${_t('The last copy did not work:')} ${esc(j.error)}`) : j.last ? `<div class="note" style="margin-top:8px">${_t('Last copy: {d}', { d: when(j.last.ts) })}</div>` : '';
+  const room = j.dir && !j.there ? bad(_t('The folder is not there now: connect the disk.')) : j.dir ? `<div class="note" style="margin-top:6px">${j.used ? _t('The copies take {u}. ', { u: sz(j.used) }) : ''}${j.free !== null ? _t('Free on that disk: {f}.', { f: sz(j.free) }) : ''}</div>${j.sameDisk ? `<div class="note" style="margin-top:4px"><b>${_t('This folder is on the same disk as the program: if the disk breaks you lose the copies too. An external disk is better.')}</b></div>` : ''}` : '';
+  const rows = j.copies.slice(0, 30).map((c) => `<div class="agopt"><i class="ph-bold ph-archive"></i> <span style="flex:1">${when(c.ts)}${c.mine ? '' : ` · ${_t('another installation')}`}</span><span class="note">${sz(c.size)}</span> <button class="btn btn-ghost btn-sm" data-bkr="${esc(c.id)}" ${lock}>${_t('Restore…')}</button></div>`).join('');
+  ag2(`<div class="modal-header"><h3 id="bkRoot"><i class="ph-bold ph-hard-drives"></i> ${_t('Automatic backup')}</h3><button class="modal-close" data-ag2x>×</button></div><div class="modal-body">
+    <p class="note" style="margin-top:0">${_t('Once a day, after 3 in the morning or as soon as the computer is on, it saves offices, employees, messages, tasks, notes and conversations. It takes space, so it is off until you choose where to keep the copies.')}</p>
+    <div class="form-group"><label for="bkDir">${_t('Folder of the copies')}</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="bkDir" value="${esc(j.dir)}" placeholder="${_t('No folder chosen')}" style="flex:1;min-width:200px" ${lock}><button type="button" class="btn btn-secondary btn-sm" id="bkPick" ${lock}><i class="ph-bold ph-folder-open"></i> ${_t('Choose the folder…')}</button></div>${room}</div>
+    <div class="form-group"><label for="bkKeep">${_t('How many copies to keep')}</label><select id="bkKeep" ${lock}>${[...new Set([3, 7, 14, 30, j.keep])].sort((a, b) => a - b).map((n) => `<option ${n === j.keep ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <span class="note">${_t('The oldest goes away when a new one is ready. Conversations are kept once, always up to date.')}</span></div>
+    <label class="note" style="display:flex;gap:6px;align-items:center;margin-bottom:12px"><input type="checkbox" id="bkFiles" ${j.files ? 'checked' : ''} ${lock}> ${_t('Also the files of the working folders (one copy, it can take a lot of space)')}</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${j.on ? `<button class="btn btn-secondary" id="bkOff" ${lock}>${_t('Turn off')}</button><button class="btn btn-primary" id="bkNow" ${lock}><i class="ph-bold ph-floppy-disk"></i> ${_t('Make a copy now')}</button>` : `<button class="btn btn-primary" id="bkOn" ${lock}><i class="ph-bold ph-power"></i> ${_t('Turn on')}</button>`}</div>${state}
+    ${rows ? `<h4 style="margin:16px 0 6px">${_t('Copies')}</h4><div style="max-height:30vh;overflow:auto">${rows}</div>` : ''}
+    <p class="note" style="margin-top:12px">${_t('The Vault is saved encrypted and can be opened only on this computer: on another one you fill it again. Passwords in .env files are never copied.')}</p></div>`);
+  const put = async (b, path = '/api/backup') => { try { await api(path, 'POST', b); } catch { await openBackup(); return false; } await openBackup(); return true; };
+  $('#bkDir').onchange = () => put({ dir: $('#bkDir').value });
+  $('#bkPick').onclick = async () => { const was = $('#bkDir').value; await pickFolder('#bkDir', '#bkPick'); if ($('#bkDir') && $('#bkDir').value !== was) put({ dir: $('#bkDir').value }); };
+  $('#bkKeep').onchange = () => put({ keep: $('#bkKeep').value });
+  $('#bkFiles').onchange = () => put({ files: $('#bkFiles').checked });
+  if ($('#bkOff')) $('#bkOff').onclick = async () => { if (await put({ on: false })) toast(_t('Automatic backup off. The copies already made stay where they are.'), 'ok'); };
+  if ($('#bkNow')) $('#bkNow').onclick = () => put({}, '/api/backup/run');
+  if ($('#bkOn')) $('#bkOn').onclick = async () => { if (!$('#bkDir').value.trim()) { await pickFolder('#bkDir', '#bkPick'); if (!$('#bkDir') || !$('#bkDir').value.trim()) return; } if (await put({ on: true, dir: $('#bkDir').value })) { toast(_t('Automatic backup on: the first copy starts now.'), 'ok'); put({}, '/api/backup/run'); } };
+  $('#cAgent2').querySelectorAll('[data-bkr]').forEach((b) => { b.onclick = async () => { b.disabled = true; try { await api('/api/backup/restore', 'POST', { id: b.dataset.bkr }); } catch { return openBackup(); } openMigrate(); }; });   // the usual import window asks for the last confirmation
+  if (j.running) setTimeout(() => { if ($('#bkRoot') && $('#mAgent2').classList.contains('open')) openBackup(); }, 2500);
+}
+
 // ── Migration: move the whole company to another computer or to a server ──
 async function openMigrate() {
   let j; try { j = await api('/api/migrate'); } catch { return; }
@@ -4246,11 +4275,11 @@ async function openMigrate() {
   const expBox = job.state === 'running' ? `<div class="note"><i class="ph-bold ph-spinner"></i> ${esc(job.step || '')}…</div>`
     : job.state === 'error' ? `<div class="note" style="color:#ef4444">${esc(job.error)}</div>`
     : j.ready ? `<div class="note" style="margin:6px 0">${_t('File ready:')} <b>${esc(j.ready.file)}</b> (${sz(j.ready.size)})</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="/api/migrate/download" download><i class="ph-bold ph-download-simple"></i> ${_t('Download')}</a><button class="btn btn-ghost btn-sm" id="mgDel">${_t('Delete the file from here')}</button></div>` : '';
-  const pd = j.pending;
+  const pd = j.pending, gone = pd && pd.backup;   // a copy of the automatic backup, chosen from its window
   const impBox = pd ? `<div class="card" style="padding:10px 12px;margin:8px 0"><b>${esc(pd.name || '')}</b>
       <div class="note">${_t('{o} office(s), {e} employee(s), {s} conversation(s){f}. From version {v}.', { o: pd.offices.length, e: pd.offices.reduce((a, b) => a + b.employees, 0), s: pd.sessions, f: pd.files ? ' + ' + _t('files') : '', v: pd.app })}</div>
       <div class="note" style="margin-top:4px">${pd.offices.map((o) => esc(o.name)).join(', ')}</div>
-      <div class="note" style="margin-top:6px"><b>${_t('It replaces everything that is here now.')}</b> ${_t('A copy of the current data is kept in data/backups. The program restarts by itself.')}</div>
+      <div class="note" style="margin-top:6px"><b>${_t('It replaces everything that is here now.')}</b> ${gone ? _t('What was written after that copy will no longer be there.') + ' ' : ''}${_t('A copy of the current data is kept in data/backups. The program restarts by itself.')}</div>
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-primary btn-sm" id="mgApply"><i class="ph-bold ph-arrow-line-down"></i> ${_t('Import and restart')}</button><button class="btn btn-ghost btn-sm" id="mgDrop">${_t('Cancel')}</button></div></div>`
     : `<input type="file" id="mgFile" hidden><button class="btn btn-secondary btn-sm" id="mgPick"><i class="ph-bold ph-upload-simple"></i> ${_t('Choose the export file')}</button> <span id="mgProg" class="note"></span>`;
   const L = j.last, lastBox = L ? `<div class="note" style="margin-top:10px">${L.ok ? _t('Last import: {o} office(s), {e} employee(s), {s} conversation(s).', { o: L.offices, e: L.employees, s: L.sessions }) : _t('Last import failed, nothing was changed:') + ' ' + esc(L.error || '')}${(L.notes || []).map((x) => '<br>• ' + esc(x)).join('')}</div>` : '';
@@ -5143,16 +5172,32 @@ function speakText(md0, opt = {}) {
 let speakingBtn = null, speakingNow = [];   // the utterances are kept here: Chrome may throw away one nobody holds, and its end would never arrive
 // the app open in two windows: only one reads (the one you are looking at goes first), otherwise each would cut the other's voice
 function firstToSay(k) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false; /* never clicked here yet: the browser would not let it speak */ try { if (localStorage.getItem('brief-said') === k) return false; localStorage.setItem('brief-said', k); } catch {} return true; }
-function stopSpeaking() { speakingNow = []; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
+// On a Mac the voice is prepared first (the program asks macOS for the finished sound, /api/say) and then simply played. Spoken live, on a busy computer, the sound
+// was cut or said a piece twice. Anywhere else, or if it does not work, the browser speaks as before.
+let sayRun = null, sayOff = false;
+function sayAloud(us, done = () => {}) {
+  speakingNow = us; const v = us[0] && us[0].voice, live = () => { us[us.length - 1].onend = done; us.forEach((u) => { u.onerror = done; speechSynthesis.speak(u); }); };
+  if (sayOff || !v || !v.localService) return live();
+  const run = sayRun = { ctl: new AbortController(), a: null }, parts = []; let cur = '';
+  for (const x of us.map((u) => u.text).join(' ').match(/[^.!?]+[.!?]*\s*/g) || []) { if ((cur + x).length > 320 && cur) { parts.push(cur); cur = ''; } cur += x; }
+  if (cur.trim()) parts.push(cur);
+  const get = async (i) => { if (i >= parts.length) return null; const q = await fetch('/api/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: parts[i], voice: v.name, rate: us[0].rate }), signal: run.ctl.signal }); if (!q.ok) throw Object.assign(new Error('say'), { off: q.status === 501 }); return URL.createObjectURL(await q.blob()); };
+  const play = (url) => new Promise((ok, ko) => { const a = run.a = new Audio(url); a.onended = ok; a.onerror = () => ko(new Error('audio')); a.play().catch(ko); }).finally(() => URL.revokeObjectURL(url));
+  (async () => {
+    let i = 0;
+    try { let next = get(0); for (; i < parts.length; i++) { const url = await next; if (sayRun !== run) return; next = get(i + 1); next.catch(() => {}); await play(url); if (sayRun !== run) return; } sayRun = null; done(); }
+    catch (e) { if (sayRun !== run) return; sayRun = null; if (e.off) sayOff = true; if (i === 0) live(); else done(); }   // stopped halfway: better silent than starting again from the top
+  })();
+}
+function stopSpeaking() { speakingNow = []; if (sayRun) { const x = sayRun; sayRun = null; x.ctl.abort(); if (x.a) x.a.pause(); } try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
 $('#feed').addEventListener('click', (ev) => {
   const b = ev.target.closest('.spk'); if (!b || !('speechSynthesis' in window)) return;
   const same = speakingBtn === b; stopSpeaking(); if (same) return;
   const m = chat[Number(b.dataset.spk)]; if (!m) return;
   const e0 = empN(m.from_name), pf = e0 ? voicePrefs(e0.id) : {};
   const us = speakText(b.dataset.brief ? splitBrief(m.text).brief : m.text, { voice: pf.v, rate: pf.r, gender: e0 ? (e0.gender === 'm' || e0.gender === 'f' ? e0.gender : guessGender(e0.name)) : '' }); if (!us.length) return;
-  speakingBtn = b; speakingNow = us; b.classList.add('on'); b.innerHTML = '<i class="ph-bold ph-stop"></i>';
-  us[us.length - 1].onend = () => { if (speakingBtn === b) stopSpeaking(); };
-  us.forEach((u) => { u.onerror = () => { if (speakingBtn === b) stopSpeaking(); }; speechSynthesis.speak(u); });
+  speakingBtn = b; b.classList.add('on'); b.innerHTML = '<i class="ph-bold ph-stop"></i>';
+  sayAloud(us, () => { if (speakingBtn === b) stopSpeaking(); });
 });
 window.addEventListener('beforeunload', () => { try { speechSynthesis.cancel(); } catch {} });
 $('#feed').addEventListener('click', async (ev) => {
@@ -6346,7 +6391,7 @@ function openEmp(e) {
     vsel.onchange = store; rate.oninput = store;
     $('#fVoiceTry').onclick = () => {
       stopSpeaking(); const g = $('#fGender').value || guessGender($('#fName').value || e.name);
-      speakText(_t('Hello, I am {name}. This is how I sound when I read my replies.', { name: $('#fName').value || e.name }), { voice: vsel.value, rate: +rate.value, gender: g }).forEach((u) => speechSynthesis.speak(u));
+      sayAloud(speakText(_t('Hello, I am {name}. This is how I sound when I read my replies.', { name: $('#fName').value || e.name }), { voice: vsel.value, rate: +rate.value, gender: g }));
     };
   }
   $('#fPick').onclick = () => pickFolder('#fCwd', '#fPick');
@@ -6508,7 +6553,7 @@ function openSettings() {
       <span class="note">${_t('Two linked employees can write to each other without going through the Directors, in both directions. Everyone else still goes through the Director.')}</span></div>
     <div class="form-group"><label>${_t('Language (interface and employees)')}</label><select id="sLang"><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option><option value="it" ${LANG === 'it' ? 'selected' : ''}>Italiano</option></select>
       <span class="note">${_t('Applies after the page reloads; employees follow it from their next wake-up. Texts already saved in the database stay as they were written.')}</span></div>
-    <div class="form-group"><button type="button" class="btn btn-secondary btn-sm" id="sGuide"><i class="ph-bold ph-rocket-launch"></i> ${_t('Show the getting started guide')}</button> <button type="button" class="btn btn-secondary btn-sm" id="sMigrate"><i class="ph-bold ph-package"></i> ${_t('Move to another computer or server')}</button></div>
+    <div class="form-group"><button type="button" class="btn btn-secondary btn-sm" id="sGuide"><i class="ph-bold ph-rocket-launch"></i> ${_t('Show the getting started guide')}</button> <button type="button" class="btn btn-secondary btn-sm" id="sMigrate"><i class="ph-bold ph-package"></i> ${_t('Move to another computer or server')}</button> <button type="button" class="btn btn-secondary btn-sm" id="sBackup"><i class="ph-bold ph-hard-drives"></i> ${_t('Automatic backup')}</button></div>
     <div class="form-group"><label>${_t('Company name (top left and in the browser tab)')}</label><input id="sCoName" maxlength="60" value="${esc(CNAME)}" placeholder="${_t('Your company')}"></div>
     <div class="form-group"><label>${_t('Company logo (top left, the same for all offices)')}</label>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><img id="sLogoPrev" alt="" hidden style="max-height:44px;max-width:160px;object-fit:contain;border:1px solid var(--border);border-radius:8px;padding:4px;background:var(--bg)">
@@ -6607,6 +6652,7 @@ function openSettings() {
   }
   $('#sGuide').onclick = () => { closeModals(); openSetup(); };
   $('#sMigrate').onclick = () => { closeModals(); openMigrate(); };
+  $('#sBackup').onclick = () => { closeModals(); openBackup(); };
   let accLoaded = false;
   api('/api/claude-accounts').then((j) => {
     if (!j || !j.accounts) return; accLoaded = true;

@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.172.0
+- **Automatic backup, off by default.** Settings > Automatic backup: choose a folder, better on an external disk, and turn it on. Once a day it saves offices, employees, messages, tasks, notes and conversations; it keeps the last copies (7 unless you change it) and removes the oldest.
+- It takes little space: conversations are kept once and redone only when they change. The files of the working folders are optional.
+- **Restore with a button**, after a last confirmation; the data of now is set aside first. On a new computer, choose the folder of the old copies and restore from there.
+- If the disk is missing or full, the bell tells you. The Vault is saved encrypted and opens only on the computer where it was made.
+- **Reading aloud on a Mac: no more cut or repeated pieces.** The sound is prepared first, on your computer, and then played; before, it was spoken live and a busy computer could break it.
+
 ## 0.171.0
 - **Vision: sharp text.** The room is in 3D while you move; when you stop, the panel in front of you is drawn flat, at its true size. Chat, documents, board and list are easier to read, above all on screens that are not Retina. The panels at the sides stay in 3D.
 - A chat and the document beside it now stand straight in front of you, and so does the box where you write.

@@ -4872,6 +4872,31 @@ const requestHandler = async (req, res) => {
       if (!migrate.markApply()) return send(res, 409, { error: _t('there is no file to import') });
       send(res, 200, { ok: true }); updater.restart(); return;
     }
+    // --- a reply read aloud: macOS prepares the finished sound (nothing leaves the computer), the page plays it. Elsewhere the browser speaks by itself ---
+    if (p === '/api/say' && m === 'POST') {
+      if (process.platform !== 'darwin' || REMOTE) return send(res, 501, { error: 'not here' });
+      const b = await readBody(req), text = String(b.text || '').slice(0, 1200), voice = String(b.voice || ''), rate = Math.min(1.6, Math.max(0.6, Number(b.rate) || 1));
+      if (!text.trim() || !/^[\p{L}\p{N}][\p{L}\p{N} ().'-]{0,80}$/u.test(voice)) return send(res, 400, { error: 'bad request' });
+      const f = path.join(os.tmpdir(), `rebel-say-${crypto.randomBytes(6).toString('hex')}.wav`);
+      const ch = execFile('/usr/bin/say', ['-v', voice, ...(rate === 1 ? [] : ['-r', String(Math.round(175 * rate))]), '-f', '-', '-o', f, '--file-format=WAVE', '--data-format=LEI16@22050'], { timeout: 60e3 }, (err) => {
+        let d = null; try { d = fs.readFileSync(f); } catch {} fs.rm(f, { force: true }, () => {});
+        if (res.destroyed) return; if (err || !d || d.length < 1000) return send(res, 502, { error: 'no sound' });
+        res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': d.length, 'cache-control': 'no-store' }); res.end(d);
+      });
+      ch.stdin.on('error', () => {}); ch.stdin.end(text); res.on('close', () => { if (!res.writableEnded) ch.kill(); }); return;
+    }
+    // --- automatic backup (lib/backup.js): off until the owner turns it on and chooses a folder ---
+    if (p === '/api/backup' && m === 'GET') return send(res, 200, backup.status());
+    if (p.startsWith('/api/backup') && m === 'POST') {
+      const b = await readBody(req);
+      try {
+        if (p === '/api/backup') backup.set(b);
+        else if (p === '/api/backup/run') { if (!backup.run()) throw new Error(_t('a copy is being made: wait until it has finished')); }
+        else if (p === '/api/backup/restore') await backup.restore(b.id);
+        else return send(res, 404, { error: 'not found' });
+        return send(res, 200, backup.status());
+      } catch (err) { return send(res, 409, { error: err.message }); }
+    }
     if (p === '/api/keeper' && m === 'GET') return send(res, 200, await keeper.list());
     if (p === '/api/keeper' && m === 'POST') {   // owner only (browser origin)
       try { return send(res, 200, await keeper.act(await readBody(req))); }
@@ -5793,6 +5818,7 @@ try { LIC.start(); } catch (e) { console.log('license:', e.message); }
 if (peerPending) { try { peerStart(peerPending); } catch (e) { console.log('peer:', e.message); } peerPending = null; }
 updater = require('./lib/updater')({ ROOT, DATA, repo: UPDATE_REPO, version: VERSION, busy: () => [...offices.values()].some((o) => o.summary().working > 0) });
 const migrate = require('./lib/migrate')({ DATA, ROOT, PROJECT_ROOT, offices, version: VERSION, lang: () => LANG, t: _t });
+const backup = require('./lib/backup')({ DATA, ROOT, PROJECT_ROOT, offices, version: VERSION, lang: () => LANG, t: _t, notify, migrate });
 const keeper = require('./lib/keeper')({ DATA, ROOT, offices, setRoot: setOfficeRoot, t: _t, busy: () => [...offices.values()].some((o) => o.summary().working > 0) });
 setTimeout(() => updater.check().catch(() => {}), 20000);                   // look for a new version shortly after the start...
 setInterval(() => updater.check().catch(() => {}), 6 * 3600 * 1000);        // ...and every 6 hours
