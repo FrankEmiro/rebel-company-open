@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.171.0
+- **Vision: sharp text.** The room is in 3D while you move; when you stop, the panel in front of you is drawn flat, at its true size. Chat, documents, board and list are easier to read, above all on screens that are not Retina. The panels at the sides stay in 3D.
+- A chat and the document beside it now stand straight in front of you, and so does the box where you write.
+- **The "In short" voice no longer gets cut off when the app is open in two windows**: only one of them reads. Before, each window stopped the voice of the other.
+- With a voice installed on your computer, long texts are read in one go, without the small breaks between pieces.
+
 ## 0.170.0
 - **Vision: press the text to read it up close.** Press the chat, or the document open beside it, and it comes in front of you with much larger text: no more zooming on small screens. The paragraph you were reading stays under your eyes.
 - With a document open, ← and → pass from the document to the chat and back; W brings the document close. You can write and dictate with the chat up close.

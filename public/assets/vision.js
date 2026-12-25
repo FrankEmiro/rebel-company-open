@@ -156,22 +156,47 @@ export function createVision(H) {
         px += s * (w + GAP) * Math.cos(r); pz += (w + GAP) * Math.sin(r); a += 31;
       });
     };
-    if (book) {   // chat and file side by side, turned a little towards you
-      const A = 5, r = 2 * A * Math.PI / 180, x0 = c.x + c.w + GAP * .7, tot = x0 - c.x + dw * Math.cos(r); made.style.transformOrigin = '0 50%'; out.push([made, T(x0, 0, 0, 0, -2 * A)]);
+    if (book) {   // chat and file side by side, straight in front of you: they are there to be read
+      const A = 0, r = 2 * A * Math.PI / 180, x0 = c.x + c.w + GAP * .7, tot = x0 - c.x + dw * Math.cos(r); made.style.transformOrigin = '0 50%'; out.push([made, T(x0, 0, 0, 0, -2 * A)]);
       CAM = Array(5).fill(near ? CAM[2] : fk > 1 ? stand(x0 + dw / 2 * Math.cos(r), c.y + c.h / 2, dw / 2 * Math.sin(r), 2 * A, fk) : stand(c.x + tot / 2, c.y + c.h / 2, dw * Math.sin(r) * .35, A, fit(tot + 40, c.h, 1)));
     } else if (desk) { wall([PAN[1], null], -1); wall([PAN[3], null], 1); }
     else { wall([side, now], -1); wall([board, you], 1); }
     if (vis(bar)) { const b = box(bar); bar.style.transformOrigin = '50% 100%'; out.push([bar, T(c.x + c.w / 2 - b.x - b.w / 2, -12, 34, -14, 0)]); }
     $('.center').style.setProperty('--vz-comp', vis(comp) ? `${comp.offsetHeight}px` : '14px');
-    if (vis(comp)) { comp.style.transformOrigin = '50% 0'; out.push([comp, near ? FLAT : T(0, 6, 8, 24, 0)]); }
+    if (vis(comp)) { comp.style.transformOrigin = '50% 0'; out.push([comp, FLAT]); }
     orb.style.transformOrigin = '50% 50%'; out.push([orb, T(c.x + c.w / 2 - 27, c.y - 64 - 41, 40, 0, 0)]);
     return out;
   }
   const eye = () => { const v = Math.max(0, Math.min(4, want)), i = Math.min(3, Math.floor(v)), f = v - i, A = CAM[i], B = CAM[i + 1], m = (k) => A[k] + (B[k] - A[k]) * f; return { a: m('a') + (want - v) * 25, x: m('x'), y: m('y'), z: m('z') }; };
   const look = () => { if (!CAM.length) return; const c = eye(); app.style.transform = scene(c.a, c.x, c.y, c.z); sky.firstChild.style.transform = `translateX(${(-c.a * 7).toFixed(1)}px)`; sky.lastChild.style.transform = `translateX(${(-c.a * 11).toFixed(1)}px)`; };
-  function place() { if (!on || busy) return; for (const [e, m] of plan()) e.style.transform = m; look(); }
-  let mv = 0;
-  const moving = (ms) => { body.classList.add('vz-move'); clearTimeout(mv); mv = setTimeout(() => body.classList.remove('vz-move'), ms); };
+  function place() { if (!on || busy) return; const r = still; still = false; laid = plan(); for (const [e, m] of laid) e.style.transform = m; look(); if (r) rest(); }
+  // Sharp text. Inside a perspective the browser draws the letters at a whole size and then stretches the picture: soft at 87% or 140%. So the 3D is on the
+  // whole room only while something moves. Once still, each panel gets the very same place on its own, and the ones you face become plain flat pages, redrawn at their true size.
+  let mv = 0, mvEnd = 0, still = false, laid = [], room = '';
+  function rest() {
+    if (!on || busy || still || !laid.length || !PAN[at()]) return;
+    const D = (x, y, z = 0) => new DOMMatrix().translate(x, y, z), cx = app.offsetWidth / 2, cy = app.offsetHeight / 2, S = D(cx, cy).multiply(new DOMMatrix(app.style.transform)).multiply(D(-cx, -cy)), mid = $('.center');
+    const spot = (e, m) => { const b = box(e), o = getComputedStyle(e).transformOrigin.split(' ').map(parseFloat); return { q: [b.x + o[0], b.y + o[1]], o, G: S.multiply(D(b.x + o[0], b.y + o[1])).multiply(new DOMMatrix(m)) }; };
+    const straight = (G) => Math.abs(G.m14) + Math.abs(G.m24) < 1e-6 && Math.abs(G.m13) + Math.abs(G.m23) < 1e-4;
+    const f = PAN[at()], fm = (laid.find(([e]) => e === f) || [0, FLAT])[1], F = spot(f, fm).G; if (!straight(F)) return;   // stopped halfway: it stays as it is
+    const zf = F.m43 / F.m44, out = []; let C = null;
+    const settle = (e, m) => {
+      const { q, o, G } = spot(e, m), z = G.m43 / G.m44 - zf; let N = D(0, 0, -zf).multiply(G);
+      if (straight(G) && Math.abs(z) < .5) { let k = G.m11 / G.m44; if (Math.abs(k - 1) < .006) k = 1; N = new DOMMatrix([k, 0, 0, k, Math.round(G.m41 / G.m44 - k * o[0]) + k * o[0], Math.round(G.m42 / G.m44 - k * o[1]) + k * o[1]]); }
+      return { N, back: D(-q[0], -q[1]), q };
+    };
+    if (vis(mid)) { const c = settle(mid, FLAT); C = D(0, 0).multiply(c.N).multiply(c.back); out.push([mid, c.back.multiply(c.N)]); }
+    for (const [e, m] of laid) { if (!vis(e)) continue; if (C && mid.contains(e)) { if (m !== FLAT) { const c = settle(e, m); out.push([e, c.back.multiply(C.inverse()).multiply(c.N)]); } continue; } const c = settle(e, m); out.push([e, c.back.multiply(c.N)]); }
+    if (!C && f.id === 'projScreen') { const c = settle(f, FLAT); out.push([f, c.back.multiply(c.N)]); }
+    still = true; room = app.style.transform; app.style.transition = 'none'; app.style.transform = 'translate(0px,0px)';
+    for (const [e, m] of out) { e.style.transition = ''; e.style.transform = m.toString(); }
+  }
+  function wake() {   // back to one room, in the same place, before anything moves
+    if (!still) return; still = false; const all = [app, $('.center'), $('#projScreen'), ...laid.map(([e]) => e)].filter(Boolean);
+    all.forEach((e) => { e.style.transition = 'none'; }); app.style.transform = room; [$('.center'), $('#projScreen')].forEach((e) => { if (e) e.style.transform = ''; }); for (const [e, m] of laid) e.style.transform = m;
+    all.forEach((e) => getComputedStyle(e).transform); all.forEach((e) => { e.style.transition = ''; });
+  }
+  const moving = (ms, set) => { wake(); body.classList.add('vz-move'); clearTimeout(mv); mvEnd = set ? performance.now() + ms : Math.max(mvEnd, performance.now() + ms); mv = setTimeout(() => { body.classList.remove('vz-move'); rest(); }, mvEnd - performance.now()); };
   const glide = (ms) => { const tr = calm.matches ? 'none' : `transform ${ms}ms ${ms > 300 ? 'cubic-bezier(.25,.9,.25,1)' : 'ease-out'}`; [app, sky.firstChild, sky.lastChild].forEach((e) => { e.style.transition = tr; }); };
   function turn(v, ms = 850) {   // want: 0 far left … 2 the center … 4 far right. The browser glides there by itself, off the main thread: smooth even while the page is busy
     const lo = PAN.findIndex(Boolean), hi = 4 - [...PAN].reverse().findIndex(Boolean); want = Math.max(lo - .12, Math.min(hi + .12, v)); marks(); if (busy) return; moving(ms + 80); glide(ms); look();
@@ -188,7 +213,7 @@ export function createVision(H) {
   const step = (d) => { if (desk && desk.file && wide >= 0) return widen(d < 0 ? 2 : 3); let i = at() + d; while (i > 0 && i < 4 && !PAN[i]) i += d; toStop(PAN[i] ? i : at()); };
   function marks() { const s = at(); body.classList.toggle('vz-book', !!(desk && desk.file)); dock.querySelectorAll('[data-k],[data-w]').forEach((b) => { b.hidden = !!desk !== ('k' in b.dataset) || (desk && b.dataset.s && !PAN[b.dataset.s]); }); dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s)); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); app.querySelectorAll('.vz-front').forEach((e) => e !== PAN[s] && e.classList.remove('vz-front')); if (PAN[s]) PAN[s].classList.add('vz-front'); }
   function flow(skip) {   // everything glides to its new place
-    const parts = plan(); moving(750); glide(700);
+    moving(780); const parts = laid = plan(); glide(700);
     for (const [x, m] of parts) { if (!calm.matches && !(Array.isArray(skip) ? skip.includes(x) : x === skip)) x.style.transition = 'transform .7s cubic-bezier(.25,.9,.25,1),opacity .4s'; x.style.transform = m; } setTimeout(() => { if (on && !busy) parts.forEach(([x]) => { x.style.transition = ''; }); }, 760);
     look(); marks();
   }
@@ -204,7 +229,7 @@ export function createVision(H) {
 
   // ── from flat to round, and back ──
   function morph(open) {
-    const parts = plan(), D = calm.matches ? 1 : open ? 1700 : 950; moving(D + 300); const M = CAM[2], e0 = eye(), end = scene(0, M.x, M.y, M.z), flat = scene(0, 0, 0, 0), E = 'cubic-bezier(.3,0,.1,1)', jobs = [];
+    const D = calm.matches ? 1 : open ? 1700 : 950; moving(D + 300, true); const parts = laid = plan(); const M = CAM[2], e0 = eye(), end = scene(0, M.x, M.y, M.z), flat = scene(0, 0, 0, 0), E = 'cubic-bezier(.3,0,.1,1)', jobs = [];
     const run = (e, k, o) => { const a = e.animate(k, { duration: D, easing: E, fill: 'both', ...o }); jobs.push(a); return a; };
     const from = app.style.transform || flat;
     run(app, open ? [{ transform: flat }, { transform: scene(0, M.x * .5, M.y * .5, M.z - 230), offset: .42 }, { transform: end }] : [{ transform: from }, { transform: scene(e0.a * .3, M.x * .5, M.y * .5, M.z - 120), offset: .5 }, { transform: flat }]);
@@ -693,7 +718,7 @@ export function createVision(H) {
     },
     async close() {
       if (!on) return; handOff(); H.micOff(); said = false; kb = false; choose(null); if (sheet) shut(true); widen(-1); undesk(true); const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, leg, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
+      const free = await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); still = false; [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp,.center,#projScreen')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); [sky, cv, dock, leg, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
 }

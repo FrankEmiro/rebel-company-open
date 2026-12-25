@@ -2763,7 +2763,7 @@ function renderFeed() {
   let html = '', parts = null;
   if (tab === 'chat') {
     const seenKey = 'chat:' + sel, seen = SEEN[seenKey], first = !seen, now = new Set(); var prevSeen = seen;
-    { const lm = CH[CH.length - 1]; if (lm && !first && lm.from_name !== 'utente' && !seen.has(lm.id || lm.ts + lm.text.length) && briefAuto() && 'speechSynthesis' in window && splitBrief(lm.text).brief) setTimeout(() => { const b = document.querySelector(`.spkb[data-spk="${CH.length - 1}"]`); if (b && !speakingBtn) b.click(); }, 150); }
+    { const lm = CH[CH.length - 1]; if (lm && !first && lm.from_name !== 'utente' && !seen.has(lm.id || lm.ts + lm.text.length) && briefAuto() && 'speechSynthesis' in window && splitBrief(lm.text).brief) setTimeout(() => { const b = document.querySelector(`.spkb[data-spk="${CH.length - 1}"]`); if (b && !speakingBtn && firstToSay(officeId + ':' + (lm.id || lm.ts))) b.click(); }, document.hidden ? 700 : 150); }
     const nw = (k) => { now.add(k); return !first && !seen.has(k) ? ' new' : ''; };
     const ctxKey = officeId + ':' + tab + ':' + sel;
     if (feed.__ctx !== ctxKey) SHOWN.delete(ctxKey);   // a conversation you open starts with its last messages only
@@ -5135,21 +5135,22 @@ function speakText(md0, opt = {}) {
     .replace(/[*_~>|]+/g, ' ').replace(/^[-=\s]{3,}$/gm, ' ')
     .replace(/\s*\n+\s*/g, '. ').replace(/\s{2,}/g, ' ').trim();
   const parts = t.match(/[^.!?;:]+[.!?;:]?\s*/g) || [t], chunks = []; let cur = '';
-  for (const s of parts) { if ((cur + s).length > 220 && cur) { chunks.push(cur); cur = ''; } cur += s; }
+  const lang = LANG === 'it' ? 'it-IT' : 'en-US', voice = pickVoice(opt), most = voice && voice.localService ? 3000 : 220;   // a voice of this computer reads it all in one breath; online ones stop after 15 seconds, so they get short pieces
+  for (const s of parts) { if ((cur + s).length > most && cur) { chunks.push(cur); cur = ''; } cur += s; }
   if (cur.trim()) chunks.push(cur);
-  const lang = LANG === 'it' ? 'it-IT' : 'en-US';
-  const voice = pickVoice(opt);
   return chunks.map((c) => { const u = new SpeechSynthesisUtterance(c); u.lang = lang; u.rate = Math.min(1.6, Math.max(0.6, Number(opt.rate) || 1)); if (voice) u.voice = voice; return u; });
 }
-let speakingBtn = null;
-function stopSpeaking() { try { speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
+let speakingBtn = null, speakingNow = [];   // the utterances are kept here: Chrome may throw away one nobody holds, and its end would never arrive
+// the app open in two windows: only one reads (the one you are looking at goes first), otherwise each would cut the other's voice
+function firstToSay(k) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false; /* never clicked here yet: the browser would not let it speak */ try { if (localStorage.getItem('brief-said') === k) return false; localStorage.setItem('brief-said', k); } catch {} return true; }
+function stopSpeaking() { speakingNow = []; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
 $('#feed').addEventListener('click', (ev) => {
   const b = ev.target.closest('.spk'); if (!b || !('speechSynthesis' in window)) return;
   const same = speakingBtn === b; stopSpeaking(); if (same) return;
   const m = chat[Number(b.dataset.spk)]; if (!m) return;
   const e0 = empN(m.from_name), pf = e0 ? voicePrefs(e0.id) : {};
   const us = speakText(b.dataset.brief ? splitBrief(m.text).brief : m.text, { voice: pf.v, rate: pf.r, gender: e0 ? (e0.gender === 'm' || e0.gender === 'f' ? e0.gender : guessGender(e0.name)) : '' }); if (!us.length) return;
-  speakingBtn = b; b.classList.add('on'); b.innerHTML = '<i class="ph-bold ph-stop"></i>';
+  speakingBtn = b; speakingNow = us; b.classList.add('on'); b.innerHTML = '<i class="ph-bold ph-stop"></i>';
   us[us.length - 1].onend = () => { if (speakingBtn === b) stopSpeaking(); };
   us.forEach((u) => { u.onerror = () => { if (speakingBtn === b) stopSpeaking(); }; speechSynthesis.speak(u); });
 });
