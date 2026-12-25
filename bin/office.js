@@ -249,6 +249,12 @@ async function call(path, body) {
     if (!office || !emp) { console.error('Usage: set-manager "Office name" "Employee" --why "reason"'); process.exit(2); }
     const j = await call('/api/h/propose', { kind: 'plan', name: 'plan', steps: [{ type: 'set_manager', office, employee: emp, why: flags.why || '' }], why: flags.why || '' });
     console.log(`Plan #${j.id} proposed. ${j.note}`);
+  } else if (cmd === 'toolbook') {   // the company register of the tools tried, and the report of a search asked by the owner
+    const sub = pos[1] || 'list', id = pos[2];
+    if (!['list', 'found', 'done'].includes(sub) || (sub !== 'list' && !id) || (sub === 'found' && !flags.name)) { console.error('Usage: toolbook list [--q word] | toolbook found ID --name "Name" --url "https://…" --kind skill|mcp|app --what "..." --cost "..." --risk "..." --why "..." | toolbook done ID --summary "..."'); process.exit(2); }
+    const { name, url, kind, what, cost, risk, why, summary, q } = flags;
+    const j = await call('/api/h/toolbook', { action: sub, id, name, url, kind, what, cost, risk, why, summary, q });
+    console.log(j.text || '(empty register)');
   } else if (cmd === 'tools') {
     const j = await call('/api/h/tools');
     console.log(`Tools: ${(j.tools || []).join(', ') || '(no list yet)'}`);

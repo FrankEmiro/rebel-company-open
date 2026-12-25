@@ -3,6 +3,14 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.174.0
+- **Hire step by step.** "Hire" now asks: **Guide me** or **I do it myself** (the form of before). The guide has five steps: who they are (name, face, character), what they do (written or dictated, with a real example of the work), which tools, a trial, and the hire. It saves by itself: close it and come back when you like.
+- **It looks for the tools with you.** An employee you choose searches, with Google's AI in Chrome if they have it, and brings back a few cards: what the tool does, what it costs, what to watch out for. The app reads stars, date and license from GitHub itself and refuses projects that do not exist. The search starts only when you press and installs nothing.
+- **Try before you hire.** The new employee does your real example, first without tools and then with one tool at a time, and you compare the results. Then **Keep it** or **Discard it**: a discarded tool is disconnected. In the trials they are told to stop at the draft.
+- **Register of the tools**, one for the whole company: what was tried, for which work, how it went and why. Every search starts from there. If a discarded tool has been updated since, it says so.
+- For each skill of a GitHub project you read what it is for, and hidden second copies are no longer listed.
+- **Skills taken from a collection work on their own.** Many collections keep common rules and scripts outside the single skills: now each skill brings the ones it uses. The entry for a whole collection too big to install is no longer listed, and you can tick all the skills together.
+
 ## 0.173.0
 - **One bell for everything.** The bell opens one window with three tabs: **To do** (what waits for you, in all the offices), **News** (what happened) and **Advice** (the checks of the Keeper, which no longer has its own button). The number on the bell counts only what waits for you; news and advice you have not seen yet are a small dot.
 - **To do: one card at a time.** What was done, what is still open or needed from you, the files, the chat and the task on its board. Requests to approve and problems to solve, such as a backup that did not work, are at the top.

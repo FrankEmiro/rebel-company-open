@@ -127,7 +127,7 @@ try { TOKEN = fs.readFileSync(TOKEN_FILE, 'utf8').trim(); } catch {
   TOKEN = crypto.randomBytes(24).toString('hex');
   fs.writeFileSync(TOKEN_FILE, TOKEN, { mode: 0o600 });
 }
-const HELPER_DIR = path.join(os.homedir(), '.agent-company');
+const HELPER_DIR = process.env.OFFICE_HELPER_DIR || path.join(os.homedir(), '.agent-company');   // OFFICE_HELPER_DIR: a test server beside the real one must not take over its command
 const LEGACY_HELPERS = ['.agent-office', '.rebel-office'].map((d) => path.join(os.homedir(), d, 'office.js'));   // earlier versions used this folder: employees may still mention it in their notes
 const HELPER = path.join(HELPER_DIR, 'office.js');
 // ───────── OpenCode helpers (module level: used by the API routes and by every office) ─────────
@@ -278,20 +278,32 @@ function scanSkills() {
 const GH_REPO = /^[\w][\w.-]{0,99}\/[\w][\w.-]{0,99}$/, GH_BRANCH = /^[\w./-]{1,100}$/;
 const safeRel = (x) => x && !x.split('/').some((q) => q === '..' || q === '') && !x.startsWith('/') && !x.includes('\\');
 const ghHeaders = { 'User-Agent': 'rebel-company', Accept: 'application/vnd.github+json' };
+const ghCache = new Map();   // project pages and file lists, ten minutes: GitHub allows 60 questions an hour without an account, and twelve skills of one collection asked 24
 async function ghJson(u) {
+  const keep = /\/repos\/[^/]+\/[^/]+(\/git\/trees\/[^/]+)?$/.test(u.split('?')[0]), hit = keep && ghCache.get(u); if (hit && Date.now() - hit.at < 6e5) return hit.j;
   const r = await fetch(u, { headers: ghHeaders, signal: AbortSignal.timeout(15000) });
-  if (r.status === 403 || r.status === 429) throw new Error(_t('GitHub limits searches without an account: wait a minute and try again.'));
+  if (r.status === 403 || r.status === 429) {
+    if (hit) return hit.j;
+    const min = r.headers.get('x-ratelimit-remaining') === '0' ? Math.max(1, Math.ceil((Number(r.headers.get('x-ratelimit-reset')) * 1000 - Date.now()) / 60000)) : 1;
+    throw new Error(min > 1 ? _t('GitHub limits the requests without an account: try again in {n} minutes.', { n: min }) : _t('GitHub limits searches without an account: wait a minute and try again.'));
+  }
   if (!r.ok) throw new Error(_t('GitHub answered {status}', { status: r.status }));
-  return r.json();
+  const j = await r.json(); if (keep) { if (ghCache.size > 60) ghCache.clear(); ghCache.set(u, { at: Date.now(), j }); } return j;
 }
 async function ghTree(repo, branch) { const j = await ghJson(`https://api.github.com/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`); return { files: (j.tree || []).filter((x) => x.type === 'blob'), truncated: !!j.truncated }; }
 async function ghSearchSkills(q) {
   const j = await ghJson(`https://api.github.com/search/repositories?q=${encodeURIComponent(q + ' skills')}&sort=stars&order=desc&per_page=12`);
   return (j.items || []).map((r) => ({ repo: r.full_name, stars: r.stargazers_count, pushed: String(r.pushed_at || '').slice(0, 10), license: (r.license && r.license.spdx_id) || '', description: String(r.description || '').slice(0, 200), url: r.html_url, branch: r.default_branch, archived: !!r.archived }));
 }
-async function ghRepoSkills(repo) {
+async function ghRepoSkills(repo, describe) {
   const meta = await ghJson(`https://api.github.com/repos/${repo}`), t = await ghTree(repo, meta.default_branch);
-  const skills = t.files.filter((f) => /(^|\/)SKILL\.md$/.test(f.path)).slice(0, 60).map((f) => ({ dir: f.path.replace(/\/?SKILL\.md$/, ''), path: f.path, name: (f.path.replace(/\/?SKILL\.md$/, '').split('/').pop() || repo.split('/')[1]) }));
+  const hid = (x) => /(^|\/)\./.test(x), folder = (x) => x.replace(/\/?SKILL\.md$/, '').split('/').pop() || repo.split('/')[1], md = t.files.filter((f) => /(^|\/)SKILL\.md$/.test(f.path));
+  const open_ = new Set(md.filter((f) => !hid(f.path)).map((f) => folder(f.path)));   // many projects keep a second copy for other programs in a hidden folder: shown once
+  const whole = md.length > 1 && ghTooBig(t.files);   // the file at the root of a big collection is the collection itself: it could not be installed, its single skills can
+  const skills = md.filter((f) => (!hid(f.path) || !open_.has(folder(f.path))) && !(whole && f.path === 'SKILL.md')).slice(0, 60).map((f) => ({ dir: f.path.replace(/\/?SKILL\.md$/, ''), path: f.path, name: (f.path.replace(/\/?SKILL\.md$/, '').split('/').pop() || repo.split('/')[1]) }));
+  if (describe) await Promise.all(skills.slice(0, 30).map(async (k) => {   // what each one is for, from its own file
+    try { const m = /^description:[ \t]*(.*(?:\r?\n[ \t]+.*)*)/m.exec((await ghSkillText(repo, meta.default_branch, k.path)).text); if (m) k.description = m[1].replace(/^[>|][+-]?/, '').replace(/\s+/g, ' ').trim().replace(/^["']|["']$/g, '').slice(0, 300); } catch {}
+  }));
   return { repo, branch: meta.default_branch, stars: meta.stargazers_count, pushed: String(meta.pushed_at || '').slice(0, 10), license: (meta.license && meta.license.spdx_id) || '', skills, truncated: t.truncated };
 }
 async function ghSkillText(repo, branch, fp) {
@@ -299,29 +311,38 @@ async function ghSkillText(repo, branch, fp) {
   if (!r.ok) throw new Error(_t('not found'));
   const txt = await r.text(); return { text: txt.slice(0, 20000), cut: txt.length > 20000 };
 }
+const ghTooBig = (files) => files.length > 40 || files.reduce((n, f) => n + (f.size || 0), 0) > 2e6 || files.some((f) => (f.size || 0) > 5e5);
 const ghSlug = (repo, dir0) => (dir0.split('/').pop() || repo.split('/')[1]).toLowerCase().replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
 async function ghSkillFiles(repo, branch, dir0) {
   const t = await ghTree(repo, branch), pre = dir0 ? dir0 + '/' : '';
   const files = t.files.filter((f) => (dir0 ? f.path.startsWith(pre) : true) && !f.path.split('/').some((q) => q.startsWith('.git')));
   if (!files.some((f) => f.path === pre + 'SKILL.md')) throw Object.assign(new Error(_t('there is no SKILL.md in that folder')), { code: 400 });
-  if (files.length > 40 || files.reduce((n, f) => n + (f.size || 0), 0) > 2e6 || files.some((f) => (f.size || 0) > 5e5)) throw Object.assign(new Error(_t('this skill is too big to install here (more than 40 files or 2 MB)')), { code: 400 });
-  return { files, pre };
+  if (ghTooBig(files)) throw Object.assign(new Error(`${dir0.split('/').pop() || repo}: ${_t('this skill is too big to install here (more than 40 files or 2 MB)')}`), { code: 400 });
+  return { files, pre, all: t.files };
+}
+const { share, each, HOME: SHARED } = require('./lib/skill-share');
+const ghRawCache = new Map();   // the skills of one collection read the same files: downloaded once every ten minutes
+async function ghRaw(repo, branch, fp) {
+  const key = `${repo}@${branch}/${fp}`, hit = ghRawCache.get(key); if (hit && Date.now() - hit.at < 6e5) return hit.buf;
+  let r; for (let n = 0; n < 2 && !(r && r.ok); n++) try { r = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/${fp.split('/').map(encodeURIComponent).join('/')}`, { headers: { 'User-Agent': 'rebel-company' }, signal: AbortSignal.timeout(20000) }); } catch {}
+  if (!r || !r.ok) throw new Error(_t('could not download {file}', { file: fp }));
+  const buf = Buffer.from(await r.arrayBuffer()); if (ghRawCache.size > 300) ghRawCache.clear(); ghRawCache.set(key, { at: Date.now(), buf }); return buf;
 }
 // downloads one skill folder into the app's own skills folder (DATA/skills/<slug>)
 async function ghSkillInstall(repo, branch, dir0, slug) {
   const target = path.join(DATA, 'skills', slug);
   if (fs.existsSync(target)) throw Object.assign(new Error(_t('a skill called “{name}” is already installed', { name: slug })), { code: 409 });
-  const { files, pre } = await ghSkillFiles(repo, branch, dir0);
+  const { files, pre, all } = await ghSkillFiles(repo, branch, dir0);
   const meta = await ghJson(`https://api.github.com/repos/${repo}`);
   fs.mkdirSync(target, { recursive: true });
   try {
-    for (const f of files) {
-      const rel = f.path.slice(pre.length), dest = path.join(target, rel);
-      if (!safeRel(rel) || !path.resolve(dest).startsWith(path.resolve(target) + path.sep)) continue;
-      const r = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/${f.path.split('/').map(encodeURIComponent).join('/')}`, { headers: { 'User-Agent': 'rebel-company' }, signal: AbortSignal.timeout(20000) });
-      if (!r.ok) throw new Error(_t('could not download {file}', { file: rel }));
-      fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, Buffer.from(await r.arrayBuffer()));
-    }
+    const get = (p) => ghRaw(repo, branch, p), own = new Map(), good = files.filter((f) => safeRel(f.path.slice(pre.length)));
+    (await each(good, (f) => get(f.path))).forEach((buf, i) => own.set(good[i].path, buf));
+    const { shared, left } = await share({ own, files: all.filter((f) => safeRel(f.path)), pre, get });   // the rules and scripts it reads outside its own folder
+    const put = (rel, buf) => { const dest = path.join(target, rel); if (!path.resolve(dest).startsWith(path.resolve(target) + path.sep)) return; fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.writeFileSync(dest, buf); };
+    for (const [p, buf] of own) put(p.slice(pre.length), buf);
+    for (const [p, buf] of shared) put(`${SHARED}/${p}`, buf);
+    if (left.length) console.log(`skill ${slug}: shared files left out: ${left.join(', ')}`);
     fs.writeFileSync(path.join(target, '.source.json'), JSON.stringify({ repo, branch, dir: dir0, stars: meta.stargazers_count, license: (meta.license && meta.license.spdx_id) || '', installed: new Date().toISOString() }, null, 1));
   } catch (e) { try { fs.rmSync(target, { recursive: true, force: true }); } catch {} throw e; }
   skillCache.at = 0; return { id: `app:${slug}`, files: files.length };
@@ -1032,6 +1053,23 @@ async function applyPlan(steps, selected, secrets = {}) {
 
 // ---------- offices ----------
 
+// guided hiring: one register of tools and one list of drafts for the whole company
+const hiring = require('./lib/hire')({ DATA, t: _t, readJson, gemit, ghJson, HELPER,
+  async install(repo, branch, dir) {   // a skill already downloaded from the same place is used as it is
+    if (!GH_REPO.test(repo) || !GH_BRANCH.test(branch) || (dir && !safeRel(dir))) throw Object.assign(new Error(_t('invalid request')), { code: 400 });
+    const base = ghSlug(repo, dir); if (!base) throw Object.assign(new Error(_t('invalid request')), { code: 400 });
+    for (const slug of [base, `${repo.split('/')[0].toLowerCase()}-${base}`.slice(0, 48)]) {
+      const at = path.join(DATA, 'skills', slug);
+      if (!fs.existsSync(at)) return { ...(await ghSkillInstall(repo, branch, dir, slug)), fresh: true };
+      const src = readJson(path.join(at, '.source.json'), {}); if (src.repo === repo && (src.dir || '') === dir) { skillCache.at = 0; return { id: `app:${slug}`, fresh: false }; }
+    }
+    throw Object.assign(new Error(_t('a skill called “{name}” is already installed', { name: base })), { code: 409 });
+  },
+  skillUsers: {
+    has: (id) => [...offices.values()].some((o) => o.skillsInUse().includes(id)) || (Array.isArray(readJson(path.join(DATA, 'loadouts.json'), [])) ? readJson(path.join(DATA, 'loadouts.json'), []) : []).some((k) => parseList(k.skills).includes(id)),
+    remove: (id) => { const x = /^app:([\w-]{1,48})$/.exec(id); if (x) { fs.rmSync(path.join(DATA, 'skills', x[1]), { recursive: true, force: true }); skillCache.at = 0; } },
+  },
+});
 function makeOffice(OID, meta) {
   let SELF = null;   // the office object (the routes call its methods)
   const TOK = crypto.createHmac('sha256', TOKEN).update(OID).digest('hex');
@@ -2537,13 +2575,14 @@ const nudged = new Map();   // employee id -> { id: last message id announced to
 const waiters = new Map();   // employee id -> { w: the newest waiter of its phone session, seen }
 const phoneOff = (e, term) => !!e.hold && !term && !hiddenTerm.isAlive(`${OID}-${e.id}`) && Date.now() - (holdAt.get(e.id) || 0) > 45000;
 const stateOf = () => {
+  const trial = HIRING.onTrial();
   const employees = all('SELECT * FROM employees ORDER BY sort, id').map((e) => {
     const r = running.get(e.id);
     const pending = one('SELECT COUNT(*) c FROM messages WHERE to_name=? AND delivered=0', e.name).c;
     const { prompt, notes, pinned, ...light } = e;   // instructions and notes can be tens of KB: sent only when the profile opens (GET /api/employees/:id)
     const term = liveTerminal(e.session_id);
     return { ...light, avatar: avOut(e), terminal: term, phone_off: phoneOff(e, term), has_session: !!e.session_id, session_full: e.session_id, pending,
-      working: !!r, activity: r ? r.last : '', since: r ? r.started : null, used_today: usedToday(e.name) };
+      working: !!r, activity: r ? r.last : '', since: r ? r.started : null, used_today: usedToday(e.name), ...(trial.has(e.id) ? { trial: true } : {}) };
   });
   return {
     office: { open: officeOpen(), org_max_operatives: maxOperatives(), org_max_managers: maxManagers(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
@@ -3037,6 +3076,7 @@ const taskCreate = (b, by) => {
         if (!hf) return send(res, 403, { error: _t('Opening temporary offices needs the Pro module “Temporary offices” (version 1.2 or later): the owner can unlock or update it from the Modules window.') });
         return hf({ b, who, m, url, res, send, office: SELF });
       }
+      if (p === '/api/h/toolbook' && m === 'POST') return send(res, ...(await HIRING.helper(who, b)));   // the company register of tools, and the results of a search asked by the guided hiring
       if (p === '/api/h/tools') {
         const k = getSetting('known_tools');
         return send(res, 200, k ? JSON.parse(k) : { tools: [], mcp: [], note: _t('no list yet: it appears after an employee\'s first wake-up') });
@@ -3097,6 +3137,10 @@ const taskCreate = (b, by) => {
     // --- API interfaccia ---
     if (p.startsWith('/api/') && m !== 'GET' && !String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: _t('JSON required') });
     if (m === 'GET' && p === '/api/state') return send(res, 200, stateOf());
+    if (/^\/api\/(hires|toolbook)(\/|$)/.test(p)) {   // guided hiring and register of the tools (lib/hire.js)
+      let b = {}; if (m === 'POST' || m === 'PUT') { try { b = await readBody(req); } catch { return send(res, 400, { error: _t('invalid JSON') }); } }
+      return send(res, ...((await HIRING.owner(p, m, b)) || [404, { error: _t('not found') }]));
+    }
     if (m === 'POST' && p === '/api/tools/open-skills') {   // the folder of the owner's own skills (created if missing), opened in Finder / Explorer
       const dir = path.join(os.homedir(), '.claude', 'skills'); fs.mkdirSync(dir, { recursive: true });
       if (!process.env.OFFICE_NO_TERMINAL) { const [cmd, args] = process.platform === 'darwin' ? ['open', [dir]] : process.platform === 'win32' ? ['explorer', [dir]] : ['xdg-open', [dir]]; execFile(cmd, args, { windowsHide: false }, () => {}); }
@@ -3137,7 +3181,7 @@ const taskCreate = (b, by) => {
         }
         if (m === 'GET' && p === '/api/skills/repo') {
           const repo = String(url.searchParams.get('repo') || ''); if (!GH_REPO.test(repo)) return send(res, 400, { error: _t('invalid repository') });
-          return send(res, 200, await ghRepoSkills(repo));
+          return send(res, 200, await ghRepoSkills(repo, !!url.searchParams.get('describe')));
         }
         if (m === 'GET' && p === '/api/skills/preview') {
           const repo = String(url.searchParams.get('repo') || ''), branch = String(url.searchParams.get('branch') || ''), fp = String(url.searchParams.get('path') || '');
@@ -4042,8 +4086,18 @@ const taskCreate = (b, by) => {
     send(res, 404, { error: _t('not found') });
   }
 
+  const HIRING = hiring.office({
+    OID, meta, one, run, addMessage, emit, empByName, officeOpen, busy: (e) => running.has(e.id), conns: allConns, skills: scanSkills, rename: renameEmployee,
+    addEmployee({ name, role, prompt, model }) {
+      if (empByName(name) || RESERVED.includes(name.toLowerCase()) || /[@:]/.test(name)) throw Object.assign(new Error(_t('name already used')), { code: 409 });
+      const id = run('INSERT INTO employees(name,role,prompt,model,permission_mode,allowed_tools,disallowed_tools,cwd,color,sort) VALUES(?,?,?,?,?,?,?,?,?,?)', name, role, prompt, model, 'acceptEdits', BASE_TOOLS.join(','), BASE_DENY.join(','), meta.root, '#6366f1', 99).lastInsertRowid;
+      emit('employee', {}); return one('SELECT * FROM employees WHERE id=?', id);
+    },
+    fire(id) { run('DELETE FROM employees WHERE id=?', id); run('DELETE FROM schedules WHERE employee_id=?', id); run('DELETE FROM hooks WHERE employee_id=?', id); avDrop(id); emit('employee', {}); },
+  });
   SELF = {
     id: OID, meta, handle,
+    skillsInUse: () => all("SELECT skills FROM employees WHERE skills!=''").flatMap((e) => parseList(e.skills)),
     keeper() {   // what the Keeper looks at in this office: working folders, long conversations
       const emps = all('SELECT * FROM employees WHERE active=1');
       const auto = Number(getSetting('compact_at')) || 0;
