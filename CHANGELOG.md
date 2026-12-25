@@ -3,6 +3,16 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.173.0
+- **One bell for everything.** The bell opens one window with three tabs: **To do** (what waits for you, in all the offices), **News** (what happened) and **Advice** (the checks of the Keeper, which no longer has its own button). The number on the bell counts only what waits for you; news and advice you have not seen yet are a small dot.
+- **To do: one card at a time.** What was done, what is still open or needed from you, the files, the chat and the task on its board. Requests to approve and problems to solve, such as a backup that did not work, are at the top.
+- **Looks good**, **Redo** (you write what should change and it goes to who did the work) or **Later** (it comes back tomorrow). A blocked task asks for your answer instead. If you close something by mistake, reopen it with one press.
+- Who is stopped comes first, then the work with something still open.
+- **Old finished work, closed all together.** Tasks in review for more than two weeks are in a list of their own, by office: take the tick off the ones you want to keep and close the rest with one button. Files and conversations stay where they are.
+- On a phone, the on/off button of the office no longer goes off the edge of the screen.
+- **The "In short" voice no longer starts two or three times together** when the app is open in several windows. The windows decided on their own who reads, and in the same instant they could all say yes; now the program chooses one. Two windows never speak over each other.
+- If a task changes while you are deciding, it is left as it is. It works without AI and uses none of your subscription.
+
 ## 0.172.0
 - **Automatic backup, off by default.** Settings > Automatic backup: choose a folder, better on an external disk, and turn it on. Once a day it saves offices, employees, messages, tasks, notes and conversations; it keeps the last copies (7 unless you change it) and removes the oldest.
 - It takes little space: conversations are kept once and redone only when they change. The files of the working folders are optional.

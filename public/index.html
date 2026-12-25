@@ -884,14 +884,29 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .sidebar-agents { display: flex; flex-direction: column; gap: 6px; }
 #btnBell.ring i { animation: bellring .8s ease 1; }
 @keyframes bellring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
-#bellPanel { position: fixed; top: 54px; right: 14px; width: min(380px, calc(100vw - 20px)); max-height: min(560px, calc(100vh - 80px)); overflow: auto; z-index: 60; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.45); padding: 6px 0 4px; }
-#bellPanel[hidden] { display: none; }
+#cBell { width: min(720px, 94vw) !important; height: auto; min-height: min(360px, 80vh); max-height: 90vh; overflow: hidden; }
+.belltop { display: flex; align-items: center; gap: 10px; padding: 16px 16px 4px 22px; flex: none; } .belltop .modal-close { margin-left: auto; }
+.bellseg { display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--surface2); min-width: 0; } .bellseg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 15px; border-radius: 99px; cursor: pointer; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+.bellseg button:hover { color: var(--text); } .bellseg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(15,23,42,.14); } .bellseg b { font-size: 11px; min-width: 18px; padding: 1px 5px; border-radius: 99px; text-align: center; background: var(--accent-light); color: var(--accent); }
+.bellpane { flex: 1; min-height: 0; display: flex; flex-direction: column; } .bellpane[hidden] { display: none; } .bellpane .agbody { padding-top: 12px; } #bellPanel { overflow: auto; padding: 4px 8px 8px; }
+#btnBell .bdot { position: absolute; top: 5px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; } #btnBell .bdot[hidden], #btnBell .nav-badge:not([hidden]) ~ .bdot { display: none; }
+@media (max-width: 560px) { .belltop { padding: 12px 8px 2px 12px; } .bellseg button { padding: 7px 10px; font-size: 13px; } }
 #bellPanel h4 { margin: 10px 14px 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; font-weight: 600; }
 #bellPanel .bn { display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; cursor: pointer; border-left: 2px solid transparent; }
 #bellPanel .bn:hover { background: rgba(127,127,127,.12); } #bellPanel .bn.new { border-left-color: var(--accent); }
 #bellPanel .bn i { font-size: 17px; margin-top: 2px; opacity: .85; } #bellPanel .bn .bt { font-size: 13px; font-weight: 600; } #bellPanel .bn .bb { font-size: 12px; opacity: .7; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } #bellPanel .bn small { opacity: .5; font-size: 11px; white-space: nowrap; }
 #bellPanel .bfoot { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px 6px; border-top: 1px solid var(--border); margin-top: 4px; }
 #bellPanel .bempty { padding: 22px 14px; text-align: center; opacity: .6; font-size: 13px; }
+.tccard { border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; background: var(--surface); box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+.tctop { display: flex; gap: 12px; align-items: flex-start; } .tctop > div:not(.face) { flex: 1; min-width: 0; } .tctop h4 { margin: 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; } .tctop small { color: var(--muted); font-size: 12.5px; }
+.tcst { flex: none; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--accent-light); color: var(--accent); } .tcst.stop { background: rgba(239,68,68,.14); color: #dc2626; }
+.tccard dl { margin: 14px 0 0; } .tccard dt { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 12px; } .tccard dd { margin: 3px 0 0; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; } .tccard dd p { margin: 0; }
+.tcmore { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); max-height: 34vh; overflow: auto; font-size: 13px; } .tcmore p { margin: 4px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tclinks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; } .tclinks button, .tcundo button { border: 0; background: none; padding: 2px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; } .tclinks button:hover, .tcundo button:hover { text-decoration: underline; }
+.tccard textarea { width: 100%; margin-top: 14px; } .tcacts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; } .tcacts [data-tc=later], .tcacts [data-tc=cancel] { margin-right: auto; }
+.tcstick { position: sticky; bottom: -22px; background: var(--surface); padding: 12px 0; margin: 0; } .tcleft { text-align: center; margin: 10px 0 16px; }
+.tcask { display: flex; gap: 12px; align-items: center; } .tcask > i { font-size: 20px; color: var(--accent); } .tcask > div { flex: 1; min-width: 0; font-size: 14px; } .tcask small { display: block; color: var(--muted); }
+.tcundo { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); margin-bottom: 12px; } .tcundo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tcundo i { color: var(--success); }
 .kpcard { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
 .kpcard h4 { margin: 0 0 4px; font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
 .kprow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--border); font-size: 13px; }
@@ -1334,11 +1349,10 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 .topbar .gauge span { font-size: 8px; }
 #stats { white-space: nowrap; }
 .topbar .topbar-actions { gap: 4px; }
-/* bell and Keeper: same round icon button, with the number sitting on the icon */
-#btnVision, #btnBell, #btnKeeper { position: relative; width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 19px; }
-#btnKeeper > span:not(.nav-badge) { display: none; }
-#btnBell .nav-badge, #btnKeeper .nav-badge { position: absolute; top: -2px; right: -3px; margin: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
-body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeeper .nav-badge:not([hidden]) { display: block !important; }
+/* the bell: a round icon button, with the number sitting on the icon */
+#btnVision, #btnBell { position: relative; width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 19px; }
+#btnBell .nav-badge { position: absolute; top: -2px; right: -3px; margin: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important; }
 .tabs { align-self: flex-start; max-width: calc(100% - 18px); margin: 8px 12px 6px 6px; padding: 4px; gap: 2px; align-items: center; background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); border-radius: 99px; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px -18px rgba(15,23,42,.35); overflow-x: auto; scrollbar-width: none; }
 .tabs .tabind { display: none; }
 .tabs .stab { border: 0; border-radius: 99px; padding: 6px 14px; margin: 0; white-space: nowrap; }
@@ -1348,11 +1362,11 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
 @media (max-width: 760px) {
   .topbar { height: auto; flex-wrap: wrap; gap: 8px; margin: 8px 8px 0; }
   .topbar-title { flex: 1 0 100%; height: 56px; }
-  .topbar-side { flex: 1; height: 50px; justify-content: space-between; }
+  .topbar-side { flex: 1; height: 50px; justify-content: space-between; gap: 3px; padding: 0 6px; } .topbar-actions { gap: 3px; } .topbar #btnVision, .topbar #toggleTxt { display: none; } .topbar #toggle { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; } .topbar #toggle .dot { display: none; } .topbar #toggle i { display: inline-block; margin: 0; }
   .tabs { margin: 8px 8px 4px; max-width: calc(100% - 16px); }
 }
 .topbar .btn { border-radius: 99px; }
-#btnVision, #btnBell, #btnKeeper { border-color: transparent; }
+#btnVision, #btnBell { border-color: transparent; }
 #btnVision { font-size: 22px; }
 .board { box-shadow: none; }
 @media (min-width: 761px) {
@@ -1676,8 +1690,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
     <div class="topbar-actions">
       <span id="headActs"></span>
       <button class="btn btn-ghost btn-sm" id="btnVision" type="button" aria-pressed="false" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i></button>
-      <button class="btn btn-ghost btn-sm" id="btnBell" title="Notifications"><i class="ph-bold ph-bell"></i><span class="nav-badge" id="bellBadge" hidden></span></button>
-      <button class="btn btn-ghost btn-sm" id="btnKeeper" title="The Keeper: what is worth fixing on this computer and in your offices"><i class="ph-bold ph-broom"></i> <span>Keeper</span><span class="nav-badge" id="kpBadge" hidden></span></button>
+      <button class="btn btn-ghost btn-sm" id="btnBell" type="button" title="What waits for you, what is new and what is worth fixing"><i class="ph-bold ph-bell"></i><span class="nav-badge" id="bellBadge" hidden></span><span class="bdot" id="bellDot" hidden></span></button>
       <button class="btn office-btn" id="toggle"><span class="dot"></span><i class="ph-bold ph-power"></i><span id="toggleTxt">Office closed</span></button>
     </div>
     </div>
@@ -1739,12 +1752,12 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
 <div class="modal-overlay" id="mPeer"><div class="modal" id="cPeer"></div></div>
 <div class="modal-overlay" id="mK"><div class="modal" id="cK"></div></div>
 <div class="modal-overlay" id="mAv"><div class="modal" id="cAv" style="width:720px"></div></div>
+<div class="modal-overlay" id="mClose"><div class="modal agmodal" id="cBell"><div class="belltop" id="bellTop"></div><div class="bellpane" id="cClose"></div><div class="bellpane" id="bellPanel" hidden></div><div class="bellpane" id="cKeep" hidden></div></div></div>
 <div class="modal-overlay" id="mDoc"><div class="modal" id="cDoc" style="width:820px"></div></div>
 <div class="modal-overlay" id="mUpd"><div class="modal" id="cUpd" style="width:560px"></div></div>
 <div class="modal-overlay" id="mOff"><div class="modal" id="cOff" style="width:560px"></div></div>
 <div class="modal-overlay" id="mStart"><div class="modal" id="cStart" style="width:580px"></div></div>
 <div class="modal-overlay" id="mAgents"><div class="modal agmodal" id="cAgents"></div></div>
-<div class="modal-overlay" id="mKeep"><div class="modal" id="cKeep" style="width:640px"></div></div>
 <div class="modal-overlay" id="mRoom"><div class="modal" id="cRoom" style="width:780px"></div></div>
 <div class="modal-overlay" id="mMod"><div class="modal agmodal mdmodal" id="cMod"></div></div>
 <div class="modal-overlay" id="mPro"><div class="modal" id="cPro" style="width:460px"></div></div>
@@ -1754,7 +1767,6 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]), body.sb-collapsed #btnKeepe
 <div class="modal-overlay" id="mTheme"><div class="modal" id="cTheme" style="width:520px"></div></div>
 <div class="modal-overlay" id="mCmd"><div class="modal" id="cCmd" style="width:720px"></div></div>
 <div class="modal-overlay" id="mSess"><div class="modal" id="cSess" style="width:760px"></div></div>
-<div id="bellPanel" hidden></div>
 <div class="toast-container" id="toasts"></div>
 
 <script>
@@ -2763,7 +2775,7 @@ function renderFeed() {
   let html = '', parts = null;
   if (tab === 'chat') {
     const seenKey = 'chat:' + sel, seen = SEEN[seenKey], first = !seen, now = new Set(); var prevSeen = seen;
-    { const lm = CH[CH.length - 1]; if (lm && !first && lm.from_name !== 'utente' && !seen.has(lm.id || lm.ts + lm.text.length) && briefAuto() && 'speechSynthesis' in window && splitBrief(lm.text).brief) setTimeout(() => { const b = document.querySelector(`.spkb[data-spk="${CH.length - 1}"]`); if (b && !speakingBtn && firstToSay(officeId + ':' + (lm.id || lm.ts))) b.click(); }, document.hidden ? 700 : 150); }
+    { const lm = CH[CH.length - 1]; if (lm && !first && lm.from_name !== 'utente' && !seen.has(lm.id || lm.ts + lm.text.length) && briefAuto() && 'speechSynthesis' in window && splitBrief(lm.text).brief) { const off0 = officeId, sel0 = sel; setTimeout(async () => { const find = () => (officeId === off0 && sel === sel0 && tab === 'chat' && !speakingBtn ? document.querySelector(`.spkb[data-spk="${chat.findIndex((x) => (x.id || x.ts) === (lm.id || lm.ts))}"]`) : null); if (find() && await firstToSay(off0 + ':' + (lm.id || lm.ts))) { const b = find(); if (b) b.click(); } }, document.hidden ? 900 : document.hasFocus() ? 100 : 400); } }
     const nw = (k) => { now.add(k); return !first && !seen.has(k) ? ' new' : ''; };
     const ctxKey = officeId + ':' + tab + ':' + sel;
     if (feed.__ctx !== ctxKey) SHOWN.delete(ctxKey);   // a conversation you open starts with its last messages only
@@ -3121,7 +3133,7 @@ document.addEventListener('click', async (ev) => {
   const a = ev.target.closest('a.fref'); if (!a) return;
   ev.preventDefault();
   const rawP = a.dataset.p.replace(/&amp;/g, '&');
-  const tOff = (a.closest('.task[data-off]') || {}).dataset?.off;   // a file on a task of another office (board of a temporary office): ask that office, where the file is listed
+  const tOff = (a.closest('.task[data-off], .tccard[data-off]') || {}).dataset?.off;   // a file on a task of another office (board of a temporary office): ask that office, where the file is listed
   if (tOff) {
     if (/\.(md|markdown|txt|csv|tsv)$/i.test(rawP) && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) && await openDoc(rawP, false, tOff)) return;
     try { const j = await apiOff(tOff, '/api/open-file', 'POST', { path: rawP }); toast(j.directory ? (WIN ? _t('Folder opened in Explorer.') : _t('Folder opened in the Finder.')) : _t('File opened.'), 'ok'); } catch {}
@@ -5170,13 +5182,24 @@ function speakText(md0, opt = {}) {
   return chunks.map((c) => { const u = new SpeechSynthesisUtterance(c); u.lang = lang; u.rate = Math.min(1.6, Math.max(0.6, Number(opt.rate) || 1)); if (voice) u.voice = voice; return u; });
 }
 let speakingBtn = null, speakingNow = [];   // the utterances are kept here: Chrome may throw away one nobody holds, and its end would never arrive
-// the app open in two windows: only one reads (the one you are looking at goes first), otherwise each would cut the other's voice
-function firstToSay(k) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false; /* never clicked here yet: the browser would not let it speak */ try { if (localStorage.getItem('brief-said') === k) return false; localStorage.setItem('brief-said', k); } catch {} return true; }
+// the app open in several windows: only one reads. The program decides, because the windows wake up in the same instant and a note left in the browser arrives too late: they all read together
+async function firstToSay(key) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;   // never clicked here yet: the browser would not let it speak
+  let dev = ''; try { dev = localStorage.getItem('voice-dev') || ''; if (!dev) localStorage.setItem('voice-dev', dev = Math.random().toString(36).slice(2)); } catch {}
+  try { const r = await fetch('/api/say/first', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, dev }) }); if (!r.ok || !(await r.json()).first) return false; } catch { return false; }
+  if (navigator.locks) try { await navigator.locks.request('rebel-voice', { signal: AbortSignal.timeout(90e3) }, () => {}); } catch { return false; }   // another window is reading something else: after it
+  return true;
+}
+// one voice at a time in all the windows: who starts takes the turn, who was speaking stops
+let voiceTurn = null;
+function takeVoice() { if (!navigator.locks) return; const me = voiceTurn = {}; navigator.locks.request('rebel-voice', { steal: true }, () => new Promise((r) => { me.end = r; if (voiceTurn !== me) r(); })).catch(() => { if (voiceTurn === me) stopSpeaking(); }); }
+function leaveVoice() { const x = voiceTurn; voiceTurn = null; if (x && x.end) x.end(); }
 // On a Mac the voice is prepared first (the program asks macOS for the finished sound, /api/say) and then simply played. Spoken live, on a busy computer, the sound
 // was cut or said a piece twice. Anywhere else, or if it does not work, the browser speaks as before.
 let sayRun = null, sayOff = false;
-function sayAloud(us, done = () => {}) {
-  speakingNow = us; const v = us[0] && us[0].voice, live = () => { us[us.length - 1].onend = done; us.forEach((u) => { u.onerror = done; speechSynthesis.speak(u); }); };
+function sayAloud(us, end = () => {}) {
+  const done = () => { leaveVoice(); end(); };
+  takeVoice(); speakingNow = us; const v = us[0] && us[0].voice, live = () => { us[us.length - 1].onend = done; us.forEach((u) => { u.onerror = done; speechSynthesis.speak(u); }); };
   if (sayOff || !v || !v.localService) return live();
   const run = sayRun = { ctl: new AbortController(), a: null }, parts = []; let cur = '';
   for (const x of us.map((u) => u.text).join(' ').match(/[^.!?]+[.!?]*\s*/g) || []) { if ((cur + x).length > 320 && cur) { parts.push(cur); cur = ''; } cur += x; }
@@ -5189,7 +5212,7 @@ function sayAloud(us, done = () => {}) {
     catch (e) { if (sayRun !== run) return; sayRun = null; if (e.off) sayOff = true; if (i === 0) live(); else done(); }   // stopped halfway: better silent than starting again from the top
   })();
 }
-function stopSpeaking() { speakingNow = []; if (sayRun) { const x = sayRun; sayRun = null; x.ctl.abort(); if (x.a) x.a.pause(); } try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
+function stopSpeaking() { leaveVoice(); speakingNow = []; if (sayRun) { const x = sayRun; sayRun = null; x.ctl.abort(); if (x.a) x.a.pause(); } try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch {} if (speakingBtn) { speakingBtn.classList.remove('on'); speakingBtn.innerHTML = '<i class="ph-bold ph-speaker-high"></i>'; speakingBtn = null; } }
 $('#feed').addEventListener('click', (ev) => {
   const b = ev.target.closest('.spk'); if (!b || !('speechSynthesis' in window)) return;
   const same = speakingBtn === b; stopSpeaking(); if (same) return;
@@ -5577,14 +5600,13 @@ const closeModals = () => {
   if ($('#mEmp').classList.contains('open') && !$('#mAv').classList.contains('open') && EMPDIRTY && EMPDIRTY() && !confirm(_t('Close without saving the changes?'))) return;
   if (!$('#mAv').classList.contains('open')) EMPDIRTY = null;
   if (typeof pjMicStop === 'function') pjMicStop();
-  document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.remove('open'));
+  if ($('#mDoc').classList.contains('open') && $('#mClose').classList.contains('open')) { $('#mDoc').classList.remove('open'); return; }   // a file opened from “To do”: back there
+  document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.remove('open')); NT.open = false;
 };
 // ── the Keeper: simple checks done by the app (no AI); it advises, the owner decides ──
 const KP = { data: null, all: false, why: {}, sizes: null, measuring: false, tidy: null };
 const kpSize = (n) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(1)} GB` : `${Math.round(n / 1024 ** 2)} MB`);
-const kpOpen = (tip) => tip.kind !== 'tasks' || tip.items.some((x) => ['blocked', 'review', 'proposal'].includes(x.status));
-function kpBadge() { const n = KP.data ? KP.data.tips.filter(kpOpen).length : 0; const b = $('#kpBadge'); if (b) { b.hidden = !n; b.textContent = n; } }
-async function kpLoad() { try { const r = await fetch('/api/keeper'); if (r.ok) KP.data = await r.json(); } catch {} kpBadge(); }
+async function kpLoad() { try { const r = await fetch('/api/keeper'); if (r.ok) KP.data = await r.json(); } catch {} ntBadge(); }
 async function kpAct(body) {
   const r = await fetch('/api/keeper', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
@@ -5592,13 +5614,12 @@ async function kpAct(body) {
   return j;
 }
 async function openKeeper() {
-  $('#mKeep').classList.add('open');
   Object.assign(KP, { all: false, why: {}, sizes: null, measuring: false, tidy: null });
   if (KP.data) kpDraw();   // at once, with the last check; the new one replaces it as soon as it is ready
-  else $('#cKeep').innerHTML = `<div class="agbody note"><span class="phspin"></span> …</div>`;
-  await kpLoad(); kpDraw();
+  else setH($('#cKeep'), `<div class="agbody note"><span class="phspin"></span> …</div>`);
+  await kpLoad(); if (!KP.tidy && !KP.measuring) kpDraw();
 }
-// “Open” in the Keeper: not only the office, the very task on its board (or the requests to approve)
+// “Open on the board”: not only the office, the very task (or the requests to approve)
 let KPGO = null;
 function kpGo(x) {
   closeModals();
@@ -5623,13 +5644,6 @@ function kpShow() {   // waits until the data of that office has arrived
   $('.nt', card).hidden = false; card.classList.add('flash'); card.scrollIntoView({ block: 'start' });
   setTimeout(() => card.classList.remove('flash'), 4000);
 }
-const kpItem = (key) => KP.data?.tips.find((t) => t.kind === 'tasks')?.items.find((x) => (x.status === 'proposal' ? 'proposal' : `${x.office}:${x.id}`) === key);
-// the state changes from here as on the board; the row stays until the window is opened again, so a mistake can be undone
-async function kpStatus(key, status) {
-  const x = kpItem(key); if (!x || x.status === 'proposal') return kpDraw();
-  await apiOff(x.office, `/api/tasks/${x.id}`, 'PUT', { status });
-  x.status = status; kpBadge(); kpDraw();
-}
 function kpCard(tip) {
   const btn = (act, label, extra = '', cls = 'btn-secondary') => `<button type="button" class="btn ${cls} btn-sm" data-kp="${act}" ${extra}>${label}</button>`;
   let icon = '', title = '', text = '', body = '', main = '', why = '';
@@ -5640,16 +5654,6 @@ function kpCard(tip) {
     if (KP.sizes) body = KP.sizes.items.map((x) => `<div class="kprow"><div>${esc(x.path.split(/[\\/]/).pop())}<small>${esc(x.path)}</small></div><b>${kpSize(x.size)}</b>${btn('reveal', WIN ? _t('Show in Explorer') : _t('Show in Finder'), `data-path="${esc(x.path)}"`)}</div>`).join('')
       || `<div class="kprow">${_t('No folder above 100 MB in the working folders.')}</div>`;
     if (KP.sizes && KP.sizes.partial) body += `<div class="note">${_t('The folders are very large: this is a partial measure.')}</div>`;
-  } else if (tip.kind === 'tasks') {
-    icon = 'hourglass-medium'; title = _t('Work is waiting for you'); text = _t('Tasks that do not move until you look at them.');
-    why = _t('A blocked task, a task in review for more than a day or a request to approve keeps your employees still.');
-    body = tip.items.map((x) => {
-      const ask = x.status === 'proposal', key = ask ? 'proposal' : `${x.office}:${x.id}`;
-      const what = ask ? _t('Requests to approve: {n}', { n: x.count }) : `#${x.id} ${esc(x.title)}`;
-      const state = ask ? '' : `<select data-kpst="${esc(key)}" title="${_t('Status')}" aria-label="${_t('Status')}">${Object.entries(STATUS).map(([v, l]) => `<option value="${v}"${v === x.status ? ' selected' : ''}>${l}</option>`).join('')}</select>`
-        + (x.status === 'done' ? '' : btn('done', `<i class="ph-bold ph-check"></i> ${_t('Done')}`, `data-id="${esc(key)}"`, 'btn-primary'));
-      return `<div class="kprow"><div><span class="${x.status === 'done' ? 'done' : ''}">${what}</span><small>${esc(x.officeName)}${x.assignee ? ` · ${esc(x.assignee)}` : ''}</small></div>${state}${btn('go', _t('Open'), `data-id="${esc(key)}"`)}</div>`;
-    }).join('');
   } else if (tip.kind === 'folders') {
     icon = 'folders'; title = _t('A project is in more than one place'); text = _t('“{name}” has its folders lying around, outside your company folder.', { name: esc(tip.name) });
     why = _t('With the folders of a project in one place you find things, copies of safety are simpler and your employees do not get lost. They stay separate folders: they only get a common one. You see the plan before anything moves, and you can undo.');
@@ -5735,8 +5739,7 @@ async function kpTidyAct(act, id, b) {
 }
 function kpDraw() {
   const D = KP.data || { tips: [], hidden: 0 }, shown = KP.all ? D.tips : D.tips.slice(0, 3), more = D.tips.length - shown.length;
-  setH($('#cKeep'), `<div class="aghero"><div class="aghero-l"><div class="agicon"><i class="ph-bold ph-broom"></i></div><div><h3>${_t('Keeper')}</h3><div class="sub">${_t('What is worth fixing. These checks are done by the app: no AI, no usage. Nothing happens unless you press a button.')}</div></div></div></div>
-    <div class="agbody">${KP.tidy ? kpTidy() : `${shown.map(kpCard).join('') || `<div class="empty">${_t('All in order.')}</div>`}
+  setH($('#cKeep'), `<div class="agbody">${KP.tidy ? kpTidy() : `<p class="note" style="margin:0 0 12px">${_t('What is worth fixing. These checks are done by the app: no AI, no usage. Nothing happens unless you press a button.')}</p>${shown.map(kpCard).join('') || `<div class="empty">${_t('All in order.')}</div>`}
       ${more > 0 ? `<button type="button" class="btn btn-secondary btn-sm" data-kp="more">${_t('Show the other {n}', { n: more })}</button>` : ''}
       ${D.hidden ? `<button type="button" class="btn btn-ghost btn-sm" data-kp="restore">${_t('Show the hidden advice again')}</button>` : ''}
       ${(D.moves || []).map((m) => `<div class="kprow"><div>${_t('Folders put together: {name}', { name: esc(m.folders.join(', ')) })}<small>${esc(m.dest)}</small></div><button type="button" class="btn btn-ghost btn-sm" data-kp="undo" data-id="${m.id}">${_t('Undo')}</button></div>`).join('')}
@@ -5751,8 +5754,6 @@ $('#cKeep').addEventListener('click', async (ev) => {
     if (act === 'ofapply') { b.disabled = true; const r = await kpAct({ action: 'office-folders' }); toast(_t('Done: {n} offices have their own folder.', { n: r.offices.length }), 'ok'); await kpLoad(); return kpDraw(); }
     if (act === 'why') { KP.why[id] = !KP.why[id]; return kpDraw(); }
     if (act === 'more') { KP.all = true; return kpDraw(); }
-    if (act === 'go') { const x = kpItem(id); if (x) kpGo(x); return; }
-    if (act === 'done') { b.disabled = true; await kpStatus(id, 'done'); return; }
     if (act === 'reveal') { await kpAct({ action: 'reveal', path }); return; }
     if (act === 'sizes') { KP.measuring = true; kpDraw(); try { KP.sizes = await kpAct({ action: 'sizes' }); } finally { KP.measuring = false; kpDraw(); } return; }
     if (act === 'stop') { if (!confirm(_t('Close this program? Anything it has not saved is lost.'))) return; await kpAct({ action: 'stop', id }); toast(_t('Closed.'), 'ok'); await new Promise((r) => setTimeout(r, 1200)); }
@@ -5761,12 +5762,113 @@ $('#cKeep').addEventListener('click', async (ev) => {
     await kpLoad(); kpDraw();
   } catch { b.disabled = false; }
 });
-$('#cKeep').addEventListener('change', async (ev) => {
-  const sel = ev.target.closest('[data-kpst]'); if (!sel) return;
-  const was = kpItem(sel.dataset.kpst)?.status;
-  try { await kpStatus(sel.dataset.kpst, sel.value); } catch { sel.value = was; }
+// ── To do (first tab of the bell): what waits for the owner in every office, one thing at a time; the old ones all together ──
+const TC = { items: [], asks: [], cur: '', old: false, pick: new Set(), mode: '', last: null, busy: false, more: false, draft: '' }, TCOLD = 14 * 86400e3;
+const tcKey = (t) => `${t.office}:${t.id}`, tcOff = (id) => { const o = OFFS.find((x) => x.id === id); return o ? (o.company ? _t('Company') : o.name) : id; };
+const tcLater = () => { try { return JSON.parse(localStorage.getItem('toclose-later') || '{}') || {}; } catch { return {}; } };
+const tcTime = (ts) => Date.parse(ts) || Number(ts) || 0, tcIsOld = (t) => t.status === 'review' && tcTime(t.at) > 0 && Date.now() - tcTime(t.at) > TCOLD;
+const TCASK = /(^|[^\p{L}])(attend\p{L}*|in attesa|aspett\p{L}*|serv(e|ono)|manca\p{L}*|rest(a|ano)|da (approvare|confermare|decidere|provare|verificare|firmare|rivedere)|non (ancora )?(provat|testat|verificat)\p{L}*|waiting|awaiting|needs?|missing|pending|to (approve|confirm|decide|test|sign|review)|not (yet )?(tested|verified)|your (ok|approval))(?=$|[^\p{L}])|\?$/iu;
+function tcSays(t) {   // the last thing written by who did the work, split in: what was done, what is still open
+  const notes = []; for (const l of t.notes.split('\n')) { const m = l.match(/^\d{4}-\d\d-\d\d \d\d:\d\d ([^:]{1,60}): (.*)$/); if (m) notes.push({ by: m[1], x: m[2] }); else if (notes.length) notes[notes.length - 1].x += '\n' + l; else if (l.trim()) notes.push({ by: '', x: l }); }
+  const last = notes.filter((n) => n.by !== 'utente' && n.x.trim()).pop(); if (!last) return { done: '', open: '' };
+  const parts = last.x.split(/(?<=[.!?;])\s+(?=[\p{Lu}\d«“"(])|\n+/u).filter((x) => x.trim()), open = parts.filter((x) => TCASK.test(x.trim()));
+  return { done: parts.filter((x) => !open.includes(x)).join(' '), open: open.join(' ') };
+}
+function tcSplit() {   // now: one by one (who is stopped first, then what has something open, newest first). old: all together
+  const later = tcLater(), l = TC.items.filter((t) => !(later[tcKey(t)] > Date.now())), rank = (t) => (t.status === 'blocked' ? 0 : tcSays(t).open ? 1 : 2);
+  return { now: l.filter((t) => !tcIsOld(t)).map((t) => [rank(t), t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), old: l.filter(tcIsOld), later: TC.items.length - l.length };
+}
+const tcNews = () => NT.items.filter((x) => x.kind === 'decide' && !x.read && x.type !== 'proposal');   // the requests of offices are in TC.asks
+const tcCount = () => tcSplit().now.length + TC.asks.reduce((a, x) => a + x.count, 0) + tcNews().length;
+const tcLive = () => { if ($('#mClose').classList.contains('open') && !TC.mode && !TC.busy) tcDraw(); };
+async function tcLoad() { try { const r = await fetch('/api/toclose'); if (!r.ok) return; const j = await r.json(); TC.items = j.items; TC.asks = j.asks; } catch { return; } ntBadge(); tcLive(); }
+const tcAgo = (ts) => { if (!tcTime(ts)) return ''; const d = Math.max(0, Math.floor((Date.now() - tcTime(ts)) / 86400e3)); return new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' }).format(-d, 'day'); };
+function tcCard(t, left) {
+  const s = tcSays(t), o = OFFS.find((x) => x.id === t.to_office), who = o && (o.team || []).find((e) => e.id === t.emp), stop = t.status === 'blocked', btn = (a, l, c = 'btn-secondary') => `<button type="button" class="btn ${c}" data-tc="${a}">${l}</button>`;
+  const files = t.files.map((f) => `<span class="tf"><i class="ph-bold ph-paperclip"></i><a class="fref" data-p="${esc(f)}" title="${esc(f)}">${esc(f.split(/[\\/]/).pop())}</a></span>`), nf = TC.more ? files.length : 4;
+  return `<div class="tccard" data-off="${esc(t.office)}"><div class="tctop">${who ? face(who, 44, false) : ''}<div><h4>${esc(t.title)}</h4><small>${esc([t.to || t.assignee, tcOff(t.office), t.project ? _t('project {name}', { name: t.project_name }) : '', tcAgo(t.at)].filter(Boolean).join(' · '))}</small></div><span class="tcst${stop ? ' stop' : ''}">${STATUS[t.status]}</span></div>
+    <dl>${s.done || !s.open ? `<dt>${stop ? _t('Where it is') : _t('What was done')}</dt><dd>${s.done ? md(s.done) : `<span class="note">${_t('Nothing written: ask in the chat.')}</span>`}</dd>` : ''}
+    <dt>${_t('What is open or needed from you')}</dt><dd>${s.open ? md(s.open) : stop ? _t('An answer, so the work can go on.') : _t('Have a look and say if it is fine.')}</dd>
+    ${files.length ? `<dt>${_t('Files')}</dt><dd class="tfiles">${files.slice(0, nf).join('')}${files.length > nf ? `<span class="note">+${files.length - nf}</span>` : ''}</dd>` : ''}</dl>
+    ${TC.more ? `<div class="tcmore">${t.description ? `<b>${_t('What was asked')}</b><p>${esc(t.description)}</p>` : ''}${t.notes ? `<b>${_t('All the notes')}</b><p>${esc(t.notes)}</p>` : ''}</div>` : ''}
+    <div class="tclinks">${t.description || t.notes || files.length > 4 ? `<button type="button" data-tc="more">${TC.more ? _t('Less') : _t('All the details')}</button>` : ''}${t.project ? `<button type="button" data-tc="project">${_t('Open the project')}</button>` : ''}${t.emp ? `<button type="button" data-tc="chat">${_t('Open chat')}</button>` : ''}${t.project ? '' : `<button type="button" data-tc="board">${_t('Open on the board')}</button>`}</div>
+    ${TC.mode ? `<textarea id="tcText" rows="3" placeholder="${esc(TC.mode === 'redo' ? _t('What should change?') : _t('Your answer'))}">${esc(TC.draft)}</textarea><div class="tcacts">${btn('cancel', _t('Cancel'), 'btn-ghost')}${btn('send', t.to ? _t('Send to {name}', { name: esc(t.to) }) : _t('Send'), 'btn-primary')}</div>`
+    : `<div class="tcacts">${btn('later', _t('Later'), 'btn-ghost')}${stop ? btn('ok', _t('Close it')) + (t.project ? '' : btn('answer', _t('Answer…'), 'btn-primary')) : (t.project ? '' : btn('redo', _t('Redo'))) + btn('ok', _t('Looks good'), 'btn-primary')}</div>`}</div>
+    <div class="note tcleft">${left === 1 ? _t('This is the last one.') : _t('{n} more after this.', { n: left - 1 })}</div>`;
+}
+function tcOld(l) {
+  const by = new Map(); for (const t of l) { if (!by.has(t.office)) by.set(t.office, []); by.get(t.office).push(t); }
+  const n = l.filter((t) => TC.pick.has(tcKey(t))).length;
+  return `<div class="tclinks" style="margin:0 0 10px"><button type="button" data-tc="back"><i class="ph-bold ph-arrow-left"></i> ${_t('Back')}</button></div><p class="note" style="margin:0 0 10px">${_t('Finished work nobody has looked at for more than two weeks. Take the tick off what you want to keep: the rest is closed. Files and conversations stay where they are.')}</p>
+    ${[...by].map(([o, ts]) => `<div class="kpcard"><label class="kprow" style="border:0"><input type="checkbox" data-tcall="${esc(o)}"${ts.every((t) => TC.pick.has(tcKey(t))) ? ' checked' : ''}><div><b>${esc(tcOff(o))}</b> · ${ts.length}</div></label>${ts.map((t) => `<div class="kprow"><input type="checkbox" data-tcp="${esc(tcKey(t))}" aria-label="${esc(t.title)}"${TC.pick.has(tcKey(t)) ? ' checked' : ''}><div>${esc(t.title)}<small>${esc([t.to || t.assignee, tcAgo(t.at)].filter(Boolean).join(' · '))}</small></div><button type="button" class="btn btn-ghost btn-sm" data-tc="see" data-id="${esc(tcKey(t))}">${_t('Look')}</button></div>`).join('')}</div>`).join('')}
+    <div class="tcacts tcstick"><button type="button" class="btn btn-primary" data-tc="closeall"${n ? '' : ' disabled'}>${n === 1 ? _t('Close 1 task') : _t('Close {n} tasks', { n })}</button></div>`;
+}
+function tcDraw() {
+  const { now, old, later } = tcSplit(), box = $('#cClose'), y = (box.querySelector('.agbody') || {}).scrollTop || 0;
+  if (TC.old && !old.length) TC.old = false;
+  const all = [...now, ...old], t = all.find((x) => tcKey(x) === TC.cur) || now[0]; TC.cur = t ? tcKey(t) : '';
+  const asks = TC.asks.map((a) => `<div class="kpcard tcask"><i class="ph-bold ph-hand-palm"></i><div>${a.count === 1 ? _t('1 request to approve') : _t('{n} requests to approve', { n: a.count })}<small>${esc(a.company ? _t('Company') : a.name)}</small></div><button type="button" class="btn btn-primary btn-sm" data-tc="ask" data-id="${esc(a.office)}">${_t('Open')}</button></div>`).join('')
+    + tcNews().map((x) => `<div class="kpcard tcask"><i class="ph-bold ph-${ntIcon[x.type] || 'warning-circle'}"></i><div>${esc(x.title)}${x.body ? `<small>${esc(x.body)}</small>` : ''}</div><button type="button" class="btn btn-primary btn-sm" data-tc="note" data-id="${x.id}">${_t('Open')}</button></div>`).join('');
+  const undo = TC.last ? `<div class="tcundo"><i class="ph-bold ph-check"></i><span>${TC.last.length === 1 ? _t('Closed: {title}', { title: esc(TC.last[0].title) }) : _t('{n} tasks closed.', { n: TC.last.length })}</span><button type="button" data-tc="undo">${_t('Undo the closing')}</button></div>` : '';
+  const oldBox = old.length && !TC.old && !TC.mode ? `<div class="kpcard tcask"><i class="ph-bold ph-hourglass-medium"></i><div>${old.length === 1 ? _t('1 finished task is older than two weeks') : _t('{n} finished tasks are older than two weeks', { n: old.length })}<small>${_t('You can close them all together.')}</small></div><button type="button" class="btn btn-secondary btn-sm" data-tc="old">${_t('See them')}</button></div>` : '';
+  const laterBox = later && !TC.old && !TC.mode ? `<div class="tclinks"><button type="button" data-tc="unlater">${_t('Put off until tomorrow: {n}. Show them now', { n: later })}</button></div>` : '';
+  const html = `<div class="agbody">${undo}${TC.old ? tcOld(old) : `${asks}${t ? tcCard(t, Math.max(1, now.length + (now.includes(t) ? 0 : 1))) : asks ? '' : `<div class="empty">${_t('All done: nothing waits for you.')}</div>`}${oldBox}${laterBox}`}</div>`;
+  if (box.__h !== html) { box.__h = html; box.innerHTML = html; const b = box.querySelector('.agbody'); if (b && TC.keep) b.scrollTop = y; }
+  TC.keep = true; const x = $('#tcText'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
+}
+async function openClose() { Object.assign(TC, { old: false, mode: '', draft: '', cur: '', last: null, more: false, keep: false }); $('#cClose').__h = ''; tcDraw(); await tcLoad(); }
+async function tcAct(act, list, text) {
+  if (TC.busy) return; TC.busy = true; $('#cClose').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  let ok = false;
+  try {
+    const r = await fetch('/api/toclose', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ act, text, items: list.map((t) => ({ office: t.office, id: t.id, at: t.at, status: t.status, closed: t.closed })) }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || _t('Error {status}', { status: r.status }));
+    if (j.skipped) toast(j.skipped === 1 ? _t('1 task changed in the meantime: it was left as it is.') : _t('{n} tasks changed in the meantime: they were left as they are.', { n: j.skipped }), 'info');
+    TC.last = act === 'ok' && j.done.length ? j.done.map((d) => ({ ...d, title: (list.find((t) => t.office === d.office && t.id === d.id) || {}).title || '' })) : null;
+    if (j.done.length && (act === 'redo' || act === 'answer')) toast(j.done[0].to ? _t('Sent to {name}.', { name: j.done[0].to }) : _t('The task is open again, but nobody is in charge of it.'), j.done[0].to ? 'ok' : 'error');
+    ok = true;
+  } catch (e) { toast(e.message, 'error'); }
+  TC.busy = false; $('#cClose').__h = '';
+  if (ok) { Object.assign(TC, { mode: '', draft: '', more: false, keep: act === 'undo' }); if (act !== 'undo') TC.cur = ''; }
+  await tcLoad(); if (TC.mode || !ok) tcDraw(); loadState();
+}
+const tcCur = () => TC.items.find((t) => tcKey(t) === TC.cur);
+$('#cClose').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-tc]'); if (!b || TC.busy) return; const a = b.dataset.tc, t = tcCur(), go = (h) => { closeModals(); location.hash = h; };
+  if (a === 'note') { const x = NT.items.find((y) => y.id === Number(b.dataset.id)); if (x) ntOpen(x); return; }
+  if (a === 'board') return kpGo({ id: t.id, title: t.title, office: t.office, company: !!(OFFS.find((o) => o.id === t.office) || {}).company });
+  if (a === 'ok') return tcAct('ok', [t]);
+  if (a === 'undo') return tcAct('undo', TC.last);
+  if (a === 'send') { const x = $('#tcText').value.trim(); if (!x) { $('#tcText').focus(); return toast(_t('Write a text first.'), 'error'); } return tcAct(TC.mode, [t], x); }
+  if (a === 'closeall') return tcAct('ok', tcSplit().old.filter((y) => TC.pick.has(tcKey(y))));
+  if (a === 'chat') return go(`#/summoned/${t.to_office}/${t.emp}`);
+  if (a === 'project') return go(`#/project/${t.office}/${t.project}`);
+  if (a === 'ask') { const o = TC.asks.find((y) => y.office === b.dataset.id); return kpGo({ office: o.office, company: o.company, status: 'proposal' }); }
+  if (a === 'redo' || a === 'answer') { TC.mode = a; TC.draft = ''; TC.last = null; }
+  if (a === 'cancel') { TC.mode = ''; TC.draft = ''; }
+  if (a === 'more') { TC.more = !TC.more; if (TC.mode) TC.draft = $('#tcText').value; }
+  if (a === 'old') { TC.old = true; TC.last = null; TC.keep = false; TC.pick = new Set(tcSplit().old.map(tcKey)); }
+  if (a === 'back') { TC.old = false; TC.keep = false; }
+  if (a === 'see') { TC.old = false; TC.cur = b.dataset.id; TC.more = false; TC.keep = false; }
+  if (a === 'later' || a === 'unlater') {   // until tomorrow at 5 in the morning, in this browser
+    const l = a === 'later' ? Object.fromEntries(Object.entries(tcLater()).filter(([, v]) => v > Date.now())) : {}, d = new Date(); d.setDate(d.getDate() + 1); d.setHours(5, 0, 0, 0);
+    if (a === 'later') l[TC.cur] = d.getTime(); try { localStorage.setItem('toclose-later', JSON.stringify(l)); } catch {}
+    Object.assign(TC, { cur: '', more: false, last: null, keep: false }); ntBadge();
+  }
+  tcDraw();
 });
-$('#btnKeeper').onclick = () => openKeeper();
+$('#cClose').addEventListener('change', (ev) => {
+  const d = ev.target.dataset, set = (k, on) => (on ? TC.pick.add(k) : TC.pick.delete(k));
+  if (d.tcp) set(d.tcp, ev.target.checked); else if (d.tcall) tcSplit().old.filter((t) => t.office === d.tcall).forEach((t) => set(tcKey(t), ev.target.checked)); else return;
+  tcDraw();
+});
+$('#cClose').addEventListener('keydown', (ev) => {
+  if (ev.target.id !== 'tcText') return;
+  if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); TC.mode = ''; TC.draft = ''; tcDraw(); }
+  else if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $('#cClose [data-tc=send]').click(); }
+});
+let tcDeb; const tcSoon = () => { clearTimeout(tcDeb); tcDeb = setTimeout(tcLoad, 700); };
+setTimeout(tcLoad, 2500); setInterval(tcLoad, 5 * 60e3);
 setTimeout(kpLoad, 3000); setInterval(kpLoad, 5 * 60e3);
 // Talk to an employee from the phone / another computer: Claude Code Remote Control (the Terminal stays open on this Mac)
 // ── scheduled tasks: an employee starts by themselves at a set time ──
@@ -6893,43 +6995,64 @@ $('#btnNewRoom').onclick = () => openRoomNew();
 let roomDeb = 0, roomDeb2 = 0;
 document.querySelectorAll('.modal-overlay').forEach((m) => m.addEventListener('mousedown', (ev) => { if (ev.target === m) closeModals(); }));
 
-// ── notification centre (bell) ──
-const NT = { items: [], open: false };
-const ntIcon = { agent: 'check-circle', peer: 'link', proposal: 'seal-question', info: 'info' };
+// ── the bell: one window, three tabs. To do = what waits for the owner (the number on the bell); News = what happened; Advice = the Keeper's checks. Something not seen yet in the last two is only a dot ──
+const NT = { items: [], open: false, tab: 'todo' };
+const ntIcon = { agent: 'check-circle', peer: 'link', proposal: 'seal-question', info: 'info', backup: 'warning-circle' };
 const ntDnd = () => { try { return localStorage.getItem('notif-dnd') === '1'; } catch { return false; } };
 const ntDesk = () => { try { return localStorage.getItem('notif-desk') === '1' && window.Notification && Notification.permission === 'granted'; } catch { return false; } };
 const ntBase = document.title;
+const kpSeen = () => { try { return JSON.parse(localStorage.getItem('advice-seen') || '[]') || []; } catch { return []; } };
+const ntNews = () => NT.items.filter((x) => !(x.kind === 'decide' && !x.read)), ntNew = () => ntNews().filter((x) => !x.read).length;
+const kpNew = () => { const l = kpSeen(); return KP.data ? KP.data.tips.filter((x) => !l.includes(x.id)).length : 0; };
 function ntBadge() {
-  const n = NT.items.filter((x) => !x.read).length, b = $('#bellBadge');
-  if (b) { b.hidden = !n; b.textContent = n; }
-  const dec = NT.items.some((x) => !x.read && x.kind === 'decide'); const bb = $('#btnBell'); if (bb) bb.style.color = dec ? 'var(--accent)' : '';
+  const n = tcCount(), b = $('#bellBadge');
+  b.hidden = !n; b.textContent = n; $('#bellDot').hidden = !ntNew() && !kpNew();
   document.title = n ? `(${n}) ${ntBase}` : ntBase;
+  if (NT.open) ntTabs();
   if (VZON && VZ) VZ.refresh();
 }
+function ntTabs() {
+  const seg = (k, l, n) => `<button type="button" role="tab" aria-selected="${NT.tab === k}" class="${NT.tab === k ? 'on' : ''}" data-bell="${k}">${l}${n ? `<b>${n}</b>` : ''}</button>`;
+  setH($('#bellTop'), `<div class="bellseg" role="tablist">${seg('todo', _t('To do'), tcCount())}${seg('news', _t('News'), ntNew())}${seg('advice', _t('Advice'), KP.data ? KP.data.tips.length : 0)}</div><button type="button" class="modal-close" data-bell="x" aria-label="${_t('Close')}">×</button>`);
+  for (const [k, id] of [['todo', 'cClose'], ['news', 'bellPanel'], ['advice', 'cKeep']]) $('#' + id).hidden = NT.tab !== k;
+}
+function ntTab(k) {
+  if (NT.tab === 'todo' && TC.mode && $('#tcText')) TC.draft = $('#tcText').value;   // an answer half written stays
+  NT.tab = k; ntTabs();
+  if (k === 'news') { ntDraw(); ntLoad(); }
+  if (k === 'advice' && !KP.tidy && !KP.measuring) openKeeper().then(kpSaw);
+}
+function kpSaw() { if (!KP.data || !NT.open || NT.tab !== 'advice') return; try { localStorage.setItem('advice-seen', JSON.stringify(KP.data.tips.map((x) => x.id))); } catch {} ntBadge(); }
+function ntShow() {   // opens where there is something: first what waits, then the news, then the advice
+  NT.open = true; $('#mClose').classList.add('open'); openClose();
+  ntTab(tcCount() ? 'todo' : ntNew() ? 'news' : kpNew() ? 'advice' : 'todo'); if (NT.tab !== 'news') ntLoad();
+}
+function ntOpen(x) { if (!x.read) { x.read = true; ntMark({ id: x.id }); ntBadge(); } ntGo(x); }
 function ntAgo(ts) { const m = Math.round((Date.now() - new Date(ts)) / 60000); return m < 1 ? _t('now') : m < 60 ? _t('{m} min ago', { m }) : m < 1440 ? _t('{h} h ago', { h: Math.round(m / 60) }) : new Date(ts).toLocaleDateString(LOCALE); }
 function ntDraw() {
   const p = $('#bellPanel'); if (!p) return;
   const row = (x) => `<div class="bn${x.read ? '' : ' new'}" data-nid="${x.id}"><i class="ph-bold ph-${ntIcon[x.type] || 'info'}"></i><div style="flex:1;min-width:0"><div class="bt">${esc(x.title)}</div>${x.body ? `<div class="bb">${esc(x.body)}</div>` : ''}</div><small>${esc(ntAgo(x.ts))}</small></div>`;
-  const dec = NT.items.filter((x) => x.kind === 'decide' && !x.read), rest = NT.items.filter((x) => !(x.kind === 'decide' && !x.read)).slice(0, 25);
-  p.innerHTML = (dec.length ? `<h4>${_t('To decide')}</h4>${dec.map(row).join('')}` : '') + (rest.length ? `<h4>${_t('News')}</h4>${rest.map(row).join('')}` : '') + (!dec.length && !rest.length ? `<div class="bempty">${_t('Nothing new.')}</div>` : '')
+  const l = ntNews().slice(0, 25);
+  p.innerHTML = (l.map(row).join('') || `<div class="bempty">${_t('Nothing new.')}</div>`)
     + `<div class="bfoot"><button class="btn btn-ghost btn-sm" id="ntAll">${_t('Mark all as read')}</button><button class="btn btn-ghost btn-sm" id="ntDnd">${ntDnd() ? _t('Do not disturb: on') : _t('Do not disturb: off')}</button>${window.Notification ? `<button class="btn btn-ghost btn-sm" id="ntDesk">${ntDesk() ? _t('Computer alerts: on') : _t('Turn on alerts on this computer')}</button>` : ''}</div>`;
 }
-async function ntLoad() { try { NT.items = (await fetch('/api/notifications').then((r) => r.json())).items || []; } catch {} ntBadge(); if (NT.open) ntDraw(); }
+async function ntLoad() { try { NT.items = (await fetch('/api/notifications').then((r) => r.json())).items || []; } catch {} ntBadge(); if (NT.open) { ntDraw(); tcLive(); } }
 const ntMark = (body) => fetch('/api/notifications/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 function ntGo(x) {
-  $('#bellPanel').hidden = true; NT.open = false;
+  $('#mClose').classList.remove('open'); NT.open = false;
+  if (x.type === 'backup') { $('#btnSettings').click(); return; }
   if (typeof x.url === 'string' && /^\/api\/plugin\/[\w-]+\//.test(x.url)) { window.open(x.url, '_blank', 'noopener'); return; }   // a module's own page
   if (x.type === 'peer') { const b = $('#btnPeer'); if (b) b.click(); return; }
   if (x.emp && x.office) { tab = 'chat'; const h = `#/summoned/${x.office}/${x.emp}`; if (location.hash === h) { sel = x.emp; syncTabs(); renderAll(); loadTab(); } else location.hash = h; return; }
   if (x.office) location.hash = `#/office/${x.office}`;
 }
 document.addEventListener('click', (ev) => {
-  const bell = ev.target.closest('#btnBell'), panel = ev.target.closest('#bellPanel');
-  if (bell) { NT.open = !NT.open; $('#bellPanel').hidden = !NT.open; if (NT.open) { ntDraw(); ntLoad(); } return; }
-  if (!panel) { if (NT.open) { NT.open = false; $('#bellPanel').hidden = true; } return; }
+  if (ev.target.closest('#btnBell')) return ntShow();
+  const go = ev.target.closest('[data-bell]'); if (go) return go.dataset.bell === 'x' ? closeModals() : ntTab(go.dataset.bell);
+  if (!ev.target.closest('#bellPanel')) return;
   const row = ev.target.closest('.bn');
-  if (row) { const x = NT.items.find((y) => y.id === Number(row.dataset.nid)); if (x) { if (!x.read) { x.read = true; ntMark({ id: x.id }); ntBadge(); } ntGo(x); } return; }
-  if (ev.target.closest('#ntAll')) { NT.items.forEach((x) => { x.read = true; }); ntMark({ all: true }); ntBadge(); ntDraw(); return; }
+  if (row) { const x = NT.items.find((y) => y.id === Number(row.dataset.nid)); if (x) ntOpen(x); return; }
+  if (ev.target.closest('#ntAll')) { NT.items.forEach((x) => { x.read = true; }); ntMark({ all: true }); tcLive(); ntBadge(); ntDraw(); return; }
   if (ev.target.closest('#ntDnd')) { try { localStorage.setItem('notif-dnd', ntDnd() ? '0' : '1'); } catch {} ntDraw(); return; }
   if (ev.target.closest('#ntDesk')) {
     if (ntDesk()) { try { localStorage.setItem('notif-desk', '0'); } catch {} ntDraw(); return; }
@@ -6939,7 +7062,7 @@ document.addEventListener('click', (ev) => {
 function ntIncoming(x) {   // a new entry arrives live
   if (x.type === 'agent' && !document.hidden && x.office === officeId && x.emp === sel && tab === 'chat') { x.read = true; ntMark({ id: x.id }); }   // you are looking at that chat: no alert
   NT.items = [x, ...NT.items.filter((y) => y.id !== x.id && (!x.key || y.key !== x.key || y.read))];
-  ntBadge(); if (NT.open) ntDraw();
+  ntBadge(); if (NT.open) { ntDraw(); tcLive(); }
   if (x.read || ntDnd()) return;
   const bb = $('#btnBell'); if (bb) { bb.classList.remove('ring'); void bb.offsetWidth; bb.classList.add('ring'); }
   if (document.hidden && ntDesk() && (x.kind === 'decide' || x.type === 'agent')) {
@@ -6960,6 +7083,7 @@ function connect() {
     const d = JSON.parse(ev.data);
     if (d.type === 'ping') return;
     if (VZON && VZ) VZ.event(d);
+    if (['task', 'proposal', 'project'].includes(d.type)) tcSoon();
     if (d.type === 'notify') { ntIncoming(d.n); return; }
     if (d.type === 'notify-state') { ntLoad(); return; }
     if (d.type === 'usage') refreshUsage(false); if (d.type === 'logo') loadLogo();

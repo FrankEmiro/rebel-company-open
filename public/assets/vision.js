@@ -361,7 +361,7 @@ export function createVision(H) {
   [now, you, orb, dock, doing_, made].forEach((e) => e.addEventListener('click', onClick));
   const typing = (e) => e && e.closest && e.closest('input,textarea,select,[contenteditable=true]');
   let busyUi = false;   // something was open in front when the key went down: Esc closes that, not Vision
-  const onKeyFirst = (ev) => { if (sheet && ev.key === 'Escape' && !document.querySelector('.modal-overlay.open')) { ev.preventDefault(); ev.stopImmediatePropagation(); shut(); return; } busyUi = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu'); };
+  const onKeyFirst = (ev) => { if (sheet && ev.key === 'Escape' && !document.querySelector('.modal-overlay.open')) { ev.preventDefault(); ev.stopImmediatePropagation(); shut(); return; } busyUi = !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),.radial.open,.pmenu'); };
   // ── keys: ← → look around, ↑ ↓ choose, W goes in, S comes back. A and D do the same as ← and → ──
   let kb = false, pick = null, roll = null;   // kb: moving with the keys. pick: the thing chosen with ↑ ↓ { e, k, box }
   const PICK = '.vz-row:not(:disabled),.vz-top,.vz-card,.nav-item,.task,.pjcard,.row[data-fr],[data-j]', INSIDE = '.bd .vz-row,.bd .vz-ppl button,.bd .vz-link,.bd a.fref,footer :is([data-enter],[data-dir],[data-chat])';   // in a card, only what leads somewhere: approving, rejecting and changing a status stay with the hand
@@ -409,7 +409,7 @@ export function createVision(H) {
   }
   // ── the hand: a light follows the index finger seen by the camera. Off every time Vision opens; its code is loaded only when asked ──
   let hand = null, handBusy = false, lit = null, sc = null;
-  const blocked = () => !on || busy || !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),#bellPanel:not([hidden]),.radial.open,.pmenu');
+  const blocked = () => !on || busy || !!document.querySelector('.modal-overlay.open,#wall:not([hidden]),.radial.open,.pmenu');
   const HANDY = `${PICK},[data-a=later],.tabs button,.b2-room,.center a.fref`, INHAND = `${INSIDE},header .x`;
   function under(x) {   // what the light can press: things that lead somewhere, never approve, reject or change a status
     if (!x || !x.closest) return null; if (sheet) { const e = x.closest(INHAND); return e && sheet.el.contains(e) ? e : null; }
@@ -457,7 +457,6 @@ export function createVision(H) {
   }
   const onHand = () => { kb = false; choose(null); };
   const onKey = (ev) => {
-    if (ev.key === 'Escape' && document.querySelector('#bellPanel:not([hidden])')) { document.getElementById('btnBell').click(); ev.preventDefault(); return; }
     const box = ev.key === 'Escape' && desk && !ev.defaultPrevented && !ev.isComposing && !busyUi && !sheet && ev.target.id === 'txt'; if (box) { ev.target.blur(); if (ev.target.value.trim()) { ev.preventDefault(); return; } }   // with something written, Esc only leaves the text box; empty, it goes back one step
     if (ev.defaultPrevented || ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi) return;
     if (keys(ev)) return ev.preventDefault(); if (sheet || ev.key !== 'Escape' || (!box && typing(ev.target))) return; if (!back()) H.exit(); ev.preventDefault();

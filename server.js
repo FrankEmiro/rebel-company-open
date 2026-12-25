@@ -2742,6 +2742,13 @@ function projectAsTemplate(pr) {
   return projectCreate({ name: pr.name, goal: pr.goal, rules: pr.rules, folder: pr.folder, template: true, steps }, 'utente');
 }
 
+// who answers for a task: the person in charge (here or in another office), the lead of the office in charge, or the lead of this one
+function taskOwner(t) {
+  const a = String(t.assignee || '').trim(), i = a.lastIndexOf('@'), here = offices.get(OID);
+  if (i > 0) { const o = offices.get(a.slice(i + 1)), w = o && o.findEmp(a.slice(0, i)); if (w) return w; }
+  const off = a && [...offices.values()].find((o) => o.id === a.toLowerCase() || String(o.meta.name).toLowerCase() === a.toLowerCase());
+  return (a && here.findEmp(a)) || (off && off.findLead()) || here.findLead();
+}
 const taskCreate = (b, by) => {
   const r = run('INSERT INTO tasks(title,description,status,assignee,created_by,ts,updated_at,room) VALUES(?,?,?,?,?,?,?,?)',
     String(b.title).slice(0, 300), String(b.description || ''), 'todo', b.assignee || '', by, now(), now(), b.room || null);
@@ -3566,6 +3573,17 @@ const taskCreate = (b, by) => {
       const since = new Date(Math.max(Number(body.since) || 0, Date.now() - 7 * 86400e3)).toISOString();
       return send(res, 200, { tasks: [...offices.values()].flatMap((o) => o.awayTasks(since)).sort((x, y) => String(y.updated_at || y.ts).localeCompare(String(x.updated_at || x.ts))).slice(0, 120) });
     }
+    if (m === 'GET' && p === '/api/toclose') {   // "To close": what waits for the owner in every office
+      return send(res, 200, { items: [...offices.values()].flatMap((o) => o.toClose()), asks: [...offices.values()].map((o) => o.toDecide()).filter((x) => x.count) });
+    }
+    if (m === 'POST' && p === '/api/toclose') {   // act: ok (many at once), redo or answer (one, with a text for who is in charge), undo
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 500), act = String(body.act || ''), text = String(body.text || '').trim().slice(0, 6000);
+      if (!['ok', 'undo', 'redo', 'answer'].includes(act) || !items.length) return send(res, 400, { error: _t('invalid request') });
+      if (['redo', 'answer'].includes(act) && (items.length !== 1 || !text)) return send(res, 400, { error: _t('write a text') });
+      const done = [], skipped = [];
+      for (const it of items) { const o = offices.get(String(it && it.office)), r = o && o.closeAct(it, act, text); if (r) done.push({ office: String(it.office), ...r }); else skipped.push(it); }
+      return send(res, 200, { done, skipped: skipped.length });
+    }
     if (m === 'POST' && p === '/api/read-file') {   // text preview inside the app (Markdown / plain text / CSV table): no editor needed
       const L = locateFile(); if (L.error) return send(res, L.code, { error: L.error });
       if (L.st.isDirectory() || !/\.(md|markdown|txt|csv|tsv|html?)$/i.test(L.found)) return send(res, 415, { error: _t('only Markdown, text and CSV files can be previewed') });
@@ -4026,14 +4044,11 @@ const taskCreate = (b, by) => {
 
   SELF = {
     id: OID, meta, handle,
-    keeper() {   // what the Keeper looks at in this office: working folders, things waiting, long conversations
+    keeper() {   // what the Keeper looks at in this office: working folders, long conversations
       const emps = all('SELECT * FROM employees WHERE active=1');
-      const dayAgo = new Date(Date.now() - 86400e3).toISOString(), auto = Number(getSetting('compact_at')) || 0;
+      const auto = Number(getSetting('compact_at')) || 0;
       const long = auto ? Math.max(auto * 1.3, 120000) : 100000;   // above this the automatic summary has not done its job
-      const stuck = all("SELECT id,title,assignee,status,project_id FROM tasks WHERE status='blocked' OR (status='review' AND COALESCE(updated_at,ts)<?) ORDER BY status, id", dayAgo);
-      const waiting = one("SELECT COUNT(*) c FROM proposals WHERE status='pending'").c;
-      if (waiting) stuck.unshift({ status: 'proposal', count: waiting });
-      return { id: OID, name: meta.name, company: !!meta.company, stuck, root: meta.root,
+      return { id: OID, name: meta.name, company: !!meta.company, root: meta.root,
         users: emps.flatMap((e) => [e.cwd, ...parseList(e.add_dirs)].filter(Boolean).map((d) => [d, e.name])),
         folders: [meta.root, ...emps.flatMap((e) => [e.cwd, ...parseList(e.add_dirs)])].filter(isDir),
         chats: emps.filter((e) => e.session_id && !otherEngine(e) && e.ctx_tokens >= long && !running.has(e.id)).map((e) => ({ emp: e.id, name: e.name, tokens: e.ctx_tokens })) };
@@ -4076,6 +4091,31 @@ const taskCreate = (b, by) => {
       return all('SELECT path, first, ts FROM touched WHERE emp=? AND room=?', e.id, room || '').map((r) => ({ ...r, who: e.name }));
     },
     awayTasks: (since) => all("SELECT * FROM tasks WHERE project_id IS NULL AND (status IN ('review','blocked') OR (status='done' AND updated_at>?)) ORDER BY COALESCE(updated_at,ts) DESC LIMIT 60", since).map((t) => ({ ...t, office: OID, notes: String(t.notes || '').slice(-3000), description: String(t.description || '').slice(0, 3000) })),
+    toDecide: () => ({ office: OID, name: meta.name, company: !!meta.company, count: one("SELECT COUNT(*) c FROM proposals WHERE status='pending'").c }),
+    toClose: () => all("SELECT * FROM tasks WHERE status IN ('review','blocked') ORDER BY COALESCE(updated_at,ts) DESC, id DESC LIMIT 500").map((t) => {
+      const who = taskOwner(t), pr = t.project_id && one('SELECT name FROM projects WHERE id=?', t.project_id);
+      let files = []; try { files = JSON.parse(t.files || '[]'); } catch {}
+      return { office: OID, id: t.id, title: t.title, status: t.status, at: t.updated_at || t.ts, assignee: t.assignee, emp: who ? who.emp : null, to: who ? who.name : '', to_office: who ? who.office : '', project: t.project_id || null, project_name: pr ? pr.name : '',
+        files: Array.isArray(files) ? files.map(String) : [], notes: String(t.notes || '').slice(-6000), description: String(t.description || '').slice(0, 3000) };
+    }),
+    findEmp: (name) => { const e = empByName(name); return e && e.active ? { emp: e.id, name: e.name, office: OID } : null; },
+    findLead: () => { const e = one('SELECT * FROM employees WHERE admin=1 AND active=1'); return e ? { emp: e.id, name: e.name, office: OID } : null; },
+    closeAct(it, act, text) {   // one answer of the owner on one task; null = the task changed in the meantime, nothing is touched
+      const t = one('SELECT * FROM tasks WHERE id=?', Number(it.id)); if (!t) return null;
+      const at = t.updated_at || t.ts;
+      if (act === 'undo') {   // only a task closed from there, not touched since: back as it was, with its old date
+        if (t.status !== 'done' || at !== it.closed || !['review', 'blocked'].includes(it.status) || !((Date.parse(it.at) || Number(it.at)) <= Date.now())) return null;
+        run('UPDATE tasks SET status=?, updated_at=? WHERE id=?', it.status, new Date(Date.parse(it.at) || Number(it.at)).toISOString(), t.id); emit('task', {}); return { id: t.id };
+      }
+      if (!['review', 'blocked'].includes(t.status) || at !== it.at) return null;
+      if (act === 'ok') { const n = taskPatch(t.id, { status: 'done' }); return { id: t.id, status: t.status, at, closed: n.updated_at }; }
+      if (t.project_id) return null;   // the steps of a project are sent back from the project itself
+      const who = taskOwner(t);
+      taskPatch(t.id, { status: 'todo', note: act === 'redo' ? _t('To redo: {why}', { why: text }) : _t('Answer: {text}', { text }) });
+      if (who) offices.get(who.office).closeSay(who.name, act === 'redo' ? _t('Task #{id} “{title}” is to be redone: {why}', { id: t.id, title: t.title, why: text }) : _t('About the task #{id} “{title}”: {text}', { id: t.id, title: t.title, text }), who.office === OID ? t.id : null);
+      return { id: t.id, to: who ? who.name : '' };
+    },
+    closeSay(to, text, task_id) { addMessage({ from: 'utente', to, text, task_id }); },
     workedDirs: () => all('SELECT DISTINCT path FROM touched').map((r) => path.dirname(r.path)),
     roomNotice({ room, text }) { addMessage({ from: 'sistema', to: 'utente', text, kind: 'system', room }); },
     roomLog: (id) => all("SELECT id,ts,from_name,to_name,text,kind,delivered FROM messages WHERE room=? AND to_name NOT LIKE '%@%' ORDER BY id DESC LIMIT 300", id).map((x) => ({ ...x, office: OID })),   // the copy kept by the recipient's office: no doubles
@@ -4873,6 +4913,11 @@ const requestHandler = async (req, res) => {
       send(res, 200, { ok: true }); updater.restart(); return;
     }
     // --- a reply read aloud: macOS prepares the finished sound (nothing leaves the computer), the page plays it. Elsewhere the browser speaks by itself ---
+    if (p === '/api/say/first' && m === 'POST') {   // several windows of one computer ask who reads an "In short" aloud: only the first gets a yes
+      const b = await readBody(req), k = `${!REMOTE && hostOk(req.headers.host) ? 'here' : String(b.dev || '').slice(0, 40)}|${String(b.key || '').slice(0, 200)}`, first = !SAID.has(k);
+      SAID.add(k); if (SAID.size > 500) SAID.delete(SAID.values().next().value);
+      return send(res, 200, { first });
+    }
     if (p === '/api/say' && m === 'POST') {
       if (process.platform !== 'darwin' || REMOTE) return send(res, 501, { error: 'not here' });
       const b = await readBody(req), text = String(b.text || '').slice(0, 1200), voice = String(b.voice || ''), rate = Math.min(1.6, Math.max(0.6, Number(b.rate) || 1));
@@ -5405,6 +5450,7 @@ const requestHandler = async (req, res) => {
     send(res, 500, { error: String(err.message || err) });
   }
 };
+const SAID = new Set();   // “In short” already given to a window to read (see /api/say/first)
 const server = http.createServer(requestHandler);
 
 
