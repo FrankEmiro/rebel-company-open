@@ -3,6 +3,15 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.178.0
+- **An assistant for the tools of who already works for you.** In the employee's profile, "Tools" tab, press **Find the right tools with the assistant**. It is the guide of the hire, for a person you already have: what they need the tools for, which tools, a trial, done.
+- **First what you already have.** A colleague you choose looks at what the employee has now, at the skills and connections of this computer and at the register, and says what to keep, add or take away, and why. You follow one piece of advice, or all of them with a button.
+- **Then online, if you want.** Choose "Look online too" to look for new tools, or "Only what we already have". The same choice is now in the guided hire too.
+- Only the tools change: name, instructions and conversation stay as they are. If it does not convince you, one button puts back what they had before.
+- At the end you can, if you wish, add the new job to their instructions, or turn off the full kit so that they use only the tools chosen.
+- For now it works with employees on the Claude engine. The searches and the trials use your subscription and start only when you press.
+- New Mac and Windows packages, the first since 0.84.0.
+
 ## 0.177.0
 - **A microphone in every text field.** Go into a field, or pass over it with the mouse, and a small microphone appears: press it and speak instead of typing. It works for new tasks, instructions, notes, projects, scheduled tasks, searches and in Vision.
 - What you say goes where the cursor is, and you can correct by hand while it listens. Press the button again, Enter or Esc to stop. If you press "Save" while speaking, the text said so far is kept.

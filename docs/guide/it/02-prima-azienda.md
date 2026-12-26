@@ -38,6 +38,8 @@ Puoi anche assumere da dentro un ufficio: premi **Assumi**, poi scegli:
 
 <p align="center"><img src="../../screenshots/hire-trial.png" alt="Assunzione guidata: cosa ha in mano il dipendente, gli strumenti da aggiungere e il risultato della prova" width="100%"></p>
 
+Lo stesso assistente vale per chi lavora già con te: apri la sua scheda, in **Strumenti**, e premi **Trova gli strumenti giusti con l'assistente**. Dici a cosa servono; un collega ti dice cosa tenere, aggiungere o togliere tra quello che avete già e, se vuoi, cerca online. Nome, istruzioni e conversazione non cambiano, e puoi rimettere tutto com'era.
+
 ## Apri la scheda del dipendente
 
 Clicca un dipendente e apri la **Scheda**. Ha queste sezioni:

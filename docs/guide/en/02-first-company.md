@@ -38,6 +38,8 @@ You can also hire from inside an office: press **+ Hire**, then choose:
 
 <p align="center"><img src="../../screenshots/hire-trial.png" alt="Guided hire: what the employee has in hand, the tools you can add and the result of the trial" width="100%"></p>
 
+The same assistant works for an employee you already have: open the profile, **Tools** tab, and press **Find the right tools with the assistant**. Say what the tools are for; a colleague says what to keep, add or take away among what you already have and, if you want, looks online. Name, instructions and conversation do not change, and you can put everything back as it was.
+
 ## Open the employee's profile
 
 Click an employee and open the **Profile**. It has tabs:

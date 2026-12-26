@@ -251,9 +251,9 @@ async function call(path, body) {
     console.log(`Plan #${j.id} proposed. ${j.note}`);
   } else if (cmd === 'toolbook') {   // the company register of the tools tried, and the report of a search asked by the owner
     const sub = pos[1] || 'list', id = pos[2];
-    if (!['list', 'found', 'done'].includes(sub) || (sub !== 'list' && !id) || (sub === 'found' && !flags.name)) { console.error('Usage: toolbook list [--q word] | toolbook found ID --name "Name" --url "https://…" --kind skill|mcp|app --what "..." --cost "..." --risk "..." --why "..." | toolbook done ID --summary "..."'); process.exit(2); }
-    const { name, url, kind, what, cost, risk, why, summary, q } = flags;
-    const j = await call('/api/h/toolbook', { action: sub, id, name, url, kind, what, cost, risk, why, summary, q });
+    if (!['list', 'found', 'advise', 'done'].includes(sub) || (sub !== 'list' && !id) || (sub === 'found' && !flags.name) || (sub === 'advise' && (!flags.item || !flags.verdict))) { console.error('Usage: toolbook list [--q word] | toolbook found ID --name "Name" --url "https://…" --kind skill|mcp|app --what "..." --cost "..." --risk "..." --why "..." | toolbook advise ID --item "id" --verdict keep|add|remove --why "..." | toolbook done ID --summary "..."'); process.exit(2); }
+    const { name, url, kind, what, cost, risk, why, summary, q, item, verdict } = flags;
+    const j = await call('/api/h/toolbook', { action: sub, id, name, url, kind, what, cost, risk, why, summary, q, item, verdict });
     console.log(j.text || '(empty register)');
   } else if (cmd === 'tools') {
     const j = await call('/api/h/tools');

@@ -1218,7 +1218,7 @@ function renameEmployee(emp, newName) {
   try {
     for (const [t, c] of [['messages', 'from_name'], ['messages', 'to_name'], ['events', 'employee'], ['tasks', 'assignee'], ['tasks', 'created_by'], ['proposals', 'from_name'], ['runs_log', 'employee'], ['schedules', 'created_by']]) run(`UPDATE ${t} SET ${c}=? WHERE ${c}=?`, nn, old);
     run('UPDATE employees SET name=? WHERE id=?', nn, emp.id);
-    db.exec('COMMIT');
+    db.exec('COMMIT'); HIRING.renamed(emp.id, nn);
   } catch (err) { try { db.exec('ROLLBACK'); } catch {} return _t('rename failed: {message}', { message: err.message }); }
   for (const o of offices.values()) if (o.id !== OID && o.renameAddress) o.renameAddress(OID, old, nn);   // mail between offices uses “Name@office”
   roomsRename(`${old}@${OID}`, `${nn}@${OID}`);
@@ -2576,14 +2576,14 @@ const nudged = new Map();   // employee id -> { id: last message id announced to
 const waiters = new Map();   // employee id -> { w: the newest waiter of its phone session, seen }
 const phoneOff = (e, term) => !!e.hold && !term && !hiddenTerm.isAlive(`${OID}-${e.id}`) && Date.now() - (holdAt.get(e.id) || 0) > 45000;
 const stateOf = () => {
-  const trial = HIRING.onTrial();
+  const trial = HIRING.onTrial(), growing = HIRING.growing();
   const employees = all('SELECT * FROM employees ORDER BY sort, id').map((e) => {
     const r = running.get(e.id);
     const pending = one('SELECT COUNT(*) c FROM messages WHERE to_name=? AND delivered=0', e.name).c;
     const { prompt, notes, pinned, ...light } = e;   // instructions and notes can be tens of KB: sent only when the profile opens (GET /api/employees/:id)
     const term = liveTerminal(e.session_id);
     return { ...light, avatar: avOut(e), terminal: term, phone_off: phoneOff(e, term), has_session: !!e.session_id, session_full: e.session_id, pending,
-      working: !!r, activity: r ? r.last : '', since: r ? r.started : null, used_today: usedToday(e.name), ...(trial.has(e.id) ? { trial: true } : {}) };
+      working: !!r, activity: r ? r.last : '', since: r ? r.started : null, used_today: usedToday(e.name), ...(trial.has(e.id) ? { trial: true } : {}), ...(growing.has(e.id) ? { growing: true } : {}) };
   });
   return {
     office: { open: officeOpen(), org_max_operatives: maxOperatives(), org_max_managers: maxManagers(), max_parallel: Number(getSetting('max_parallel')), max_hops: Number(getSetting('max_hops')),
