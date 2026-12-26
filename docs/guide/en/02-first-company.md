@@ -33,10 +33,10 @@ Read it, change what you do not like by replying in the chat, then press **Appro
 
 You can also hire from inside an office: press **+ Hire**, then choose:
 
-- **Guide me**: five steps (who they are, what they do, tools, trial, hire). A colleague looks for the right tools, the new employee does a real example with one tool at a time, and you keep it or discard it. It saves by itself, so you can close it and come back. The searches and the trials use your subscription. In the trials the employee is told to stop at the draft.
+- **Guide me**: five steps (who they are, what they do, tools, trial, hire). A colleague looks for the right tools, the new employee does a real example. In the trial you see what they have in hand: add skills and connections, take away what is not needed (the × next to each one) and press **Go on with the trial**, as many times as you like. They remember what you have done together. When you are happy, hire them. It saves by itself, so you can close it and come back. The searches and the trials use your subscription. In the trials the employee is told to stop at the draft.
 - **I do it myself**: the form with everything on one page.
 
-<p align="center"><img src="../../screenshots/hire-trial.png" alt="Guided hire: the result of a trial, with the buttons Discard it and Keep it" width="100%"></p>
+<p align="center"><img src="../../screenshots/hire-trial.png" alt="Guided hire: what the employee has in hand, the tools you can add and the result of the trial" width="100%"></p>
 
 ## Open the employee's profile
 

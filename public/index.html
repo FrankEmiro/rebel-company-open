@@ -946,7 +946,7 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .hrrun { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 14px; background: var(--accent-light); } .hrrun > div { flex: 1; min-width: 0; } .hrrun small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hrrun > i { font-size: 22px; color: var(--accent); }
 .hrgo { display: flex; gap: 14px; align-items: center; justify-content: space-between; margin-top: 10px; } .hrgo .note { margin: 0 !important; } .hrgo .btn { flex: none; } .tgrid.hrsk { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-height: 230px; } .hrsk a { color: var(--muted); }
 .hrtabs { width: fit-content; max-width: 100%; overflow-x: auto; margin-bottom: 12px; } .hrtabs button { white-space: nowrap; } .hrres { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; } .hrresh { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); } .hrresh .sp { flex: 1; } .hrtext { padding: 16px 18px; max-height: 420px; overflow: auto; } .hrtext h1, .hrtext h2 { font-size: 17px; }
-.hrverdict { margin-top: 14px; border-radius: 16px; padding: 16px 18px; background: var(--surface2); } .hrverdict input { width: 100%; margin: 10px 0 12px; }
+.hrverdict { margin-top: 14px; border-radius: 16px; padding: 16px 18px; background: var(--surface2); } .hrverdict input { width: 100%; margin: 10px 0 12px; } .hrpill { display: inline-flex; align-items: center; gap: 6px; padding-right: 5px; } .hrpill button i { color: var(--muted) !important; } .hrpill button { border: 0; background: none; color: inherit; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; opacity: .65; } .hrpill button:hover { opacity: 1; background: var(--surface2); } .hradd { margin-top: 14px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 16px; } #hrSkq { width: 100%; margin: 0 0 10px; } .hrgood { font-style: normal; font-size: 11px; color: var(--accent); font-weight: 600; } .hrclean { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; cursor: pointer; } .hrclean input { width: auto; margin: 0; } #hrTry .tcard[hidden] { display: none; }
 .hrdraft { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; } .hrdraft > button:first-child { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; } .hrdraft span { flex: 1; min-width: 0; } .hrdraft small { display: block; color: var(--muted); }
 @media (max-width: 640px) { .hrbody { padding: 18px 16px 24px; } .hrpick { grid-template-columns: 1fr; } .hrsteps em, .hrsaved { display: none; } .hrwho { grid-template-columns: 1fr; justify-items: center; gap: 14px; } .hrwho > div:last-child { width: 100%; } .hrcards { grid-template-columns: 1fr; } .hrgo { flex-direction: column; align-items: stretch; } .hrgo .btn { justify-content: center; } .hrsearch select { flex: 1; max-width: none; } }
 .kpcard { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
@@ -6681,7 +6681,7 @@ function openEmp(e) {
   }
 }
 // ── guided hiring: who, what, tools, trial, hire. The register of the tools is one for the whole company (lib/hire.js) ──
-const HR = { view: 'choose', d: null, drafts: [], book: [], tl: null, repo: {}, pick: {}, conn: {}, tool: '', shown: -1, reason: '', ask: null, extra: '', who: '', bq: '', bf: '', faces: 0, timer: 0, save: 0, dirty: {}, busy: false, rec: null };
+const HR = { view: 'choose', d: null, drafts: [], book: [], tl: null, repo: {}, pick: {}, conn: {}, tool: '', shown: -1, reason: '', out: '', skq: '', clean: false, ask: null, extra: '', who: '', bq: '', bf: '', faces: 0, timer: 0, save: 0, dirty: {}, busy: false, rec: null };
 const HRSTEPS = () => [_t('Who they are'), _t('What they do'), _t('Tools'), _t('Trial'), _t('Hire')];
 const HRLOOKS = () => [[_t('Practical'), _t('You are practical: few words, concrete proposals, the most useful thing first.')], [_t('Creative'), _t('You are creative: you look for fresh angles and propose more than one idea, without exaggerating.')], [_t('Precise'), _t('You are precise: you check facts and numbers and say clearly what you are not sure of.')], [_t('Warm'), _t('You are warm and patient: you explain simply and you listen before answering.')], [_t('Frank'), _t('You are frank: if an idea does not convince you, you say so and explain why.')]];
 const hrOpen = () => $('#mHire').classList.contains('open');
@@ -6698,8 +6698,8 @@ async function hrFlush() {
   if (HR.d && Object.keys(b).length) try { HR.d = { ...(await api('/api/hires/' + HR.d.id, 'PUT', b)), ...HR.dirty }; } catch (e) { HR.dirty = { ...b, ...HR.dirty }; throw e; }
 }
 function hrSet(k, v) { HR.d[k] = v; HR.dirty[k] = v; clearTimeout(HR.save); HR.save = setTimeout(() => hrFlush().catch(() => {}), 600); }
-async function hrGo(step) { try { hrMicStop(); await hrFlush(); hrSet('step', step); await hrFlush(); } catch { return; } HR.shown = -1; HR.reason = ''; HR.view = 'step'; hrDraw(); const b = $('#cHire .hrbody'); if (b) b.scrollTop = 0; }
-async function hrEdit(d) { Object.assign(HR, { d, view: 'step', dirty: {}, tool: '', shown: -1, reason: '', ask: null, extra: '', pick: {}, conn: {}, faces: 0, tl: null, booked: false, showHave: false }); hrDraw(); }
+async function hrGo(step) { try { hrMicStop(); await hrFlush(); hrSet('step', step); await hrFlush(); } catch { return; } HR.shown = -1; HR.reason = ''; HR.out = ''; HR.view = 'step'; hrDraw(); const b = $('#cHire .hrbody'); if (b) b.scrollTop = 0; }
+async function hrEdit(d) { Object.assign(HR, { d, view: 'step', dirty: {}, tool: '', shown: -1, reason: '', out: '', skq: '', clean: false, ask: null, extra: '', pick: {}, conn: {}, faces: 0, tl: null, booked: false, showHave: false }); hrDraw(); }
 async function hrAct(name, body) {
   if (HR.busy) return null; HR.busy = true; $('#cHire').classList.add('hrwait');
   try { await hrFlush(); const r = await api(`/api/hires/${HR.d.id}/${name}`, 'POST', body || {}); if (r && r.tools) HR.d = r; loadState(); return r; } catch { return null; } finally { HR.busy = false; $('#cHire').classList.remove('hrwait'); }
@@ -6734,7 +6734,7 @@ function hrFacts(x) {
   const f = []; if (x.checked) { f.push(`<span title="GitHub"><i class="ph-bold ph-star"></i> ${Number(x.stars || 0).toLocaleString(LOCALE)}</span>`, _t('updated {day}', { day: hrDay(x.pushed) }), esc(x.license || _t('no license'))); if (x.archived) f.push(`<b class="hrbad">${_t('abandoned')}</b>`); } else f.push(_t('not checked on GitHub'));
   return `<div class="hrfacts">${f.map((y) => (y.startsWith('<') ? y : `<span>${y}</span>`)).join('')}</div>`;
 }
-const hrTool = (x, acts, st) => `<div class="hrtool ${st || ''}"><div class="hrth"><i class="ph-bold ph-${hrIcon(x.kind)}"></i><div><b>${esc(x.name)}</b><small>${hrKind(x.kind)}${st === 'kept' ? ` · ${_t('kept')}` : st === 'discarded' ? ` · ${_t('discarded')}` : ''}</small></div>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(_t('Open its page'))}"><i class="ph-bold ph-arrow-square-out"></i></a>` : ''}</div>
+const hrTool = (x, acts, st) => `<div class="hrtool ${st || ''}"><div class="hrth"><i class="ph-bold ph-${hrIcon(x.kind)}"></i><div><b>${esc(x.name)}</b><small>${hrKind(x.kind)}${st === 'kept' ? ` · ${_t('in use')}` : st === 'discarded' ? ` · ${_t('discarded')}` : ''}</small></div>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" title="${esc(_t('Open its page'))}"><i class="ph-bold ph-arrow-square-out"></i></a>` : ''}</div>
   ${x.what ? `<p>${esc(x.what)}</p>` : ''}${x.why ? `<p class="hrwhy">${esc(x.why)}</p>` : ''}
   ${x.cost ? `<div class="hrkv"><i class="ph-bold ph-coins"></i><span>${esc(x.cost)}</span></div>` : ''}${x.risk ? `<div class="hrkv"><i class="ph-bold ph-warning"></i><span>${esc(x.risk)}</span></div>` : ''}${hrFacts(x)}${hrPast(x)}${acts ? `<div class="hracts">${acts}</div>` : ''}</div>`;
 const hrWait = (t, sub, btn) => `<div class="hrrun"><span class="phspin"></span><div><b>${t}</b><small>${sub || ''}</small></div>${btn || ''}</div>`;
@@ -6755,45 +6755,61 @@ function hrSearchBox() {
     <button type="button" class="btn ${HR.d.tools.length ? 'btn-secondary' : 'btn-primary'}" data-h="search"><i class="ph-bold ph-magnifying-glass"></i> ${HR.d.tools.length ? _t('Search again') : _t('Search for me')}</button></div>
     <span class="note">${ch(who) ? _t('{name} asks Google\'s AI in Chrome and checks every project on GitHub.', { name: esc(who.name) }) : _t('{name} does not have Chrome: they use the normal web search.', { name: esc(who.name) })} ${_t('It uses your subscription, only when you press. Nothing gets installed.')}</span>`;
 }
-const hrCards = () => HR.d.tools.map((x) => hrTool(x, `${x.state === 'kept' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-h="drop" data-id="${x.id}">${_t('Remove')}</button>`}<button type="button" class="btn btn-secondary btn-sm" data-h="try" data-id="${x.id}">${x.state === 'found' ? _t('Try it') : _t('Try it again')}</button>`, x.state)).join('') || `<div class="hrempty"><i class="ph-bold ph-toolbox"></i>${_t('No tool yet. Start a search, add one with a link, or go on without: they already read, write and use the files.')}${HR.book.length ? `<div style="margin-top:14px"><button type="button" class="btn btn-secondary btn-sm" data-h="book"><i class="ph-bold ph-books"></i> ${_t('{n} already in the register: look there first', { n: HR.book.length })}</button></div>` : ''}</div>`;
+const hrCards = () => HR.d.tools.map((x) => hrTool(x, `${x.on ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-h="drop" data-id="${x.id}">${_t('Remove')}</button>`}<button type="button" class="btn btn-secondary btn-sm" data-h="try" data-id="${x.id}">${x.on ? _t('They have it: change') : x.state === 'found' ? _t('Try it') : _t('Try it again')}</button>`, x.on ? 'kept' : x.state)).join('') || `<div class="hrempty"><i class="ph-bold ph-toolbox"></i>${_t('No tool yet. Start a search, add one with a link, or go on without: they already read, write and use the files.')}${HR.book.length ? `<div style="margin-top:14px"><button type="button" class="btn btn-secondary btn-sm" data-h="book"><i class="ph-bold ph-books"></i> ${_t('{n} already in the register: look there first', { n: HR.book.length })}</button></div>` : ''}</div>`;
 
-function hrTryBox() {   // the tool chosen for the trial: which skills, or which connection
-  const x = HR.d.tools.find((q) => q.id === HR.tool);
-  if (!x) return `<span class="note">${_t('A first trial with nothing added: so you see what the tools really change.')}</span>`;
-  let h = '';
+// everything the new employee has in hand right now: each thing goes away on its own
+const hrName = (id) => ((HR.tl ? [...HR.tl.connections, ...(HR.tl.skills || [])] : []).find((c) => c.id === id) || { name: id.replace(/^(app:|mcp__)/, '') }).name;
+function hrKit() {
+  const d = HR.d, pill = (label, icon, tool, item, title) => `<span class="hrchip kept hrpill" title="${esc(title || '')}"><i class="ph-bold ph-${icon}"></i> ${esc(label)}<button type="button" data-h="out" data-id="${esc(tool)}" data-item="${esc(item)}" title="${esc(_t('Take it away'))}" aria-label="${esc(_t('Take it away'))}: ${esc(label)}"><i class="ph-bold ph-x"></i></button></span>`;
+  const l = [...d.tools.filter((x) => x.on).flatMap((x) => [...(x.skills || []).map((k) => pill(hrName(k), 'lightning', x.id, k, x.name)), ...(x.conn ? [pill(hrName(x.conn), 'plugs-connected', x.id, x.conn, x.name)] : [])]), ...(d.loose || []).map((k) => pill(hrName(k), /^app:|^user:|^plugin:/.test(k) ? 'lightning' : 'plugs-connected', '', k))];
+  const x = HR.out && d.tools.find((q) => q.id === HR.out.tool);
+  return `<div class="hrchips">${l.join('') || `<span class="note" style="margin:0">${_t('Nothing added: they already read, write and use files and the web.')}</span>`}</div>${x ? `<div class="hrverdict"><b>${_t('Take away “{name}”?', { name: esc(hrName(HR.out.item)) })}</b><input id="hrReason" placeholder="${esc(_t('Why? (optional) It stays in the register, so nobody tries it again for nothing'))}"><div class="hracts"><button type="button" class="btn btn-secondary btn-sm" data-h="outno">${_t('Cancel')}</button><button type="button" class="btn btn-primary btn-sm" data-h="outyes">${_t('Take it away')}</button></div></div>` : ''}`;
+}
+function hrTryBox() {   // the tool pressed under "Add something": which skills, or which connection
+  const x = HR.d.tools.find((q) => q.id === HR.tool); if (!x) return '';
+  let h = x.what ? `<p class="note" style="margin:0 0 12px">${esc(x.what)}${x.risk ? ` <b>${_t('Watch out:')}</b> ${esc(x.risk)}` : ''}</p>` : '', can = false;
   const r = x.repo ? HR.repo[x.repo] : null;
   if (x.repo && !r) { hrRepo(x.repo); h += `<span class="note"><span class="phspin"></span> ${_t('Reading the project on GitHub…')}</span>`; }
+  if (r && r.failed && x.kind === 'skill') h += `<div class="hrpast discarded"><i class="ph-bold ph-warning"></i><span>${_t('GitHub did not answer, so I cannot show the skills of this project.')} <button type="button" class="hrlink" data-h="again">${_t('Try again')}</button></span></div>`;
   if (r && r.skills && r.skills.length) {
-    const p = HR.pick[x.id] = HR.pick[x.id] || new Set((x.skills || []).length || r.skills.length > 1 ? [] : [r.skills[0].dir]);
-    h += `<label class="hrl">${_t('Skills to try')}${r.skills.length > 1 ? ` <button type="button" class="btn btn-ghost btn-sm" data-h="allsk">${p.size === r.skills.length ? _t('Untick all') : _t('Tick all')}</button>` : ''}</label><div class="tgrid sk hrsk">${r.skills.map((k) => `<label class="tcard sk ${p.has(k.dir) ? 'on' : ''}"><input type="checkbox" data-hsk="${esc(k.dir)}" ${p.has(k.dir) ? 'checked' : ''}><span class="tsk"><b>${esc(k.name)}</b><small title="${esc(k.description || '')}">${esc(k.description || k.path)}</small></span><a href="https://github.com/${esc(x.repo)}/blob/${esc(r.branch)}/${esc(k.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener noreferrer" title="${esc(_t('Read it on GitHub'))}"><i class="ph-bold ph-eye"></i></a></label>`).join('')}</div>
-      <span class="note">${(x.skills || []).length ? _t('Already downloaded: {list}. Tick others only to change them.', { list: x.skills.map((k) => esc(k.replace(/^app:/, ''))).join(', ') }) : _t('Pick only the ones for this job. They are written by others: with the eye you read them before trying. They get downloaded when you press “Start the trial”.')}</span>`;
+    const has = (k) => (x.skills || []).some((id) => { const n = id.replace(/^app:/, ''), b = k.dir.split('/').pop().toLowerCase(); return n === b || n.endsWith('-' + b); });
+    const hint = `${x.url} ${x.name} ${x.why || ''} ${x.what || ''}`.toLowerCase(), good = (k) => new RegExp(`(^|[^\\w-])${k.name.toLowerCase().replace(/[^\w-]/g, '.')}($|[^\\w-])`).test(hint);
+    const left = r.skills.filter((k) => !has(k)), p = HR.pick[x.id] = HR.pick[x.id] || new Set((x.skills || []).length ? [] : r.skills.length === 1 ? [r.skills[0].dir] : left.filter(good).map((k) => k.dir));
+    left.sort((a, b) => good(b) - good(a)); can = left.length > 0;
+    h += left.length ? `<label class="hrl">${_t('Skills to add')}${left.length > 1 ? ` <button type="button" class="btn btn-ghost btn-sm" data-h="allsk">${p.size >= left.length ? _t('Untick all') : _t('Tick all')}</button>` : ''}</label>${left.length > 9 ? `<input id="hrSkq" placeholder="${esc(_t('Search among {n} skills…', { n: left.length }))}">` : ''}<div class="tgrid sk hrsk">${left.map((k) => `<label class="tcard sk ${p.has(k.dir) ? 'on' : ''}"><input type="checkbox" data-hsk="${esc(k.dir)}" ${p.has(k.dir) ? 'checked' : ''}><span class="tsk"><b>${esc(k.name)}${good(k) ? ` <em class="hrgood">${_t('suggested')}</em>` : ''}</b><small title="${esc(k.description || '')}">${esc(k.description || k.path)}</small></span><a href="https://github.com/${esc(x.repo)}/blob/${esc(r.branch)}/${esc(k.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener noreferrer" title="${esc(_t('Read it on GitHub'))}"><i class="ph-bold ph-eye"></i></a></label>`).join('')}</div>
+      <span class="note">${_t('Pick only the ones for this job. They are written by others: with the eye you read them first. They get downloaded when you press “Add”.')}</span>` : `<span class="note">${_t('They already have all the skills of this project.')}</span>`;
   }
-  if (!x.repo || x.kind !== 'skill' || (r && !(r.skills || []).length)) {
-    const cs = HR.tl ? HR.tl.connections : [];
+  if (!x.repo || x.kind !== 'skill' || (r && !r.failed && !(r.skills || []).length)) {
+    const cs = HR.tl ? HR.tl.connections : []; can = true;
     h += `<label class="hrl">${_t('Connection to use')}</label><div class="hrsearch"><select id="hrConn"><option value="">${_t('Choose it when it is connected…')}</option>${cs.map((c) => `<option value="${esc(c.id)}" ${(HR.conn[x.id] ?? x.conn) === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
       <button type="button" class="btn btn-ghost btn-sm" data-h="tl"><i class="ph-bold ph-arrows-clockwise"></i> ${_t('Refresh')}</button><button type="button" class="btn btn-secondary btn-sm" data-h="connect"><i class="ph-bold ph-plugs-connected"></i> ${_t('Have it connected')}</button></div>
       <span class="note">${_t('The Director reads its instructions, tells you in the chat what it installs and waits for your yes. Then come back here and choose it.')}</span>`;
   }
-  return h;
+  return `<div class="hradd">${h}${can ? `<div class="hracts" style="margin-top:12px"><button type="button" class="btn btn-primary btn-sm" data-h="equip"><i class="ph-bold ph-plus"></i> ${_t('Add to {name}', { name: esc(HR.d.name) })}</button></div>` : ''}</div>`;
 }
-async function hrRepo(repo) { if (HR.repo[repo] === undefined) { HR.repo[repo] = null; try { HR.repo[repo] = await api('/api/skills/repo?repo=' + encodeURIComponent(repo) + '&describe=1'); } catch { HR.repo[repo] = { skills: [], branch: '' }; } hrLive(); } }
+const hrHave = () => (HR.tl ? `<div class="tgrid">${HR.tl.connections.filter((c) => HR.d.step === 3 || !(HR.d.loose || []).includes(c.id)).map((c) => `<label class="tcard ${HR.d.have.includes(c.id) ? 'on' : ''}"><input type="checkbox" data-hhave="${esc(c.id)}" ${HR.d.have.includes(c.id) ? 'checked' : ''}><i class="ph-bold ph-plugs-connected tci"></i><span class="tcn">${esc(c.name)}</span><i class="ph-bold ph-check-circle tck"></i></label>`).join('')}</div>` : '<span class="phspin"></span>');
+async function hrRepo(repo) { if (HR.repo[repo] === undefined) { HR.repo[repo] = null; try { HR.repo[repo] = await api('/api/skills/repo?repo=' + encodeURIComponent(repo) + '&describe=1'); } catch { HR.repo[repo] = { skills: [], branch: '', failed: true }; } hrLive(); } }
 function hrResult() {
   const l = HR.d.trials || []; if (!l.length) return '';
-  const i = HR.shown >= 0 && HR.shown < l.length ? HR.shown : l.length - 1, r = l[i], x = HR.d.tools.find((q) => q.id === r.tool), last = i === l.length - 1, e = emp(HR.d.emp);
-  const st = last ? r.state : 'done', name = (y) => (y.tool ? esc(y.name) : _t('Without tools'));
+  const i = HR.shown >= 0 && HR.shown < l.length ? HR.shown : l.length - 1, r = l[i], last = i === l.length - 1, e = emp(HR.d.emp);
+  const st = last ? r.state : 'done', name = (y) => esc(y.name || _t('Without new tools'));
   const tabs = l.length > 1 ? `<div class="bellseg hrtabs">${l.map((y, k) => `<button type="button" class="${k === i ? 'on' : ''}" data-h="show" data-id="${k}">${k + 1}. ${name(y)}</button>`).join('')}</div>` : '';
   if (st === 'closed') return tabs + `<div class="hrrun"><i class="ph-bold ph-pause-circle"></i><div><b>${_t('The office is closed')}</b><small>${_t('{name} starts as soon as you open it.', { name: esc(HR.d.name) })}</small></div>${hrOpenOff()}</div>`;
   if (st === 'working' || st === 'queued') return tabs + hrWait(_t('{name} is doing the trial', { name: esc(HR.d.name) }), esc(hrDoing(e) || _t('You can close this window: the trial goes on.')), `<button type="button" class="btn btn-ghost btn-sm" data-h="stop" data-id="${HR.d.emp}">${_t('Stop')}</button>`);
-  const verdict = x && last && ['trying', 'kept'].includes(x.state) ? `<div class="hrverdict"><b>${x.state === 'kept' ? _t('You kept “{name}”.', { name: esc(x.name) }) : _t('Do you like how it works with “{name}”?', { name: esc(x.name) })}</b><input id="hrReason" value="${esc(HR.reason)}" placeholder="${esc(_t('Why? Two words are enough: they stay in the register'))}"><div class="hracts"><button type="button" class="btn btn-secondary" data-h="no"><i class="ph-bold ph-x"></i> ${_t('Discard it')}</button>${x.state === 'kept' ? '' : `<button type="button" class="btn btn-primary" data-h="yes"><i class="ph-bold ph-check"></i> ${_t('Keep it')}</button>`}</div></div>` : '';
+  const verdict = last ? `<div class="hrverdict"><b>${_t('Is it what you need?')}</b><p class="note" style="margin:4px 0 12px">${_t('If something is missing, add or take away tools above and go on: {name} remembers what you have done together. When you are happy, hire them.', { name: esc(HR.d.name) })}</p><div class="hracts"><button type="button" class="btn btn-secondary" data-h="more"><i class="ph-bold ph-plus"></i> ${_t('Change the tools')}</button><button type="button" class="btn btn-primary" data-h="step" data-id="5">${_t('It is fine: go to the hire')}</button></div></div>` : '';
   return `${tabs}<div class="hrres"><div class="hrresh">${face(e || hrMe(), 30, false)}<b>${name(r)}</b><span class="note">${fmtD(Date.parse(r.at))}</span><span class="sp"></span>${e ? `<button type="button" class="hrlink" data-h="chat" data-id="${e.id}">${_t('Open the chat')}</button>` : ''}</div><div class="hrtext">${r.text ? `<div class="mdview">${mdDoc(splitBrief(r.text).body)}</div>` : `<span class="note">${_t('No answer: the work stopped before the end. Open the chat to see why.')}</span>`}</div></div>${verdict}`;
 }
 function hrLive() {
   if (!hrOpen() || !HR.d || HR.view !== 'step') return;
   const st = HR.d.step;
   if (st === 3) { setH($('#hrSearch'), hrSearchBox()); setH($('#hrCards'), hrCards()); }
-  if (st === 4) { setH($('#hrChips'), hrChips()); setH($('#hrTry'), hrTryBox()); setH($('#hrRes'), hrResult()); const l = (HR.d.trials || []).slice(-1)[0], b = $('#hrStart'); if (b) b.disabled = !!(l && ['working', 'queued'].includes(l.state)); }
+  if (st === 4) { const q = $('#hrSkq'), f = q && document.activeElement === q, w = $('#hrReason'), wf = w && document.activeElement === w; setH($('#hrKit'), hrKit()); setH($('#hrChips'), hrChips()); setH($('#hrTry'), hrTryBox()); setH($('#hrGo'), hrGoBox()); hrSkq(f); if ($('#hrReason')) { $('#hrReason').value = HR.reason; if (wf) $('#hrReason').focus(); } setH($('#hrRes'), hrResult()); }
 }
-const hrChips = () => [{ id: '', name: _t('Without tools'), kind: '' }, ...HR.d.tools].map((x) => `<button type="button" class="hrchip ${HR.tool === x.id ? 'on' : ''} ${x.state || ''}" data-h="tool" data-id="${x.id}">${x.state === 'kept' ? '<i class="ph-bold ph-check"></i> ' : x.state === 'discarded' ? '<i class="ph-bold ph-x"></i> ' : ''}${esc(x.name)}</button>`).join('');
+const hrChips = () => { const l = HR.d.tools.filter((x) => !x.on || x.repo); return l.map((x) => `<button type="button" class="hrchip ${HR.tool === x.id ? 'on' : ''} ${x.on ? '' : x.state || ''}" data-h="tool" data-id="${x.id}" title="${esc(x.what || '')}"><i class="ph-bold ph-${x.on ? 'plus' : x.state === 'discarded' ? 'arrow-counter-clockwise' : 'plus'}"></i> ${esc(x.name)}</button>`).join('') + `<button type="button" class="hrlink" data-h="have"><i class="ph-bold ph-plugs-connected"></i> ${_t('Already connected here')}</button><button type="button" class="hrlink" data-h="book"><i class="ph-bold ph-books"></i> ${_t('From the register')}</button><button type="button" class="hrlink" data-h="link"><i class="ph-bold ph-link"></i> ${_t('With a link')}</button><button type="button" class="hrlink" data-h="step" data-id="3"><i class="ph-bold ph-magnifying-glass"></i> ${_t('Look for others')}</button>`; };
+const hrOn = () => !!(HR.d.trials || []).length && HR.d.talked;   // there is a conversation to carry on
+const hrGoBox = () => { const on = hrOn(), l = (HR.d.trials || []).slice(-1)[0], wait = !!(l && ['working', 'queued'].includes(l.state)); return `<span class="note">${on ? `<label class="hrclean"><input type="checkbox" id="hrClean" ${HR.clean ? 'checked' : ''}> ${_t('Start from a new conversation')}</label>` : ''}${_t('It uses your subscription. They are told to stop at the draft.')}</span><button type="button" class="btn btn-primary" id="hrStart" data-h="start" ${wait ? 'disabled' : ''}><i class="ph-bold ph-play"></i> ${on && !HR.clean ? _t('Go on with the trial') : _t('Start the trial')}</button>`; };
+function hrSkq(focus) { const q = $('#hrSkq'); if (!q) return; if (q.value !== HR.skq) q.value = HR.skq; if (focus) q.focus(); const w = HR.skq.toLowerCase(); document.querySelectorAll('#hrTry .tcard.sk').forEach((c) => { c.hidden = !!w && !c.textContent.toLowerCase().includes(w); }); }
+const hrLinkBox = () => `<div id="hrLinkBox" hidden><div class="hrsearch"><input id="hrLn" placeholder="${esc(_t('Name'))}"><input id="hrLu" placeholder="https://github.com/…"><select id="hrLk"><option value="skill">${_t('Skill')}</option><option value="mcp">${_t('Connection')}</option><option value="app">${_t('Program')}</option></select><button type="button" class="btn btn-secondary btn-sm" data-h="addlink">${_t('Add')}</button></div></div>`;
 
 function hrStep(d) {
   const st = d.step;
@@ -6810,11 +6826,12 @@ function hrStep(d) {
       + hrArea('hrEx', 'example', d.example, _t('A real example of the work'), _t('It is what they will do in the trial: the more real it is, the more you understand if they are good.'), _t('e.g. prepare next week\'s posts for LinkedIn and Instagram: text, idea for the image, day and time'), 120);
   if (st === 3) return `<div id="hrSearch"></div><div class="hrcards" id="hrCards"></div>
       <div class="hrmore"><button type="button" class="hrlink" data-h="book"><i class="ph-bold ph-books"></i> ${_t('Take one from the register')}</button><button type="button" class="hrlink" data-h="link"><i class="ph-bold ph-link"></i> ${_t('Add one with a link')}</button><button type="button" class="hrlink" data-h="have"><i class="ph-bold ph-plugs-connected"></i> ${_t('Use what is already connected')}${d.have.length ? ` (${d.have.length})` : ''}</button></div>
-      <div id="hrLinkBox" hidden><div class="hrsearch"><input id="hrLn" placeholder="${esc(_t('Name'))}"><input id="hrLu" placeholder="https://github.com/…"><select id="hrLk"><option value="skill">${_t('Skill')}</option><option value="mcp">${_t('Connection')}</option><option value="app">${_t('Program')}</option></select><button type="button" class="btn btn-secondary btn-sm" data-h="addlink">${_t('Add')}</button></div></div>
-      <div id="hrHave" ${HR.showHave ? '' : 'hidden'}>${HR.tl ? `<div class="tgrid">${HR.tl.connections.map((c) => `<label class="tcard ${d.have.includes(c.id) ? 'on' : ''}"><input type="checkbox" data-hhave="${esc(c.id)}" ${d.have.includes(c.id) ? 'checked' : ''}><i class="ph-bold ph-plugs-connected tci"></i><span class="tcn">${esc(c.name)}</span><i class="ph-bold ph-check-circle tck"></i></label>`).join('')}</div>` : '<span class="phspin"></span>'}<span class="note">${_t('They are ready at once, also in the trials. Turn on only what the job needs.')}</span></div>`;
-  if (st === 4) return `<div class="hrq"><label>${_t('What do we try?')}</label><div class="hrchips" id="hrChips"></div></div><div id="hrTry" class="hrq"></div>
-      <div class="hrq"><label for="hrAsk">${_t('The work of the trial')}</label><textarea id="hrAsk" style="min-height:90px">${esc(HR.ask ?? (d.example || d.job))}</textarea><div class="hrgo"><span class="note">${_t('It uses your subscription. They stop at the draft: they do not send or publish.')}</span><button type="button" class="btn btn-primary" id="hrStart" data-h="start"><i class="ph-bold ph-play"></i> ${_t('Start the trial')}</button></div></div><div id="hrRes"></div>`;
-  const kept = d.tools.filter((x) => x.state === 'kept'), cn = d.have.map((i) => ((HR.tl ? HR.tl.connections : []).find((c) => c.id === i) || { name: i }).name);
+      ${hrLinkBox()}
+      <div id="hrHave" ${HR.showHave ? '' : 'hidden'}>${hrHave()}<span class="note">${_t('They are ready at once, also in the trials. Turn on only what the job needs.')}</span></div>`;
+  if (st === 4) return `<div class="hrq"><label>${_t('What {name} has now', { name: esc(d.name) })}</label><div id="hrKit"></div></div>
+      <div class="hrq" id="hrAddQ"><label>${_t('Add something')}</label><div class="hrchips" id="hrChips"></div><div id="hrTry"></div>${hrLinkBox()}<div id="hrHave" ${HR.showHave ? '' : 'hidden'}>${hrHave()}</div></div>
+      <div class="hrq"><label for="hrAsk">${hrOn() ? _t('What do they do now?') : _t('The work of the trial')}</label><textarea id="hrAsk" style="min-height:90px" placeholder="${esc(_t('Empty: they do the same work again with what they have now, improving it.'))}">${esc(HR.ask ?? (hrOn() ? '' : d.example || d.job))}</textarea><div class="hrgo" id="hrGo"></div></div><div id="hrRes"></div>`;
+  const kept = [...d.tools.filter((x) => x.on).flatMap((x) => [...(x.skills || []), x.conn].filter(Boolean)), ...(d.loose || d.have)].map((i) => ({ name: hrName(i) })), cn = [];
   return `<div class="hrwho"><div class="hrbig">${face(hrMe(), 96, false)}</div><div><h2>${esc(d.name || '?')}</h2><p class="note">${esc(d.role)}</p><div class="hrchips">${[...kept.map((x) => x.name), ...cn].map((n) => `<span class="hrchip kept"><i class="ph-bold ph-check"></i> ${esc(n)}</span>`).join('') || `<span class="note">${_t('No tool added: they work with files and the web.')}</span>`}</div></div></div>
       <div class="hrq"><label>${_t('Model')}</label><div class="hrchips">${[['haiku', _t('Light: simple and repeated work')], ['sonnet', _t('Balanced: good for almost everything')], ['opus', _t('Strongest: difficult work, uses more')]].map(([m, l]) => `<button type="button" class="hrchip ${d.model === m ? 'on' : ''}" data-h="model" data-id="${m}">${l}</button>`).join('')}</div></div>
       ${hrArea('hrPrompt', 'prompt', d.prompt || d.composed, _t('Their instructions'), `${_t('Written from your answers. Correct what you want.')}${d.prompt && d.prompt !== d.composed ? ` <button type="button" class="hrlink" data-h="rewrite">${_t('Write them again from my answers')}</button>` : ''}`, '', 240)}`;
@@ -6851,19 +6868,19 @@ const hrChat = (id) => { closeModals(); if (!emp(id)) return; sel = id; tab = 'c
 document.addEventListener('input', (ev) => {
   const t = ev.target; if (!t.closest || !t.closest('#cHire')) return;
   if (t.dataset.hk && HR.d) { hrSet(t.dataset.hk, t.value); if (t.id === 'hrName') { clearTimeout(HR.ft); HR.ft = setTimeout(() => { const b = $('#hrFace'); if (b) b.innerHTML = face(hrMe(), 132, false); }, 350); } if (t.id === 'hrJob' || t.id === 'hrEx') HR.ask = null; }
-  else if (t.id === 'hrExtra') HR.extra = t.value; else if (t.id === 'hrReason') HR.reason = t.value; else if (t.id === 'hrAsk') HR.ask = t.value;
+  else if (t.id === 'hrExtra') HR.extra = t.value; else if (t.id === 'hrSkq') { HR.skq = t.value; hrSkq(); } else if (t.id === 'hrReason') HR.reason = t.value; else if (t.id === 'hrAsk') HR.ask = t.value;
   else if (t.id === 'hrBq') { HR.bq = t.value; hrDraw(); const q = $('#hrBq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 });
 document.addEventListener('change', (ev) => {
   const t = ev.target; if (!t.closest || !t.closest('#cHire') || !HR.d) return;
-  if (t.id === 'hrGender') { hrSet('gender', t.value); hrDraw(); } else if (t.id === 'hrWho') { HR.who = t.value; hrLive(); } else if (t.id === 'hrConn') HR.conn[HR.tool] = t.value;
+  if (t.id === 'hrGender') { hrSet('gender', t.value); hrDraw(); } else if (t.id === 'hrWho') { HR.who = t.value; hrLive(); } else if (t.id === 'hrConn') HR.conn[HR.tool] = t.value; else if (t.id === 'hrClean') { HR.clean = t.checked; hrLive(); }
   else if (t.dataset.hsk !== undefined) { const p = HR.pick[HR.tool]; p[t.checked ? 'add' : 'delete'](t.dataset.hsk); t.closest('.tcard').classList.toggle('on', t.checked); }
-  else if (t.dataset.hhave) { hrSet('have', t.checked ? [...HR.d.have, t.dataset.hhave] : HR.d.have.filter((x) => x !== t.dataset.hhave)); t.closest('.tcard').classList.toggle('on', t.checked); }
+  else if (t.dataset.hhave) { hrSet('have', t.checked ? [...HR.d.have, t.dataset.hhave] : HR.d.have.filter((x) => x !== t.dataset.hhave)); t.closest('.tcard').classList.toggle('on', t.checked); if (HR.d.step === 4) hrFlush().then(() => hrDraw()).catch(() => hrRefresh()); }
 });
 document.addEventListener('click', async (ev) => {
   const m = ev.target.closest && ev.target.closest('#cHire .hrmic'); if (m) return hrMic(m);
   const b = ev.target.closest && ev.target.closest('#cHire [data-h]'); if (!b) return;
-  const a = b.dataset.h, id = b.dataset.id, d = HR.d, tool = d && d.tools.find((x) => x.id === id);
+  const a = b.dataset.h, id = b.dataset.id, d = HR.d, tool0 = () => d.tools.find((x) => x.id === HR.tool);
   if (a === 'new') { try { hrEdit(await api('/api/hires', 'POST', {})); setTimeout(() => $('#hrName') && $('#hrName').focus(), 50); } catch {} }
   else if (a === 'self') { $('#mHire').classList.remove('open'); openEmp(null); }
   else if (a === 'open') hrEdit(HR.drafts.find((x) => x.id === id));
@@ -6871,13 +6888,12 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'book') { HR.bf = ''; HR.bq = ''; hrBook(); }
   else if (a === 'bookback') { HR.view = d ? 'step' : 'choose'; hrDraw(); }
   else if (a === 'bf') { HR.bf = id; hrDraw(); }
-  else if (a === 'take') { if (await hrAct('add', { tool: id })) { HR.view = 'step'; hrDraw(); } }
+  else if (a === 'take') { if (await hrAct('add', { tool: id })) { HR.view = 'step'; if (HR.d.step === 4) HR.tool = id; hrDraw(); } }
   else if (a === 'forget') { if (!confirm(_t('Forget this tool? The register will no longer say how it went.'))) return; try { await api('/api/toolbook/' + id, 'DELETE'); hrBook(); } catch {} }
   else if (a === 'step') {
     const to = Number(id);
     if (to > 1 && !d.name.trim()) { toast(_t('Give them a name first.'), 'error'); if (d.step !== 1) await hrGo(1); $('#hrName').focus(); return; }
     if (to > 2 && !d.job.trim()) { toast(_t('Write what they have to do first.'), 'error'); if (d.step !== 2) await hrGo(2); $('#hrJob').focus(); return; }
-    if (to === 4 && !HR.tool) { const x = d.tools.find((y) => y.state === 'trying'); if (x) HR.tool = x.id; }
     hrGo(to);
   }
   else if (a === 'face') { hrSet('avatar', JSON.stringify({ o: { seed: id } })); hrDraw(); }
@@ -6890,20 +6906,28 @@ document.addEventListener('click', async (ev) => {
   else if (a === 'openoff') { try { await api('/api/office', 'POST', { open: true }); loadState(); } catch {} hrRefresh(); }
   else if (a === 'chat') hrChat(Number(id));
   else if (a === 'drop') { if (await hrAct('drop', { tool: id })) hrLive(); }
-  else if (a === 'try') { HR.tool = id; HR.shown = -1; hrGo(4); }
+  else if (a === 'try') { HR.tool = id; HR.skq = ''; HR.shown = -1; hrGo(4); }
   else if (a === 'link') { const x = $('#hrLinkBox'); x.hidden = !x.hidden; if (!x.hidden) $('#hrLn').focus(); }
   else if (a === 'have') { HR.showHave = !HR.showHave; $('#hrHave').hidden = !HR.showHave; }
-  else if (a === 'addlink') { if (await hrAct('add', { name: $('#hrLn').value, url: $('#hrLu').value.trim(), kind: $('#hrLk').value })) hrDraw(); }
-  else if (a === 'tool') { HR.tool = id; hrLive(); }
-  else if (a === 'allsk') { const k = HR.repo[d.tools.find((y) => y.id === HR.tool).repo].skills, p = HR.pick[HR.tool]; HR.pick[HR.tool] = new Set(p.size === k.length ? [] : k.map((y) => y.dir)); hrLive(); }
+  else if (a === 'addlink') { const was = d.tools.map((y) => y.id), r = await hrAct('add', { name: $('#hrLn').value, url: $('#hrLu').value.trim(), kind: $('#hrLk').value }); if (r) { const y = r.tools.find((z) => !was.includes(z.id)); if (y && r.step === 4) HR.tool = y.id; hrDraw(); } }
+  else if (a === 'tool') { HR.tool = HR.tool === id ? '' : id; HR.skq = ''; hrLive(); }
+  else if (a === 'again') { delete HR.repo[d.tools.find((y) => y.id === HR.tool).repo]; hrLive(); }
+  else if (a === 'more') { $('#hrAddQ').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  else if (a === 'equip') {
+    const r = tool0() && tool0().repo ? HR.repo[tool0().repo] : null, x = tool0(), dirs = [...(HR.pick[x.id] || [])], conn = $('#hrConn') ? $('#hrConn').value : '';
+    if (!dirs.length && !conn) { toast(_t('Choose at least one skill or connection first.'), 'error'); return; }
+    if (await hrAct('equip', { tool: x.id, dirs, conn, branch: r ? r.branch : '' })) { HR.pick[x.id] = new Set(); HR.tool = ''; HR.skq = ''; await hrTools(true); hrLive(); toast(_t('Added. Add more, or start the trial.'), 'ok'); }
+  }
+  else if (a === 'out') { const item = b.dataset.item, q = id && d.tools.find((y) => y.id === id), n = q ? [...(q.skills || []), q.conn].filter(Boolean).length : 0; HR.reason = ''; if (q && n === 1) { HR.out = { tool: id, item }; hrLive(); $('#hrReason').focus(); } else if (await hrAct('unequip', { tool: id, item })) { HR.out = ''; hrLive(); } }
+  else if (a === 'outno') { HR.out = ''; hrLive(); }
+  else if (a === 'outyes') { if (await hrAct('unequip', { ...HR.out, reason: HR.reason })) { HR.pick[HR.out.tool] = undefined; HR.conn[HR.out.tool] = undefined; HR.out = ''; HR.reason = ''; hrLive(); toast(_t('Taken away. The register remembers it.'), 'ok'); } }
+  else if (a === 'allsk') { const k = [...document.querySelectorAll('#hrTry [data-hsk]')].map((y) => y.dataset.hsk), p = HR.pick[HR.tool]; HR.pick[HR.tool] = new Set(p.size >= k.length ? [] : k); hrLive(); }
   else if (a === 'show') { HR.shown = Number(id); hrLive(); }
   else if (a === 'tl') { await hrTools(true); toast(_t('List refreshed.'), 'ok'); }
   else if (a === 'connect') { const x = d.tools.find((y) => y.id === HR.tool); b.disabled = true; try { const r = await api('/api/tools/mcp-request', 'POST', { name: x.name, doc: x.url || x.what || x.name }); toast(_t('Sent to {name}: answer in the chat, then come back here.', { name: r.director }), 'ok', 8000); } catch { b.disabled = false; } }
   else if (a === 'start') {
-    const x = d.tools.find((y) => y.id === HR.tool), r = x && x.repo ? HR.repo[x.repo] : null, dirs = x ? [...(HR.pick[x.id] || [])] : [], conn = x ? HR.conn[x.id] ?? x.conn : '';
-    HR.shown = -1; HR.reason = ''; if (await hrAct('trial', { tool: HR.tool, dirs, branch: r ? r.branch : '', conn, ask: $('#hrAsk').value })) { hrLive(); const z = $('#hrRes'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    HR.shown = -1; const ask = $('#hrAsk').value; if (await hrAct('trial', { ask, fresh: HR.clean })) { HR.ask = null; HR.clean = false; hrDraw(); const z = $('#hrRes'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
-  else if (a === 'yes' || a === 'no') { const r = d.trials[d.trials.length - 1]; if (a === 'no' && !HR.reason.trim()) { toast(_t('Write in two words why: it stays in the register.'), 'error'); $('#hrReason').focus(); return; } if (await hrAct('verdict', { tool: r.tool, keep: a === 'yes', reason: HR.reason })) { HR.pick[r.tool] = undefined; HR.reason = ''; toast(a === 'yes' ? _t('Kept, and written in the register.') : _t('Disconnected, and the reason is in the register.'), 'ok'); hrLive(); } }
   else if (a === 'hire') { if (!d.role.trim()) { toast(_t('Write their role first.'), 'error'); await hrGo(1); $('#hrRole').focus(); return; } const r = await hrAct('hire'); if (r && r.hired) { toast(_t('{name} is hired.', { name: r.name }), 'ok'); HR.d = null; await loadState(); hrChat(r.hired); } }
 });
 const fmtD = (ms) => new Date(ms).toLocaleString(LOCALE, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });

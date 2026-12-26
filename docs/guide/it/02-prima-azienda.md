@@ -33,10 +33,10 @@ Leggila, cambia ciò che non ti piace rispondendo in chat, poi premi **Approva**
 
 Puoi anche assumere da dentro un ufficio: premi **Assumi**, poi scegli:
 
-- **Guidami**: cinque passi (chi è, cosa fa, strumenti, prova, assunzione). Un collega cerca gli strumenti giusti, il nuovo dipendente fa un esempio vero con uno strumento alla volta e tu lo tieni o lo scarti. Si salva da solo: puoi chiudere e tornare. Ricerche e prove usano il tuo abbonamento. Nelle prove il dipendente ha l'istruzione di fermarsi alla bozza.
+- **Guidami**: cinque passi (chi è, cosa fa, strumenti, prova, assunzione). Un collega cerca gli strumenti giusti, il nuovo dipendente fa un esempio vero. Nella prova vedi cosa ha in mano: aggiungi skill e collegamenti, togli quello che non serve (la × accanto a ognuno) e premi **Continua la prova**, tutte le volte che vuoi. Ricorda quello che avete fatto insieme. Quando ti convince, lo assumi. Si salva da solo: puoi chiudere e tornare. Ricerche e prove usano il tuo abbonamento. Nelle prove il dipendente ha l'istruzione di fermarsi alla bozza.
 - **Faccio da solo**: il modulo con tutto in una pagina.
 
-<p align="center"><img src="../../screenshots/hire-trial.png" alt="Assunzione guidata: il risultato di una prova, con i pulsanti per scartare o tenere lo strumento" width="100%"></p>
+<p align="center"><img src="../../screenshots/hire-trial.png" alt="Assunzione guidata: cosa ha in mano il dipendente, gli strumenti da aggiungere e il risultato della prova" width="100%"></p>
 
 ## Apri la scheda del dipendente
 

@@ -3,6 +3,15 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.176.0
+- **The trial before the hire is now a workbench.** You see everything the new employee has in hand, and you add or take away skills and connections, one or many, as often as you like. When it is what you need, you hire them with exactly those.
+- **Several tools together.** Before, each trial used one new tool at a time. Now what you add stays until you take it away.
+- **The trial goes on.** The employee remembers what you have done together and is told what is new. If you prefer a clean comparison, tick "Start from a new conversation". Their conversation also stays after the hire.
+- Add from the trial itself: the tools found, what is already connected, the register, a link or a new search. In large collections you can search among the skills, and the ones named in the search are already ticked. Nothing is downloaded until you press "Add".
+- Taking a tool away asks why (optional): the answer stays in the register.
+- Fixed: discarding a tool, or hiring, also removed the connections given from the employee's profile, for example Chrome. Now they stay.
+- Fixed: if GitHub does not answer, the guide says so and lets you try again, instead of asking for a connection.
+
 ## 0.175.0
 - **Calendar of the scheduled tasks.** A new icon next to the bell opens the scheduled tasks of every office, by month or by week, each with the color of its office. Press an office to hide it.
 - You see what is coming, what already started and what did not start. Tasks that repeat many times a day take one line, with how many times.
