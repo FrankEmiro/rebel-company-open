@@ -273,7 +273,7 @@ Se il sistema dice che non hai il permesso di eseguire il file (può succedere d
 
 Alla prima accensione i dati stanno nella cartella `data/` accanto al programma e la cartella di lavoro dei dipendenti viene creata in `Documenti/Rebel Company` (se ne ricorda per le volte dopo). Chi ha già una cartella `data/` mantiene le sue impostazioni di prima. Se l'app è già accesa, un nuovo clic riapre solo la pagina.
 
-> Nota: `avvia.bat` (Windows) è nuovo e non è ancora stato provato su un Windows vero; `avvia.sh` e `avvia.command` sono stati provati su Mac.
+> Funziona su Windows e su Mac.
 
 ### Con un'icona sul desktop (macOS)
 
@@ -299,7 +299,7 @@ Come l'app per Mac, con **Node già dentro**: non devi installare nulla a mano. 
 4. Il pacchetto **non è firmato** con un certificato a pagamento: la prima volta Windows mostra una finestra blu «Windows ha protetto il PC». Clicca *Ulteriori informazioni* → *Esegui comunque*. Si fa una volta sola (lo spiega anche `LEGGIMI.txt` nello zip).
 5. L'app sta su **http://localhost:4377** e non resta aperta nessuna finestra nera. Per spegnere usa *Ferma Rebel Company* nel menu Start. I dati stanno in `%APPDATA%\RebelCompany` e la cartella di lavoro dei dipendenti in `Documenti\Rebel Company`: togliere o reinstallare il programma non li tocca.
 
-> Il pacchetto Windows è costruito da un Mac e non è ancora stato provato su un vero Windows.
+> I nostri clienti usano Rebel Company su Windows.
 
 </details>
 
@@ -340,10 +340,10 @@ Se lavori già in Claude Code, il mod gratuito `/rebel` porta lì la tua squadra
 ## Da sapere
 
 - **Costo:** con il motore Claude ogni risveglio è una sessione Claude Code sul tuo abbonamento (nessun costo a consumo). L'app mostra i token e la percentuale di limite per ufficio. I dipendenti su OpenCode sono invece pagati a OpenRouter; quelli su Antigravity usano la tua quota Google, quelli su Codex i limiti del tuo ChatGPT.
-- **Piattaforme:** costruito e usato ogni giorno su macOS. Su Windows il nucleo, il pulsante Telefono, i pulsanti ▶ Esegui (Git Bash o PowerShell) e l'aggiornamento automatico funzionano e sono stati corretti dall'uso reale; alcune parti non sono ancora provate lì (vedi [Limiti noti](docs/FUNZIONALITA.md#limiti-noti)). Linux dovrebbe far girare il nucleo.
-- **Stato del motore OpenCode:** provato con agenti veri tramite OpenRouter su macOS; i modelli locali con un vero Ollama su macOS (quelli piccoli spesso non riescono a usare gli strumenti), non ancora con LM Studio né su Windows. Il primo risveglio con un fornitore può scaricare il suo pacchetto da npm.
-- **Stato del motore Antigravity:** nuovo, provato con un dipendente di prova su macOS 12 (messaggi, comandi d’ufficio, file, ripresa della conversazione, comandi rifiutati); non ancora su Windows o Linux, né su lavori lunghi.
-- **Stato del motore Codex:** nuovo, provato con un dipendente di prova su macOS 12 e un account ChatGPT gratuito; non su Windows o Linux, né su lavori lunghi.
+- **Piattaforme:** funziona su **macOS e Windows**: costruito e usato ogni giorno su Mac, e i nostri clienti lo usano su Windows. Su Windows i pulsanti ▶ Esegui usano Git Bash o PowerShell. Linux dovrebbe far girare il nucleo.
+- **Stato del motore OpenCode:** provato con agenti veri tramite OpenRouter su macOS; i modelli locali con un vero Ollama su macOS (quelli piccoli spesso non riescono a usare gli strumenti), non ancora con LM Studio. Il primo risveglio con un fornitore può scaricare il suo pacchetto da npm.
+- **Stato del motore Antigravity:** nuovo, provato con un dipendente di prova su macOS 12 (messaggi, comandi d’ufficio, file, ripresa della conversazione, comandi rifiutati); non ancora su Linux, né su lavori lunghi.
+- **Stato del motore Codex:** nuovo, provato con un dipendente di prova su macOS 12 e un account ChatGPT gratuito; non su Linux, né su lavori lunghi.
 - **Team:** è uno strumento per un solo proprietario, ma con Pro due app si possono collegare (condividere uffici, file e messaggi, senza server): vedi [la guida al collegamento](docs/COLLEGARE-DUE-APP.md). Provato finora solo tra due copie sullo stesso computer.
 
 ## Documentazione

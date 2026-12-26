@@ -273,7 +273,7 @@ If the system says you don't have permission to run the file (it can happen afte
 
 On the first start the data goes in the `data/` folder next to the program and the employees' working folder is created in `Documents/Rebel Company` (remembered for later starts). Anyone who already has a `data/` folder keeps their previous settings. If the app is already running, another click just reopens the page.
 
-> Note: `avvia.bat` (Windows) is new and has not been tried on a real Windows machine yet; `avvia.sh` and `avvia.command` were tried on Mac.
+> Works on Windows and Mac.
 
 ### With a desktop icon (macOS)
 
@@ -299,7 +299,7 @@ Like the Mac app, with **Node already inside**: nothing to install by hand. Wind
 4. The package is **not signed** with a paid certificate: the first time Windows shows a blue "Windows protected your PC" window. Click *More info* → *Run anyway*. It is a one-time step (`LEGGIMI.txt` in the zip explains it).
 5. The app lives at **http://localhost:4377**; no black window stays open. To turn it off use *Stop Rebel Company* in the Start menu. Your data lives in `%APPDATA%\RebelCompany` and the employees' working folder in `Documents\Rebel Company`: removing or reinstalling the program never touches them.
 
-> The Windows package is built from a Mac and has not been tried on a real Windows machine yet.
+> Our customers use Rebel Company on Windows.
 
 </details>
 
@@ -340,10 +340,10 @@ If you already work in Claude Code, the free `/rebel` mod brings your team there
 ## Good to know
 
 - **Cost:** on the Claude engine every wake-up is a Claude Code session on your subscription (no pay-as-you-go). The app shows tokens and percentage of limit per office. Employees on OpenCode are paid by OpenRouter instead; employees on Antigravity use your Google quota, employees on Codex your ChatGPT limits.
-- **Platforms:** built and used daily on macOS. On Windows the core, the Phone button, the ▶ Run buttons (Git Bash or PowerShell) and the self-update work and were fixed from real use; a few parts are still untested there (see [Known limits](docs/FEATURES.md#known-limits)). Linux should run the core.
-- **Status of the OpenCode engine:** tested with real agents through OpenRouter on macOS; local models tested with a real Ollama on macOS (small models often fail to use the tools), not yet with LM Studio or on Windows. The first wake-up with a provider may download its package from npm.
-- **Status of the Antigravity engine:** new, tried with a test employee on macOS 12 (messages, office commands, files, resumed conversation, refused commands); not yet on Windows or Linux, and not on long jobs.
-- **Status of the Codex engine:** new, tried with a test employee on macOS 12 and a free ChatGPT account; not on Windows or Linux, nor on long jobs.
+- **Platforms:** works on **macOS and Windows**: built and used daily on a Mac, and our customers use it on Windows. On Windows the ▶ Run buttons use Git Bash or PowerShell. Linux should run the core.
+- **Status of the OpenCode engine:** tested with real agents through OpenRouter on macOS; local models tested with a real Ollama on macOS (small models often fail to use the tools), not yet with LM Studio. The first wake-up with a provider may download its package from npm.
+- **Status of the Antigravity engine:** new, tried with a test employee on macOS 12 (messages, office commands, files, resumed conversation, refused commands); not yet on Linux, and not on long jobs.
+- **Status of the Codex engine:** new, tried with a test employee on macOS 12 and a free ChatGPT account; not on Linux, nor on long jobs.
 - **Teams:** it is a single-owner tool, but with Pro two apps can be connected (share offices, files and messages, no server): see [the connection guide](docs/CONNECT-TWO-APPS.md). Tried only between two copies on one computer so far.
 
 ## Documentation

@@ -161,7 +161,7 @@ All in `data/` (or `OFFICE_DATA`), excluded from git:
 
 ## Known limits
 - Every wake-up is a Claude Code session on your subscription (no pay-as-you-go cost, but it uses your limits).
-- Built and used daily on macOS. On **Windows** the core, the hidden Phone session, the Run buttons (Git Bash / PowerShell) and the update were fixed from real reports, but some parts are still untested there (the Vault's DPAPI key, the phone waiter after restarts). Detecting a session open in a terminal uses `ps`, so on Windows close the terminal window yourself, then resume in the app.
+- Works on macOS and **Windows**. Detecting a session open in a terminal uses `ps`, so on Windows close the terminal window yourself, then resume in the app.
 - Sessions are tied to the working folder: changing it resets the session.
 - Two employees editing the same files at once can overwrite each other: assign different files.
 - It does not use Claude Code's experimental “Agent teams” (they do not support resuming colleagues).

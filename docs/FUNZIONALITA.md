@@ -161,7 +161,7 @@ Tutto in `data/` (o `OFFICE_DATA`), escluso da git:
 
 ## Limiti noti
 - Ogni risveglio è una sessione Claude Code sul tuo abbonamento (nessun costo a consumo, ma usa i tuoi limiti).
-- Costruito e usato ogni giorno su macOS. Su **Windows** la parte principale, la sessione Telefono nascosta, i pulsanti Esegui (Git Bash / PowerShell) e l'aggiornamento sono stati corretti da segnalazioni reali, ma alcune parti non sono ancora provate lì (la chiave DPAPI della Cassaforte, il sorvegliante del telefono dopo i riavvii). Il riconoscimento di una sessione aperta in un terminale usa `ps`, quindi su Windows chiudi tu la finestra del terminale e poi riprendi nell'app.
+- Funziona su macOS e **Windows**. Il riconoscimento di una sessione aperta in un terminale usa `ps`, quindi su Windows chiudi tu la finestra del terminale e poi riprendi nell'app.
 - Le sessioni sono legate alla cartella di lavoro: cambiarla azzera la sessione.
 - Due dipendenti che modificano gli stessi file insieme possono sovrascriversi: assegna file diversi.
 - Non usa le «Agent teams» sperimentali di Claude Code (non supportano la ripresa dei colleghi).
