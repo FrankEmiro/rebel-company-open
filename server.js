@@ -1519,11 +1519,12 @@ function terminalPids(sid) {   // interactive Claude processes open on that sess
 }
 const lastEnd = new Map();   // employee -> end of the last job (to recognise who uses the session elsewhere)
 const cacheTtl = new Map();   // employee -> '1h' | '5m': lifetime of the cache written by the last job (idle compaction only makes sense while it is still warm)
+const ownWrite = new Map();   // employee -> end of the last compaction: it writes in the conversation too, and must not look like a terminal (the next message waited 90 seconds). Not lastEnd: idleCompact counts from that
 const externalBusy = (emp) => {   // the session was written by someone else (terminal, phone) in the last 90 seconds
   if (!emp.session_id) return false;
   const f = sessionFilePath(emp.session_id);
   if (!f) return false;
-  try { const mt = fs.statSync(f).mtimeMs; return mt > (lastEnd.get(emp.id) || 0) + 3000 && Date.now() - mt < 90e3; } catch { return false; }
+  try { const mt = fs.statSync(f).mtimeMs; return mt > Math.max(lastEnd.get(emp.id) || 0, ownWrite.get(emp.id) || 0) + 3000 && Date.now() - mt < 90e3; } catch { return false; }
 };
 // light kit + chosen skills: a small plugin per employee holding only those skills (the owner's other skills and plugins stay out)
 function skillPlugin(emp) {
@@ -2169,7 +2170,7 @@ function maybeCompact(empId, ctx, why = 'size') {
   setStatus(emp, 'working');
   const kt = ctx.toLocaleString(LANG === 'it' ? 'it-IT' : 'en-US');
   addEvent(emp.name, 'office', why === 'idle' ? _t('Still for a while: compacting the conversation ({n} tokens) before the cache expires', { n: kt }) : _t('Compacting the conversation ({n} tokens)', { n: kt }));
-  const done = () => { running.delete(emp.id); try { mirrorSync(one('SELECT * FROM employees WHERE id=?', emp.id)); } catch {} setStatus(emp, 'idle'); };   // these runs' own lines (notes step, long summary) are never copied into the chat
+  const done = () => { running.delete(emp.id); ownWrite.set(emp.id, Date.now()); try { mirrorSync(one('SELECT * FROM employees WHERE id=?', emp.id)); } catch {} setStatus(emp, 'idle'); };   // these runs' own lines (notes step, long summary) are never copied into the chat
   const next = () => {
     const step = steps.shift();
     const args = (step === 'notes' ? base : baseCmd).slice();

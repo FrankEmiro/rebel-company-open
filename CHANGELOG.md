@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.178.1
+- **Fixed: an employee sometimes took a minute and a half to start.** After a long job the app summarizes the conversation. If you wrote during the summary, or just after it, the app took its own writing for someone using the conversation in a terminal, and waited 90 seconds. Now they start within a few seconds. The wait stays when a terminal or the phone is really using the conversation.
+
 ## 0.178.0
 - **An assistant for the tools of who already works for you.** In the employee's profile, "Tools" tab, press **Find the right tools with the assistant**. It is the guide of the hire, for a person you already have: what they need the tools for, which tools, a trial, done.
 - **First what you already have.** A colleague you choose looks at what the employee has now, at the skills and connections of this computer and at the register, and says what to keep, add or take away, and why. You follow one piece of advice, or all of them with a button.
