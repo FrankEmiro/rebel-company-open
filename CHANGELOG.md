@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.175.0
+- **Calendar of the scheduled tasks.** A new icon next to the bell opens the scheduled tasks of every office, by month or by week, each with the color of its office. Press an office to hide it.
+- You see what is coming, what already started and what did not start. Tasks that repeat many times a day take one line, with how many times.
+- Press a task to read its instructions and who does it, change it, turn it off or open the chat. The tasks that are off are listed at the bottom. On a phone it becomes a list by day.
+- It uses the Pro module "Scheduled tasks".
+
 ## 0.174.0
 - **Hire step by step.** "Hire" now asks: **Guide me** or **I do it myself** (the form of before). The guide has five steps: who they are (name, face, character), what they do (written or dictated, with a real example of the work), which tools, a trial, and the hire. It saves by itself: close it and come back when you like.
 - **It looks for the tools with you.** An employee you choose searches, with Google's AI in Chrome if they have it, and brings back a few cards: what the tool does, what it costs, what to watch out for. The app reads stars, date and license from GitHub itself and refuses projects that do not exist. The search starts only when you press and installs nothing.

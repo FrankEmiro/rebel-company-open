@@ -1054,6 +1054,7 @@ async function applyPlan(steps, selected, secrets = {}) {
 // ---------- offices ----------
 
 // guided hiring: one register of tools and one list of drafts for the whole company
+const { officeCalendar, MAX_SPAN: CAL_SPAN } = require('./lib/calendar');
 const hiring = require('./lib/hire')({ DATA, t: _t, readJson, gemit, ghJson, HELPER,
   async install(repo, branch, dir) {   // a skill already downloaded from the same place is used as it is
     if (!GH_REPO.test(repo) || !GH_BRANCH.test(branch) || (dir && !safeRel(dir))) throw Object.assign(new Error(_t('invalid request')), { code: 400 });
@@ -4480,6 +4481,7 @@ const taskCreate = (b, by) => {
       return all(sql, ...args).map((e) => ({ at: String(e.ts).slice(11, 19), type: e.type, text: String(e.text).slice(0, e.type === 'text' ? 3000 : 400) }));
     },
     employeeByName: (n) => empByName(n) || null,
+    calendar(from, to) { return officeCalendar(all, from, to); },
     teamView() { return all('SELECT * FROM employees ORDER BY sort, id').map((e) => ({ name: e.name, role: e.role, active: !!e.active, admin: !!e.admin, skills: parseList(e.skills), connections: e.full_kit ? ['(all)'] : parseList(e.connections).map((c) => (c === 'chrome' ? 'Chrome' : prettyMcp(c))) })); },
     stepUpdateBy({ who, whoOffice, taskId, status, note, files, point, result }) {   // an employee of another office reports on a step of this office's project
       const t = one('SELECT * FROM tasks WHERE id=? AND project_id IS NOT NULL', taskId);
@@ -5325,6 +5327,13 @@ const requestHandler = async (req, res) => {
       const items = [];
       for (const o of offices.values()) for (const e of o.teamView()) if (e.active) items.push({ ...e, office: o.id, office_name: o.meta.name, company: !!o.meta.company });
       return send(res, 200, { items });
+    }
+    if (p === '/api/calendar' && m === 'GET') {   // the scheduled tasks of every office between two moments
+      const from = Date.parse(url.searchParams.get('from')), to = Date.parse(url.searchParams.get('to'));
+      if (!(to > from) || to - from > CAL_SPAN) return send(res, 400, { error: _t('invalid request') });
+      const out = [];
+      for (const o of offices.values()) { let c; try { c = o.calendar(from, to); } catch (e) { console.log(`calendar ${o.id}: ${e.message}`); continue; } if (c.tasks.length || c.items.length) out.push({ office: o.id, name: o.meta.name, color: o.meta.color || '#6366f1', people: o.agentList().map((e) => ({ id: e.id, name: e.name, color: e.color, gender: e.gender, avatar: e.avatar, active: e.active })), ...c }); }
+      return send(res, 200, { offices: out });
     }
     if (p === '/api/projects-all' && m === 'GET') {   // projects of every office, for the list on the home and the project screen
       const items = [];

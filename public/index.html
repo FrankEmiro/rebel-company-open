@@ -884,6 +884,24 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .sidebar-agents { display: flex; flex-direction: column; gap: 6px; }
 #btnBell.ring i { animation: bellring .8s ease 1; }
 @keyframes bellring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+/* calendar of the scheduled tasks */
+#cCal { width: min(1180px, 96vw) !important; }
+.caltop { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px 22px; flex: none; flex-wrap: wrap; } .caltop h3 { margin: 0 6px 0 0; font-size: 19px; min-width: 168px; } .caltop h3::first-letter { text-transform: uppercase; } .caltop .modal-close { margin-left: 4px; } .caltop .bellseg { margin-left: auto; }
+.caloff { display: flex; gap: 6px; padding: 0 22px 10px; flex-wrap: wrap; flex: none; } .caloff button { display: flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: 12.5px; padding: 4px 11px; border-radius: 99px; cursor: pointer; } .caloff button.no { opacity: .45; } .caloff i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.calmain { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--border); } .calgrid { flex: 1; min-width: 0; overflow: auto; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(min-content, 1fr); }
+.calgrid.week { grid-auto-rows: 1fr; } .calwd { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 7px 10px; font-size: 12px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); }
+.calday { border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5px; min-width: 0; min-height: 96px; display: flex; flex-direction: column; gap: 3px; } .calday > * { flex: none; } .calday:nth-child(7n) { border-right: 0; } .calday.out { background: color-mix(in srgb, var(--surface2) 45%, transparent); } .calday.out .cald { opacity: .5; } .calday.sel { background: var(--accent-light); }
+.cald { align-self: flex-start; border: 0; background: none; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; min-width: 26px; height: 26px; border-radius: 99px; cursor: pointer; padding: 0 6px; } .cald:hover { background: var(--surface2); } .calday.today .cald { background: var(--accent); color: #fff; }
+.calit { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; border: 0; text-align: left; font: inherit; font-size: 12px; line-height: 1.35; color: var(--text); background: color-mix(in srgb, var(--c) 16%, var(--surface)); border-radius: 7px; padding: 3px 7px; cursor: pointer; } .calit:hover, .calit.on { background: color-mix(in srgb, var(--c) 30%, var(--surface)); } .calit time { font-weight: 600; font-variant-numeric: tabular-nums; flex: none; } .calit span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .calit > i { flex: none; font-size: 12px; }
+.calit.done { background: var(--surface2); color: var(--muted); } .calit.missed, .calit.off { background: none; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); } .calit.missed > i { color: var(--warning); }
+.week .calit { flex-wrap: wrap; padding: 6px 8px; } .week .calit span { white-space: normal; flex: 1 0 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; } .calmore { border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; text-align: left; padding: 1px 7px; cursor: pointer; }
+.calside { width: 330px; flex: none; border-left: 1px solid var(--border); overflow: auto; padding: 16px 18px; } .calside h4 { margin: 0 0 12px; font-size: 16px; overflow-wrap: anywhere; } .calside .calit { margin-bottom: 5px; padding: 7px 9px; font-size: 13px; } .calwho { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; } .calwho b, .calwho small { display: block; } .calwho small, .calside .note { color: var(--muted); } .calside .caltx { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.5; max-height: 240px; overflow: auto; background: var(--surface2); border-radius: 10px; padding: 10px 12px; margin: 12px 0; } .calbt { display: flex; gap: 6px; flex-wrap: wrap; }
+.calfoot { border-top: 1px solid var(--border); padding: 9px 22px; font-size: 12.5px; color: var(--muted); flex: none; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; } .calfoot button { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+@media (max-width: 760px) {
+  .caltop { padding: 12px 10px 8px 14px; } .caltop h3 { min-width: 0; flex: 1 0 calc(100% - 60px); font-size: 17px; } .caltop h3 { order: -2; } .caltop .modal-close { order: -1; margin-left: auto; } .caltop .bellseg { margin-left: auto; } .caloff { padding: 0 14px 8px; }
+  .calmain { flex-direction: column; } .calgrid, .calgrid.week { display: block; } .calwd, .calday.none { display: none; } .calday { border-right: 0; padding: 8px 12px; gap: 5px; min-height: 0; } .calday.out { display: none; } .week .calday.out { display: flex; } .calit { padding: 8px 10px; font-size: 13.5px; } .calside { width: auto; border-left: 0; border-top: 1px solid var(--border); max-height: 58%; } .calfoot { padding: 8px 14px; } .cald::after { content: attr(data-long); font-weight: 500; }
+  .cald { font-size: 0; } .cald::after { font-size: 13px; }
+}
 #cBell { width: min(720px, 94vw) !important; height: auto; min-height: min(360px, 80vh); max-height: 90vh; overflow: hidden; }
 .belltop { display: flex; align-items: center; gap: 10px; padding: 16px 16px 4px 22px; flex: none; } .belltop .modal-close { margin-left: auto; }
 .bellseg { display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--surface2); min-width: 0; } .bellseg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 15px; border-radius: 99px; cursor: pointer; display: flex; gap: 7px; align-items: center; white-space: nowrap; }
@@ -1374,7 +1392,7 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 #stats { white-space: nowrap; }
 .topbar .topbar-actions { gap: 4px; }
 /* the bell: a round icon button, with the number sitting on the icon */
-#btnVision, #btnBell { position: relative; width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 19px; }
+#btnVision, #btnCal, #btnBell { position: relative; width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 19px; }
 #btnBell .nav-badge { position: absolute; top: -2px; right: -3px; margin: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; line-height: 17px; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
 body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important; }
 .tabs { align-self: flex-start; max-width: calc(100% - 18px); margin: 8px 12px 6px 6px; padding: 4px; gap: 2px; align-items: center; background: var(--surface); border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); border-radius: 99px; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 24px -18px rgba(15,23,42,.35); overflow-x: auto; scrollbar-width: none; }
@@ -1390,7 +1408,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
   .tabs { margin: 8px 8px 4px; max-width: calc(100% - 16px); }
 }
 .topbar .btn { border-radius: 99px; }
-#btnVision, #btnBell { border-color: transparent; }
+#btnVision, #btnCal, #btnBell { border-color: transparent; }
 #btnVision { font-size: 22px; }
 .board { box-shadow: none; }
 @media (min-width: 761px) {
@@ -1714,6 +1732,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
     <div class="topbar-actions">
       <span id="headActs"></span>
       <button class="btn btn-ghost btn-sm" id="btnVision" type="button" aria-pressed="false" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i></button>
+      <button class="btn btn-ghost btn-sm" id="btnCal" type="button" title="Calendar of the scheduled tasks"><i class="ph-bold ph-calendar-blank"></i></button>
       <button class="btn btn-ghost btn-sm" id="btnBell" type="button" title="What waits for you, what is new and what is worth fixing"><i class="ph-bold ph-bell"></i><span class="nav-badge" id="bellBadge" hidden></span><span class="bdot" id="bellDot" hidden></span></button>
       <button class="btn office-btn" id="toggle"><span class="dot"></span><i class="ph-bold ph-power"></i><span id="toggleTxt">Office closed</span></button>
     </div>
@@ -1771,6 +1790,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
   </div>
   <div id="wlStage"><div id="wlWorld"></div><div class="wl-empty" id="wlEmpty" hidden>No notes yet. Type a title above and press Enter.</div><div class="wl-hint">Drag the notes · pull the dot of a note onto another to link them · Ctrl/Cmd + scroll to zoom</div></div>
 </div>
+<div class="modal-overlay" id="mCal"><div class="modal agmodal" id="cCal"></div></div>
 <div class="modal-overlay" id="mEmp"><div class="modal" id="cEmp"></div></div>
 <div class="modal-overlay" id="mSet"><div class="modal" id="cSet"></div></div>
 <div class="modal-overlay" id="mPeer"><div class="modal" id="cPeer"></div></div>
@@ -5627,6 +5647,7 @@ const closeModals = () => {
   if (typeof pjMicStop === 'function') pjMicStop();
   if ($('#mHire').classList.contains('open')) { hrMicStop(); hrFlush().catch(() => {}); }
   if ($('#mDoc').classList.contains('open') && $('#mClose').classList.contains('open')) { $('#mDoc').classList.remove('open'); return; }   // a file opened from “To do”: back there
+  if ($('#mEmp').classList.contains('open') && $('#mCal').classList.contains('open') && !$('#mAv').classList.contains('open')) { $('#mEmp').classList.remove('open'); return; }   // a scheduled task opened from the calendar: back there
   document.querySelectorAll('.modal-overlay').forEach((m) => m.classList.remove('open')); NT.open = false;
 };
 // ── the Keeper: simple checks done by the app (no AI); it advises, the owner decides ──
@@ -5908,7 +5929,8 @@ const schedWhen = (x) => {
 const localDT = (d) => { const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 async function openSched(e, editId) {
   if (!REBEL.has('scheduled')) return openPro('scheduled');
-  let list = []; try { list = await api(`/api/plugin/pro-scheduled/schedules?employee=${e.id}`); } catch {}
+  const rq = (...a) => apiOff(e.office || officeId, ...a); if (calOpen()) calLoad();
+  let list = []; try { list = await rq(`/api/plugin/pro-scheduled/schedules?employee=${e.id}`); } catch {}
   const ed = editId === 0 ? { id: 0, kind: 'daily', at: '09:00', days: '1,2,3,4,5', every_min: 60, run_at: localDT(new Date(Date.now() + 3600e3)), enabled: 1, catch_up: 0, title: '', text: '' } : list.find((x) => x.id === editId);
   const rows = list.map((x) => `<div class="schrow ${x.enabled ? '' : 'off'}"><label class="sw" title="${_t('On / off')}"><input type="checkbox" data-stog="${x.id}" ${x.enabled ? 'checked' : ''}></label>
       <div class="sbody"><b>${esc(x.title)}</b><small>${esc(schedWhen(x))}${x.enabled && x.next_run ? ` · ${_t('next: {when}', { when: new Date(x.next_run).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}` : ''}${x.runs ? ` · ${_t('{n} runs', { n: x.runs })}` : ''}${x.created_by && x.created_by !== 'utente' ? ` · ${_t('set by {name}', { name: esc(x.created_by) })}` : ''}</small></div>
@@ -5932,19 +5954,93 @@ async function openSched(e, editId) {
   const kindSync = () => { const k = $('#sKind') ? $('#sKind').value : ''; $('#cEmp').querySelectorAll('[data-sk]').forEach((x) => { x.style.display = x.dataset.sk.split(' ').includes(k) ? '' : 'none'; }); };
   if ($('#sKind')) { $('#sKind').onchange = kindSync; kindSync(); }
   const cE = $('#cEmp');
-  cE.querySelectorAll('[data-stog]').forEach((c) => { c.onchange = async () => { try { await api(`/api/plugin/pro-scheduled/schedules/${c.dataset.stog}`, 'PUT', { enabled: c.checked ? 1 : 0 }); } catch {} openSched(e); }; });
-  cE.querySelectorAll('[data-srun]').forEach((b) => { b.onclick = async () => { try { const j = await api(`/api/plugin/pro-scheduled/schedules/${b.dataset.srun}/run`, 'POST', {}); toast(j.started ? _t('Started.') : _t('Not started: the previous run has not been read yet.'), j.started ? 'ok' : 'error'); } catch {} }; });
+  cE.querySelectorAll('[data-stog]').forEach((c) => { c.onchange = async () => { try { await rq(`/api/plugin/pro-scheduled/schedules/${c.dataset.stog}`, 'PUT', { enabled: c.checked ? 1 : 0 }); } catch {} openSched(e); }; });
+  cE.querySelectorAll('[data-srun]').forEach((b) => { b.onclick = async () => { try { const j = await rq(`/api/plugin/pro-scheduled/schedules/${b.dataset.srun}/run`, 'POST', {}); toast(j.started ? _t('Started.') : _t('Not started: the previous run has not been read yet.'), j.started ? 'ok' : 'error'); } catch {} }; });
   cE.querySelectorAll('[data-sedit]').forEach((b) => { b.onclick = () => openSched(e, Number(b.dataset.sedit)); });
-  cE.querySelectorAll('[data-sdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Delete this scheduled task?'))) return; try { await api(`/api/plugin/pro-scheduled/schedules/${b.dataset.sdel}`, 'DELETE'); } catch {} openSched(e); }; });
+  cE.querySelectorAll('[data-sdel]').forEach((b) => { b.onclick = async () => { if (!confirm(_t('Delete this scheduled task?'))) return; try { await rq(`/api/plugin/pro-scheduled/schedules/${b.dataset.sdel}`, 'DELETE'); } catch {} openSched(e); }; });
   if ($('#sNew')) $('#sNew').onclick = () => openSched(e, 0);
   if ($('#sCancel')) $('#sCancel').onclick = () => openSched(e);
   if ($('#sSave')) $('#sSave').onclick = async () => {
     const kind = $('#sKind').value, unit = Number($('#sUnit').value) || 1;
     const body = { employee_id: e.id, title: $('#sTitle').value, text: $('#sText').value, kind, at: $('#sAt').value || '09:00', days: [...cE.querySelectorAll('[data-day]:checked')].map((c) => c.dataset.day).join(','),
       every_min: Math.round((Number($('#sEvery').value) || 1) * unit), run_at: $('#sOnce').value ? new Date($('#sOnce').value).toISOString() : '', catch_up: $('#sCatch').checked ? 1 : 0, enabled: 1 };
-    try { await (ed.id ? api(`/api/plugin/pro-scheduled/schedules/${ed.id}`, 'PUT', body) : api('/api/plugin/pro-scheduled/schedules', 'POST', body)); toast(_t('Saved.'), 'ok'); openSched(e); } catch {}
+    try { await (ed.id ? rq(`/api/plugin/pro-scheduled/schedules/${ed.id}`, 'PUT', body) : rq('/api/plugin/pro-scheduled/schedules', 'POST', body)); toast(_t('Saved.'), 'ok'); openSched(e); } catch {}
   };
 }
+// ── the calendar: the scheduled tasks of every office, by month or by week ──
+const CAL = { view: 'month', day: new Date(), data: null, hide: new Set(), pick: null, load: 0 };
+try { if (localStorage.getItem('cal-view') === 'week') CAL.view = 'week'; } catch {}
+const calOpen = () => $('#mCal').classList.contains('open'), calD = (d, n = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), calK = (d) => localDT(d).slice(0, 10);
+const calSpan = () => { const a = CAL.view === 'week' ? CAL.day : new Date(CAL.day.getFullYear(), CAL.day.getMonth(), 1), s = calD(a, -((a.getDay() + 6) % 7)); let n = 7; if (CAL.view !== 'week') { const e = new Date(CAL.day.getFullYear(), CAL.day.getMonth() + 1, 0); n = Math.ceil((Math.round((e - s) / 864e5) + 1) / 7) * 7; } return { s, n, e: calD(s, n) }; };
+async function calLoad() {
+  const { s, e } = calSpan(), my = ++CAL.load; let j = null;
+  try { const r = await fetch(`/api/calendar?from=${s.toISOString()}&to=${e.toISOString()}`); if (r.ok) j = await r.json(); } catch {}
+  if (my !== CAL.load || !calOpen()) return;
+  if (j) { const first = !CAL.data; CAL.data = j; calDraw(); const g = $('#cCal .calgrid'), t = $('#cCal .today'); if (first && g && t && innerWidth <= 760) g.scrollTop = t.offsetTop - g.offsetTop; } else toast(_t('The calendar could not be read. Try again.'), 'error');
+}
+function openCal() {
+  if (!REBEL.has('scheduled')) return openPro('scheduled');
+  CAL.day = new Date(); CAL.pick = null; CAL.data = null; $('#mCal').classList.add('open'); $('#cCal').__h = ''; calDraw(); calLoad();
+}
+const calAll = () => ((CAL.data || {}).offices || []).filter((o) => !CAL.hide.has(o.office)).flatMap((o) => o.items.map((x) => ({ ...x, o, t: o.tasks.find((t) => t.id === x.sid), key: `${o.office}|${x.sid}|${x.at}` }))).sort((a, b) => (a.at < b.at ? -1 : 1));
+const calTime = (x) => new Date(x.at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+const CALST = () => ({ next: ['', _t('Coming')], done: ['check', _t('Started')], missed: ['warning', _t('Did not start')], off: ['pause', _t('Off')] });
+function calItem(x) {
+  const [ic, st] = CALST()[x.state], ti = x.title || (x.t || {}).title || '', who = x.employee || (x.t || {}).employee || '';
+  return `<button type="button" class="calit ${x.state} ${CAL.pick === x.key ? 'on' : ''}" style="--c:${esc(x.o.color)}" data-cal="item" data-id="${esc(x.key)}" title="${esc(`${calTime(x)} · ${ti} · ${who} (${x.o.name}) · ${st}`)}">${ic ? `<i class="ph-bold ph-${ic}"></i>` : ''}<time>${calTime(x)}${x.n ? ` ×${x.n}` : ''}</time><span>${esc(ti)}</span></button>`;
+}
+const calBack = () => (CAL.dayPick ? `<button type="button" class="calmore" data-cal="day" data-id="${CAL.dayPick}" style="padding:0;margin-bottom:12px"><i class="ph-bold ph-arrow-left"></i> ${_t('The whole day')}</button>` : '');
+function calSide(list) {
+  const p = CAL.pick; if (!p) return '';
+  const x = list.find((y) => y.key === p) || null, close = `<button type="button" class="modal-close" data-cal="unpick" aria-label="${_t('Close')}" style="float:right">×</button>`;
+  if (/^\d{4}-\d\d-\d\d$/.test(p)) { const l = list.filter((y) => calK(new Date(y.at)) === p); return `<aside class="calside">${close}<h4>${new Date(p + 'T12:00').toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>${l.map(calItem).join('') || `<p class="note">${_t('Nothing scheduled on this day.')}</p>`}</aside>`; }
+  let o, t; if (p.startsWith('t|')) { const [, a, b] = p.split('|'); o = (CAL.data.offices || []).find((y) => y.office === a); t = o && o.tasks.find((y) => y.id === Number(b)); } else if (x) { o = x.o; t = x.t; }
+  if (!o || (!t && !x)) return '';
+  const e = t && o.people.find((y) => y.id === t.emp), open = (OFFS.find((y) => y.id === o.office) || {}).open, day = (d) => new Date(d).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const warn = t && t.enabled && t.next_run ? (!t.active ? _t('{name} is off: at that time it will not start.', { name: esc(t.employee) }) : !open ? _t('This office is closed now: it starts only if the office is open at that time.') : '') : '';
+  return `<aside class="calside">${close}${calBack()}<h4>${esc((x && x.title) || t.title)}</h4>
+    <div class="calwho">${e ? face(e, 38, false) : ''}<div><b>${esc((x && x.employee) || t.employee)}</b><small>${esc(o.name)}</small></div></div>
+    ${x ? `<div>${CALST()[x.state][1]} · ${esc(day(x.at))}${x.n ? ` · ${_t('{n} times that day', { n: x.n })}` : ''}</div>` : ''}
+    ${t ? `<div class="note">${esc(schedWhen(t))}${t.enabled ? '' : ` · ${_t('Off')}`}${t.runs ? ` · ${_t('{n} runs', { n: t.runs })}` : ''}${t.created_by && t.created_by !== 'utente' ? ` · ${_t('set by {name}', { name: esc(t.created_by) })}` : ''}</div>${warn ? `<p class="note"><i class="ph-bold ph-warning"></i> ${warn}</p>` : ''}
+    <div class="caltx">${esc(t.text)}</div><div class="calbt"><button type="button" class="btn btn-secondary btn-sm" data-cal="edit"><i class="ph-bold ph-pencil-simple"></i> ${_t('Edit')}</button>${t.kind === 'once' && !t.enabled && Date.parse(t.run_at) < Date.now() ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-cal="flip">${t.enabled ? _t('Turn off') : _t('Turn on')}</button>`}<button type="button" class="btn btn-ghost btn-sm" data-cal="chat">${_t('Open the chat')}</button></div>` : `<p class="note">${_t('This scheduled task was deleted later.')}</p>`}</aside>`;
+}
+const calTask = () => { const p = CAL.pick || '', [a, b] = p.replace(/^t\|/, '').split('|'), o = ((CAL.data || {}).offices || []).find((y) => y.office === a), t = o && o.tasks.find((y) => y.id === Number(b)); return t ? { o, t, e: o.people.find((y) => y.id === t.emp) } : null; };
+function calDraw() {
+  const box = $('#cCal'), { s, n, e } = calSpan(), wk = CAL.view === 'week', list = calAll(), by = {}, today = calK(new Date()), offs = (CAL.data || {}).offices || [];
+  for (const x of list) (by[calK(new Date(x.at))] = by[calK(new Date(x.at))] || []).push(x);
+  const last = calD(e, -1), title = wk ? `${s.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })} – ${last.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' })}` : CAL.day.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
+  let days = ''; const max = wk ? 200 : 3;
+  for (let i = 0; i < n; i++) {
+    const d = calD(s, i), k = calK(d), l = by[k] || [], cut = l.length > max + 1 ? max : l.length;
+    days += `<div class="calday ${!wk && d.getMonth() !== CAL.day.getMonth() ? 'out' : ''} ${k === today ? 'today' : ''} ${CAL.pick === k ? 'sel' : ''} ${l.length || k === today ? '' : 'none'}"><button type="button" class="cald" data-cal="day" data-id="${k}" data-long="${esc(d.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' }))}">${d.getDate()}</button>${l.slice(0, cut).map(calItem).join('')}${l.length > cut ? `<button type="button" class="calmore" data-cal="day" data-id="${k}">${_t('+{n} more', { n: l.length - cut })}</button>` : ''}</div>`;
+  }
+  const off = offs.filter((o) => !CAL.hide.has(o.office)).flatMap((o) => o.tasks.filter((t) => !t.enabled && t.kind !== 'once').map((t) => ({ o, t }))), y = (box.querySelector('.calgrid') || {}).scrollTop || 0;
+  const seg = (k, l) => `<button type="button" class="${CAL.view === k ? 'on' : ''}" aria-pressed="${CAL.view === k}" data-cal="view" data-id="${k}">${l}</button>`;
+  setH(box, `<div class="caltop"><h3>${esc(title)}</h3><button type="button" class="btn btn-ghost btn-sm" data-cal="go" data-id="-1" aria-label="${_t('Before')}"><i class="ph-bold ph-caret-left"></i></button><button type="button" class="btn btn-ghost btn-sm" data-cal="today">${_t('Today')}</button><button type="button" class="btn btn-ghost btn-sm" data-cal="go" data-id="1" aria-label="${_t('After')}"><i class="ph-bold ph-caret-right"></i></button>
+      <div class="bellseg">${seg('month', _t('Month'))}${seg('week', _t('Week'))}</div><button type="button" class="modal-close" data-close aria-label="${_t('Close')}">×</button></div>
+    ${offs.length > 1 ? `<div class="caloff">${offs.map((o) => `<button type="button" class="${CAL.hide.has(o.office) ? 'no' : ''}" aria-pressed="${!CAL.hide.has(o.office)}" style="--c:${esc(o.color)}" data-cal="office" data-id="${esc(o.office)}"><i></i>${esc(o.name)}</button>`).join('')}</div>` : ''}
+    <div class="calmain"><div class="calgrid ${wk ? 'week' : ''}">${SDAYS().map(([, l], i) => `<div class="calwd">${l}</div>`).join('')}${days}</div>${calSide(list)}</div>
+    <div class="calfoot">${!CAL.data ? _t('Loading…') : !list.length ? _t('Nothing scheduled in this period. Ask an employee in the chat (“every Monday at 9 check the emails”) or use the clock next to their name.') : `<span>${_t('Coming: {a} · Started: {b}', { a: list.filter((x) => x.state === 'next').reduce((a, x) => a + (x.n || 1), 0), b: list.filter((x) => x.state === 'done').reduce((a, x) => a + (x.n || 1), 0) })}</span>`}${off.length ? `<span>${_t('Off:')} ${off.slice(0, 8).map(({ o, t }) => `<button type="button" data-cal="task" data-id="t|${esc(o.office)}|${t.id}">${esc(t.title)}</button>`).join(', ')}</span>` : ''}</div>`);
+  const g = box.querySelector('.calgrid'); if (g) g.scrollTop = y;
+}
+$('#cCal').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-cal]'); if (!b) return; const a = b.dataset.cal, id = b.dataset.id, move = () => { CAL.pick = null; CAL.dayPick = ''; calDraw(); calLoad(); };
+  if (a === 'go') { const d = CAL.day; CAL.day = CAL.view === 'week' ? calD(d, 7 * id) : new Date(d.getFullYear(), d.getMonth() + Number(id), 1); return move(); }
+  if (a === 'today') { CAL.day = new Date(); return move(); }
+  if (a === 'view') { if (CAL.view === id) return; const now = new Date(); if (id === 'week' && now.getMonth() === CAL.day.getMonth() && now.getFullYear() === CAL.day.getFullYear()) CAL.day = now; CAL.view = id; try { localStorage.setItem('cal-view', id); } catch {} return move(); }
+  if (a === 'office') CAL.hide[CAL.hide.has(id) ? 'delete' : 'add'](id);
+  if (a === 'day') { CAL.pick = id; CAL.dayPick = id; }
+  if (a === 'item') { CAL.pick = id; if (!b.closest('.calside')) CAL.dayPick = ''; }
+  if (a === 'task') { CAL.pick = id; CAL.dayPick = ''; }
+  if (a === 'unpick') { CAL.pick = null; CAL.dayPick = ''; }
+  const k = ['edit', 'flip', 'chat'].includes(a) ? calTask() : null;
+  if (k && a === 'chat') { closeModals(); location.hash = `#/summoned/${k.o.office}/${k.t.emp}`; return; }
+  if (k && a === 'edit') return openSched({ ...k.e, office: k.o.office }, k.t.id);
+  if (k && a === 'flip') { b.disabled = true; try { await apiOff(k.o.office, `/api/plugin/pro-scheduled/schedules/${k.t.id}`, 'PUT', { enabled: k.t.enabled ? 0 : 1 }); CAL.pick = `t|${k.o.office}|${k.t.id}`; } catch {} return calLoad(); }
+  calDraw();
+});
+$('#btnCal').onclick = openCal;
+setInterval(() => { if (calOpen() && !document.hidden) calLoad(); }, 60000);
 let phTimer = 0;
 function openPhone(e, opts = {}) {
   clearTimeout(phTimer);
