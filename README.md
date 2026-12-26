@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Run your company with AI agents — comfortably, and with no lock-in.</b><br>
-  Hire AI employees that remember their job, talk to each other, ask before they act — and cost nothing while they wait. Your data stays on your machine, and you choose the AI: **Claude Code, OpenAI Codex, Google Antigravity, any OpenRouter model or a local one**, even a different one for each employee.
+  Hire AI employees that remember their job, talk to each other, ask before they act — and cost nothing while they wait. Your data stays on your machine, and you choose the AI: <b>Claude Code, OpenAI Codex, Google Antigravity, any OpenRouter model or a local one</b>, even a different one for each employee.
 </p>
 
 <p align="center">
@@ -20,15 +20,15 @@
 
 <p align="center"><b>📖 <a href="docs/guide/en/README.md">User guide</a></b>: how to install it, hire your first employee and use every feature, step by step · <a href="docs/guide/en/08-troubleshooting.md">Problems and questions</a></p>
 
-> 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies and is opening gradually (request form).** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
-
-<p align="center">
-  <img src="docs/screenshots/home-3d.png" alt="Rebel Company in daylight: the company as a 3D glass building in a landscape, with every office a room full of people at their desks, the list of offices on the left and the company board with sticky notes on the right" width="100%">
-</p>
+<p align="center"><a href="#-new-vision-the-page-opens-up-around-you"><img src="docs/screenshots/vision-hero-dark.webp" alt="Vision at night: the company as a glass building with people at their desks in the center, who is working right now and the offices on the left, the task board and the decision waiting for you on the right, all on curved panels of glass under the stars" width="100%"></a><br><sub><b>Vision</b>: your whole company around you. Who is working, what is on the board, what waits for you.</sub></p>
 
 <p align="center"><a href="https://youtu.be/k071-ZT-Rq8"><img src="docs/video-play-en-v2.jpg" alt="Watch the Rebel Company promo video on YouTube" width="100%"></a><br><sub>▶ Watch the 4-minute video</sub></p>
 
+<p align="center"><a href="#see-it-in-action">See it in action</a> · <a href="#-new-vision-the-page-opens-up-around-you">Vision</a> · <a href="#-highlights">Highlights</a> · <a href="#-free-and-pro">Free and Pro</a> · <a href="#quick-start">Quick start</a> · <a href="#security-and-privacy-at-a-glance">Security</a> · <a href="#documentation">Documentation</a></p>
+
 <p align="center"><b>⭐ If Rebel Company saves you time, <a href="https://github.com/FrankEmiro/rebel-company-open">give it a star on GitHub</a>.</b> It takes two seconds and it is the best way to help others find it.</p>
+
+> 🏴 **Rebel Company is the core of what [Cyber Rebellion](https://cyberrebellion.site/en/) does.** We use it every day to run our own work, and we install it for companies: a twin company of AI employees working next to yours. **It is free, at work too, and its code is public; [Pro](#-free-and-pro) adds more for companies and is opening gradually (request form).** If you want it set up for your company, connected to your tools through MCP, or extended with custom agents and tools, that is our job: **[see how we can help](https://cyberrebellion.site/en/rebel-company/)** or write to **info@cyberrebellion.site**.
 
 ## The problem
 
@@ -38,43 +38,95 @@ If you use AI agents like Claude Code or Codex for real work, you probably have 
 
 It turns AI agent sessions (Claude Code, Codex, Antigravity, or any OpenRouter or local model through OpenCode) into **employees**, gives them an **office**, and keeps you in charge. One screen, one company, one set of rules.
 
-<p align="center"><img src="docs/tour.gif" alt="A quick tour of the dashboard: the company as a 3D building that you can turn and zoom, a chat with an employee, the activity and the traffic between colleagues, the task board, the Vault, the permissions and a new look" width="100%"><br><sub>A 30-second tour of the dashboard</sub></p>
+<p align="center"><img src="docs/vision-tour.webp" alt="Vision in motion: the page lifts off the screen and becomes a curved wall of glass, then the view turns left to who is working, right to the board, opens the board wide and reaches the decision that waits for you" width="100%"><br><sub>Vision in motion: look left, look right, open the board, decide</sub></p>
 
 ## ✨ Highlights
+
+<table>
+<tr><td width="33%" valign="top" align="center"><h3>🧑‍💼</h3><b>They remember</b><br><sub>A role, a memory, a face. They wake up when needed and cost nothing while they wait.</sub></td><td width="33%" valign="top" align="center"><h3>🛡️</h3><b>They ask first</b><br><sub>Hiring, new tools and deletions wait for your yes.</sub></td><td width="33%" valign="top" align="center"><h3>🔀</h3><b>Any AI</b><br><sub>Claude, Codex, Antigravity, OpenRouter or local, even a different one each.</sub></td></tr>
+<tr><td width="33%" valign="top" align="center"><h3>🏙️</h3><b>You see everything</b><br><sub>A living 3D building, one board, one bell.</sub></td><td width="33%" valign="top" align="center"><h3>📈</h3><b>You see what it uses</b><br><sub>Live gauges, limits and brakes for your subscription.</sub></td><td width="33%" valign="top" align="center"><h3>🔓</h3><b>It stays yours</b><br><sub>Your computer, plain files, code you can read.</sub></td></tr>
+</table>
+
+Everything it does, by topic: open the one you care about.
+
+<details open>
+<summary><b>👥 Employees and offices</b></summary>
 
 | | |
 |---|---|
 | 🧑‍💼 **Employees that remember** | Every employee is a real, persistent session with a role, written instructions and **their own memory**: notes they keep themselves plus **fixed notes** that are never trimmed. They wake up when a message arrives, pick up where they left off, report back, and go to sleep. **No process and no cost while they wait.** |
-| 🏙️ **Your company as a building** | The home page shows the company as a building: every office is a room with lit windows when open, employees at their desks, a glowing screen and a speech bubble for whoever is working, and open tasks on each room's sign. One click on a room and you are inside. Switch the overview between flat (2D) and a real 3D building (three.js, bundled, works offline): glass floors, people at their desks with chairs, plants and bookshelves and real-looking materials (wood, plaster, concrete, cloth, roof tiles), desks in different woods, varied screens and people so the rooms don't look cloned, and a lit company sign with your logo, drag to rotate, click a room and the camera glides in. It follows the shape you chose (tower, loft, house, campus), and linked companies appear as annexes. The sky behind it follows the time of day, and the building stands in a landscape (lawn, trees, hills). At night the open offices stay lit and the people glow like neon. It also works on touch screens (drag to rotate, pinch to zoom), and a round **Overview** button always brings you back to the building. |
-| 🌦️ **Your weather, if you want it** | Write your city and the office view shows its sky: clouds, rain, snow, fog, with the temperature. Morning, evening and night already follow your clock. Off until you turn it on; only the city is sent (OpenStreetMap, then MET Norway). |
-| 🪐 **Vision (new)** | One click and the page becomes a curved wall of glass around you: the chat in front, people on the left, the board on the right. Guide it with the mouse, the keyboard or, if you like, your hand in front of the camera. [See it](#-new-vision-the-page-opens-up-around-you) |
 | 🏗️ **Offices inside offices** | Departments and divisions: an office can contain other offices (up to three levels), shown as folders in the list and as nested rooms in the building. Each level can have its own Director, and a Manager you can switch off. Move an employee to another office in one click. |
 | 🏢 **Offices with a Director** | Group employees into offices. Tell the Director what you want in plain words (“hire a researcher who can only read”) and they **propose** it. You approve with one click. Messages between offices go through the Directors, unless you link two employees directly (Office settings → Direct links). |
-| 🛡️ **Safe by default** | Nobody changes their own permissions. Hiring, new tools and file deletion go through **your approval**, with the details and a risk warning. There is no `rm`: deleting means asking you, and the file goes to a recoverable bin. Developers can be confined to their own **git worktree and branch with push blocked**. Sensitive actions (signing, licences) use a passphrase that only the server ever sees. |
-| 👥 **Teams as files** | Export several employees as one signed team file (Pro) and import a team in one go: you see who is inside before anyone joins. |
-| 🏢 **Offices and companies as files** | Export one office, a whole department or the entire company as one signed file (Pro) and import it on another computer: you see what is inside first, and nothing you have is deleted. |
 | 🧭 **Hire step by step** | **Guide me** walks you through who they are, what they do, which tools they need, a trial and the hire. An employee you choose looks for the tools and brings back a few cards with cost and risks; then the new one does your real example with one tool at a time, and you **keep it** or **discard it**. A **register of the tools**, one for the whole company, remembers what was tried and why. In the trials they are told to stop at the draft. |
-| 🔔 **One bell for everything** | What waits for you in all the offices, the news and the advice, in one window with three tabs. The number counts only what waits for you: one card at a time with what was done, what is needed from you and the files. Looks good, redo with a reason, or later. Finished work older than two weeks is closed all together. |
-| 💾 **Automatic backup** | Off until you want it: choose a folder, better on an external disk, and once a day offices, messages, tasks, notes and conversations are saved there. It keeps the last copies, tells you if the disk is missing, and restores with a button. |
-| 🔁 **Exchange: bring in, take out** | One window for what comes in and goes out: employees, teams, offices, the whole company, projects, skills, MCP connections and kits, as signed files with no keys inside. **Importing is free**, and you see what is inside first; exporting is part of Pro. |
-| 🚦 **Usage limits** | Set a daily limit for an employee or a whole office: you are warned at 80%, and at the limit no new job starts until midnight (messages wait in the queue). |
-| 🪝 **Webhooks** | Give an employee a secret address: a script, a local n8n or (in server mode) an online service calls it, the employee wakes up and does the job you wrote, with the data received, which is marked as outside data and not as your instructions. |
-| 👤 **Several Claude accounts** | Add more than one Claude account, choose which one an office or an employee uses, or switch the whole company with one button. Usage gauges follow each account. |
-| 📈 **Built for a subscription, not an API bill** | Live gauges for your 5-hour and weekly limit, split by office. Brakes on parallelism and wake-ups per hour. A **light kit** per employee (only the tools they need), **effort level per employee**, and **smart compaction**: long conversations are summarised right after a job or during a pause, while the cache is still warm, after the employee has saved what matters in their notes. A panel shows each conversation's size and every wake-up's cache use, so you see where tokens go. |
-| 🔀 **Any model, not only Claude** | An employee can run on **any OpenRouter model** through [OpenCode](https://opencode.ai), with your own key and **outside your Claude subscription**: send simple jobs to cheaper or different AIs. Or on **Google’s models** through the Antigravity CLI, or **OpenAI’s** through the Codex CLI, with your own account. Same office, same notes, same board, same permissions. |
-| 🗣️ **Talk to them like colleagues** | Chat, dictate with your voice, drop in PDFs, images, Word, Excel, CSV, JSON and text files, or **voice notes** (transcribed on your computer, free and offline). They answer with tables, links and files you open with a click, every message has a **copy button** and can be **read aloud**, and code blocks have **▶ Run**. Type `/` for Claude Code's own commands. They message each other, delegate, and send you one clean report. |
-| 🔐 **A Vault for your keys** | API keys, passwords and tokens in **one encrypted place** (macOS Keychain / Windows DPAPI). You choose which office or employee may use each one; they get it as an environment variable and never see it in the chat. An employee that needs a key **asks for it** with a card in the chat, and you type it in a separate window. |
-| 📋 **Projects with steps** | A project is a goal split into **steps**, each with an assignee, a short protocol (a few checked points) and a target. The employee works through the steps, closes each one with **COMPLETE** or **PARTIAL x of y**, and writes **project notes** the next step can read. Repeated jobs become a small script in the project's `strumenti` folder instead of burning tokens. You can pause, stop or restart a project at any time. |
-| 🧩 **Skills and connections on demand** | Search new **skills** by keyword on GitHub (sorted by stars, with a preview before installing; they stay separate from your own). **New connection** gives the Director the link to an MCP's docs: the Director explains what will run, waits for your yes, installs it and asks for any key through the Vault. |
-| 📁 **The folders next to the board** | See where each employee really created or changed files, and browse down to the single file: open it, or show it in Finder |
-| 🗂️ **A task board that looks like one** | A task board with clean cards in an **Office** style (or the **Detective** style: cork, paper notes, red string), colored by status, a progress bar and filters by status or person, drag to reorder or onto another group to change status, attached files one click away. Open it **wide** as a wall: place the notes freely, **link them** (this waits for that, this blocks that), see at a glance what is held up, group them in titled **frames** you can zoom to, ask the Director to **suggest links**, and let it **arrange** the notes by status, person or links. Employees create and update tasks themselves. |
-| 📱 **Reach them from your phone** | One button opens an employee with Claude Remote Control, in the background with no window, so you can keep talking to them from the Claude app or claude.ai/code while you are away from your desk. Colleagues' messages still reach them while they are on the phone. |
 | 🧭 **Bring your history** | Turn any Claude Code chat you already have into an employee in one click, **with no instructions to write**: it carries on as it is and can now talk with everyone. Or let the General Management read your chats and propose a company layout (offices, employees) for you to approve. |
+| 🗣️ **Talk to them like colleagues** | Chat, dictate with your voice, drop in PDFs, images, Word, Excel, CSV, JSON and text files, or **voice notes** (transcribed on your computer, free and offline). They answer with tables, links and files you open with a click, every message has a **copy button** and can be **read aloud**, and code blocks have **▶ Run**. Type `/` for Claude Code's own commands. They message each other, delegate, and send you one clean report. |
+| 📱 **Reach them from your phone** | One button opens an employee with Claude Remote Control, in the background with no window, so you can keep talking to them from the Claude app or claude.ai/code while you are away from your desk. Colleagues' messages still reach them while they are on the phone. |
+
+</details>
+
+<details>
+<summary><b>👀 See and understand everything</b></summary>
+
+| | |
+|---|---|
+| 🏙️ **Your company as a building** | The home page shows the company as a building: every office is a room with lit windows when open, employees at their desks, a glowing screen and a speech bubble for whoever is working, and open tasks on each room's sign. One click on a room and you are inside. Switch the overview between flat (2D) and a real 3D building (three.js, bundled, works offline): glass floors, people at their desks with chairs, plants and bookshelves and real-looking materials (wood, plaster, concrete, cloth, roof tiles), desks in different woods, varied screens and people so the rooms don't look cloned, and a lit company sign with your logo, drag to rotate, click a room and the camera glides in. It follows the shape you chose (tower, loft, house, campus), and linked companies appear as annexes. The sky behind it follows the time of day, and the building stands in a landscape (lawn, trees, hills). At night the open offices stay lit and the people glow like neon. It also works on touch screens (drag to rotate, pinch to zoom), and a round **Overview** button always brings you back to the building. |
+| 🪐 **Vision (new)** | One click and the page becomes a curved wall of glass around you: the chat in front, people on the left, the board on the right. Guide it with the mouse, the keyboard or, if you like, your hand in front of the camera. [See it](#-new-vision-the-page-opens-up-around-you) |
+| 🌦️ **Your weather, if you want it** | Write your city and the office view shows its sky: clouds, rain, snow, fog, with the temperature. Morning, evening and night already follow your clock. Off until you turn it on; only the city is sent (OpenStreetMap, then MET Norway). |
+| 🗂️ **A task board that looks like one** | A task board with clean cards in an **Office** style (or the **Detective** style: cork, paper notes, red string), colored by status, a progress bar and filters by status or person, drag to reorder or onto another group to change status, attached files one click away. Open it **wide** as a wall: place the notes freely, **link them** (this waits for that, this blocks that), see at a glance what is held up, group them in titled **frames** you can zoom to, ask the Director to **suggest links**, and let it **arrange** the notes by status, person or links. Employees create and update tasks themselves. |
+| 📁 **The folders next to the board** | See where each employee really created or changed files, and browse down to the single file: open it, or show it in Finder |
+| 🔔 **One bell for everything** | What waits for you in all the offices, the news and the advice, in one window with three tabs. The number counts only what waits for you: one card at a time with what was done, what is needed from you and the files. Looks good, redo with a reason, or later. Finished work older than two weeks is closed all together. |
 | 🎨 **Make it yours** | Seven office looks (Classic, Paper, Minimal, Military, Cyberpunk, Terminal, Ocean) plus an accent color, or **describe a look and let Claude design it**, from colors only to an animated scene, and share it as a file; faces you edit detail by detail or replace with a picture; Markdown files previewed in the app, in your colors. |
 | ⚡ **Fast to use** | One round button opens every employee tool, and the same tools appear when you hover an employee in the list; the left panel has sections (employees, summoned, projects, offices) you fold with a click, and it stays still while you drag; **Ctrl/Cmd+K** jumps to any office or employee; the profile is split in tabs with permission switches you can read. |
 | 🌍 **English and Italian** | Switch the language in Settings: the interface and the employees follow. Add your own company name and logo. |
+
+</details>
+
+<details>
+<summary><b>⚙️ Get work done</b></summary>
+
+| | |
+|---|---|
+| 📋 **Projects with steps** | A project is a goal split into **steps**, each with an assignee, a short protocol (a few checked points) and a target. The employee works through the steps, closes each one with **COMPLETE** or **PARTIAL x of y**, and writes **project notes** the next step can read. Repeated jobs become a small script in the project's `strumenti` folder instead of burning tokens. You can pause, stop or restart a project at any time. |
+| 🧩 **Skills and connections on demand** | Search new **skills** by keyword on GitHub (sorted by stars, with a preview before installing; they stay separate from your own). **New connection** gives the Director the link to an MCP's docs: the Director explains what will run, waits for your yes, installs it and asks for any key through the Vault. |
+| 🪝 **Webhooks** | Give an employee a secret address: a script, a local n8n or (in server mode) an online service calls it, the employee wakes up and does the job you wrote, with the data received, which is marked as outside data and not as your instructions. |
+| 👥 **Teams as files** | Export several employees as one signed team file (Pro) and import a team in one go: you see who is inside before anyone joins. |
+| 🏢 **Offices and companies as files** | Export one office, a whole department or the entire company as one signed file (Pro) and import it on another computer: you see what is inside first, and nothing you have is deleted. |
+| 🔁 **Exchange: bring in, take out** | One window for what comes in and goes out: employees, teams, offices, the whole company, projects, skills, MCP connections and kits, as signed files with no keys inside. **Importing is free**, and you see what is inside first; exporting is part of Pro. |
+
+</details>
+
+<details>
+<summary><b>🛡️ Safety and control</b></summary>
+
+| | |
+|---|---|
+| 🛡️ **Safe by default** | Nobody changes their own permissions. Hiring, new tools and file deletion go through **your approval**, with the details and a risk warning. There is no `rm`: deleting means asking you, and the file goes to a recoverable bin. Developers can be confined to their own **git worktree and branch with push blocked**. Sensitive actions (signing, licences) use a passphrase that only the server ever sees. |
+| 🔐 **A Vault for your keys** | API keys, passwords and tokens in **one encrypted place** (macOS Keychain / Windows DPAPI). You choose which office or employee may use each one; they get it as an environment variable and never see it in the chat. An employee that needs a key **asks for it** with a card in the chat, and you type it in a separate window. |
+| 💾 **Automatic backup** | Off until you want it: choose a folder, better on an external disk, and once a day offices, messages, tasks, notes and conversations are saved there. It keeps the last copies, tells you if the disk is missing, and restores with a button. |
+
+</details>
+
+<details>
+<summary><b>📈 AI models and usage</b></summary>
+
+| | |
+|---|---|
+| 🔀 **Any model, not only Claude** | An employee can run on **any OpenRouter model** through [OpenCode](https://opencode.ai), with your own key and **outside your Claude subscription**: send simple jobs to cheaper or different AIs. Or on **Google’s models** through the Antigravity CLI, or **OpenAI’s** through the Codex CLI, with your own account. Same office, same notes, same board, same permissions. |
+| 📈 **Built for a subscription, not an API bill** | Live gauges for your 5-hour and weekly limit, split by office. Brakes on parallelism and wake-ups per hour. A **light kit** per employee (only the tools they need), **effort level per employee**, and **smart compaction**: long conversations are summarised right after a job or during a pause, while the cache is still warm, after the employee has saved what matters in their notes. A panel shows each conversation's size and every wake-up's cache use, so you see where tokens go. |
+| 🚦 **Usage limits** | Set a daily limit for an employee or a whole office: you are warned at 80%, and at the limit no new job starts until midnight (messages wait in the queue). |
+| 👤 **Several Claude accounts** | Add more than one Claude account, choose which one an office or an employee uses, or switch the whole company with one button. Usage gauges follow each account. |
+
+</details>
+
+<details>
+<summary><b>🔓 Freedom</b></summary>
+
+| | |
+|---|---|
 | 🔓 **No lock-in** | Your company lives in plain files and one SQLite file per office, on your computer, with source code you can read: you can back it up, move it or change it for your own use. Employees run on your Claude subscription, on your ChatGPT or Google account (Codex, Antigravity), on **any OpenRouter model** or on a local one, so you are never tied to one provider or one price list. |
 | 🪶 **Zero dependencies, local first** | Pure Node.js, **no npm dependencies**, a SQLite file per office, your data stays on your computer. |
+
+</details>
 
 ## 💼 Free and Pro
 
@@ -104,10 +156,26 @@ Questions: **info@cyberrebellion.site**
 
 ### Your company as a 3D building
 Open offices are lit, people glow like neon at night, a speech bubble marks whoever is working and each room's sign shows its open tasks. Drag to rotate, click a room to go in.
-<p align="center"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/home-3d.png" alt="Rebel Company in daylight: the company as a 3D glass building in a landscape, with every office a room full of people at their desks, the list of offices on the left and the company board on the right" width="100%"><br><sub>By day</sub></td><td width="50%" valign="top"><img src="docs/screenshots/building-3d.png" alt="The company as a 3D glass building at night: lit offices with people at their desks, speech bubbles on those who are working, task counts on the signs, in a landscape with trees and hills" width="100%"><br><sub>At night</sub></td></tr>
+</table>
+
+<p align="center"><img src="docs/tour.gif" alt="A quick tour of the dashboard: the company as a 3D building that you can turn and zoom, a chat with an employee, the activity and the traffic between colleagues, the task board, the Vault, the permissions and a new look" width="100%"><br><sub>A 30-second tour of the dashboard</sub></p>
 
 ### 🪐 New: Vision, the page opens up around you
-Press the planet in the top bar: the page you are on lifts off the screen and bends into a curved wall of glass around you. The chat stays in front, people and offices on the left, the board on the right, and everything keeps working. Look further left to see who is working right now, further right for the decisions that wait for you, one at a time. Press a panel to open it wide; press a task or an office and it comes to you as a large card. Press a person and you sit at their desk: the chat in the middle, what they are doing on one side, their latest files on the other. Open a file and it stands beside the chat: ask for changes while you look at it and watch them appear. Press the text of the chat or of the file and it comes up close, large enough to read on a small laptop; Esc puts it back. When you stop, the panel in front of you is drawn flat at its true size, so the text is sharp. Press the light of the General Director for what happened while you were away: what to decide, what to check ("Looks good" or "Redo", with the reason), what is finished, what is stopped. You can also fly it with the keyboard: ← → look around, ↑ ↓ choose, W opens, S goes back, M turns the microphone on and off to dictate (a small legend shows the keys). Or, if you like, with your hand: turn the camera on and a light follows your index finger, touch thumb and finger to open, open hand to go back (optional, off by default; the images stay on your device; on slow computers the light can jerk). It follows your theme and needs a window wider than 1100 pixels.
+Press the planet in the top bar: the page you are on lifts off the screen and bends into a curved wall of glass around you. The chat stays in front, people and offices on the left, the board on the right, and everything keeps working.
+
+- **What is around you.** Look further left to see who is working right now, further right for the decisions that wait for you, one at a time.
+- **Open things up.** Press a panel to open it wide; press a task or an office and it comes to you as a large card. Press a person and you sit at their desk: the chat in the middle, what they are doing on one side, their latest files on the other. Open a file and it stands beside the chat: ask for changes while you look at it and watch them appear.
+- **Read comfortably.** Press the text of the chat or of the file and it comes up close, large enough to read on a small laptop; Esc puts it back. When you stop, the panel in front of you is drawn flat at its true size, so the text is sharp.
+- **While you were away.** Press the light of the General Director for what happened while you were away: what to decide, what to check ("Looks good" or "Redo", with the reason), what is finished, what is stopped.
+- **With the keyboard.** You can also fly it with the keyboard: ← → look around, ↑ ↓ choose, W opens, S goes back, M turns the microphone on and off to dictate (a small legend shows the keys).
+- **With your hand, if you like.** Or, if you like, with your hand: turn the camera on and a light follows your index finger, touch thumb and finger to open, open hand to go back (optional, off by default; the images stay on your device; on slow computers the light can jerk).
+
+It follows your theme and needs a window wider than 1100 pixels.
+
+<p align="center"><img src="docs/screenshots/vision-hero-light.webp" alt="Vision in the light theme, in the morning: the glass building in the center, people at work and offices on the left, the board and a hiring proposal on the right" width="100%"><br><sub>The same wall in the light theme. It follows your theme and the time of day.</sub></p>
+
 <p align="center"><img src="docs/screenshots/vision-building.jpg" alt="Vision in the dark theme: the company as a 3D glass building on a panel in the center, offices and projects on the left, the company board on the right, a bar to look around and a legend of the keyboard keys below" width="100%"></p>
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/vision-wall.jpg" alt="Vision in the light theme: the chat with a Director on a glass panel in the center, the list of employees and the task board angled at its sides, a glowing light with the General Director above and a small bar to look around below" width="100%"><br><sub>The wall around you: people on the left, the chat in front, the board on the right.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/vision-desk.jpg" alt="Vision with a file open: the chat with an employee on the left and the document they are writing on the right, turned slightly towards each other like an open book" width="100%"><br><sub>A person’s desk: the chat and the file they are writing, side by side.</sub></td></tr>
@@ -132,78 +200,37 @@ What waits for you in all the offices, one card at a time: answer, approve or pu
 
 ### You approve what matters
 The Director proposes, you decide: hiring, new tools and permissions arrive as a card with every detail.
-<p align="center"><img src="docs/screenshots/proposal.png" alt="The Director proposes to hire a social media manager, with role, instructions, model, permissions and folder, and the Approve button" width="100%"></p>
+<p align="center"><img src="docs/screenshots/proposal.png" alt="The Director proposes to hire a person for press contacts, with role, instructions, model, permissions and the Approve button" width="100%"></p>
 
 ### Talk to an employee
-<p align="center"><img src="docs/screenshots/chat.png" alt="Chat with an employee: a table with the launch plan, and the task board with sticky notes on the right" width="100%"></p>
+<p align="center"><img src="docs/screenshots/chat.png" alt="Chat with the General Director: a table with where each office stands, a short summary that says what is needed from you, and the company board on the right" width="100%"></p>
 
 ### Big jobs become projects with steps
 Each step has an owner, a checklist and a clear result: complete or partial.
-<p align="center"><img src="docs/screenshots/projects.png" alt="A running project with four steps, each assigned to an employee, two done and one in progress" width="100%"></p>
+<p align="center"><img src="docs/screenshots/projects.png" alt="A project open for editing: the goal, the shared folder and the steps, each with an owner, a checklist and a clear result" width="100%"></p>
 
-### You see what it consumes
-<p align="center"><img src="docs/screenshots/usage.png" alt="Subscription usage: the five-hour and weekly limits, split by office" width="100%"></p>
+<table>
+<tr><td colspan="2" valign="top"><b>You see what it consumes</b><br><br><img src="docs/screenshots/usage.png" alt="Subscription usage: the five-hour and weekly limits, with when they reset" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Permissions you can read</b><br><br><img src="docs/screenshots/permissions.png" alt="Permissions tab: switches for reading, editing, terminal and web, and the forbidden commands" width="100%"></td><td width="50%" valign="top"><b>Your keys stay in a Vault</b><br><br><img src="docs/screenshots/vault.png" alt="The Vault with four credentials, each one allowed only to some employees" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Skills and connections, only the ones needed</b><br><br><img src="docs/screenshots/skills.png" alt="Tools tab: light or full kit, connections such as Chrome, Gmail and Drive, and skills" width="100%"></td><td width="50%" valign="top"><b>Talk to them from your phone</b><br><br><img src="docs/screenshots/phone.png" alt="The Phone window: open an employee with Claude Remote Control" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Make it yours</b><br><br><img src="docs/screenshots/looks.png" alt="The company as a building in the Cyberpunk look" width="100%"></td><td width="50%" valign="top"><b>Run employees on a model on your computer</b><br><br><img src="docs/screenshots/local-model.png" alt="Office settings with the Local model section: Ollama and LM Studio buttons, the address to connect and the OpenRouter key for other models" width="100%"><br><sub>Connect Ollama or LM Studio in one click: nothing to pay per use. Then pick the OpenCode engine and a <code>local/…</code> model in the employee’s profile. Use a strong model: small ones often fail to do the work.</sub></td></tr>
+<tr><td width="50%" valign="top"><b>Bring a chat you already have</b><br><br><img src="docs/screenshots/hire-from-session.png" alt="Hire from a Claude Code session: a list of your chats, each with Copy as a new employee and Adopt" width="100%"><br><sub>Any Claude Code chat becomes an employee in one click, with no instructions to write.</sub></td><td width="50%" valign="top"><b>Find skills on GitHub</b><br><br><img src="docs/screenshots/skills-github.png" alt="Tools tab: searching GitHub for skills with stars, licence and a preview before installing" width="100%"></td></tr>
+</table>
 
-### Permissions you can read
-<p align="center"><img src="docs/screenshots/permissions.png" alt="Permissions tab: switches for reading, editing, terminal and web, and the forbidden commands" width="100%"></p>
-
-### Your keys stay in a Vault
-<p align="center"><img src="docs/screenshots/vault.png" alt="The Vault with four credentials, each one allowed only to some employees" width="100%"></p>
-
-### Skills and connections, only the ones needed
-<p align="center"><img src="docs/screenshots/skills.png" alt="Tools tab: light or full kit, connections such as Chrome, Gmail and Drive, and skills" width="100%"></p>
-
-### Talk to them from your phone
-<p align="center"><img src="docs/screenshots/phone.png" alt="The Phone window: open an employee with Claude Remote Control" width="100%"></p>
-
-### Make it yours
-<p align="center"><img src="docs/screenshots/looks.png" alt="The company as a building in the Cyberpunk look" width="100%"></p>
-
-### Run employees on a model on your computer
-Connect Ollama or LM Studio in one click: nothing to pay per use. Then pick the OpenCode engine and a `local/…` model in the employee’s profile. Use a strong model: small ones often fail to do the work.
-<p align="center"><img src="docs/screenshots/local-model.png" alt="Office settings with the Local model section: Ollama and LM Studio buttons, the address to connect and the OpenRouter key for other models" width="100%"></p>
-
-### Bring a chat you already have
-Any Claude Code chat becomes an employee in one click, with no instructions to write.
-<p align="center"><img src="docs/screenshots/hire-from-session.png" alt="Hire from a Claude Code session: a list of your chats, each with Copy as a new employee and Adopt" width="100%"></p>
-
-### Find skills on GitHub
-<p align="center"><img src="docs/screenshots/skills-github.png" alt="Tools tab: searching GitHub for skills with stars, licence and a preview before installing" width="100%"></p>
-
-### Give every employee a face and a voice
-The face comes from the name until you edit it: hair, glasses, eyes, mouth, clothes and colours, or upload a picture. Each employee can also have their own reading voice and speed.
-<p align="center"><img src="docs/screenshots/identity.png" alt="Identity tab: name, role, face, reading voice with speed, colour and status" width="100%"></p>
-<p align="center"><img src="docs/screenshots/avatar.png" alt="The face editor: hair, beard, glasses, eyes, eyebrows, mouth, clothes and colours, or upload a picture" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><b>Give every employee a face and a voice</b><br><br><img src="docs/screenshots/identity.png" alt="Identity tab: name, role, face, reading voice with speed, colour and status" width="100%"><br><sub>The face comes from the name until you edit it: hair, glasses, eyes, mouth, clothes and colours, or upload a picture. Each employee can also have their own reading voice and speed.</sub></td><td width="50%" valign="top"><br><br><img src="docs/screenshots/avatar.png" alt="The face editor: hair, beard, glasses, eyes, eyebrows, mouth, clothes and colours, or upload a picture" width="100%"></td></tr>
+</table>
 
 ### Rebel Company Pro, screen by screen
 In the free app the Pro features show with a lock; with Pro they look like this.
 
-**Night shift**
-<p align="center"><img src="docs/screenshots/pro-night-shift.png" alt="Night shift: start and wake-up times, the share of the week to keep, and the jobs that can wait" width="100%"></p>
-
-**Scheduled tasks**
-<p align="center"><img src="docs/screenshots/pro-scheduled.png" alt="Scheduled tasks: an employee wakes up by itself every day, on some weekdays or every few hours" width="100%"></p>
-
-**Calendar of the scheduled tasks (new)**
-<p align="center"><img src="docs/screenshots/pro-calendar.png" alt="Calendar of the scheduled tasks: the month of December with the tasks of five offices in their colors, and the details of one task on the right" width="100%"></p>
-
-**Linked apps**
-<p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="Linked apps: connect to a colleague’s Rebel Company with a one-time code" width="100%"></p>
-
-**Exchange**
-<p align="center"><img src="docs/screenshots/pro-share.png" alt="The Exchange window: tabs for employees, teams, offices, projects, skills, connections and kits, with Export buttons" width="100%"></p>
-
-**Temporary offices**
-<p align="center"><img src="docs/screenshots/pro-temporary-office.png" alt="A temporary office with employees from different offices and a message budget" width="100%"></p>
-
-**Project quality**
-<p align="center"><img src="docs/screenshots/pro-project-quality.png" alt="Project quality: test a single step, tell the Director what to improve" width="100%"></p>
-
-**Activity and weekly report**
-<p align="center"><img src="docs/screenshots/pro-activity-report.png" alt="Activity and weekly report: tasks closed, approvals, work sessions and approximate usage, compared with the week before" width="100%"></p>
-
-**Turn into a skill**
-<p align="center"><img src="docs/screenshots/pro-turn-into-skill.png" alt="Turn into a skill: an employee turns what it learned into a skill and offers it for approval" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><b>Night shift</b><br><br><img src="docs/screenshots/pro-night-shift.png" alt="Night shift: start and wake-up times, the share of the week to keep, and the jobs that can wait" width="100%"></td><td width="50%" valign="top"><b>Scheduled tasks</b><br><br><img src="docs/screenshots/pro-scheduled.png" alt="Scheduled tasks: an employee wakes up by itself every day, on some weekdays or every few hours" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Calendar of the scheduled tasks (new)</b><br><br><img src="docs/screenshots/pro-calendar.png" alt="Calendar of the scheduled tasks: the month of December with the tasks of five offices in their colors, and the details of one task on the right" width="100%"></td><td width="50%" valign="top"><b>Linked apps</b><br><br><img src="docs/screenshots/pro-linked-apps.png" alt="Linked apps: connect to a colleague’s Rebel Company with a one-time code" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Exchange</b><br><br><img src="docs/screenshots/pro-share.png" alt="The Exchange window: tabs for employees, teams, offices, projects, skills, connections and kits, with Export buttons" width="100%"></td><td width="50%" valign="top"><b>Temporary offices</b><br><br><img src="docs/screenshots/pro-temporary-office.png" alt="A temporary office with employees from different offices and a message budget" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Project quality</b><br><br><img src="docs/screenshots/pro-project-quality.png" alt="Project quality: test a single step, tell the Director what to improve" width="100%"></td><td width="50%" valign="top"><b>Activity and weekly report</b><br><br><img src="docs/screenshots/pro-activity-report.png" alt="Activity and weekly report: tasks closed, approvals, work sessions and approximate usage, compared with the week before" width="100%"></td></tr>
+<tr><td colspan="2" valign="top"><b>Turn into a skill</b><br><br><img src="docs/screenshots/pro-turn-into-skill.png" alt="Turn into a skill: an employee turns what it learned into a skill and offers it for approval" width="100%"></td></tr>
+</table>
 
 *All screenshots use an invented company (“Northwind”); no real data.*
 
@@ -225,6 +252,9 @@ npm start            # or double-click avvia.command on macOS
 ```
 
 Open **http://localhost:4377**. First time: open *Settings* to choose your language, company name and logo, then talk to the General Management (top left) and tell it what offices you need.
+
+<details>
+<summary><b>Other ways to install it: one click, Mac app, Windows installer</b></summary>
 
 ### One-click start (Mac, Windows, Linux)
 
@@ -270,6 +300,8 @@ Like the Mac app, with **Node already inside**: nothing to install by hand. Wind
 5. The app lives at **http://localhost:4377**; no black window stays open. To turn it off use *Stop Rebel Company* in the Start menu. Your data lives in `%APPDATA%\RebelCompany` and the employees' working folder in `Documents\Rebel Company`: removing or reinstalling the program never touches them.
 
 > The Windows package is built from a Mac and has not been tried on a real Windows machine yet.
+
+</details>
 
 > ⚠️ **Read this before using it.** Rebel Company makes AI agent sessions run commands on your computer, with your file permissions. The app itself listens on `localhost` only and has **no login**: **never expose it to the internet** or to a network you do not control. The only exception is the server mode ([guide](docs/RUN-ON-A-SERVER.md)): it needs an access passphrase and is meant to be reached through a private network such as Tailscale. The optional *Linked apps* feature (Pro, off by default) opens a second, separate port for connected apps. The connection is encrypted by the app and needs a one-time code, but that encryption is our own code and has not been reviewed: use it inside a private network such as Tailscale, and do not forward a router port to the internet. Use it at your own risk, without warranty (see `LICENSE`). It uses your Claude Code subscription and consumes your limits.
 

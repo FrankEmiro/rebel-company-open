@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Gestisci la tua azienda con agenti AI — comodamente e senza lock-in.</b><br>
-  Assumi dipendenti AI che ricordano il loro lavoro, si parlano tra loro, chiedono prima di agire — e non costano nulla mentre aspettano. I dati restano sul tuo computer e l’AI la scegli tu: **Claude Code, Codex di OpenAI, Antigravity di Google, qualsiasi modello OpenRouter o uno locale**, anche diversa per ogni dipendente.
+  Assumi dipendenti AI che ricordano il loro lavoro, si parlano tra loro, chiedono prima di agire — e non costano nulla mentre aspettano. I dati restano sul tuo computer e l’AI la scegli tu: <b>Claude Code, Codex di OpenAI, Antigravity di Google, qualsiasi modello OpenRouter o uno locale</b>, anche diversa per ogni dipendente.
 </p>
 
 <p align="center">
@@ -20,15 +20,15 @@
 
 <p align="center"><b>📖 <a href="docs/guide/it/README.md">Guida per chi la usa</a></b>: come installarla, assumere il primo dipendente e usare ogni funzione, passo dopo passo · <a href="docs/guide/it/08-problemi.md">Problemi e domande</a></p>
 
-> 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende e si apre piano piano (modulo di richiesta).** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
-
-<p align="center">
-  <img src="docs/screenshots/home-3d.png" alt="Rebel Company di giorno: l'azienda come un edificio 3D di vetro in un paesaggio, ogni ufficio una stanza con le persone alle scrivanie, la lista degli uffici a sinistra e la bacheca con i post-it a destra" width="100%">
-</p>
+<p align="center"><a href="#-novità-vision-la-pagina-si-apre-intorno-a-te"><img src="docs/screenshots/vision-hero-dark.webp" alt="Vision di notte: l’azienda come edificio di vetro con le persone alle scrivanie al centro, chi sta lavorando adesso e gli uffici a sinistra, la lavagna e la decisione che ti aspetta a destra, tutto su lastre curve di vetro sotto le stelle" width="100%"></a><br><sub><b>Vision</b>: tutta la tua azienda intorno a te. Chi lavora, cosa c’è sulla lavagna, cosa aspetta te.</sub></p>
 
 <p align="center"><a href="https://youtu.be/k071-ZT-Rq8"><img src="docs/video-play-it-v2.jpg" alt="Guarda il video di presentazione di Rebel Company su YouTube" width="100%"></a><br><sub>▶ Guarda il video di 4 minuti (in inglese)</sub></p>
 
+<p align="center"><a href="#guarda-come-funziona">Guardala</a> · <a href="#-novità-vision-la-pagina-si-apre-intorno-a-te">Vision</a> · <a href="#-i-punti-di-forza">Punti di forza</a> · <a href="#-gratis-e-pro">Gratis e Pro</a> · <a href="#avvio-rapido">Avvio rapido</a> · <a href="#sicurezza-e-riservatezza-in-breve">Sicurezza</a> · <a href="#documentazione">Documentazione</a></p>
+
 <p align="center"><b>⭐ Se Rebel Company ti fa risparmiare tempo, <a href="https://github.com/FrankEmiro/rebel-company-open">lascia una stella su GitHub</a>.</b> Ci vogliono due secondi ed è il modo migliore per aiutare altri a trovarlo.</p>
+
+> 🏴 **Rebel Company è il cuore di quello che fa [Cyber Rebellion](https://cyberrebellion.site).** La usiamo ogni giorno per il nostro lavoro e la installiamo nelle aziende: un'azienda gemella di dipendenti AI che lavora accanto alla tua. **È gratis, anche sul lavoro, e il codice è pubblico; [Pro](#-gratis-e-pro) aggiunge funzioni per le aziende e si apre piano piano (modulo di richiesta).** Se vuoi che la configuriamo per la tua azienda, la colleghiamo ai tuoi strumenti tramite MCP o costruiamo agenti e strumenti su misura, è il nostro lavoro: **[guarda come possiamo aiutarti](https://cyberrebellion.site/rebel-company/)** oppure scrivi a **info@cyberrebellion.site**.
 
 ## Il problema
 
@@ -38,43 +38,95 @@ Se usi agenti AI come Claude Code o Codex per lavoro vero, probabilmente hai **d
 
 Trasforma le sessioni di agenti AI (Claude Code, Codex, Antigravity, o qualsiasi modello OpenRouter o locale tramite OpenCode) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
 
-<p align="center"><img src="docs/tour.gif" alt="Un giro veloce della dashboard: l’azienda come edificio 3D che si gira e si ingrandisce, la chat con un dipendente, l’attività e il traffico tra colleghi, la lavagna dei compiti, la Cassaforte, i permessi e un nuovo aspetto" width="100%"><br><sub>Un giro di 30 secondi nella dashboard</sub></p>
+<p align="center"><img src="docs/vision-tour.webp" alt="Vision in movimento: la pagina si stacca dallo schermo e diventa una parete curva di vetro, poi la vista gira a sinistra verso chi lavora, a destra verso la lavagna, la allarga e arriva alla decisione che ti aspetta" width="100%"><br><sub>Vision in movimento: guardi a sinistra, a destra, apri la lavagna, decidi</sub></p>
 
 ## ✨ I punti di forza
+
+<table>
+<tr><td width="33%" valign="top" align="center"><h3>🧑‍💼</h3><b>Ricordano</b><br><sub>Un ruolo, una memoria, un volto. Si svegliano quando serve e non costano nulla mentre aspettano.</sub></td><td width="33%" valign="top" align="center"><h3>🛡️</h3><b>Chiedono prima</b><br><sub>Assunzioni, nuovi strumenti e cancellazioni aspettano il tuo sì.</sub></td><td width="33%" valign="top" align="center"><h3>🔀</h3><b>L’AI che vuoi</b><br><sub>Claude, Codex, Antigravity, OpenRouter o locale, anche una diversa per ognuno.</sub></td></tr>
+<tr><td width="33%" valign="top" align="center"><h3>🏙️</h3><b>Vedi tutto</b><br><sub>Un edificio 3D vivo, una lavagna, una campanella.</sub></td><td width="33%" valign="top" align="center"><h3>📈</h3><b>Vedi quanto consuma</b><br><sub>Indicatori dal vivo, limiti e freni per il tuo abbonamento.</sub></td><td width="33%" valign="top" align="center"><h3>🔓</h3><b>Resta tua</b><br><sub>Il tuo computer, file semplici, codice che puoi leggere.</sub></td></tr>
+</table>
+
+Tutto quello che fa, per argomento: apri quello che ti interessa.
+
+<details open>
+<summary><b>👥 Dipendenti e uffici</b></summary>
 
 | | |
 |---|---|
 | 🧑‍💼 **Dipendenti che ricordano** | Ogni dipendente è una vera sessione persistente con un ruolo, istruzioni scritte e **una memoria propria**: appunti che tiene da solo più **appunti fissi** che non vengono mai tagliati. Si sveglia quando arriva un messaggio, riparte da dove era rimasto, riferisce, e torna a dormire. **Nessun processo e nessun costo mentre aspetta.** |
-| 🏙️ **La tua azienda come un edificio** | La home mostra l'azienda come un edificio: ogni ufficio è una stanza con le finestre accese se è aperto, i dipendenti alla scrivania, lo schermo che si illumina e un fumetto per chi sta lavorando, e i compiti aperti sul cartellino di ogni stanza. Un clic su una stanza e sei dentro. La panoramica passa dalla vista piatta (2D) a un vero edificio 3D (three.js incluso, funziona offline): piani di vetro, persone alle scrivanie con sedie, piante e librerie e materiali realistici (legno, intonaco, cemento, tessuto, tegole), scrivanie di legni diversi, schermi e persone vari perché le stanze non sembrino fotocopie, e un'insegna luminosa con il tuo logo, trascini per ruotare, clicchi una stanza e la telecamera si avvicina per entrare. Segue la forma scelta (torre, loft, casa, campus) e le aziende collegate compaiono come edifici accanto. Il cielo dietro segue l'ora del giorno e l'edificio sta in un paesaggio (prato, alberi, colline). Di notte gli uffici aperti restano illuminati e le persone brillano come neon. Funziona anche sugli schermi touch (trascini per ruotare, pizzichi per ingrandire) e un pulsante tondo **Panoramica** ti riporta sempre all'edificio. |
-| 🌦️ **Il tuo meteo, se vuoi** | Scrivi la tua città e la vista uffici mostra il suo cielo: nuvole, pioggia, neve, nebbia, con la temperatura. Mattino, sera e notte seguono già il tuo orologio. È spento finché non lo accendi; viene inviata solo la città (OpenStreetMap, poi MET Norway). |
-| 🪐 **Vision (novità)** | Un clic e la pagina diventa una parete curva di vetro intorno a te: la chat davanti, le persone a sinistra, la lavagna a destra. La guidi con il mouse, la tastiera o, se vuoi, con la mano davanti alla camera. [Guardala](#-novità-vision-la-pagina-si-apre-intorno-a-te) |
 | 🏗️ **Uffici dentro uffici** | Reparti e divisioni: un ufficio può contenere altri uffici (fino a tre livelli), mostrati come cartelle nell'elenco e come stanze annidate nell'edificio. Ogni livello può avere il suo Direttore e un Manager che puoi spegnere. Sposti un dipendente in un altro ufficio con un clic. |
 | 🏢 **Uffici con un Direttore** | Raggruppa i dipendenti in uffici. Dì al Direttore cosa vuoi a parole («assumi un ricercatore che può solo leggere») e lui **propone**. Tu approvi con un clic. I messaggi tra uffici passano dai Direttori, a meno che tu non colleghi direttamente due dipendenti (Impostazioni ufficio → Collegamenti diretti). |
-| 🛡️ **Sicuro per impostazione predefinita** | Nessuno cambia i propri permessi. Assunzioni, nuovi strumenti e cancellazione di file passano dalla **tua approvazione**, con i dettagli e un avviso di rischio. Il comando `rm` non esiste: cancellare vuol dire chiedere a te, e il file finisce in un cestino recuperabile. Gli sviluppatori possono essere chiusi nella loro **copia git e nel loro ramo, con il push bloccato**. Le azioni delicate (firme, licenze) usano una passphrase che vede solo il server. |
-| 👥 **Squadre in un file** | Esporta più dipendenti in un unico file squadra firmato (Pro) e importa una squadra in una volta: vedi chi c'è dentro prima che entri. |
-| 🏢 **Uffici e aziende in un file** | Esporta un ufficio, un reparto intero o tutta l'azienda in un unico file firmato (Pro) e importalo su un altro computer: prima vedi cosa c'è dentro, e nulla di ciò che hai viene cancellato. |
 | 🧭 **Assunzione guidata** | **Guidami** ti accompagna passo dopo passo: chi è, cosa fa, quali strumenti gli servono, una prova e l'assunzione. Un dipendente scelto da te cerca gli strumenti e porta poche schede con costi e rischi; poi il nuovo fa il tuo esempio vero con uno strumento alla volta e tu decidi: **lo tengo** o **lo scarto**. Un **registro degli strumenti**, unico per tutta l'azienda, ricorda cosa è stato provato e perché. Nelle prove ha l'istruzione di fermarsi alla bozza. |
-| 🔔 **Una sola campanella** | Cosa aspetta te in tutti gli uffici, le novità e i consigli, in una finestra con tre schede. Il numero conta solo ciò che aspetta te: una scheda alla volta con cosa è stato fatto, cosa serve da te e i file. Va bene, da rifare con il motivo, o più tardi. I lavori finiti da più di due settimane si chiudono tutti insieme. |
-| 💾 **Copia di sicurezza automatica** | Spenta finché non la vuoi: scegli una cartella, meglio su un disco esterno, e una volta al giorno uffici, messaggi, compiti, appunti e conversazioni vengono salvati lì. Tiene le ultime copie, ti avvisa se il disco manca e ripristina con un pulsante. |
-| 🔁 **Exchange: porta e prendi** | Una sola finestra per ciò che entra e ciò che esce: dipendenti, squadre, uffici, l'azienda intera, progetti, skill, collegamenti MCP e kit, come file firmati e senza chiavi. **Importare è gratis**, e prima vedi cosa c'è dentro; esportare fa parte di Pro. |
-| 🚦 **Limiti di consumo** | Metti un limite giornaliero a un dipendente o a un intero ufficio: all'80% ricevi un avviso e al limite non parte nessun nuovo lavoro fino a mezzanotte (i messaggi restano in coda). |
-| 🪝 **Webhook** | Dai a un dipendente un indirizzo segreto: uno script, un n8n sul tuo computer o (in modalità server) un servizio online lo chiama, il dipendente si sveglia e fa il lavoro che hai scritto, con i dati ricevuti, segnati come dati esterni e non come tue istruzioni. |
-| 👤 **Più account Claude** | Aggiungi più di un account Claude, scegli quale usa un ufficio o un dipendente, o cambi tutta l'azienda con un pulsante. Gli indicatori di consumo seguono ogni account. |
-| 📈 **Pensato per un abbonamento, non per una bolletta a consumo** | Indicatori in tempo reale del limite di 5 ore e della settimana, divisi per ufficio. Freni su parallelismo e risvegli all'ora. Un **kit leggero** per dipendente (solo gli strumenti che gli servono), **livello di impegno per dipendente** e **compattazione intelligente**: le conversazioni lunghe vengono riassunte subito dopo un lavoro o durante una pausa, con la cache ancora calda, dopo che il dipendente ha salvato negli appunti ciò che conta. Un pannello mostra quanto pesa ogni conversazione e l'uso della cache di ogni risveglio, così vedi dove vanno i token. |
-| 🔀 **Qualsiasi modello, non solo Claude** | Un dipendente può girare su **qualsiasi modello OpenRouter** tramite [OpenCode](https://opencode.ai), con la tua chiave e **fuori dal tuo abbonamento Claude**: i lavori semplici vanno a IA più economiche o diverse. Oppure sui **modelli di Google** tramite Antigravity CLI, o di **OpenAI** tramite Codex CLI, col tuo account. Stesso ufficio, stessi appunti, stessa lavagna, stessi permessi. |
-| 🗣️ **Parli con loro come con dei colleghi** | Chat, dettatura con la voce, PDF, immagini, Word, Excel, CSV, JSON e file di testo da trascinare dentro, o **note vocali** (trascritte sul tuo computer, gratis e senza internet). Rispondono con tabelle, link e file che apri con un clic, ogni messaggio ha il **pulsante copia** e si può **leggere ad alta voce**, e i blocchi di codice hanno **▶ Esegui**. Scrivi `/` per i comandi di Claude Code. Si scrivono tra loro, delegano, e ti mandano un unico rapporto pulito. |
-| 🔐 **Una Cassaforte per le chiavi** | Chiavi API, password e token in **un solo posto cifrato** (Portachiavi di macOS / DPAPI di Windows). Scegli quale ufficio o dipendente può usare ognuna; la ricevono come variabile d'ambiente e non la vedono mai in chat. Un dipendente a cui serve una chiave **la chiede** con una scheda in chat, e tu la scrivi in una finestra a parte. |
-| 📋 **Progetti a passi** | Un progetto è un obiettivo diviso in **passi**, ognuno con un assegnatario, un breve protocollo (pochi punti da spuntare) e un traguardo. Il dipendente lavora i passi, chiude ognuno con **COMPLETO** o **PARZIALE x di y** e scrive **appunti di progetto** che il passo dopo può leggere. I lavori ripetuti diventano un piccolo script nella cartella `strumenti` del progetto, invece di consumare token. Puoi mettere in pausa, fermare o riavviare un progetto quando vuoi. |
-| 🧩 **Skill e collegamenti su richiesta** | Cerca nuove **skill** per parola chiave su GitHub (ordinate per stelle, con anteprima prima di installare; restano separate dalle tue). **Nuovo collegamento** dà al Direttore il link alla documentazione di un MCP: il Direttore spiega cosa verrà eseguito, aspetta il tuo sì, lo installa e chiede le chiavi con la Cassaforte. |
-| 📁 **Le cartelle accanto alla lavagna** | Vedi dove ogni dipendente ha davvero creato o modificato file, e scendi fino al singolo file: lo apri, oppure lo mostri nel Finder |
-| 🗂️ **Una lavagna fatta bene** | Una lavagna con schede pulite nello stile **Ufficio** (o nello stile **Detective**: sughero, foglietti, filo rosso), colorate per stato, barra di avanzamento e filtri per stato o persona, trascini per cambiare ordine o su un altro gruppo per cambiare stato, file allegati a un clic. Aprila **a tutto schermo** come un muro: metti le note dove vuoi, **collegale** (questa aspetta quella, questa blocca quella), vedi a colpo d'occhio cosa è fermo raggruppale in **cornici** con titolo su cui ingrandire, chiedi al Direttore di **proporre collegamenti** e falle **ordinare** per stato, persona o collegamenti. I dipendenti creano e aggiornano i compiti da soli. |
-| 📱 **Raggiungili dal telefono** | Un pulsante apre un dipendente con Claude Remote Control, in sottofondo e senza finestre, così continui a parlargli dall'app Claude o da claude.ai/code anche lontano dalla scrivania. I messaggi dei colleghi gli arrivano anche mentre è al telefono. |
 | 🧭 **Porta con te la tua storia** | Trasforma in dipendente qualsiasi chat di Claude Code che hai già, con un clic e **senza scrivere istruzioni**: continua com'è e ora può parlare con tutti. Oppure lascia che la Direzione generale legga le tue chat e ti proponga un'organizzazione (uffici, dipendenti) da approvare. |
+| 🗣️ **Parli con loro come con dei colleghi** | Chat, dettatura con la voce, PDF, immagini, Word, Excel, CSV, JSON e file di testo da trascinare dentro, o **note vocali** (trascritte sul tuo computer, gratis e senza internet). Rispondono con tabelle, link e file che apri con un clic, ogni messaggio ha il **pulsante copia** e si può **leggere ad alta voce**, e i blocchi di codice hanno **▶ Esegui**. Scrivi `/` per i comandi di Claude Code. Si scrivono tra loro, delegano, e ti mandano un unico rapporto pulito. |
+| 📱 **Raggiungili dal telefono** | Un pulsante apre un dipendente con Claude Remote Control, in sottofondo e senza finestre, così continui a parlargli dall'app Claude o da claude.ai/code anche lontano dalla scrivania. I messaggi dei colleghi gli arrivano anche mentre è al telefono. |
+
+</details>
+
+<details>
+<summary><b>👀 Vedere e capire tutto</b></summary>
+
+| | |
+|---|---|
+| 🏙️ **La tua azienda come un edificio** | La home mostra l'azienda come un edificio: ogni ufficio è una stanza con le finestre accese se è aperto, i dipendenti alla scrivania, lo schermo che si illumina e un fumetto per chi sta lavorando, e i compiti aperti sul cartellino di ogni stanza. Un clic su una stanza e sei dentro. La panoramica passa dalla vista piatta (2D) a un vero edificio 3D (three.js incluso, funziona offline): piani di vetro, persone alle scrivanie con sedie, piante e librerie e materiali realistici (legno, intonaco, cemento, tessuto, tegole), scrivanie di legni diversi, schermi e persone vari perché le stanze non sembrino fotocopie, e un'insegna luminosa con il tuo logo, trascini per ruotare, clicchi una stanza e la telecamera si avvicina per entrare. Segue la forma scelta (torre, loft, casa, campus) e le aziende collegate compaiono come edifici accanto. Il cielo dietro segue l'ora del giorno e l'edificio sta in un paesaggio (prato, alberi, colline). Di notte gli uffici aperti restano illuminati e le persone brillano come neon. Funziona anche sugli schermi touch (trascini per ruotare, pizzichi per ingrandire) e un pulsante tondo **Panoramica** ti riporta sempre all'edificio. |
+| 🪐 **Vision (novità)** | Un clic e la pagina diventa una parete curva di vetro intorno a te: la chat davanti, le persone a sinistra, la lavagna a destra. La guidi con il mouse, la tastiera o, se vuoi, con la mano davanti alla camera. [Guardala](#-novità-vision-la-pagina-si-apre-intorno-a-te) |
+| 🌦️ **Il tuo meteo, se vuoi** | Scrivi la tua città e la vista uffici mostra il suo cielo: nuvole, pioggia, neve, nebbia, con la temperatura. Mattino, sera e notte seguono già il tuo orologio. È spento finché non lo accendi; viene inviata solo la città (OpenStreetMap, poi MET Norway). |
+| 🗂️ **Una lavagna fatta bene** | Una lavagna con schede pulite nello stile **Ufficio** (o nello stile **Detective**: sughero, foglietti, filo rosso), colorate per stato, barra di avanzamento e filtri per stato o persona, trascini per cambiare ordine o su un altro gruppo per cambiare stato, file allegati a un clic. Aprila **a tutto schermo** come un muro: metti le note dove vuoi, **collegale** (questa aspetta quella, questa blocca quella), vedi a colpo d'occhio cosa è fermo raggruppale in **cornici** con titolo su cui ingrandire, chiedi al Direttore di **proporre collegamenti** e falle **ordinare** per stato, persona o collegamenti. I dipendenti creano e aggiornano i compiti da soli. |
+| 📁 **Le cartelle accanto alla lavagna** | Vedi dove ogni dipendente ha davvero creato o modificato file, e scendi fino al singolo file: lo apri, oppure lo mostri nel Finder |
+| 🔔 **Una sola campanella** | Cosa aspetta te in tutti gli uffici, le novità e i consigli, in una finestra con tre schede. Il numero conta solo ciò che aspetta te: una scheda alla volta con cosa è stato fatto, cosa serve da te e i file. Va bene, da rifare con il motivo, o più tardi. I lavori finiti da più di due settimane si chiudono tutti insieme. |
 | 🎨 **Tutto a modo tuo** | Sette look per ufficio (Classico, Carta, Minimal, Militare, Cyberpunk, Terminale, Oceano) più un colore di accento, oppure **descrivi un look e lo disegna Claude**, dai soli colori a una scena animata, e lo condividi come file; volti da modificare dettaglio per dettaglio o da sostituire con un'immagine; file Markdown in anteprima nell'app, nei tuoi colori. |
 | ⚡ **Veloce da usare** | Un solo pulsante rotondo apre tutti gli strumenti del dipendente, e gli stessi strumenti compaiono passando sopra un dipendente nella lista; il pannello a sinistra ha sezioni (dipendenti, convocati, progetti, uffici) che chiudi con un clic e resta fermo mentre trascini; **Ctrl/Cmd+K** porta a qualsiasi ufficio o dipendente; la scheda è divisa in sezioni con interruttori per i permessi che si leggono. |
 | 🌍 **Inglese e italiano** | Cambi lingua dalle Impostazioni: interfaccia e dipendenti si adeguano. Aggiungi il nome e il logo della tua azienda. |
+
+</details>
+
+<details>
+<summary><b>⚙️ Far andare avanti il lavoro</b></summary>
+
+| | |
+|---|---|
+| 📋 **Progetti a passi** | Un progetto è un obiettivo diviso in **passi**, ognuno con un assegnatario, un breve protocollo (pochi punti da spuntare) e un traguardo. Il dipendente lavora i passi, chiude ognuno con **COMPLETO** o **PARZIALE x di y** e scrive **appunti di progetto** che il passo dopo può leggere. I lavori ripetuti diventano un piccolo script nella cartella `strumenti` del progetto, invece di consumare token. Puoi mettere in pausa, fermare o riavviare un progetto quando vuoi. |
+| 🧩 **Skill e collegamenti su richiesta** | Cerca nuove **skill** per parola chiave su GitHub (ordinate per stelle, con anteprima prima di installare; restano separate dalle tue). **Nuovo collegamento** dà al Direttore il link alla documentazione di un MCP: il Direttore spiega cosa verrà eseguito, aspetta il tuo sì, lo installa e chiede le chiavi con la Cassaforte. |
+| 🪝 **Webhook** | Dai a un dipendente un indirizzo segreto: uno script, un n8n sul tuo computer o (in modalità server) un servizio online lo chiama, il dipendente si sveglia e fa il lavoro che hai scritto, con i dati ricevuti, segnati come dati esterni e non come tue istruzioni. |
+| 👥 **Squadre in un file** | Esporta più dipendenti in un unico file squadra firmato (Pro) e importa una squadra in una volta: vedi chi c'è dentro prima che entri. |
+| 🏢 **Uffici e aziende in un file** | Esporta un ufficio, un reparto intero o tutta l'azienda in un unico file firmato (Pro) e importalo su un altro computer: prima vedi cosa c'è dentro, e nulla di ciò che hai viene cancellato. |
+| 🔁 **Exchange: porta e prendi** | Una sola finestra per ciò che entra e ciò che esce: dipendenti, squadre, uffici, l'azienda intera, progetti, skill, collegamenti MCP e kit, come file firmati e senza chiavi. **Importare è gratis**, e prima vedi cosa c'è dentro; esportare fa parte di Pro. |
+
+</details>
+
+<details>
+<summary><b>🛡️ Sicurezza e controllo</b></summary>
+
+| | |
+|---|---|
+| 🛡️ **Sicuro per impostazione predefinita** | Nessuno cambia i propri permessi. Assunzioni, nuovi strumenti e cancellazione di file passano dalla **tua approvazione**, con i dettagli e un avviso di rischio. Il comando `rm` non esiste: cancellare vuol dire chiedere a te, e il file finisce in un cestino recuperabile. Gli sviluppatori possono essere chiusi nella loro **copia git e nel loro ramo, con il push bloccato**. Le azioni delicate (firme, licenze) usano una passphrase che vede solo il server. |
+| 🔐 **Una Cassaforte per le chiavi** | Chiavi API, password e token in **un solo posto cifrato** (Portachiavi di macOS / DPAPI di Windows). Scegli quale ufficio o dipendente può usare ognuna; la ricevono come variabile d'ambiente e non la vedono mai in chat. Un dipendente a cui serve una chiave **la chiede** con una scheda in chat, e tu la scrivi in una finestra a parte. |
+| 💾 **Copia di sicurezza automatica** | Spenta finché non la vuoi: scegli una cartella, meglio su un disco esterno, e una volta al giorno uffici, messaggi, compiti, appunti e conversazioni vengono salvati lì. Tiene le ultime copie, ti avvisa se il disco manca e ripristina con un pulsante. |
+
+</details>
+
+<details>
+<summary><b>📈 Modelli AI e consumi</b></summary>
+
+| | |
+|---|---|
+| 🔀 **Qualsiasi modello, non solo Claude** | Un dipendente può girare su **qualsiasi modello OpenRouter** tramite [OpenCode](https://opencode.ai), con la tua chiave e **fuori dal tuo abbonamento Claude**: i lavori semplici vanno a IA più economiche o diverse. Oppure sui **modelli di Google** tramite Antigravity CLI, o di **OpenAI** tramite Codex CLI, col tuo account. Stesso ufficio, stessi appunti, stessa lavagna, stessi permessi. |
+| 📈 **Pensato per un abbonamento, non per una bolletta a consumo** | Indicatori in tempo reale del limite di 5 ore e della settimana, divisi per ufficio. Freni su parallelismo e risvegli all'ora. Un **kit leggero** per dipendente (solo gli strumenti che gli servono), **livello di impegno per dipendente** e **compattazione intelligente**: le conversazioni lunghe vengono riassunte subito dopo un lavoro o durante una pausa, con la cache ancora calda, dopo che il dipendente ha salvato negli appunti ciò che conta. Un pannello mostra quanto pesa ogni conversazione e l'uso della cache di ogni risveglio, così vedi dove vanno i token. |
+| 🚦 **Limiti di consumo** | Metti un limite giornaliero a un dipendente o a un intero ufficio: all'80% ricevi un avviso e al limite non parte nessun nuovo lavoro fino a mezzanotte (i messaggi restano in coda). |
+| 👤 **Più account Claude** | Aggiungi più di un account Claude, scegli quale usa un ufficio o un dipendente, o cambi tutta l'azienda con un pulsante. Gli indicatori di consumo seguono ogni account. |
+
+</details>
+
+<details>
+<summary><b>🔓 Libertà</b></summary>
+
+| | |
+|---|---|
 | 🔓 **Nessun lock-in** | La tua azienda vive in file semplici e un file SQLite per ufficio, sul tuo computer, con codice sorgente che puoi leggere: lo salvi, lo sposti o lo modifichi per le tue esigenze. I dipendenti usano il tuo abbonamento Claude, il tuo account ChatGPT o Google (Codex, Antigravity), **qualsiasi modello OpenRouter** o uno locale, così non sei legato a un solo fornitore né a un solo listino. |
 | 🪶 **Zero dipendenze, prima di tutto in locale** | Solo Node.js, **nessuna dipendenza npm**, un file SQLite per ufficio, i dati restano sul tuo computer. |
+
+</details>
 
 ## 💼 Gratis e Pro
 
@@ -104,10 +156,26 @@ Domande: **info@cyberrebellion.site**
 
 ### La tua azienda come un edificio 3D
 Gli uffici aperti sono illuminati, di notte le persone brillano come neon, un fumetto indica chi sta lavorando e il cartellino di ogni stanza mostra i compiti aperti. Trascini per ruotare, clicchi una stanza per entrare.
-<p align="center"><img src="docs/screenshots/building-3d.png" alt="L'azienda come un edificio 3D di vetro di notte: uffici illuminati con persone alle scrivanie, fumetti su chi lavora, compiti sui cartellini, in un paesaggio con alberi e colline" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/home-3d.png" alt="Rebel Company di giorno: l'azienda come un edificio 3D di vetro in un paesaggio, ogni ufficio una stanza con le persone alle scrivanie, la lista degli uffici a sinistra e la lavagna dell’azienda a destra" width="100%"><br><sub>Di giorno</sub></td><td width="50%" valign="top"><img src="docs/screenshots/building-3d.png" alt="L'azienda come un edificio 3D di vetro di notte: uffici illuminati con persone alle scrivanie, fumetti su chi lavora, compiti sui cartellini, in un paesaggio con alberi e colline" width="100%"><br><sub>Di notte</sub></td></tr>
+</table>
+
+<p align="center"><img src="docs/tour.gif" alt="Un giro veloce della dashboard: l’azienda come edificio 3D che si gira e si ingrandisce, la chat con un dipendente, l’attività e il traffico tra colleghi, la lavagna dei compiti, la Cassaforte, i permessi e un nuovo aspetto" width="100%"><br><sub>Un giro di 30 secondi nella dashboard</sub></p>
 
 ### 🪐 Novità: Vision, la pagina si apre intorno a te
-Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo schermo e si piega in una parete curva di vetro intorno a te. La chat resta davanti, persone e uffici a sinistra, la lavagna a destra, e tutto continua a funzionare. Più a sinistra vedi chi sta lavorando adesso, più a destra le decisioni che ti aspettano, una alla volta. Premi un pannello per allargarlo; premi un compito o un ufficio e ti compare davanti come scheda grande. Premi una persona e sei alla sua postazione: la chat al centro, da un lato cosa sta facendo, dall'altro i suoi ultimi file. Apri un file e resta accanto alla chat: chiedi le modifiche mentre lo guardi e le vedi comparire. Premi il testo della chat o del file e ti viene in primo piano, abbastanza grande da leggerlo anche su un portatile piccolo; Esc lo rimette a posto. Quando ti fermi, il pannello davanti è disegnato piatto alla sua misura vera, così il testo è nitido. Premi la luce del Direttore generale per sapere cosa è successo mentre non c'eri: cosa decidere, cosa controllare («Va bene» o «Da rifare», con il motivo), cosa è finito, cosa è fermo. Puoi guidarla anche con la tastiera: ← → ti guardi intorno, ↑ ↓ scegli, W entra, S torna indietro, M accende e spegne il microfono per dettare (una piccola legenda mostra i tasti). Oppure, se vuoi, con la mano: accendi la camera e una luce segue il tuo indice, tocca il pollice con l’indice per aprire, mano aperta per tornare indietro (opzione spenta di base; le immagini restano sul tuo dispositivo; sui computer poco potenti la luce può andare a scatti). Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
+Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo schermo e si piega in una parete curva di vetro intorno a te. La chat resta davanti, persone e uffici a sinistra, la lavagna a destra, e tutto continua a funzionare.
+
+- **Cosa hai intorno.** Più a sinistra vedi chi sta lavorando adesso, più a destra le decisioni che ti aspettano, una alla volta.
+- **Apri le cose.** Premi un pannello per allargarlo; premi un compito o un ufficio e ti compare davanti come scheda grande. Premi una persona e sei alla sua postazione: la chat al centro, da un lato cosa sta facendo, dall'altro i suoi ultimi file. Apri un file e resta accanto alla chat: chiedi le modifiche mentre lo guardi e le vedi comparire.
+- **Leggi comodo.** Premi il testo della chat o del file e ti viene in primo piano, abbastanza grande da leggerlo anche su un portatile piccolo; Esc lo rimette a posto. Quando ti fermi, il pannello davanti è disegnato piatto alla sua misura vera, così il testo è nitido.
+- **Mentre non c’eri.** Premi la luce del Direttore generale per sapere cosa è successo mentre non c'eri: cosa decidere, cosa controllare («Va bene» o «Da rifare», con il motivo), cosa è finito, cosa è fermo.
+- **Con la tastiera.** Puoi guidarla anche con la tastiera: ← → ti guardi intorno, ↑ ↓ scegli, W entra, S torna indietro, M accende e spegne il microfono per dettare (una piccola legenda mostra i tasti).
+- **Con la mano, se vuoi.** Oppure, se vuoi, con la mano: accendi la camera e una luce segue il tuo indice, tocca il pollice con l’indice per aprire, mano aperta per tornare indietro (opzione spenta di base; le immagini restano sul tuo dispositivo; sui computer poco potenti la luce può andare a scatti).
+
+Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
+
+<p align="center"><img src="docs/screenshots/vision-hero-light.webp" alt="Vision nel tema chiaro, di mattina: l’edificio di vetro al centro, chi lavora e gli uffici a sinistra, la lavagna e una proposta di assunzione a destra" width="100%"><br><sub>La stessa parete nel tema chiaro. Segue il tuo tema e l’ora del giorno.</sub></p>
+
 <p align="center"><img src="docs/screenshots/vision-building.jpg" alt="Vision nel tema scuro: l’azienda come edificio di vetro 3D su un pannello al centro, uffici e progetti a sinistra, la lavagna dell’azienda a destra, in basso la barra per guardarsi intorno e la legenda dei tasti" width="100%"></p>
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/vision-wall.jpg" alt="Vision nel tema chiaro: la chat con un Direttore su una lastra di vetro al centro, elenco dei dipendenti e lavagna inclinati ai lati, una luce con il Direttore generale in alto e una piccola barra per guardarsi intorno in basso" width="100%"><br><sub>La parete intorno a te: persone a sinistra, chat davanti, lavagna a destra.</sub></td><td width="50%" valign="top"><img src="docs/screenshots/vision-desk.jpg" alt="Vision con un file aperto: la chat con un dipendente a sinistra e il documento che sta scrivendo a destra, leggermente rivolti l'uno verso l'altro come un libro aperto" width="100%"><br><sub>La postazione di una persona: la chat e il file che sta scrivendo, fianco a fianco.</sub></td></tr>
@@ -132,78 +200,37 @@ Cosa aspetta te in tutti gli uffici, una scheda alla volta: rispondi, approvi o 
 
 ### Approvi tu ciò che conta
 Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano come una scheda con tutti i dettagli.
-<p align="center"><img src="docs/screenshots/proposal.png" alt="Il Direttore propone di assumere un social media manager, con ruolo, istruzioni, modello, permessi, cartella e il pulsante Approva" width="100%"></p>
+<p align="center"><img src="docs/screenshots/proposal.png" alt="Il Direttore propone di assumere una persona per i contatti con la stampa, con ruolo, istruzioni, modello, permessi e il pulsante Approva" width="100%"></p>
 
 ### Parla con un dipendente
-<p align="center"><img src="docs/screenshots/chat.png" alt="Chat con un dipendente: una tabella con il piano di lancio, e la lavagna con i post-it a destra" width="100%"></p>
+<p align="center"><img src="docs/screenshots/chat.png" alt="Chat con il Direttore generale: una tabella con la situazione di ogni ufficio, un riassunto breve che dice cosa serve da te e la lavagna dell’azienda a destra" width="100%"></p>
 
 ### I lavori grandi diventano progetti a passi
 Ogni passo ha un responsabile, una lista di punti e un risultato chiaro: completo o parziale.
-<p align="center"><img src="docs/screenshots/projects.png" alt="Un progetto in corso con quattro passi, ognuno assegnato a un dipendente, due finiti e uno in lavorazione" width="100%"></p>
+<p align="center"><img src="docs/screenshots/projects.png" alt="Un progetto aperto per modificarlo: l’obiettivo, la cartella comune e i passi, ognuno con un responsabile, una lista di punti e un risultato chiaro" width="100%"></p>
 
-### Vedi quanto consuma
-<p align="center"><img src="docs/screenshots/usage.png" alt="Utilizzo dell’abbonamento: limite di cinque ore e settimanale, diviso per ufficio" width="100%"></p>
+<table>
+<tr><td colspan="2" valign="top"><b>Vedi quanto consuma</b><br><br><img src="docs/screenshots/usage.png" alt="Consumi dell’abbonamento: limiti delle 5 ore e settimanale, con l’ora in cui ripartono" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Permessi che si leggono</b><br><br><img src="docs/screenshots/permissions.png" alt="Scheda Permessi: interruttori per lettura, modifica, terminale e web, e i comandi vietati" width="100%"></td><td width="50%" valign="top"><b>Le chiavi stanno in una Cassaforte</b><br><br><img src="docs/screenshots/vault.png" alt="La Cassaforte con quattro credenziali, ognuna concessa solo ad alcuni dipendenti" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Skill e collegamenti, solo quelli che servono</b><br><br><img src="docs/screenshots/skills.png" alt="Scheda Strumenti: kit leggero o completo, collegamenti come Chrome, Gmail e Drive, e le skill" width="100%"></td><td width="50%" valign="top"><b>Parlaci dal telefono</b><br><br><img src="docs/screenshots/phone.png" alt="La finestra Telefono: apre un dipendente con Claude Remote Control" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>A modo tuo</b><br><br><img src="docs/screenshots/looks.png" alt="L’azienda come un edificio con il look Cyberpunk" width="100%"></td><td width="50%" valign="top"><b>Dipendenti su un modello del tuo computer</b><br><br><img src="docs/screenshots/local-model.png" alt="Impostazioni dell’ufficio con la sezione Modello locale: pulsanti Ollama e LM Studio, l’indirizzo a cui collegarsi e la chiave OpenRouter per gli altri modelli" width="100%"><br><sub>Collega Ollama o LM Studio con un clic: niente da pagare a ogni uso. Poi scegli il motore OpenCode e un modello <code>local/…</code> nel profilo del dipendente. Usa un modello forte: quelli piccoli spesso non riescono a fare il lavoro.</sub></td></tr>
+<tr><td width="50%" valign="top"><b>Porta una chat che hai già</b><br><br><img src="docs/screenshots/hire-from-session.png" alt="Assumi da una sessione di Claude Code: l’elenco delle tue chat, ognuna con Copia come nuovo dipendente e Adotta" width="100%"><br><sub>Qualsiasi chat di Claude Code diventa un dipendente con un clic, senza scrivere istruzioni.</sub></td><td width="50%" valign="top"><b>Cerca skill su GitHub</b><br><br><img src="docs/screenshots/skills-github.png" alt="Scheda Strumenti: ricerca di skill su GitHub con stelle, licenza e anteprima prima di installare" width="100%"></td></tr>
+</table>
 
-### Permessi che si leggono
-<p align="center"><img src="docs/screenshots/permissions.png" alt="Scheda Permessi: interruttori per lettura, modifica, terminale e web, e i comandi vietati" width="100%"></p>
-
-### Le chiavi stanno in una Cassaforte
-<p align="center"><img src="docs/screenshots/vault.png" alt="La Cassaforte con quattro credenziali, ognuna concessa solo ad alcuni dipendenti" width="100%"></p>
-
-### Skill e collegamenti, solo quelli che servono
-<p align="center"><img src="docs/screenshots/skills.png" alt="Scheda Strumenti: kit leggero o completo, collegamenti come Chrome, Gmail e Drive, e le skill" width="100%"></p>
-
-### Parlaci dal telefono
-<p align="center"><img src="docs/screenshots/phone.png" alt="La finestra Telefono: apre un dipendente con Claude Remote Control" width="100%"></p>
-
-### A modo tuo
-<p align="center"><img src="docs/screenshots/looks.png" alt="L’azienda come un edificio con il look Cyberpunk" width="100%"></p>
-
-### Dipendenti su un modello del tuo computer
-Collega Ollama o LM Studio con un clic: niente da pagare a ogni uso. Poi scegli il motore OpenCode e un modello `local/…` nel profilo del dipendente. Usa un modello forte: quelli piccoli spesso non riescono a fare il lavoro.
-<p align="center"><img src="docs/screenshots/local-model.png" alt="Impostazioni dell’ufficio con la sezione Modello locale: pulsanti Ollama e LM Studio, l’indirizzo a cui collegarsi e la chiave OpenRouter per gli altri modelli" width="100%"></p>
-
-### Porta una chat che hai già
-Qualsiasi chat di Claude Code diventa un dipendente con un clic, senza scrivere istruzioni.
-<p align="center"><img src="docs/screenshots/hire-from-session.png" alt="Assumi da una sessione di Claude Code: l’elenco delle tue chat, ognuna con Copia come nuovo dipendente e Adotta" width="100%"></p>
-
-### Cerca skill su GitHub
-<p align="center"><img src="docs/screenshots/skills-github.png" alt="Scheda Strumenti: ricerca di skill su GitHub con stelle, licenza e anteprima prima di installare" width="100%"></p>
-
-### Dai a ogni dipendente un volto e una voce
-Il volto nasce dal nome finché non lo modifichi: capelli, occhiali, occhi, bocca, vestiti e colori, oppure carichi una foto. Ogni dipendente può avere anche la sua voce di lettura e la sua velocità.
-<p align="center"><img src="docs/screenshots/identity.png" alt="Scheda Identità: nome, ruolo, volto, voce di lettura con velocità, colore e stato" width="100%"></p>
-<p align="center"><img src="docs/screenshots/avatar.png" alt="L’editor del volto: capelli, barba, occhiali, occhi, sopracciglia, bocca, vestiti e colori, oppure carica una foto" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><b>Dai a ogni dipendente un volto e una voce</b><br><br><img src="docs/screenshots/identity.png" alt="Scheda Identità: nome, ruolo, volto, voce di lettura con velocità, colore e stato" width="100%"><br><sub>Il volto nasce dal nome finché non lo modifichi: capelli, occhiali, occhi, bocca, vestiti e colori, oppure carichi una foto. Ogni dipendente può avere anche la sua voce di lettura e la sua velocità.</sub></td><td width="50%" valign="top"><br><br><img src="docs/screenshots/avatar.png" alt="L’editor del volto: capelli, barba, occhiali, occhi, sopracciglia, bocca, vestiti e colori, oppure carica una foto" width="100%"></td></tr>
+</table>
 
 ### Rebel Company Pro, schermata per schermata
 Nell’app gratuita le funzioni Pro si vedono con il lucchetto; con Pro sono così.
 
-**Turno di notte**
-<p align="center"><img src="docs/screenshots/pro-night-shift.png" alt="Turno di notte: orari di inizio e di ripresa, quota della settimana da tenere e lavori che possono aspettare" width="100%"></p>
-
-**Compiti programmati**
-<p align="center"><img src="docs/screenshots/pro-scheduled.png" alt="Compiti programmati: un dipendente si sveglia da solo ogni giorno, in certi giorni o ogni poche ore" width="100%"></p>
-
-**Calendario dei compiti programmati (novità)**
-<p align="center"><img src="docs/screenshots/pro-calendar.png" alt="Calendario dei compiti programmati: il mese di dicembre con i compiti di cinque uffici nei loro colori e i dettagli di un compito a destra" width="100%"></p>
-
-**App collegate**
-<p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="App collegate: ti colleghi alla Rebel Company di un collega con un codice monouso" width="100%"></p>
-
-**Exchange**
-<p align="center"><img src="docs/screenshots/pro-share.png" alt="La finestra Exchange: schede per dipendenti, squadre, uffici, progetti, skill, collegamenti e kit, con i pulsanti Esporta" width="100%"></p>
-
-**Uffici temporanei**
-<p align="center"><img src="docs/screenshots/pro-temporary-office.png" alt="Un ufficio temporaneo con dipendenti di uffici diversi e un budget di messaggi" width="100%"></p>
-
-**Qualità dei progetti**
-<p align="center"><img src="docs/screenshots/pro-project-quality.png" alt="Qualità dei progetti: prova un solo passo e dì al Direttore cosa migliorare" width="100%"></p>
-
-**Attività e rapporto settimanale**
-<p align="center"><img src="docs/screenshots/pro-activity-report.png" alt="Attività e rapporto settimanale: compiti chiusi, approvazioni, sessioni di lavoro e consumo indicativo, confrontati con la settimana prima" width="100%"></p>
-
-**Trasforma in skill**
-<p align="center"><img src="docs/screenshots/pro-turn-into-skill.png" alt="Trasforma in skill: un dipendente trasforma ciò che ha imparato in una skill e la propone per l’approvazione" width="100%"></p>
+<table>
+<tr><td width="50%" valign="top"><b>Turno di notte</b><br><br><img src="docs/screenshots/pro-night-shift.png" alt="Turno di notte: orari di inizio e di ripresa, quota della settimana da tenere e lavori che possono aspettare" width="100%"></td><td width="50%" valign="top"><b>Compiti programmati</b><br><br><img src="docs/screenshots/pro-scheduled.png" alt="Compiti programmati: un dipendente si sveglia da solo ogni giorno, in certi giorni o ogni poche ore" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Calendario dei compiti programmati (novità)</b><br><br><img src="docs/screenshots/pro-calendar.png" alt="Calendario dei compiti programmati: il mese di dicembre con i compiti di cinque uffici nei loro colori e i dettagli di un compito a destra" width="100%"></td><td width="50%" valign="top"><b>App collegate</b><br><br><img src="docs/screenshots/pro-linked-apps.png" alt="App collegate: ti colleghi alla Rebel Company di un collega con un codice monouso" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Exchange</b><br><br><img src="docs/screenshots/pro-share.png" alt="La finestra Exchange: schede per dipendenti, squadre, uffici, progetti, skill, collegamenti e kit, con i pulsanti Esporta" width="100%"></td><td width="50%" valign="top"><b>Uffici temporanei</b><br><br><img src="docs/screenshots/pro-temporary-office.png" alt="Un ufficio temporaneo con dipendenti di uffici diversi e un budget di messaggi" width="100%"></td></tr>
+<tr><td width="50%" valign="top"><b>Qualità dei progetti</b><br><br><img src="docs/screenshots/pro-project-quality.png" alt="Qualità dei progetti: prova un solo passo e dì al Direttore cosa migliorare" width="100%"></td><td width="50%" valign="top"><b>Attività e rapporto settimanale</b><br><br><img src="docs/screenshots/pro-activity-report.png" alt="Attività e rapporto settimanale: compiti chiusi, approvazioni, sessioni di lavoro e consumo indicativo, confrontati con la settimana prima" width="100%"></td></tr>
+<tr><td colspan="2" valign="top"><b>Trasforma in skill</b><br><br><img src="docs/screenshots/pro-turn-into-skill.png" alt="Trasforma in skill: un dipendente trasforma ciò che ha imparato in una skill e la propone per l’approvazione" width="100%"></td></tr>
+</table>
 
 *Tutte le schermate usano un'azienda inventata (“Northwind”), con l'interfaccia in inglese; nessun dato reale.*
 
@@ -225,6 +252,9 @@ npm start            # oppure doppio clic su avvia.command su macOS
 ```
 
 Apri **http://localhost:4377**. La prima volta apri le *Impostazioni* per scegliere lingua, nome e logo dell'azienda, poi parla con la Direzione generale (in alto a sinistra) e dille di quali uffici hai bisogno.
+
+<details>
+<summary><b>Altri modi per installarla: un clic, app per Mac, installatore per Windows</b></summary>
 
 ### Avvio con un clic (Mac, Windows, Linux)
 
@@ -270,6 +300,8 @@ Come l'app per Mac, con **Node già dentro**: non devi installare nulla a mano. 
 5. L'app sta su **http://localhost:4377** e non resta aperta nessuna finestra nera. Per spegnere usa *Ferma Rebel Company* nel menu Start. I dati stanno in `%APPDATA%\RebelCompany` e la cartella di lavoro dei dipendenti in `Documenti\Rebel Company`: togliere o reinstallare il programma non li tocca.
 
 > Il pacchetto Windows è costruito da un Mac e non è ancora stato provato su un vero Windows.
+
+</details>
 
 > ⚠️ **Leggi prima di usarlo.** Rebel Company fa eseguire comandi ai dipendenti sul tuo computer, con i tuoi permessi sui file. L'app in sé ascolta solo su `localhost` e **non ha login**: **non esporla mai a internet** né a una rete che non controlli. L'unica eccezione è la modalità server ([guida](docs/USARE-SU-UN-SERVER.md)): richiede una frase d'accesso ed è pensata per essere raggiunta tramite una rete privata come Tailscale. La funzione facoltativa *App collegate* (Pro, spenta di base) apre una seconda porta, separata, per le app collegate. Il collegamento è cifrato dall'app e richiede un codice monouso, ma quella cifratura è codice nostro e non è stata rivista: usala dentro una rete privata come Tailscale e non aprire una porta del router verso internet. Usalo a tuo rischio, senza garanzie (vedi `LICENSE`). Usa il tuo abbonamento Claude Code e ne consuma i limiti.
 

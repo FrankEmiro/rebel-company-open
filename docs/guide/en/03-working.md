@@ -8,7 +8,7 @@ There are two ways, and you can mix them.
 
 **Write in the chat.** Open an employee (or the Director) and write like you would to a colleague. Usually it is best to write to the project lead or the Director: they split the work and delegate. Replies come back as text, tables, links and files you open with a click.
 
-<p align="center"><img src="../../screenshots/chat.png" alt="A chat with an employee: a table, a file link and the task board" width="100%"></p>
+<p align="center"><img src="../../screenshots/chat.png" alt="Chat with the General Director: a table with where each office stands, a short summary and the company board" width="100%"></p>
 
 **Put a task on the board.** The board on the right looks like a blackboard (dark theme) or a whiteboard (light theme) with **sticky notes**. A task for the company is split by office and sent to the Directors, who split it among the employees.
 
@@ -46,7 +46,7 @@ For bigger jobs use **Projects** (sidebar). A project is a goal split into **ste
 
 The employee works through the steps and writes **project notes** that the next step can read. You can pause, stop or restart a project whenever you like.
 
-<p align="center"><img src="../../screenshots/projects.png" alt="A project with four steps, two done and one in progress" width="100%"></p>
+<p align="center"><img src="../../screenshots/projects.png" alt="A project open for editing: the goal, the shared folder and the steps, each with an owner and a checklist" width="100%"></p>
 
 Tip: ask the Director to prepare the project. It proposes the steps and you approve them.
 

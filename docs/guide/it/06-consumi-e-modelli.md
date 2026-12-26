@@ -6,7 +6,7 @@
 
 I dipendenti lavorano con il tuo abbonamento Claude, quindi usano i tuoi limiti (non c'è un conto a consumo). Gli anelli dei **consumi** mostrano il limite delle 5 ore e quello settimanale, divisi per ufficio, con la percentuale che indica Claude Code.
 
-<p align="center"><img src="../../screenshots/usage.png" alt="Consumi dell'abbonamento: limiti delle 5 ore e settimanale, divisi per ufficio" width="100%"></p>
+<p align="center"><img src="../../screenshots/usage.png" alt="Consumi dell’abbonamento: limiti delle 5 ore e settimanale, con l’ora in cui ripartono" width="100%"></p>
 
 Con più account Claude, ognuno ha i suoi indicatori.
 

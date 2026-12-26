@@ -8,7 +8,7 @@ Ci sono due modi, e puoi mescolarli.
 
 **Scrivi in chat.** Apri un dipendente (o il Direttore) e scrivi come a un collega. Di solito conviene scrivere al responsabile del progetto o al Direttore: dividono il lavoro e lo assegnano. Le risposte tornano come testo, tabelle, link e file che apri con un clic.
 
-<p align="center"><img src="../../screenshots/chat.png" alt="Chat con un dipendente: una tabella, un link a un file e la lavagna" width="100%"></p>
+<p align="center"><img src="../../screenshots/chat.png" alt="Chat con il Direttore generale: una tabella con la situazione di ogni ufficio, un riassunto breve e la lavagna dell’azienda" width="100%"></p>
 
 **Metti un compito sulla lavagna.** La lavagna a destra sembra una lavagna nera (tema scuro) o bianca (tema chiaro) con dei **post-it**. Un compito per l'azienda viene diviso per ufficio e mandato ai Direttori, che lo dividono tra i dipendenti.
 
@@ -46,7 +46,7 @@ Per i lavori più grandi usa i **Progetti** (barra laterale). Un progetto è un 
 
 Il dipendente lavora passo dopo passo e scrive **note di progetto** che il passo successivo può leggere. Puoi mettere in pausa, fermare o far ripartire un progetto quando vuoi.
 
-<p align="center"><img src="../../screenshots/projects.png" alt="Un progetto con quattro passi, due fatti e uno in corso" width="100%"></p>
+<p align="center"><img src="../../screenshots/projects.png" alt="Un progetto aperto per modificarlo: l’obiettivo, la cartella comune e i passi, ognuno con un responsabile e una lista di punti" width="100%"></p>
 
 Consiglio: chiedi al Direttore di preparare il progetto. Propone i passi e tu li approvi.
 

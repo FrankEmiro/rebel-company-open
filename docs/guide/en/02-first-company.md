@@ -27,7 +27,7 @@ The simplest way is to ask. Open the chat with the General Management and write,
 
 The Director does not act on its own: it prepares **proposals**. They appear at the top of the screen, showing the role, instructions, model, permissions and folder, with risks highlighted.
 
-<p align="center"><img src="../../screenshots/proposal.png" alt="A proposal to hire a social media manager, with role, instructions, permissions and the Approve button" width="100%"></p>
+<p align="center"><img src="../../screenshots/proposal.png" alt="A proposal to hire a person for press contacts, with role, instructions, permissions and the Approve button" width="100%"></p>
 
 Read it, change what you do not like by replying in the chat, then press **Approve**. Nothing starts without your click.
 

@@ -6,7 +6,7 @@
 
 Employees run on your Claude subscription, so they use your limits (no pay-as-you-go bill). The **Usage** rings show the 5-hour and the weekly limit, split by office, with the percentage Claude Code reports.
 
-<p align="center"><img src="../../screenshots/usage.png" alt="Subscription usage: the 5-hour and weekly limits, split by office" width="100%"></p>
+<p align="center"><img src="../../screenshots/usage.png" alt="Subscription usage: the five-hour and weekly limits, with when they reset" width="100%"></p>
 
 With several Claude accounts, each one has its own gauges.
 
