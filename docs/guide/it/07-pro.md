@@ -25,6 +25,10 @@ Scrivi i lavori che possono aspettare. Scegli quando i dipendenti possono cominc
 
 Negli strumenti di un dipendente premi **Programmati**: scrivi un titolo e le istruzioni, poi scegli ogni giorno, alcuni giorni della settimana, ogni N minuti o ore, oppure una volta. Puoi anche dirlo al dipendente in chat: «ogni lunedì alle 9 controlla le email».
 
+Per vederli tutti premi il **calendario** accanto alla campanella: i compiti di ogni ufficio, per mese o per settimana, con cosa è in arrivo, cosa è partito e cosa no. Premi un compito per leggerlo, modificarlo o spegnerlo. Partono solo se l'app è accesa e l'ufficio è aperto.
+
+<p align="center"><img src="../../screenshots/pro-calendar.png" alt="Calendario dei compiti programmati: il mese di dicembre con i compiti di cinque uffici nei loro colori e i dettagli di un compito a destra" width="100%"></p>
+
 ## Collegare due app
 
 1. Nelle **Impostazioni** premi l'icona del collegamento e crea un codice monouso.

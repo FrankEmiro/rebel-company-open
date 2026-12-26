@@ -31,7 +31,12 @@ The Director does not act on its own: it prepares **proposals**. They appear at 
 
 Read it, change what you do not like by replying in the chat, then press **Approve**. Nothing starts without your click.
 
-You can also hire by hand: in an office press **+ Hire**.
+You can also hire from inside an office: press **+ Hire**, then choose:
+
+- **Guide me**: five steps (who they are, what they do, tools, trial, hire). A colleague looks for the right tools, the new employee does a real example with one tool at a time, and you keep it or discard it. It saves by itself, so you can close it and come back. The searches and the trials use your subscription. In the trials the employee is told to stop at the draft.
+- **I do it myself**: the form with everything on one page.
+
+<p align="center"><img src="../../screenshots/hire-trial.png" alt="Guided hire: the result of a trial, with the buttons Discard it and Keep it" width="100%"></p>
 
 ## Open the employee's profile
 

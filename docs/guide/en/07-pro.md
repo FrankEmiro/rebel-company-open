@@ -25,6 +25,10 @@ Write the jobs that can wait. You choose when employees may start, when you star
 
 In an employee's tools press **Scheduled**: write a title and instructions, then choose every day, some weekdays, every N minutes or hours, or once. You can also just tell the employee in the chat: "every Monday at 9 check the emails".
 
+To see them all, press the **calendar** next to the bell: the tasks of every office, by month or by week, with what is coming, what started and what did not. Press a task to read it, change it or turn it off. They start only while the app is on and the office is open.
+
+<p align="center"><img src="../../screenshots/pro-calendar.png" alt="Calendar of the scheduled tasks: the month of December with the tasks of five offices in their colors, and the details of one task on the right" width="100%"></p>
+
 ## Linking two apps
 
 1. In **Settings**, press the link icon and create a one-time code.

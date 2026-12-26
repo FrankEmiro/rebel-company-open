@@ -120,6 +120,16 @@ I compiti sono post-it che trascini dove vuoi su una lavagna a tutto schermo. Ti
 <p align="center"><img src="docs/screenshots/board-wall.png" alt="La lavagna dei compiti a tutto schermo in stile Ufficio: post-it con i volti dei dipendenti, frecce che mostrano quale compito aspetta quale e una cornice chiamata Booking page" width="100%"></p>
 <p align="center"><img src="docs/screenshots/board-wall-detective.png" alt="La stessa lavagna in stile Detective: note colorate appuntate su una bacheca di sughero con filo rosso" width="100%"></p>
 
+### 🧭 Novità: assumi passo dopo passo e prova prima gli strumenti
+Premi **Assumi**, poi **Guidami**: chi è, cosa fa, quali strumenti, una prova, l'assunzione. L'azienda ricorda cosa è stato provato e perché, così non si ricomincia da capo.
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/hire-tools.png" alt="Assunzione guidata, passo 3: schede degli strumenti trovati, con cosa fanno, costo e a cosa stare attenti" width="100%"><br><sub>Gli strumenti trovati per quel lavoro, con costi e rischi. Se uno era già stato scartato, dice perché</sub></td><td width="50%" valign="top"><img src="docs/screenshots/hire-trial.png" alt="Assunzione guidata, passo 4: il risultato di una prova con tre post in bozza e i pulsanti per scartare o tenere lo strumento" width="100%"><br><sub>La prova su un esempio vero: confronti i risultati, poi tieni lo strumento o lo scarti</sub></td></tr>
+</table>
+
+### 🔔 Novità: una sola campanella per tutto
+Cosa aspetta te in tutti gli uffici, una scheda alla volta: rispondi, approvi o rimandi a domani.
+<p align="center"><img src="docs/screenshots/bell.png" alt="La campanella: tre schede, Da fare, Novità e Consigli, e una scheda con un compito bloccato, cosa serve e il pulsante per rispondere" width="100%"></p>
+
 ### Approvi tu ciò che conta
 Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano come una scheda con tutti i dettagli.
 <p align="center"><img src="docs/screenshots/proposal.png" alt="Il Direttore propone di assumere un social media manager, con ruolo, istruzioni, modello, permessi, cartella e il pulsante Approva" width="100%"></p>
@@ -173,6 +183,9 @@ Nell’app gratuita le funzioni Pro si vedono con il lucchetto; con Pro sono cos
 
 **Compiti programmati**
 <p align="center"><img src="docs/screenshots/pro-scheduled.png" alt="Compiti programmati: un dipendente si sveglia da solo ogni giorno, in certi giorni o ogni poche ore" width="100%"></p>
+
+**Calendario dei compiti programmati (novità)**
+<p align="center"><img src="docs/screenshots/pro-calendar.png" alt="Calendario dei compiti programmati: il mese di dicembre con i compiti di cinque uffici nei loro colori e i dettagli di un compito a destra" width="100%"></p>
 
 **App collegate**
 <p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="App collegate: ti colleghi alla Rebel Company di un collega con un codice monouso" width="100%"></p>

@@ -120,6 +120,16 @@ Tasks are sticky notes you can drag anywhere on a full-screen board. Pull a dot 
 <p align="center"><img src="docs/screenshots/board-wall.png" alt="The full-screen task board in the Office style: sticky notes with employee faces, arrows showing which task waits for which, and a frame called Booking page" width="100%"></p>
 <p align="center"><img src="docs/screenshots/board-wall-detective.png" alt="The same board in the Detective style: coloured notes pinned to a cork board with red string" width="100%"></p>
 
+### 🧭 New: hire step by step, and try the tools first
+Press **Hire**, then **Guide me**: who they are, what they do, which tools, a trial, the hire. The company remembers what was tried and why, so you do not start over.
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/hire-tools.png" alt="Guided hire, step 3: cards of the tools found, each with what it does, cost and what to watch out for" width="100%"><br><sub>The tools found for the job, with cost and risks. If one was discarded before, it says why</sub></td><td width="50%" valign="top"><img src="docs/screenshots/hire-trial.png" alt="Guided hire, step 4: the result of a trial with three posts as drafts, and the buttons Discard it and Keep it" width="100%"><br><sub>The trial on a real example: compare the results, then keep the tool or discard it</sub></td></tr>
+</table>
+
+### 🔔 New: one bell for everything
+What waits for you in all the offices, one card at a time: answer, approve or put it off until tomorrow.
+<p align="center"><img src="docs/screenshots/bell.png" alt="The bell: three tabs, To do, News and Advice, and one card with a blocked task, what is needed and the Answer button" width="100%"></p>
+
 ### You approve what matters
 The Director proposes, you decide: hiring, new tools and permissions arrive as a card with every detail.
 <p align="center"><img src="docs/screenshots/proposal.png" alt="The Director proposes to hire a social media manager, with role, instructions, model, permissions and folder, and the Approve button" width="100%"></p>
@@ -173,6 +183,9 @@ In the free app the Pro features show with a lock; with Pro they look like this.
 
 **Scheduled tasks**
 <p align="center"><img src="docs/screenshots/pro-scheduled.png" alt="Scheduled tasks: an employee wakes up by itself every day, on some weekdays or every few hours" width="100%"></p>
+
+**Calendar of the scheduled tasks (new)**
+<p align="center"><img src="docs/screenshots/pro-calendar.png" alt="Calendar of the scheduled tasks: the month of December with the tasks of five offices in their colors, and the details of one task on the right" width="100%"></p>
 
 **Linked apps**
 <p align="center"><img src="docs/screenshots/pro-linked-apps.png" alt="Linked apps: connect to a colleague’s Rebel Company with a one-time code" width="100%"></p>
