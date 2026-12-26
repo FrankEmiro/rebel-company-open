@@ -18,7 +18,7 @@ There are two ways, and you can mix them.
 |---|---|
 | Send a file | Click the paperclip, drag the file onto the chat, or paste an image. PDF, images, Word, Excel, CSV, JSON and text work (max 15 MB) |
 | Send a voice note | Attach the audio. It is transcribed **on your computer**, free and offline |
-| Dictate | Press the microphone button (uses your browser's speech recognition) |
+| Dictate | Press the microphone: it appears in every text field, except those for passwords and codes (uses your browser's speech recognition) |
 | Have a reply read to you | Press 🔊 on the message |
 | Copy a reply | Press **Copy** on the message |
 | Run a command an employee wrote | Press **▶ Run** on the code block: you see the whole command and confirm before it runs |

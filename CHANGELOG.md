@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.177.0
+- **A microphone in every text field.** Go into a field, or pass over it with the mouse, and a small microphone appears: press it and speak instead of typing. It works for new tasks, instructions, notes, projects, scheduled tasks, searches and in Vision.
+- What you say goes where the cursor is, and you can correct by hand while it listens. Press the button again, Enter or Esc to stop. If you press "Save" while speaking, the text said so far is kept.
+- It is not shown where passwords, keys, codes and permission rules go. Like the microphone of the chat, it uses the speech recognition of the browser (Chrome or Safari).
+
 ## 0.176.0
 - **The trial before the hire is now a workbench.** You see everything the new employee has in hand, and you add or take away skills and connections, one or many, as often as you like. When it is what you need, you hire them with exactly those.
 - **Several tools together.** Before, each trial used one new tool at a time. Now what you add stays until you take it away.

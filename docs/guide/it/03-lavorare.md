@@ -18,7 +18,7 @@ Ci sono due modi, e puoi mescolarli.
 |---|---|
 | Mandare un file | Clicca la graffetta, trascina il file sulla chat o incolla un'immagine. Vanno bene PDF, immagini, Word, Excel, CSV, JSON e testo (max 15 MB) |
 | Mandare una nota vocale | Allega l'audio. Viene trascritto **sul tuo computer**, gratis e senza internet |
-| Dettare | Premi il microfono (usa il riconoscimento vocale del browser) |
+| Dettare | Premi il microfono: compare in ogni campo di testo, tranne quelli per password e codici (usa il riconoscimento vocale del browser) |
 | Farti leggere una risposta | Premi 🔊 sul messaggio |
 | Copiare una risposta | Premi **Copia** sul messaggio |
 | Eseguire un comando scritto da un dipendente | Premi **▶ Esegui** sul blocco di codice: vedi il comando intero e confermi prima che parta |
