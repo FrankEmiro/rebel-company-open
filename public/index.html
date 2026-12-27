@@ -3163,6 +3163,7 @@ function fdView(v) {   // the right column shows one thing at a time: board, fol
   $('.board').classList.toggle('folderview', FD.on); $('#folders').hidden = !FD.on; $('.board').classList.toggle('appsview', ap); $('#appsPane').hidden = !ap;
   for (const [id, on] of [['bvBoard', !FD.on && !ap], ['bvFold', FD.on], ['bvApps', ap]]) { $('#' + id).classList.toggle('on', on); $('#' + id).setAttribute('aria-pressed', on); }
   if (FD.on) fdLoad(true); if (ap) { apPane(); apLoad(); }
+  if (VZON && VZ) VZ.view();
 }
 const bvPick = (v) => { if (LAYOUT.bd && matchMedia('(min-width: 1101px)').matches) $('#btnBdC').click(); fdView(v); };   // narrow column: the icon opens it on that view
 $('#bvBoard').onclick = () => bvPick('board');
@@ -3380,7 +3381,7 @@ async function visionSet(want) {
     if (want && !VZ) {
       const m = await import('/assets/vision.js');
       VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
-        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; },
+        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; }, board: (v) => bvPick(v),
         md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); },
         mic: () => wantMic, micOff: () => { if (wantMic) { wantMic = false; try { rec.onresult = null; rec.onend = null; rec.abort(); } catch {} micUi(); } }, state: () => S, sel: () => ({ id: sel, tab, pv: !!PV }), profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
         talk: (o, id) => { const h = `#/summoned/${o}/${id}`; if (officeId === o && !PV) { sel = id; tab = 'chat'; syncTabs(); renderAll(); loadTab(); } else if (location.hash === h) route(); else location.hash = h; },
@@ -7439,8 +7440,9 @@ function apEvent(d) {
   clearTimeout(apDeb); apDeb = setTimeout(apLoad, d.used || d.data ? 900 : 250);
 }
 function apGo(id, office) {   // from the bell
-  if (VZON) visionSet(false); AP.side = false; AP.back = tab === 'apps' ? AP.back : tab; const go = () => { AP.id = id; }; fdView('apps');
+  AP.side = false; AP.back = tab === 'apps' ? AP.back : tab; const go = () => { AP.id = id; }; fdView('apps');
   if (officeId === office) { tab = 'apps'; go(); syncTabs(); applyTab(); apLoad().then(() => { go(); apDraw(); }); } else { AP.want = { office, id }; location.hash = office === COMPANY ? '#/' : `#/office/${office}`; }
+  if (VZON && VZ) VZ.front();
 }
 const apWhen = (ts) => (ts ? `${ntAgo(ts)}` : ''), apBtn = (a, l, c = 'btn-ghost', id = '') => `<button type="button" class="btn ${c} btn-sm" data-ap="${a}" data-id="${esc(id)}"${AP.busy ? ' disabled' : ''}>${l}</button>`;
 const apWho = (n) => { const e = (S.employees || []).find((x) => x.name === n); return e ? face(e, 34, false) : '<i class="ph-bold ph-app-window apic"></i>'; };
@@ -7486,7 +7488,7 @@ function apPane() {   // the list, in the right column: what waits for the owner
 }
 function apShut() { tab = AP.back || (isHome() && !emp(sel) ? 'overview' : 'chat'); AP.id = ''; AP.side = false; AP.note = ''; AP.frame = ''; $('#apFrame').innerHTML = ''; syncTabs(); loadTab(); apPane(); }
 function apDraw() {   // the open app, in the middle of the page
-  const n = AP.items.filter(apHere).reduce((x, a) => x + a.asks.length + (a.pending ? 1 : 0), 0), bd = $('#apBadge'); bd.hidden = !n; bd.textContent = n;
+  const n = AP.items.filter(apHere).reduce((x, a) => x + a.asks.length + (a.pending ? 1 : 0), 0), bd = $('#apBadge'); bd.hidden = !n; bd.textContent = n; if (VZON && VZ) VZ.view();
   apPane(); if (tab !== 'apps') return;
   const a = AP.id && apOf(AP.id), top = $('#apTop'), list = $('#apList'), fr = $('#apFrame');
   if (!a) { if (AP.key === apKey()) apShut(); return; }
@@ -7511,6 +7513,7 @@ async function apOpen(a) {
 }
 window.addEventListener('message', async (e) => {   // the page of the app asks to run one of its actions, or to open a link
   const f = $('#apFrame iframe'), d = e.data; if (!f || e.source !== f.contentWindow || !d || typeof d !== 'object') return; const id = AP.frame;
+  if (d.esc) { f.blur(); window.focus(); return; }   // Esc in the page of the app: the keys are yours again
   if (typeof d.open === 'string') { if (/^https?:\/\//i.test(d.open)) window.open(d.open, '_blank', 'noopener,noreferrer'); return; }
   if (typeof d.print === 'string') { const q = document.createElement('iframe'); q.style.cssText = 'position:fixed;width:0;height:0;border:0'; q.srcdoc = `<!doctype html><meta charset="utf-8"><title>${esc((apOf(id) || {}).name || '')}</title><body style="font:14px/1.55 -apple-system,'Segoe UI',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.print.slice(0, 200000))}`; q.onload = () => { q.contentWindow.focus(); q.contentWindow.print(); setTimeout(() => q.remove(), 60000); }; document.body.appendChild(q); return; }
   if (!Number.isInteger(d.n)) return; let r; try { r = await apPost(id, 'call', { action: String(d.action || ''), data: d.data && typeof d.data === 'object' ? d.data : {} }); } catch (x) { r = { error: x.message }; }
@@ -7519,7 +7522,7 @@ window.addEventListener('message', async (e) => {   // the page of the app asks 
 const apClick = async (ev) => {
   const b = ev.target.closest('[data-ap]'); if (!b || b.disabled) return; const k = b.dataset.ap, [id, ask] = String(b.dataset.id || '').split('|');
   const run = async (f, ok) => { AP.busy = k; apDraw(); try { const r = await f(); if (ok) ok(r); } catch (e) { toast(e.message, 'error'); } AP.busy = ''; AP.note = ''; await apLoad(); };
-  if (k === 'open') { if (tab !== 'apps') AP.back = tab; tab = 'apps'; AP.id = id; AP.side = false; AP.note = ''; $('.board').classList.remove('open'); syncTabs(); applyTab(); return apDraw(); }
+  if (k === 'open') { if (tab !== 'apps') AP.back = tab; tab = 'apps'; AP.id = id; AP.side = false; AP.note = ''; $('.board').classList.remove('open'); syncTabs(); applyTab(); apDraw(); if (VZON && VZ) VZ.front(); return; }
   if (k === 'back') return apShut();
   if (k === 'side') { AP.side = !AP.side; AP.note = ''; AP.log = null; if (!AP.side) AP.frame = ''; apDraw(); if (AP.side) { await apLog(); apDraw(); } return; }
   if (k === 'vault') return openVault();

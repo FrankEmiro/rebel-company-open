@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.179.1
+- **Vision handles board, folders and apps.** Opening the panel wide with W always brought back the notes, even with folders or apps chosen: now you see the one you chose.
+- **Three buttons in the bar of Vision**: board, folders and apps, with the number of apps that wait for you. With the keyboard, ↓ takes you to the tabs, ← → change them, ↑ ↓ and W open a folder, a file or an app.
+- **Apps open inside Vision**, in the center: W makes them larger, S or Esc closes them and goes back to the list. Notices about an app no longer close Vision.
+- **New: the offices from anywhere in Vision**, with their button or the O key. You see who is working and what waits for you; W opens the card of an office, W again takes you in. The card also lists the offices inside.
+
 ## 0.179.0
 - **New: apps built by your agents.** For a job that comes back often, an agent can now build a small app with its own memory: a register, a queue, something to follow over time. It replaces the long text file that gets lost. You find them in the right column, in the new **Apps** tab.
 - **Agents and people use the same app.** The agents use it with commands, you with a page when a page is useful. The agent stays in charge and can change it when the job changes. The data stay.

@@ -170,7 +170,8 @@ Press the planet in the top bar: the page you are on lifts off the screen and be
 - **Open things up.** Press a panel to open it wide; press a task or an office and it comes to you as a large card. Press a person and you sit at their desk: the chat in the middle, what they are doing on one side, their latest files on the other. Open a file and it stands beside the chat: ask for changes while you look at it and watch them appear.
 - **Read comfortably.** Press the text of the chat or of the file and it comes up close, large enough to read on a small laptop; Esc puts it back. When you stop, the panel in front of you is drawn flat at its true size, so the text is sharp.
 - **While you were away.** Press the light of the General Director for what happened while you were away: what to decide, what to check ("Looks good" or "Redo", with the reason), what is finished, what is stopped.
-- **With the keyboard.** You can also fly it with the keyboard: ← → look around, ↑ ↓ choose, W opens, S goes back, M turns the microphone on and off to dictate (a small legend shows the keys).
+- **With the keyboard.** You can also fly it with the keyboard: ← → look around, ↑ ↓ choose, W opens, S goes back, O lists the offices, M turns the microphone on and off to dictate (a small legend shows the keys).
+- **Board, folders and apps.** The panel on the right has the same three tabs as the normal view, each with its button in the bar below. With the keyboard, ↓ takes you to the tabs and ← → change them. An app opens in the center, S closes it.
 - **With your hand, if you like.** Or, if you like, with your hand: turn the camera on and a light follows your index finger, touch thumb and finger to open, open hand to go back (optional, off by default; the images stay on your device; on slow computers the light can jerk).
 
 It follows your theme and needs a window wider than 1100 pixels.

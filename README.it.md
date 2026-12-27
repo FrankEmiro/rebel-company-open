@@ -170,7 +170,8 @@ Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo scher
 - **Apri le cose.** Premi un pannello per allargarlo; premi un compito o un ufficio e ti compare davanti come scheda grande. Premi una persona e sei alla sua postazione: la chat al centro, da un lato cosa sta facendo, dall'altro i suoi ultimi file. Apri un file e resta accanto alla chat: chiedi le modifiche mentre lo guardi e le vedi comparire.
 - **Leggi comodo.** Premi il testo della chat o del file e ti viene in primo piano, abbastanza grande da leggerlo anche su un portatile piccolo; Esc lo rimette a posto. Quando ti fermi, il pannello davanti è disegnato piatto alla sua misura vera, così il testo è nitido.
 - **Mentre non c’eri.** Premi la luce del Direttore generale per sapere cosa è successo mentre non c'eri: cosa decidere, cosa controllare («Va bene» o «Da rifare», con il motivo), cosa è finito, cosa è fermo.
-- **Con la tastiera.** Puoi guidarla anche con la tastiera: ← → ti guardi intorno, ↑ ↓ scegli, W entra, S torna indietro, M accende e spegne il microfono per dettare (una piccola legenda mostra i tasti).
+- **Con la tastiera.** Puoi guidarla anche con la tastiera: ← → ti guardi intorno, ↑ ↓ scegli, W entra, S torna indietro, O mostra gli uffici, M accende e spegne il microfono per dettare (una piccola legenda mostra i tasti).
+- **Lavagna, cartelle e app.** Il pannello a destra ha le stesse tre schede della vista normale, ognuna con il suo pulsante nella barra in basso. Con la tastiera ↓ ti porta alle schede e ← → le cambiano. Un'app si apre al centro, S la chiude.
 - **Con la mano, se vuoi.** Oppure, se vuoi, con la mano: accendi la camera e una luce segue il tuo indice, tocca il pollice con l’indice per aprire, mano aperta per tornare indietro (opzione spenta di base; le immagini restano sul tuo dispositivo; sui computer poco potenti la luce può andare a scatti).
 
 Segue il tuo tema e richiede una finestra più larga di 1100 pixel.
