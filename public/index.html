@@ -617,7 +617,7 @@ input[type="color"] { height: 40px; padding: 3px; }
 .toast.warn { border-left-color: #f59e0b; }
 
 /* narrow window (small screen, or Windows display scaling / big system text, which shrink the CSS width): the board becomes a drawer opened from the tab bar instead of disappearing */
-#btnBoard { display: none; margin-left: auto; align-self: center; }
+#btnBoard { display: none; margin-left: auto; align-self: center; white-space: nowrap; flex: none; }
 @media (max-width: 1280px) { :root { --panel-w: 290px; } }
 @media (max-width: 1100px) {
   #btnBoard { display: inline-flex; }
@@ -884,6 +884,18 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .sidebar-agents { display: flex; flex-direction: column; gap: 6px; }
 #btnBell.ring i { animation: bellring .8s ease 1; }
 @keyframes bellring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+/* Apps tab */
+#apps { flex: 1; min-height: 0; display: flex; flex-direction: column; } #apps[hidden], #apps [hidden] { display: none; } #apTop { flex: none; max-height: 60%; overflow: auto; } #apFrame { flex: 1; min-height: 0; margin: 0 10px 10px 6px; border-radius: 16px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--border) 60%, transparent); } #apFrame iframe { width: 100%; height: 100%; border: 0; display: block; }
+#apBadge { background: var(--accent); color: var(--on-accent, #fff); font-size: 10.5px; border-radius: 99px; padding: 1px 6px; margin-left: 2px; } #apBadge[hidden] { display: none; }
+.apwrap { max-width: 980px; margin: 0 auto; padding: 14px 20px 40px; } .apwrap h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 18px 2px 10px; } .apwrap h3:first-child { margin-top: 4px; } .apgrow { flex: 1; }
+.aphead { display: flex; align-items: center; gap: 10px; padding: 2px 14px 10px 8px; min-width: 0; } .aphead > b { font-size: 16px; white-space: nowrap; } .aphead .note { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .aphead .btn { flex: none; }
+.apic { font-size: 20px; color: var(--accent); width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--accent-light); flex: none; }
+.apask { display: flex; gap: 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); padding: 18px 20px; margin-bottom: 12px; } #apTop .apask { margin: 0 14px 10px 8px; } .apmain { flex: 1; min-width: 0; } .apask h4 { margin: 0 0 4px; font-size: 15px; font-weight: 500; line-height: 1.4; } .apask p { margin: 4px 0; font-size: 14px; overflow-wrap: anywhere; } .apwhat { white-space: pre-wrap; font-weight: 500; } .apask input { width: 100%; margin-top: 10px; }
+.apneeds, .apacts { list-style: none; margin: 10px 0; padding: 0; } .apneeds li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 13.5px; } .apneeds li > i { margin-top: 3px; color: var(--accent); flex: none; } .apneeds li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .apneeds small, .apsw small { display: block; color: var(--muted); font-size: 12.5px; } .apneeds .apwarn { color: var(--warning); } .aplink { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
+.apask details { font-size: 13px; margin: 8px 0; } .apask summary { cursor: pointer; color: var(--accent); } .apacts li { padding: 3px 0; } .apacts em { font-style: normal; color: var(--muted); } .apask pre { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; } .apbtns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.apside section { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); padding: 14px 18px; margin-bottom: 12px; } .apside h4 { margin: 0 0 4px; font-size: 14.5px; } .apsw { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; cursor: pointer; font-size: 14px; } .apsw input { margin-top: 4px; } .aplog { max-height: 340px; overflow: auto; } .apend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; } .apend .note { flex: 1; margin: 0; }
+.apempty { text-align: center; max-width: 470px; margin: 9vh auto 0; line-height: 1.55; font-size: 14.5px; } .apempty > i { font-size: 34px; color: var(--accent); } .apempty h3 { color: var(--text); font-size: 18px; margin: 10px 0 6px; }
+@media (max-width: 760px) { .apwrap { padding: 10px 12px 30px; } .aphead .note { display: none; } .apask { padding: 14px; } .aphead { flex-wrap: wrap; } }
 /* calendar of the scheduled tasks */
 #cCal { width: min(1180px, 96vw) !important; }
 .caltop { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px 22px; flex: none; flex-wrap: wrap; } .caltop h3 { margin: 0 6px 0 0; font-size: 19px; min-width: 168px; } .caltop h3::first-letter { text-transform: uppercase; } .caltop .modal-close { margin-left: 4px; } .caltop .bellseg { margin-left: auto; }
@@ -1161,7 +1173,15 @@ html[data-look="oceano"] .board { --bd-bg: #0a1c2e; --bd-ink: #dcecf7; --bd-mute
 .board .bvtab { background: none; border: 0; padding: 0 0 2px; font: inherit; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: inherit; cursor: pointer; opacity: .45; border-bottom: 2px solid transparent; white-space: nowrap; }
 .board .bvtab.on { opacity: 1; border-bottom-color: currentColor; }
 .board .bvtab + .bvtab { margin-left: 6px; }
-.board .bvtab .bvi { display: none; }
+.board .bvtab { display: inline-flex; align-items: center; gap: 7px; position: relative; } .board .bvtab .bvi { font-size: 18px; } .board .bvtab { flex: none; } .board .bvtab + .bvtab { margin-left: 0; } .board > .board-h { gap: 6px; } .board-h .bhbtn { width: 27px; } .board .bvtab:not(.on) { padding: 0 4px 2px; overflow: visible; opacity: 1; } .board .bvtab:not(.on) > i { opacity: .45; } .board .bvtab:not(.on) > #apBadge { position: absolute; top: -7px; right: -7px; } .board .bvtab:not(.on) > span { display: none; } .board .bvtab:not(.on):hover > i { opacity: .8; } .board .bvtab.on > span { overflow: hidden; text-overflow: ellipsis; } .bsp { flex: 1; }
+.board.folderview .bhbtn, .board.appsview .bhbtn { display: none; }   /* wide board and board style belong to the board only */
+.board.appsview > .bsum, .board.appsview > #tasks, .board.appsview > .addtask { display: none; }
+.board.appsview > #appsPane, .board.folderview > #folders { background-image: none; } .board.appsview > #appsPane { border-radius: 0 0 18px 18px; padding: 6px 22px 24px 16px; color: var(--text); font-size: 13px; } @media (max-width: 1100px) { .board.appsview > #appsPane { padding: 6px 20px 24px; } }
+.aps h4 { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 14px 4px 8px; } .aps h4:first-child { margin-top: 6px; }
+.apr { display: flex; gap: 11px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 14px; padding: 9px 10px; cursor: pointer; align-items: flex-start; transition: background .2s, border-color .2s; } .apr:hover, .apr.sel { background: var(--surface2); } .apr:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.apr > i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; color: var(--muted); background: var(--surface2); } .apr > div { flex: 1; min-width: 0; } .apr b { display: block; font-size: 14px; font-weight: 600; } .apr span.w { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; margin-top: 2px; opacity: .85; } .apr small { color: var(--muted); font-size: 12px; }
+.apr.idle { border-color: var(--border); margin-bottom: 8px; padding: 12px; } .apr.here, .apr.wait { border-color: color-mix(in srgb, var(--accent) 32%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); margin-bottom: 8px; padding: 12px; } .apr.here > i, .apr.wait > i { color: var(--accent); background: var(--accent-light); } .apr.here:hover, .apr.here.sel, .apr.wait:hover { border-color: var(--accent); } .apr.wait > i { color: var(--warning); } .apr.off { opacity: .55; }
+.apfaces { display: flex; align-items: center; margin-top: 8px; } .apfaces > span { margin-right: -7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); display: inline-flex; } .apfaces > small { margin-left: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .apfaces > small:first-child { margin-left: 0; }
 .board.folderview > .bsum, .board.folderview > #tasks, .board.folderview > .addtask { display: none; }
 .board.folderview > #folders { border-radius: 0 0 18px 18px; font-size: 13px; }
 .broom{margin:0 0 6px}
@@ -1295,9 +1315,9 @@ body.sb-collapsed #btnSbC .pfill, body.bd-collapsed #btnBdC .pfill { opacity: 0;
 @media (min-width: 1101px) { body.bd-collapsed .board { width: 46px; overflow: hidden; }
   body.bd-collapsed .board > :not(.board-h) { display: none !important; }
   body.bd-collapsed .board-h { padding: 14px 4px 6px; flex-direction: column; justify-content: flex-start; }
-  body.bd-collapsed .board-h > span, body.bd-collapsed .board-h > .bhi, body.bd-collapsed .board .bvtab span { display: none; } body.bd-collapsed #btnBdC { margin-left: 0 !important; }
+  body.bd-collapsed .board-h > span, body.bd-collapsed .board .bvtab span { display: none; } body.bd-collapsed #btnBdC { margin-left: 0 !important; }
   body.bd-collapsed .board .bvtab { display: grid; place-items: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 10px; font-size: 18px; flex-shrink: 0; }
-  body.bd-collapsed .board .bvtab .bvi { display: block; } body.bd-collapsed .board .bvtab.on { background: rgba(127,127,127,.18); } }
+  body.bd-collapsed .board .bvtab { overflow: visible; } body.bd-collapsed .board .bvtab #apBadge { position: absolute; top: -4px; right: -4px; } body.bd-collapsed .board .bvtab.on { background: rgba(127,127,127,.18); } }
 @media (max-width: 1100px) { #btnBdC { display: none; } } @media (max-width: 760px) { #btnSbC { display: none; } }
 
 /* ── project screen: wide layout, collapsible side columns, readable panels ── */
@@ -1755,6 +1775,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
       <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
+      <div id="apps" hidden><div id="apTop"></div><div class="scroll" id="apList"></div><div id="apFrame" hidden></div></div>
       <div id="selBar" hidden><span id="selCount"></span><span class="note">Shift: everything in between</span><button class="btn btn-ghost btn-sm" id="selAll" type="button">All / none</button><button class="btn btn-secondary btn-sm" id="selCancel" type="button">Cancel</button><button class="btn btn-primary btn-sm" id="selCopy" type="button"><i class="ph-bold ph-copy"></i> Copy</button></div>
       <div class="comp" id="comp"><div id="slashBox" class="slashbox" hidden></div>
         <button type="button" id="toEnd" title="Go to the latest message" hidden><i class="ph-bold ph-arrow-down"></i></button>
@@ -1765,10 +1786,11 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
       </div>
     </div>
     <div class="board">
-      <div class="board-h"><i class="ph-bold ph-chalkboard bhi"></i> <button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button class="bhbtn" id="btnWall" type="button" title="Open the board wide" style="margin-left:auto"><i class="ph-bold ph-arrows-out-simple"></i></button><button class="bhbtn" id="btnBStyle" type="button" title="Board style"><i class="ph-bold ph-paint-brush"></i></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
+      <div class="board-h"><button type="button" class="bvtab on" id="bvBoard"><i class="ph-bold ph-chalkboard bvi"></i><span id="boardTitle">Task board</span></button><button type="button" class="bvtab" id="bvFold"><i class="ph-bold ph-folder bvi"></i><span id="bvFoldLbl">Folders</span></button><button type="button" class="bvtab" id="bvApps"><i class="ph-bold ph-app-window bvi"></i><span id="bvAppsLbl">Apps</span><b id="apBadge" hidden></b></button><span class="bsp"></span><button class="bhbtn" id="btnWall" type="button" title="Open the board wide"><i class="ph-bold ph-arrows-out-simple"></i></button><button class="bhbtn" id="btnBStyle" type="button" title="Board style"><i class="ph-bold ph-paint-brush"></i></button><button class="colbtn" id="btnBdC" type="button" title="Hide or show the board"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.3" y="3.3" width="15.4" height="13.4" rx="3.4"/><path d="M8.2 3.3v13.4"/><rect class="pfill" x="4.1" y="5.4" width="2.3" height="9.2" rx="1" fill="currentColor" stroke="none"/></svg></button><button class="btn btn-ghost btn-sm" id="btnBoardX" type="button" style="display:none" title="Close"><i class="ph-bold ph-x"></i></button></div>
       <div class="bsum" id="bSum"></div>
       <div class="scroll" id="tasks"></div>
       <div class="scroll" id="folders" hidden></div>
+      <div class="scroll" id="appsPane" hidden></div>
       <div class="addtask">
         <input id="tTitle" placeholder="New task…">
         <div style="display:flex;gap:8px"><select id="tAssignee" style="flex:1"></select><button class="btn btn-primary btn-sm" id="btnTask">Add</button></div>
@@ -2147,6 +2169,7 @@ $('#btnTheme').onclick = () => {
 
 let S = { employees: [], tasks: [], office: {} };
 let sel = null, tab = 'chat', chat = [], traffic = [], events = [];
+const AP = { items: [], key: '', id: '', side: false, log: null, want: null, note: '', busy: '', files: null, frame: '' };   // the Apps tab
 // what you are writing stays with the employee: another chat shows its own text and attachments
 let DKEY = '', ATT = [];
 const ATTS = new Map(), TEXTS = new Map();
@@ -2242,6 +2265,8 @@ async function loadState() {
 let dataKey = '', loadFails = 0;   // dataKey: which employee/tab the arrays chat/events/traffic belong to (a different one is never drawn)
 async function loadTab() {
   applyTab();
+  if (AP.key !== apKey()) apLoad(); else if (tab === 'apps') apDraw();
+  if (tab === 'apps') return;
   if (tab === 'overview') return renderOverview();
   if (!sel) return;
   const my = ++tabSeq, t0 = tab, s0 = sel;
@@ -2362,11 +2387,11 @@ const isCo = () => !!(S.office && S.office.company);
 function applyTab() {
   swapDraft();
   const ov = tab === 'overview';
-  $('#overview').style.display = ov ? '' : 'none'; $('#body').style.display = ov ? 'none' : '';
+  $('#overview').style.display = ov ? '' : 'none'; $('#body').style.display = ov || tab === 'apps' ? 'none' : ''; $('#apps').hidden = tab !== 'apps'; $('#bvApps').hidden = !!curRemote();
   $('#comp').style.display = tab === 'chat' ? '' : 'none';   // here and not only at the end of renderFeed: that one is skipped while text is selected or the page is held, and the box stayed hidden
 }
 function briefAuto() { try { return localStorage.getItem('brief-auto') === '1'; } catch { return false; } }
-function syncTabs() { document.querySelectorAll('.stab').forEach((t) => t.classList.toggle('active', t.dataset.t === tab)); requestAnimationFrame(moveTabInd); drawRoomStrip(); }
+function syncTabs() { document.querySelectorAll('.stab').forEach((t) => t.classList.toggle('active', t.dataset.t === tab)); requestAnimationFrame(moveTabInd); { const b = $('#tabs'), t = $('#tabs .stab.active'); if (b && t && b.scrollWidth > b.clientWidth) b.scrollLeft = t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2; } drawRoomStrip(); }
 const seenAt = (id) => { try { return localStorage.getItem(`seen-${id}`); } catch { return null; } };
 const markSeen = (id) => { try { localStorage.setItem(`seen-${id}`, new Date().toISOString()); } catch {} };
 const OFF_ICONS = ['buildings', 'building-office', 'briefcase', 'storefront', 'factory', 'bank', 'city', 'warehouse'];
@@ -2564,7 +2589,7 @@ function renderHead() {
   $('#officeRoot').textContent = home ? _t('Management and offices') : shortPath(o.project_root); $('#officeRoot').title = home ? '' : (o.project_root || '');
   $('#btnHub').style.display = home ? 'none' : ''; setH($('#btnOffEdit'), home ? `<i class="ph-bold ph-palette"></i> ${_t('Look…')}` : `<i class="ph-bold ph-gear"></i> ${_t('Office…')}`); $('#btnHire').style.display = home ? 'none' : ''; $('#btnOffEdit').title = $('#btnOffEdit').textContent.trim();
   $('#offSection').style.display = home ? '' : 'none'; $('#pinSection').style.display = home ? '' : 'none'; $('#tabOverview').style.display = co ? '' : 'none';
-  $('#navLabel').textContent = home ? _t('Management') : _t('Employees'); $('#boardTitle').textContent = co ? _t('Company board') : _t('Task board'); $('#btnBoardLbl').textContent = $('#boardTitle').textContent; $('#bvFoldLbl').textContent = _t('Folders'); $('#bvBoard').title = $('#boardTitle').textContent; $('#bvFold').title = _t('Folders');
+  $('#navLabel').textContent = home ? _t('Management') : _t('Employees'); const bdT = co ? _t('Company board') : _t('Task board'); $('#boardTitle').textContent = _t('Board'); $('#btnBoardLbl').textContent = bdT; $('#bvFoldLbl').textContent = _t('Folders'); $('#bvBoard').title = bdT; $('#bvFold').title = _t('Folders'); $('#bvAppsLbl').textContent = $('#bvApps').title = _t('Apps');
   $('#toggle').classList.toggle('on', o.open);
   $('#toggleTxt').textContent = co ? (o.open ? _t('Management open') : _t('Management closed')) : (o.open ? _t('Office open') : _t('Office closed'));
   const lim = '';
@@ -2813,7 +2838,7 @@ document.addEventListener('click', (ev) => { if (!ev.target.closest('#compOpts, 
 function renderFeed() {
   applyTab();
   if (MSEL.on && (tab !== 'chat' || MSEL.key !== officeId + ':' + sel)) endSel();
-  if (tab === 'overview') return;
+  if (tab === 'overview' || tab === 'apps') return;
   const feed = $('#feed'), box = $('#body');
   const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 200;
   const e = emp(sel);
@@ -2887,7 +2912,7 @@ const BF = { st: '', who: '' };
 const BCLOSED = new Set((() => { try { return JSON.parse(localStorage.getItem('board-closed') || '[]'); } catch { return []; } })());
 const projName = (id) => { const p = (S.projects || []).find((x) => x.id === id); return p ? p.name : '#' + id; };
 function renderTasks() {
-  if (FD.on && officeId) { if (!$('.board').classList.contains('folderview')) fdView(true); else fdLoad(); }
+  if (FD.on && officeId) { if (!$('.board').classList.contains('folderview')) fdView('folders'); else fdLoad(); } else if (FD.apps && officeId && $('.board').classList.contains('appsview') === !!curRemote()) fdView('apps', true);
   applyNoteColors();
   const rc = roomCtx();   // inside a temporary office the board is its own: only the tasks born there, whatever office they live in
   if (rc && ROOMB.id !== rc.id) { ROOMB.id = rc.id; ROOMB.tasks = []; loadRoomBoard(); }
@@ -3077,7 +3102,7 @@ async function openDoc(rawPath, tree, off) {
   draw(); $('#mDoc').classList.add('open'); return true;
 }
 // ── folders view (second tab of the board) ──
-const FD = { on: localStorage.getItem('board-view') === 'folders', all: localStorage.getItem('folders-all') === '1', recent: localStorage.getItem('folders-sort') === 'recent', worked: localStorage.getItem('folders-scope') !== 'all', key: '', roots: null, open: new Set(), kids: new Map(), error: '' };
+const FD = { on: localStorage.getItem('board-view') === 'folders', apps: localStorage.getItem('board-view') === 'apps', all: localStorage.getItem('folders-all') === '1', recent: localStorage.getItem('folders-sort') === 'recent', worked: localStorage.getItem('folders-scope') !== 'all', key: '', roots: null, open: new Set(), kids: new Map(), error: '' };
 const fdEmps = () => (FD.all || !S.employees.some((e) => e.id === sel) ? S.employees.map((e) => e.id) : [sel]);
 const fdMembers = (rc) => { const e = emp(sel); return rc.people.filter((p) => !p.missing && (FD.all || !e || (p.office === officeId && p.name === e.name))).map((p) => p.addr); };
 const fdOpen = (p) => (FD.ask && FD.ask.worked ? { ...FD.ask, path: p } : { path: p, room: (FD.ask || {}).room });
@@ -3132,15 +3157,17 @@ function drawFolders() {
   else h += FD.roots.map((r) => { const o = FD.open.has(r.path); return `<div class="fdrow fdroot" data-fd="${esc(r.path)}" data-dir="1" title="${esc(r.path)}"><i class="ph-bold ${o ? 'ph-folder-open' : 'ph-folder'}"></i><button type="button" class="fdb fdn" style="opacity:1;text-align:left">${esc(r.name)}</button><span class="fdd">${esc(r.shared ? _t('shared') : r.who.length > 2 ? r.who.length + ' 👤' : r.who.join(', '))}${r.ts ? ' · ' + day(r.ts) : ''}</span>${fdBtn(true)}</div>${o ? rows(r.path, 1) : ''}`; }).join('');
   if (box.__h !== h) { const y = box.scrollTop; box.__h = h; box.innerHTML = h; box.scrollTop = y; }
 }
-function fdView(on) {
-  FD.on = on; localStorage.setItem('board-view', on ? 'folders' : 'board');
-  $('.board').classList.toggle('folderview', on); $('#folders').hidden = !on;
-  $('#bvFold').classList.toggle('on', on); $('#bvBoard').classList.toggle('on', !on);
-  if (on) fdLoad(true);
+function fdView(v) {   // the right column shows one thing at a time: board, folders or apps
+  FD.on = v === 'folders'; FD.apps = v === 'apps'; localStorage.setItem('board-view', v);
+  const ap = FD.apps && !curRemote();   // an office of a linked app has no apps here: its board stays in view
+  $('.board').classList.toggle('folderview', FD.on); $('#folders').hidden = !FD.on; $('.board').classList.toggle('appsview', ap); $('#appsPane').hidden = !ap;
+  for (const [id, on] of [['bvBoard', !FD.on && !ap], ['bvFold', FD.on], ['bvApps', ap]]) { $('#' + id).classList.toggle('on', on); $('#' + id).setAttribute('aria-pressed', on); }
+  if (FD.on) fdLoad(true); if (ap) { apPane(); apLoad(); }
 }
-const bvPick = (folders) => { if (LAYOUT.bd && matchMedia('(min-width: 1101px)').matches) $('#btnBdC').click(); fdView(folders); };   // narrow column: the icon opens it on that view
-$('#bvBoard').onclick = () => bvPick(false);
-$('#bvFold').onclick = () => bvPick(true);
+const bvPick = (v) => { if (LAYOUT.bd && matchMedia('(min-width: 1101px)').matches) $('#btnBdC').click(); fdView(v); };   // narrow column: the icon opens it on that view
+$('#bvBoard').onclick = () => bvPick('board');
+$('#bvFold').onclick = () => bvPick('folders');
+$('#bvApps').onclick = () => bvPick('apps');
 async function roomFolderChoose(id, create) {   // the shared folder of a temporary office: an existing one (system window) or a new one
   let body = { create: true };
   if (!create) {
@@ -3375,7 +3402,7 @@ async function route() {
   const wantSel = mp ? Number(mp[2]) : null;
   if (!routed || officeId !== target || (mp && sel !== wantSel)) {
     routed = true; officeId = target; sel = wantSel; chat = []; events = []; traffic = [];
-    tab = target === COMPANY && !mj ? 'overview' : 'chat'; syncTabs();
+    tab = target === COMPANY && !mj ? 'overview' : 'chat'; AP.id = ''; if (AP.want && AP.want.office === target) { tab = 'apps'; AP.id = AP.want.id; } AP.want = null; AP.back = ''; syncTabs();
     try { localStorage.setItem('office-id', officeId); } catch {}
     try { applyLook(JSON.parse(localStorage.getItem('office-look:' + officeId) || 'null')); } catch {}   // right away from the last known look; loadOffices() then confirms it
   }
@@ -4392,7 +4419,7 @@ $('#emps').addEventListener('click', async (ev) => {
     if (a === 'edit') openEmp(e); else if (a === 'phone') openPhone(e); else if (a === 'sched') openSched(e); else if (a === 'pin') { await togglePin(e); renderEmps(); renderChead(); }
     return;
   }
-  const c = ev.target.closest('.nav-item'); if (c && c.dataset.dg) { location.hash = '#/'; return; } if (c) { sel = Number(c.dataset.id); renderAll(); loadTab(); } });
+  const c = ev.target.closest('.nav-item'); if (c && c.dataset.dg) { location.hash = '#/'; return; } if (c) { sel = Number(c.dataset.id); if (tab === 'apps') { tab = 'chat'; syncTabs(); } renderAll(); loadTab(); } });
 $('#btnHome').onclick = () => { if (location.hash && location.hash !== '#/' && location.hash !== '#') location.hash = '#/'; else { tab = 'overview'; syncTabs(); loadTab(); } };   // round button before the counters: straight to the company building
 $('#tabs').addEventListener('click', (ev) => { const b = ev.target.closest('.stab'); if (!b) return; tab = b.dataset.t; syncTabs(); loadTab(); });
 $('#headActs').addEventListener('click', async (ev) => {
@@ -5687,7 +5714,7 @@ function kpShow() {   // waits until the data of that office has arrived
   }
   const k = S.tasks.find((t) => t.id === q.id && t.title === q.title); if (!k) return;
   KPGO = null;
-  LAYOUT.bd = false; applyLayout(); fdView(false);
+  LAYOUT.bd = false; applyLayout(); fdView('board');
   BF.st = ''; BF.who = ''; BCLOSED.delete(k.status); renderTasks();
   $('.board').classList.add('open');   // in a narrow window the board is a drawer
   const card = $(`#tasks .task[data-id="${k.id}"]`); if (!card) return;
@@ -7395,9 +7422,122 @@ $('#btnNewRoom').onclick = () => openRoomNew();
 let roomDeb = 0, roomDeb2 = 0;
 document.querySelectorAll('.modal-overlay').forEach((m) => m.addEventListener('mousedown', (ev) => { if (ev.target === m) closeModals(); }));
 
+// ── Apps: small tools with their own memory, built by the employees (lib/apps.js). First what waits for the owner, then the apps; an app opens here, in a closed frame ──
+const apKey = () => `${officeId}|${isHome() ? 1 : 0}`, apOf = (id) => AP.items.find((x) => x.id === id);
+async function apLoad() {
+  const k = apKey(); AP.key = k; if (curRemote()) { AP.items = []; return apDraw(); }
+  let j; try { j = await fetch(`/api/apps?office=${encodeURIComponent(officeId)}&all=1`).then((r) => (r.ok ? r.json() : null)); } catch {}
+  if (k !== apKey()) return; if (!j) { AP.key = ''; return; }
+  AP.items = j.items; if (AP.id && !apOf(AP.id)) AP.id = ''; if (AP.id && AP.side) await apLog(); apDraw();
+}
+const apPost = async (id, what, body = {}) => { const r = await fetch(`/api/apps/${id}/${what}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || _t('Error {status}', { status: r.status })); return j; };
+async function apLog() { try { AP.log = await fetch(`/api/apps/${AP.id}/log`).then((r) => (r.ok ? r.json() : null)); } catch { AP.log = null; } }
+let apDeb = 0;
+function apEvent(d) {
+  if (d.data && d.who !== 'owner' && AP.frame === d.app) { const f = $('#apFrame iframe'); if (f) f.contentWindow.postMessage({ changed: true }, '*'); }
+  if ((d.data || d.used) && !AP.side && !FD.apps) return;
+  clearTimeout(apDeb); apDeb = setTimeout(apLoad, d.used || d.data ? 900 : 250);
+}
+function apGo(id, office) {   // from the bell
+  if (VZON) visionSet(false); AP.side = false; AP.back = tab === 'apps' ? AP.back : tab; const go = () => { AP.id = id; }; fdView('apps');
+  if (officeId === office) { tab = 'apps'; go(); syncTabs(); applyTab(); apLoad().then(() => { go(); apDraw(); }); } else { AP.want = { office, id }; location.hash = office === COMPANY ? '#/' : `#/office/${office}`; }
+}
+const apWhen = (ts) => (ts ? `${ntAgo(ts)}` : ''), apBtn = (a, l, c = 'btn-ghost', id = '') => `<button type="button" class="btn ${c} btn-sm" data-ap="${a}" data-id="${esc(id)}"${AP.busy ? ' disabled' : ''}>${l}</button>`;
+const apWho = (n) => { const e = (S.employees || []).find((x) => x.name === n); return e ? face(e, 34, false) : '<i class="ph-bold ph-app-window apic"></i>'; };
+function apPend(a) {   // a new app, or a version that asks for something new
+  const p = a.pending, key = (k) => `<li><i class="ph-bold ph-key"></i><div>${_t('Uses the key {key} of the Vault, only on {site}', { key: `<b>${esc(k.name)}</b>`, site: `<b>${esc(k.site)}</b>` })}${k.there ? '' : `<small class="apwarn">${_t('It is not in the Vault yet: without it this part does not work.')} <button type="button" class="aplink" data-ap="vault">${_t('Open the Vault')}</button></small>`}</div></li>`;
+  const news = p.newSites.map((x) => `<li><i class="ph-bold ph-globe"></i><div>${_t('Reads from {site}', { site: `<b>${esc(x)}</b>` })}<small>${_t('Publishing or sending there always asks you first.')}</small></div></li>`).join('') + p.keys.filter((k) => p.newKeys.includes(k.name)).map(key).join('') + p.freed.map((x) => `<li><i class="ph-bold ph-warning"></i><div>${_t('From now on the agents can do “{x}” by themselves: until now only you could.', { x: `<b>${esc(x)}</b>` })}</div></li>`).join('');
+  return `<article class="apask">${apWho(p.by)}<div class="apmain"><h4>${p.first ? _t('{who} built the app {name}', { who: esc(p.by), name: `<b>${esc(p.name)}</b>` }) : _t('{who} changed the app {name}', { who: esc(p.by), name: `<b>${esc(p.name)}</b>` })}</h4><p>${esc(p.what)}</p>${p.why ? `<p class="note">${esc(p.why)}</p>` : ''}
+    <ul class="apneeds">${news || `<li><i class="ph-bold ph-shield-check"></i><div>${_t('It asks for nothing else: no internet, no files of yours, no keys.')}</div></li>`}</ul>
+    <details><summary>${_t('What it can do')}</summary><ul class="apacts">${p.actions.map((x) => `<li><b>${esc(x.n)}</b> ${esc(x.what)}${x.owner ? ` <em>${_t('only you')}</em>` : ''}</li>`).join('')}</ul></details>
+    <div class="apbtns">${apBtn('no', p.first ? _t('No, thanks') : _t('Keep the old one'), 'btn-ghost', a.id)}${apBtn('yes', p.first ? _t('Use it') : _t('Allow'), 'btn-primary', a.id)}</div></div></article>`;
+}
+function apAsk(a, x) {   // something an app wants to send out
+  let body = x.body; try { body = JSON.stringify(JSON.parse(x.body), null, 2); } catch {}
+  const u = new URL(x.url), no = AP.note === x.id;
+  return `<article class="apask">${apWho(x.who)}<div class="apmain"><h4>${_t('{app} asks to send', { app: `<b>${esc(a.name)}</b>` })}</h4><p class="apwhat">${esc(x.what)}</p><p class="note">${esc(x.who)} · ${esc(apWhen(x.ts))} · ${esc(u.hostname)}</p>
+    <details><summary>${_t('Exactly what leaves')}</summary><pre>${esc(`${x.method} ${x.url}\n${body}`.slice(0, 6000))}</pre></details>
+    ${no ? `<input id="apNo" placeholder="${_t('Why not? The agent reads it (you can leave it empty)')}" maxlength="400">` : ''}
+    <div class="apbtns">${no ? `${apBtn('askback', _t('Cancel'))}${apBtn('askno2', _t('Do not send'), 'btn-primary', `${a.id}|${x.id}`)}` : `${apBtn('askalways', _t('Always, for this address'), 'btn-ghost', `${a.id}|${x.id}`)}<span class="apgrow"></span>${apBtn('askno', _t('No'), 'btn-secondary', `${a.id}|${x.id}`)}${apBtn('askyes', _t('Send it'), 'btn-primary', `${a.id}|${x.id}`)}`}</div></div></article>`;
+}
+function apSide(a) {   // what an app may do and what it did
+  const L = AP.log, row = (i, t, s, b = '') => `<li><i class="ph-bold ph-${i}"></i><div>${t}${s ? `<small>${s}</small>` : ''}</div>${b}</li>`, how = { yes: _t('with your yes'), always: _t('always allowed') };
+  const rows = L ? [...L.runs.filter((x) => x.who !== 'owner').map((x) => ({ ts: x.ts, h: row(x.ok ? 'check' : 'x', `<b>${esc(x.who)}</b> ${esc(x.action)}`, `${esc(apWhen(x.ts))}${x.error ? ` · ${esc(x.error)}` : ''}`) })), ...L.web.map((x) => ({ ts: x.ts, h: row(x.method === 'GET' ? 'globe' : 'paper-plane-tilt', `${x.method === 'GET' ? _t('Read from {site}', { site: esc(new URL(x.url).hostname) }) : x.status >= 200 && x.status < 300 ? _t('Sent to {site}', { site: esc(new URL(x.url).hostname) }) : _t('Not sent to {site}', { site: esc(new URL(x.url).hostname) })}`, `${esc(apWhen(x.ts))} · ${esc(x.who)}${how[x.how] ? ` · ${how[x.how]}` : ''} · ${x.status || esc(x.error || '')}`) })), ...L.asks.filter((x) => x.state === 'refused' || x.state === 'unknown').map((x) => ({ ts: x.ts, h: row('prohibit', esc(x.what), `${esc(apWhen(x.ts))} · ${x.state === 'refused' ? _t('you said no') : _t('the app was closed while it was leaving: check on the site')}`) }))].sort((x, y) => y.ts.localeCompare(x.ts)).slice(0, 80) : [];
+  const sw = (k, on, t, s) => `<label class="apsw"><input type="checkbox" data-apset="${k}"${on ? ' checked' : ''}${AP.busy ? ' disabled' : ''}><div>${t}<small>${s}</small></div></label>`;
+  return `<div class="apside"><section>${sw('on', a.on, _t('In use'), _t('Turned off, nobody can use it. The data stay.'))}${sw('everyone', a.everyone, _t('For every office'), _t('Otherwise only {office} uses it.', { office: esc(a.office_name || a.office) }))}</section>
+    <section><h4>${_t('Internet')}</h4>${a.sites.length ? `<ul class="apneeds">${a.sites.map((x) => row('globe', esc(x), _t('reads freely, asks you before sending'))).join('')}${a.keys.map((k) => row('key', esc(k.name), k.there ? _t('only on {site}; the app never sees it', { site: esc(k.site) }) : `<span class="apwarn">${_t('missing in the Vault')}</span>`, k.there ? '' : apBtn('vault', _t('Open the Vault')))).join('')}${a.always.map((x) => row('paper-plane-tilt', esc(x), _t('sends without asking'), apBtn('forget', _t('Ask me again'), 'btn-ghost', x))).join('')}</ul>` : `<p class="note">${_t('This app does not use the internet.')}</p>`}</section>
+    <section><h4>${_t('What it did')}</h4>${rows.length ? `<ul class="apneeds aplog">${rows.map((x) => x.h).join('')}</ul>` : `<p class="note">${L ? _t('Nothing yet.') : _t('Loading…')}</p>`}</section>
+    <section class="apend"><p class="note">${_t('Built by {who} · version {v}', { who: esc(a.by), v: esc(a.version) })}</p>${AP.note === 'rm' ? `<span>${_t('Take it off? A copy of the data stays on this computer.')}</span> ${apBtn('askback', _t('Cancel'))} ${apBtn('rm2', _t('Take it off'), 'btn-secondary', a.id)}` : apBtn('rm', _t('Take off…'), 'btn-ghost', a.id)}</section></div>`;
+}
+const apHere = (x) => isHome() || x.office === officeId || !x.office_name, apEmp = (u) => ((OFFS.find((o) => o.id === u.office) || {}).team || []).find((e) => e.name === u.name);
+function apFaces(x) {   // who uses it, like the face on a note: first the people of this office
+  const l = x.users.map((u) => ({ ...u, e: apEmp(u) })).filter((u) => u.e).sort((p, q) => (q.office === officeId) - (p.office === officeId)), names = l.map((u) => u.name);
+  const say = !x.on ? _t('Turned off') : !names.length ? _t('no agent has used it yet') : names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
+  return `<div class="apfaces">${l.slice(0, 5).map((u) => `<span title="${esc(`${u.name} · ${apWhen(u.ts)}`)}">${face(u.e, 24, false)}</span>`).join('')}<small>${esc(say)}${x.on && l.length ? ` · ${esc(apWhen(l.reduce((m, u) => (u.ts > m ? u.ts : m), '')))}` : ''}</small></div>`;
+}
+function apPane() {   // the list, in the right column: what waits for the owner, the apps used here, then the others
+  const box = $('#appsPane'); if (box.hidden) return;
+  const cur = tab === 'apps' ? AP.id : '', row = (x, c, ic, sub) => `<button type="button" class="apr ${c}${cur === x.id ? ' sel' : ''}" data-ap="open" data-id="${esc(x.id)}"><i class="ph-bold ph-${ic}"></i><div><b>${esc(x.name || (x.pending || {}).name)}</b>${sub}</div></button>`;
+  const wait = AP.items.filter(apHere).flatMap((x) => [...(x.pending ? [row(x, 'wait', 'seal-question', `<span class="w">${x.pending.first ? _t('New app by {who}: do you want to use it?', { who: esc(x.pending.by) }) : _t('It asks for something new')}</span>`)] : []), ...(x.asks.length ? [row(x, 'wait', 'paper-plane-tilt', `<span class="w">${esc(x.asks[0].what)}</span>${x.asks.length > 1 ? `<small>${_t('and {n} more', { n: x.asks.length - 1 })}</small>` : ''}`)] : [])]);
+  const at = (x) => (x.users.filter((u) => u.office === officeId || isHome())[0] || {}).ts || '', live = AP.items.filter((x) => x.live).sort((x, y) => (y.on - x.on) || at(y).localeCompare(at(x)) || x.name.localeCompare(y.name));
+  const mine = live.filter((x) => isHome() || x.office === officeId || at(x)), rest = live.filter((x) => !mine.includes(x));
+  setH(box, `<div class="aps">${wait.length ? `<h4>${_t('Waiting for you')}</h4>${wait.join('')}` : ''}${mine.length ? `<h4>${isHome() ? _t('Your apps') : _t('In this office')}</h4>${mine.map((x) => row(x, `${at(x) ? 'here' : 'idle'}${x.on ? '' : ' off'}`, 'app-window', `<span class="w">${esc(x.what)}</span>${apFaces(x)}`)).join('')}` : ''}${rest.length ? `<h4>${_t('In the other offices')}</h4>${rest.map((x) => row(x, x.on ? '' : 'off', 'app-window', `<small>${esc(x.everyone ? _t('For every office') : x.office_name)}</small>`)).join('')}` : ''}
+    ${AP.items.length ? '' : `<div class="apempty" style="margin-top:8vh;font-size:13.5px"><i class="ph-bold ph-app-window"></i><h3>${_t('No apps yet')}</h3><p>${_t('An app is a small tool that an agent builds for a job that comes back often: a register, a queue, something to follow over time. It remembers everything, and the other agents can use it too.')}</p><p class="note">${_t('Write to an agent, for example: “Build an app to follow the quotes I sent”.')}</p></div>`}</div>`);
+}
+function apShut() { tab = AP.back || (isHome() && !emp(sel) ? 'overview' : 'chat'); AP.id = ''; AP.side = false; AP.note = ''; AP.frame = ''; $('#apFrame').innerHTML = ''; syncTabs(); loadTab(); apPane(); }
+function apDraw() {   // the open app, in the middle of the page
+  const n = AP.items.filter(apHere).reduce((x, a) => x + a.asks.length + (a.pending ? 1 : 0), 0), bd = $('#apBadge'); bd.hidden = !n; bd.textContent = n;
+  apPane(); if (tab !== 'apps') return;
+  const a = AP.id && apOf(AP.id), top = $('#apTop'), list = $('#apList'), fr = $('#apFrame');
+  if (!a) { if (AP.key === apKey()) apShut(); return; }
+  if (AP.note && document.activeElement && document.activeElement.id === 'apNo') return;
+  const shut = `<button type="button" class="btn btn-ghost btn-sm" data-ap="back" title="${_t('Close')}" aria-label="${_t('Close')}"><i class="ph-bold ph-x"></i></button>`;
+  if (!a.live) { fr.hidden = true; fr.innerHTML = ''; AP.frame = ''; list.hidden = false; setH(top, `<div class="aphead"><b>${esc(a.pending.name)}</b><span class="apgrow"></span>${shut}</div>`); return setH(list, `<div class="apwrap">${apPend(a)}</div>`); }
+  setH(top, `<div class="aphead"><b>${esc(a.name)}</b><span class="note">${esc(a.what)}</span><span class="apgrow"></span><button type="button" class="btn ${AP.side ? 'btn-secondary' : 'btn-ghost'} btn-sm" data-ap="side" aria-pressed="${AP.side}"><i class="ph-bold ph-sliders-horizontal"></i> ${_t('Permissions and history')}</button>${shut}</div>${AP.side ? '' : a.asks.map((x) => apAsk(a, x)).join('') + (a.pending ? apPend(a) : '')}`);
+  const page = a.page && a.on && !AP.side; fr.hidden = !page; list.hidden = page;
+  if (!page) { setH(list, `<div class="apwrap">${AP.side ? apSide(a) : `<div class="apempty"><i class="ph-bold ph-app-window"></i><p>${a.on ? _t('This app has no page: the agents use it with their commands.') : _t('This app is turned off.')}</p></div>`}</div>`); return; }
+  if (AP.frame !== a.id) apOpen(a);
+}
+const apTheme = () => { const cs = getComputedStyle(document.documentElement), css = `:root{color-scheme:${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'};${['bg', 'surface', 'surface2', 'text', 'muted', 'border', 'accent', 'on-accent', 'success', 'error', 'warning'].map((v) => { const x = cs.getPropertyValue(`--${v}`).trim(); return x ? `--${v}:${x.replace(/[<>;{}]/g, '')};` : ''; }).join('')}}`; return css; };
+new MutationObserver(() => { const f = $('#apFrame iframe'); if (f) f.contentWindow.postMessage({ theme: apTheme() }, '*'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+async function apOpen(a) {
+  AP.frame = a.id; const box = $('#apFrame'); box.innerHTML = `<div class="note" style="padding:24px">${_t('Loading…')}</div>`;
+  const j = await fetch(`/api/apps/${a.id}/page`).then((r) => r.json()).catch(() => ({})); if (AP.frame !== a.id) return;
+  if (!j.html) { box.innerHTML = `<div class="note" style="padding:24px">${esc(j.error || _t('The page did not open.'))}</div>`; return; }
+  const css = apTheme();
+  const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.title = a.name; let n = 0;
+  f.onload = () => { if (++n > 1) { box.innerHTML = `<div class="note" style="padding:24px">${_t('The page of this app tried to go elsewhere: it was closed.')}</div>`; } };   // it can only show itself
+  f.srcdoc = j.html.replace('/*THEME*/', () => css); box.replaceChildren(f);
+}
+window.addEventListener('message', async (e) => {   // the page of the app asks to run one of its actions, or to open a link
+  const f = $('#apFrame iframe'), d = e.data; if (!f || e.source !== f.contentWindow || !d || typeof d !== 'object') return; const id = AP.frame;
+  if (typeof d.open === 'string') { if (/^https?:\/\//i.test(d.open)) window.open(d.open, '_blank', 'noopener,noreferrer'); return; }
+  if (typeof d.print === 'string') { const q = document.createElement('iframe'); q.style.cssText = 'position:fixed;width:0;height:0;border:0'; q.srcdoc = `<!doctype html><meta charset="utf-8"><title>${esc((apOf(id) || {}).name || '')}</title><body style="font:14px/1.55 -apple-system,'Segoe UI',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.print.slice(0, 200000))}`; q.onload = () => { q.contentWindow.focus(); q.contentWindow.print(); setTimeout(() => q.remove(), 60000); }; document.body.appendChild(q); return; }
+  if (!Number.isInteger(d.n)) return; let r; try { r = await apPost(id, 'call', { action: String(d.action || ''), data: d.data && typeof d.data === 'object' ? d.data : {} }); } catch (x) { r = { error: x.message }; }
+  if (f.isConnected && AP.frame === id) f.contentWindow.postMessage({ n: d.n, value: r.value, error: r.error }, '*');
+});
+const apClick = async (ev) => {
+  const b = ev.target.closest('[data-ap]'); if (!b || b.disabled) return; const k = b.dataset.ap, [id, ask] = String(b.dataset.id || '').split('|');
+  const run = async (f, ok) => { AP.busy = k; apDraw(); try { const r = await f(); if (ok) ok(r); } catch (e) { toast(e.message, 'error'); } AP.busy = ''; AP.note = ''; await apLoad(); };
+  if (k === 'open') { if (tab !== 'apps') AP.back = tab; tab = 'apps'; AP.id = id; AP.side = false; AP.note = ''; $('.board').classList.remove('open'); syncTabs(); applyTab(); return apDraw(); }
+  if (k === 'back') return apShut();
+  if (k === 'side') { AP.side = !AP.side; AP.note = ''; AP.log = null; if (!AP.side) AP.frame = ''; apDraw(); if (AP.side) { await apLog(); apDraw(); } return; }
+  if (k === 'vault') return openVault();
+  if (k === 'askback') { AP.note = ''; return apDraw(); }
+  if (k === 'rm') { AP.note = 'rm'; return apDraw(); }
+  if (k === 'rm2') return run(async () => { await apPost(id, 'remove'); AP.id = ''; AP.side = false; });
+  if (k === 'forget') return run(() => apPost(AP.id, 'set', { forget: b.dataset.id }));
+  if (k === 'yes' || k === 'no') { const p = apOf(id).pending; return run(() => apPost(id, 'decide', { ok: k === 'yes', ts: p.ts }), () => { if (k === 'yes') { AP.frame = ''; if (p.first) AP.id = id; } }); }
+  if (k === 'askno') { AP.note = ask; apDraw(); const i = $('#apNo'); if (i) i.focus(); return; }
+  if (k === 'askno2') { const note = ($('#apNo') || {}).value || ''; return run(() => apPost(id, 'ask', { ask, ok: false, note })); }
+  if (k === 'askyes' || k === 'askalways') return run(() => apPost(id, 'ask', { ask, ok: true, always: k === 'askalways' }), (r) => toast(r.sent ? _t('Sent.') : _t('Not sent: {error}', { error: r.error || r.status }), r.sent ? 'ok' : 'error', 8000));
+};
+$('#apps').addEventListener('click', apClick); $('#appsPane').addEventListener('click', apClick);
+$('#apps').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'apNo') { const b = $('#apps [data-ap="askno2"]'); if (b) b.click(); } });
+$('#apps').addEventListener('change', async (ev) => { const k = ev.target.dataset.apset; if (!k) return; try { await apPost(AP.id, 'set', { [k]: ev.target.checked }); } catch (e) { toast(e.message, 'error'); } AP.frame = ''; apLoad(); });
 // ── the bell: one window, three tabs. To do = what waits for the owner (the number on the bell); News = what happened; Advice = the Keeper's checks. Something not seen yet in the last two is only a dot ──
 const NT = { items: [], open: false, tab: 'todo' };
-const ntIcon = { agent: 'check-circle', peer: 'link', proposal: 'seal-question', info: 'info', backup: 'warning-circle' };
+const ntIcon = { agent: 'check-circle', peer: 'link', proposal: 'seal-question', info: 'info', backup: 'warning-circle', app: 'app-window' };
 const ntDnd = () => { try { return localStorage.getItem('notif-dnd') === '1'; } catch { return false; } };
 const ntDesk = () => { try { return localStorage.getItem('notif-desk') === '1' && window.Notification && Notification.permission === 'granted'; } catch { return false; } };
 const ntBase = document.title;
@@ -7443,6 +7583,7 @@ function ntGo(x) {
   if (x.type === 'backup') { $('#btnSettings').click(); return; }
   if (typeof x.url === 'string' && /^\/api\/plugin\/[\w-]+\//.test(x.url)) { window.open(x.url, '_blank', 'noopener'); return; }   // a module's own page
   if (x.type === 'peer') { const b = $('#btnPeer'); if (b) b.click(); return; }
+  if (x.type === 'app') return apGo(x.app, x.office || COMPANY);
   if (x.emp && x.office) { tab = 'chat'; const h = `#/summoned/${x.office}/${x.emp}`; if (location.hash === h) { sel = x.emp; syncTabs(); renderAll(); loadTab(); } else location.hash = h; return; }
   if (x.office) location.hash = `#/office/${x.office}`;
 }
@@ -7487,6 +7628,7 @@ function connect() {
     if (d.type === 'notify') { ntIncoming(d.n); return; }
     if (d.type === 'notify-state') { ntLoad(); return; }
     if (d.type === 'hires') { hrSoon(); return; }
+    if (d.type === 'apps') { apEvent(d); return; }
     if (d.type === 'usage') refreshUsage(false); if (d.type === 'logo') loadLogo();
     if (d.type === 'peer-request') { toast(_t('{who} asks for the file {name}: open Linked apps to answer.', { who: d.request.link, name: d.request.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }
     if (d.type === 'peer-incoming') { toast(_t('{who} wants to send you the file {name}: open Linked apps to answer.', { who: d.incoming.from, name: d.incoming.name }), 'ok'); peerDot(true); if ($('#mPeer').classList.contains('open')) openPeer(); return; }

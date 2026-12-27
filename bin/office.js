@@ -255,6 +255,27 @@ async function call(path, body) {
     const { name, url, kind, what, cost, risk, why, summary, q, item, verdict } = flags;
     const j = await call('/api/h/toolbook', { action: sub, id, name, url, kind, what, cost, risk, why, summary, q, item, verdict });
     console.log(j.text || '(empty register)');
+  } else if (cmd === 'app') {   // apps: the values of an action are read here, by themselves, because their names are chosen by each app
+    const fs = require('fs'), path = require('path'), rest = argv.slice(1), name = rest[0] || 'list', stop = (x) => { console.error(x); process.exit(2); };
+    const readF = (f, k) => { try { return fs.readFileSync(path.resolve(String(f)), 'utf8'); } catch { return stop(`--${k}: cannot read the file ${f}`); } };
+    const save = (id, files) => { if (!/^[a-z][a-z0-9-]{1,39}$/.test(id || '')) stop('The name of an app has small letters, numbers and -   (e.g. app new follow-ups)'); const d = path.resolve('apps', id); if (fs.existsSync(d) && fs.readdirSync(d).length) stop(`${d} already exists: work on that one, or move it first.`); fs.mkdirSync(d, { recursive: true }); for (const [f, x] of Object.entries(files)) fs.writeFileSync(path.join(d, path.basename(f)), x); console.log(`${d}\n${Object.keys(files).join(', ')}`); };
+    const parse = (l) => { const d = {}, o = {}; for (let i = 0; i < l.length; i++) {
+      if (!l[i].startsWith('--')) stop(`"${l[i]}" not understood: values are written --name "value"`);
+      const u = l[i].indexOf('='), k = l[i].slice(2, u < 0 ? undefined : u); if (['as-owner', 'reset'].includes(k)) { o[k] = true; continue; }
+      const v = u > 0 ? l[i].slice(u + 1) : l[i + 1] === undefined || l[i + 1].startsWith('--') ? true : l[++i];
+      if (k === 'web-file' || k === 'why') o[k] = v; if (k === 'web-file') continue;
+      if (k.endsWith('-file')) d[k.slice(0, -5)] = readF(v, k); else d[k] = v;
+    } return { d, o }; };
+    if (name === 'list' || name === 'guide') console.log((await call('/api/h/app', { cmd: name })).text);
+    else if (name === 'new') { if (!rest[1]) stop('Usage: app new NAME'); save(rest[1], (await call('/api/h/app', { cmd: 'new' })).files); }
+    else if (name === 'copy') { if (!rest[1]) stop('Usage: app copy NAME'); save(rest[1], (await call('/api/h/app', { cmd: 'copy', app: rest[1] })).files); }
+    else if (name === 'submit') { if (!rest[1]) stop('Usage: app submit FOLDER --why "what it is for"'); const { o } = parse(rest.slice(2)); if (!o.why || o.why === true) stop('Add --why "what it is for": the owner reads it.'); console.log((await call('/api/h/app', { cmd: 'submit', dir: path.resolve(rest[1]), why: o.why })).text); }
+    else if (name === 'try') {
+      if (!rest[1]) stop('Usage: app try FOLDER [action --data "value" … | page] [--as-owner] [--web-file answers.json] [--reset]');
+      const has = rest[2] && !rest[2].startsWith('--'), { d, o } = parse(rest.slice(has ? 3 : 2)); let web; if (o['web-file']) { try { web = JSON.parse(readF(o['web-file'], 'web-file')); } catch { stop('--web-file: the file is not valid JSON'); } }
+      const j = await call('/api/h/app', { cmd: 'try', dir: path.resolve(rest[1]), action: has ? rest[2] : '', data: d, owner: o['as-owner'], reset: o.reset, web });
+      console.log(j.try ? `${URL_}/api/apps-try/${j.try}   (trial data; open it in the browser)` : j.text);
+    } else console.log((await call('/api/h/app', { cmd: 'run', app: name, action: rest[1] || '', data: rest[1] ? parse(rest.slice(2)).d : undefined })).text);
   } else if (cmd === 'tools') {
     const j = await call('/api/h/tools');
     console.log(`Tools: ${(j.tools || []).join(', ') || '(no list yet)'}`);
@@ -371,7 +392,7 @@ async function call(path, body) {
   } else if (cmd === 'note' && sub === 'show') {
     console.log((await call('/api/h/note')).notes || '(no notes)');
   } else {
-    console.error('Commands: msg | manager off|on | inbox | vault-request | session-text | rules | open-office | close-office | offices | sessions | session | team | task list|add|update | note add|show | schedule list|add|update|remove|run | tools | config | skill list|search|repo|show | propose');
+    console.error('Commands: msg | manager off|on | inbox | vault-request | session-text | rules | open-office | close-office | offices | sessions | session | team | task list|add|update | note add|show | schedule list|add|update|remove|run | app list|guide|new|try|submit|copy|NAME | tools | config | skill list|search|repo|show | propose');
     process.exit(2);
   }
 })();

@@ -4,7 +4,7 @@
 
 Elenco completo di funzioni, impostazioni e limiti, per argomento. Compiti programmati, App collegate, condivisione di dipendenti e progetti, Uffici temporanei, Qualità dei progetti, Trasforma in skill e Turno di notte fanno parte di [Rebel Company Pro](../README.it.md#-gratis-e-pro). Per la presentazione, vedi il [README](../README.it.md). Le novità di ogni versione sono nel [CHANGELOG](../CHANGELOG.md).
 
-**Indice:** [Avvio e configurazione](#avvio-e-configurazione) · [Azienda, uffici, dipendenti](#azienda-uffici-e-dipendenti) · [Chat](#chat) · [Memoria e token](#memoria-e-risparmio-di-token) · [Lavagna e compiti programmati](#lavagna-e-compiti-programmati) · [Strumenti, skill, permessi](#strumenti-skill-e-permessi) · [Cassaforte](#cassaforte-credenziali) · [Sicurezza](#sicurezza-e-approvazioni) · [Telefono e terminale](#telefono-e-terminale) · [Dipendenti portabili](#dipendenti-portabili) · [App collegate](#app-collegate) · [Altri modelli](#altri-modelli-opencode--openrouter) · [Aspetto e interfaccia](#aspetto-e-interfaccia) · [Aggiornamenti](#versioni-e-aggiornamenti) · [Dati](#dati) · [Limiti noti](#limiti-noti)
+**Indice:** [Avvio e configurazione](#avvio-e-configurazione) · [Azienda, uffici, dipendenti](#azienda-uffici-e-dipendenti) · [Chat](#chat) · [Memoria e token](#memoria-e-risparmio-di-token) · [Lavagna e compiti programmati](#lavagna-e-compiti-programmati) · [Apps](#apps) · [Strumenti, skill, permessi](#strumenti-skill-e-permessi) · [Cassaforte](#cassaforte-credenziali) · [Sicurezza](#sicurezza-e-approvazioni) · [Telefono e terminale](#telefono-e-terminale) · [Dipendenti portabili](#dipendenti-portabili) · [App collegate](#app-collegate) · [Altri modelli](#altri-modelli-opencode--openrouter) · [Aspetto e interfaccia](#aspetto-e-interfaccia) · [Aggiornamenti](#versioni-e-aggiornamenti) · [Dati](#dati) · [Limiti noti](#limiti-noti)
 
 ## Avvio e configurazione
 - **Avvio**: doppio clic su `avvia.command` (macOS), `avvia.bat` (Windows) o `avvia.sh` (Linux), oppure `npm start` → http://localhost:4377 (solo questo computer). Serve Node ≥ 22.5 e `claude` già autenticato con il tuo abbonamento. Nessuna dipendenza npm.
@@ -74,6 +74,16 @@ Come Rebel Company tiene bassi i consumi dei dipendenti. Premessa: a ogni risveg
   - Nelle finestre strette la lavagna è un cassetto che si apre dal pulsante **Lavagna compiti**.
 - **Compiti programmati**: un dipendente parte da solo, senza chat. Strumenti del dipendente → **Programmati**: titolo, istruzioni, e *ogni giorno alle…*, *giorni scelti*, *ogni N minuti/ore* (minimo 5) o *una volta*. All'ora stabilita l'app mette in coda un messaggio dal sistema, quindi valgono tutti i freni (lavori in parallelo, risvegli all'ora, ufficio chiuso). Ogni compito mostra la prossima esecuzione ed **Esegui ora**, e compare in chat come una piccola riga. Funziona solo con l'app e l'ufficio aperti: un'esecuzione mancata da più di 10 minuti viene saltata (e registrata) a meno che sia spuntato «eseguilo una volta quando torna»; se l'esecuzione precedente non è ancora stata letta, la nuova viene saltata. Gli orari sono quelli del computer.
   - **Impostati dal dipendente**: basta dirglielo in chat («ogni lunedì alle 9 controlla le email»). Usa `schedule list | add | update | remove` (`--daily 09:00`, `--weekly lun,mer --at 09:00`, `--every 2h`, `--once "2026-12-01 15:00"`, `--catch-up`, `--off`/`--on`) e il compito mostra «impostato da Nome». Solo i propri compiti, al massimo 20, ripetuti ogni 15 minuti o più; il Direttore può programmare anche per i colleghi (`--for Nome`), vederli tutti (`--all`) e avviarne uno subito (`schedule run ID`). Solo quando lo chiede il titolare (o le sue istruzioni), mai su richiesta di altri uffici o app; ogni modifica finisce nel registro.
+
+## Apps
+- **Che cos'è**: un piccolo strumento con una sua memoria che un dipendente costruisce per un lavoro ripetuto. La colonna di destra ha tre schede: lavagna, cartelle, **Apps**. In cima ciò che aspetta te, poi le app di questo ufficio (quelle usate negli ultimi 30 giorni sono in evidenza, con le facce di chi le ha usate), poi quelle degli altri uffici. Un'app si apre al centro della pagina.
+- **Come si costruisce**: il dipendente legge `office.js app guide`, parte da un esempio (`app new NOME`), la prova su dati di prova (`app try`), la consegna (`app submit CARTELLA --why "…"`). Nessun pacchetto, al massimo 30 file e 1 MB.
+- **Come si usa**: `app list`, `app NOME` (a che cosa serve e i suoi comandi), `app NOME AZIONE --qualcosa "valore"`. Se c'è una pagina, la apri dalla scheda.
+- **Quando ti viene chiesto**: la prima volta, e quando una versione nuova chiede un nuovo sito, una nuova chiave, o lascia fare agli agenti qualcosa che potevi fare solo tu. Le altre versioni nuove entrano subito e i dati restano; le tabelle si provano prima su una copia.
+- **Internet**: solo https e solo i siti approvati, passando da Rebel, con un registro. Leggere è libero; inviare aspetta il tuo sì, oppure «Sempre, per questo indirizzo». Le chiavi le aggiunge Rebel, solo sul loro sito, e le nasconde nelle risposte.
+- **Limiti**: 20 secondi per azione, 20 richieste per azione, 300 all'ora. Un'app che si blocca viene fermata e le altre continuano.
+- **In uso, per tutti gli uffici, togli**: interruttori in «Permessi e cronologia». Un'app tolta lascia una copia dei dati su questo computer.
+- Le app fanno parte della copia automatica e del trasferimento su un altro computer.
 
 ## Turno di notte (Pro)
 - Una lista di lavori che possono aspettare, ognuno affidato a un dipendente; un lavoro può ripetersi ogni notte. Pulsante **Turno di notte** in basso a sinistra.
@@ -155,6 +165,7 @@ Tutto in `data/` (o `OFFICE_DATA`), escluso da git:
 - `office.db` (ufficio principale) e `offices/<id>/office.db` (SQLite: dipendenti, messaggi, compiti, eventi, programmati, registro dei risvegli, impostazioni), `offices.json` (registro degli uffici, ordine, aspetti)
 - `config.json` (lingua, chiave OpenRouter, opzioni), `token`, `update-token`, `project-root.txt`
 - `vault.enc` (credenziali, cifrate), `author-key.json` (chiave di firma dei dipendenti esportati)
+- `apps/` (le app: codice, un archivio per ciascuna, registro di ciò che hanno fatto)
 - `pins.json` (Convocati), `direct-links.json`, `loadouts.json` (kit salvati), `themes.json` (aspetti AI), `avatars/`, `logo.png`
 - `peer-*.json`, `peer-inbox/`, `peer-outgoing/`, `peer-downloads/`, `peer.log` (app collegate)
 - `backups/` (codice prima di ogni aggiornamento), `whisper/` (modello di trascrizione), `opencode/` e `tools/` (OpenCode), `cestino/` (file eliminati quando il Cestino non è raggiungibile)
@@ -164,5 +175,6 @@ Tutto in `data/` (o `OFFICE_DATA`), escluso da git:
 - Funziona su macOS e **Windows**. Il riconoscimento di una sessione aperta in un terminale usa `ps`, quindi su Windows chiudi tu la finestra del terminale e poi riprendi nell'app.
 - Le sessioni sono legate alla cartella di lavoro: cambiarla azzera la sessione.
 - Due dipendenti che modificano gli stessi file insieme possono sovrascriversi: assegna file diversi.
+- Le app sono pensate per strumenti costruiti dai tuoi dipendenti, non per programmi di estranei: file, programmi e chiavi del computer per loro sono chiusi, e Internet passa da Rebel, ma la rete diretta non è bloccata dal sistema. Per questo non si possono ancora scambiare.
 - Non usa le «Agent teams» sperimentali di Claude Code (non supportano la ripresa dei colleghi).
 - Alcuni identificativi interni restano in italiano per compatibilità (`utente`/`sistema` nelle tabelle dei messaggi, i modelli `solo`/`base`, `allegati-chat/`, `INDICE.md`, `archivio/`, `data/cestino/`). Il comando `msg` accetta anche `user` e `owner`.

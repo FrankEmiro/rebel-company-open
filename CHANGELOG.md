@@ -3,6 +3,17 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.179.0
+- **New: apps built by your agents.** For a job that comes back often, an agent can now build a small app with its own memory: a register, a queue, something to follow over time. It replaces the long text file that gets lost. You find them in the right column, in the new **Apps** tab.
+- **Agents and people use the same app.** The agents use it with commands, you with a page when a page is useful. The agent stays in charge and can change it when the job changes. The data stay.
+- **The right column has three clear tabs: board, folders, apps.** The buttons of the board appear only with the board. The apps used in that office are on top, with the faces of the agents who use them.
+- **You say yes first.** A new app waits for you and says in plain words what it asks for. You are asked again only when a new version wants something more.
+- **Internet with your permission.** It reads only from the sites you approve. Before publishing or sending, you see exactly what leaves and press Send or No. Your keys stay in the Vault: the app never sees them.
+- For each app you see who used it, what it read and what it sent. You can turn it off, or open it to every office.
+- Apps are in the automatic copy and in the move to another computer.
+- For now they stay on your computer: exchanging them with others comes later.
+- To start, write to an agent: "Build an app to follow the quotes I sent".
+
 ## 0.178.1
 - **Fixed: an employee sometimes took a minute and a half to start.** After a long job the app summarizes the conversation. If you wrote during the summary, or just after it, the app took its own writing for someone using the conversation in a terminal, and waited 90 seconds. Now they start within a few seconds. The wait stays when a terminal or the phone is really using the conversation.
 

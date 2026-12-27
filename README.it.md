@@ -75,6 +75,7 @@ Tutto quello che fa, per argomento: apri quello che ti interessa.
 | 🗂️ **Una lavagna fatta bene** | Una lavagna con schede pulite nello stile **Ufficio** (o nello stile **Detective**: sughero, foglietti, filo rosso), colorate per stato, barra di avanzamento e filtri per stato o persona, trascini per cambiare ordine o su un altro gruppo per cambiare stato, file allegati a un clic. Aprila **a tutto schermo** come un muro: metti le note dove vuoi, **collegale** (questa aspetta quella, questa blocca quella), vedi a colpo d'occhio cosa è fermo raggruppale in **cornici** con titolo su cui ingrandire, chiedi al Direttore di **proporre collegamenti** e falle **ordinare** per stato, persona o collegamenti. I dipendenti creano e aggiornano i compiti da soli. |
 | 📁 **Le cartelle accanto alla lavagna** | Vedi dove ogni dipendente ha davvero creato o modificato file, e scendi fino al singolo file: lo apri, oppure lo mostri nel Finder |
 | 🔔 **Una sola campanella** | Cosa aspetta te in tutti gli uffici, le novità e i consigli, in una finestra con tre schede. Il numero conta solo ciò che aspetta te: una scheda alla volta con cosa è stato fatto, cosa serve da te e i file. Va bene, da rifare con il motivo, o più tardi. I lavori finiti da più di due settimane si chiudono tutti insieme. |
+| 🧩 **App costruite dai tuoi agenti (novità)** | Per un lavoro che torna spesso, un agente costruisce una piccola app con una sua memoria: un registro, una coda, qualcosa da seguire nel tempo. Tu la approvi, poi gli agenti la usano con i comandi e tu con una pagina. Internet solo sui siti che permetti, e prima di inviare qualcosa ti chiede. |
 | 🎨 **Tutto a modo tuo** | Sette look per ufficio (Classico, Carta, Minimal, Militare, Cyberpunk, Terminale, Oceano) più un colore di accento, oppure **descrivi un look e lo disegna Claude**, dai soli colori a una scena animata, e lo condividi come file; volti da modificare dettaglio per dettaglio o da sostituire con un'immagine; file Markdown in anteprima nell'app, nei tuoi colori. |
 | ⚡ **Veloce da usare** | Un solo pulsante rotondo apre tutti gli strumenti del dipendente, e gli stessi strumenti compaiono passando sopra un dipendente nella lista; il pannello a sinistra ha sezioni (dipendenti, convocati, progetti, uffici) che chiudi con un clic e resta fermo mentre trascini; **Ctrl/Cmd+K** porta a qualsiasi ufficio o dipendente; la scheda è divisa in sezioni con interruttori per i permessi che si leggono. |
 | 🌍 **Inglese e italiano** | Cambi lingua dalle Impostazioni: interfaccia e dipendenti si adeguano. Aggiungi il nome e il logo della tua azienda. |
@@ -197,6 +198,18 @@ Premi **Assumi**, poi **Guidami**: chi è, cosa fa, quali strumenti, una prova, 
 ### 🔔 Novità: una sola campanella per tutto
 Cosa aspetta te in tutti gli uffici, una scheda alla volta: rispondi, approvi o rimandi a domani.
 <p align="center"><img src="docs/screenshots/bell.png" alt="La campanella: tre schede, Da fare, Novità e Consigli, e una scheda con un compito bloccato, cosa serve e il pulsante per rispondere" width="100%"></p>
+
+### 🧩 Novità: le app che i tuoi agenti si costruiscono
+
+Un lavoro lungo tenuto in un file di testo dopo un po' si perde. Ora un agente può costruirsi una piccola app: che cosa è stato pubblicato e dove, i preventivi mandati e chi richiamare, le chiavi date in prestito. Le trovi nella colonna di destra, accanto a lavagna e cartelle: premi **Apps**. In cima ci sono quelle usate in quell'ufficio, con le facce di chi le usa.
+
+- **Ricorda.** Ogni app ha il suo archivio. L'agente dopo, o lo stesso un mese più tardi, riparte da lì.
+- **Per gli agenti e per te.** Loro la usano con i comandi, tu con una pagina, quando serve. L'agente resta al comando: l'app è uno strumento, e la può cambiare quando cambia il lavoro.
+- **Prima dici sì tu.** Un'app nuova aspetta il tuo sì e ti dice con parole semplici che cosa chiede.
+- **Internet, con il tuo permesso.** Legge solo dai siti che approvi. Prima di pubblicare o inviare ti mostra esattamente che cosa parte. Le chiavi restano nella Cassaforte: l'app non le vede mai.
+- **Resta tutto scritto.** Per ogni app vedi chi l'ha usata, che cosa ha letto e che cosa ha inviato. La puoi spegnere quando vuoi.
+
+Per cominciare scrivi a un agente: «Costruisci un'app per seguire i preventivi che ho mandato».
 
 ### Approvi tu ciò che conta
 Il Direttore propone, tu decidi: assunzioni, nuovi strumenti e permessi arrivano come una scheda con tutti i dettagli.

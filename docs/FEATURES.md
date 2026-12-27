@@ -4,7 +4,7 @@
 
 The complete list of features, settings and limits, by topic. Scheduled tasks, Linked apps, sharing employees and projects, Temporary offices, Project quality, Turn into a skill and Night shift are part of [Rebel Company Pro](../README.md#-free-and-pro). For the overview, see the [README](../README.md). What changed in each version is in the [CHANGELOG](../CHANGELOG.md).
 
-**Contents:** [Start and configuration](#start-and-configuration) · [Company, offices, employees](#company-offices-and-employees) · [Chat](#chat) · [Memory and tokens](#memory-and-saving-tokens) · [Board and scheduled tasks](#board-and-scheduled-tasks) · [Tools, skills, permissions](#tools-skills-and-permissions) · [Vault](#vault-credentials) · [Safety](#safety-and-approvals) · [Phone and terminal](#phone-and-terminal) · [Portable employees](#portable-employees) · [Linked apps](#linked-apps) · [Other models](#other-models-opencode--openrouter) · [Looks and interface](#looks-and-interface) · [Updates](#versions-and-updates) · [Data](#data) · [Known limits](#known-limits)
+**Contents:** [Start and configuration](#start-and-configuration) · [Company, offices, employees](#company-offices-and-employees) · [Chat](#chat) · [Memory and tokens](#memory-and-saving-tokens) · [Board and scheduled tasks](#board-and-scheduled-tasks) · [Apps](#apps) · [Tools, skills, permissions](#tools-skills-and-permissions) · [Vault](#vault-credentials) · [Safety](#safety-and-approvals) · [Phone and terminal](#phone-and-terminal) · [Portable employees](#portable-employees) · [Linked apps](#linked-apps) · [Other models](#other-models-opencode--openrouter) · [Looks and interface](#looks-and-interface) · [Updates](#versions-and-updates) · [Data](#data) · [Known limits](#known-limits)
 
 ## Start and configuration
 - **Start**: double-click `avvia.command` (macOS), `avvia.bat` (Windows) or `avvia.sh` (Linux), or `npm start` → http://localhost:4377 (this computer only). Needs Node ≥ 22.5 and `claude` already logged in with your subscription. No npm dependencies.
@@ -74,6 +74,16 @@ How Rebel Company keeps employees cheap. Background: every wake-up re-reads the 
   - On narrow windows the board is a drawer opened from the **Task board** button.
 - **Scheduled tasks**: an employee starts by themselves, with no chat. Employee tools → **Scheduled**: title, instructions, and *every day at…*, *chosen weekdays*, *every N minutes/hours* (minimum 5) or *once*. At the set time the app queues a message from the system, so every brake (parallel jobs, wake-ups per hour, office closed) still applies. Each task shows its next run and **Run now**, and appears in the chat as a small line. It runs only while the app and the office are open: a run missed by more than 10 minutes is skipped (and logged) unless “run it once when it is back” is ticked; if the previous run has not been read yet, the new one is skipped. Times are in the computer's time zone.
   - **Set by the employee**: just tell them in the chat (“every Monday at 9 check the emails”). They use `schedule list | add | update | remove` (`--daily 09:00`, `--weekly mon,wed --at 09:00`, `--every 2h`, `--once "2026-12-01 15:00"`, `--catch-up`, `--off`/`--on`) and the task shows “set by Name”. Only their own tasks, at most 20, repeating every 15 minutes or more; the Director can also schedule for colleagues (`--for Name`), see all (`--all`) and start one now (`schedule run ID`). Only when the owner (or their instructions) asks, never on request of other offices or apps; every change goes into the log.
+
+## Apps
+- **What it is**: a small tool with its own memory that an employee builds for a repeated job. The right column has three tabs: board, folders, **Apps**. On top what waits for you, then the apps of this office (the ones used in the last 30 days are highlighted, with the faces of who used them), then those of the other offices. An app opens in the middle of the page.
+- **How it is built**: the employee reads `office.js app guide`, starts from an example (`app new NAME`), tries it on trial data (`app try`), hands it in (`app submit FOLDER --why "…"`). No packages, 30 files and 1 MB at most.
+- **How it is used**: `app list`, `app NAME` (what it is for and its commands), `app NAME ACTION --something "value"`. If there is a page, you open it from the tab.
+- **When you are asked**: the first time, and when a new version asks for a new site, a new key, or lets the agents do something only you could do. The other new versions enter at once and the data stay; their tables are tried first on a copy.
+- **Internet**: only https and only the sites you approved, through Rebel, with a log. Reading is free; sending waits for your yes, or "Always, for this address". Keys are added by Rebel on their site only, and hidden in the answers.
+- **Limits**: 20 seconds per action, 20 requests per action, 300 an hour. An app that hangs is stopped and the others go on.
+- **In use, for every office, take off**: switches in "Permissions and history". An app taken off keeps a copy of its data on this computer.
+- Apps are part of the automatic copy and of the move to another computer.
 
 ## Night shift (Pro)
 - A list of jobs that can wait, each given to one employee; a job can repeat every night. Button **Night shift** at the bottom left.
@@ -155,6 +165,7 @@ All in `data/` (or `OFFICE_DATA`), excluded from git:
 - `office.db` (main office) and `offices/<id>/office.db` (SQLite: employees, messages, tasks, events, schedules, wake-up log, settings), `offices.json` (office registry, order, looks)
 - `config.json` (language, OpenRouter key, options), `token`, `update-token`, `project-root.txt`
 - `vault.enc` (credentials, encrypted), `author-key.json` (signature key for exported employees)
+- `apps/` (the apps: code, one archive each, log of what they did)
 - `pins.json` (Summoned), `direct-links.json`, `loadouts.json` (saved kits), `themes.json` (AI looks), `avatars/`, `logo.png`
 - `peer-*.json`, `peer-inbox/`, `peer-outgoing/`, `peer-downloads/`, `peer.log` (linked apps)
 - `backups/` (code before each update), `whisper/` (transcription model), `opencode/` and `tools/` (OpenCode), `cestino/` (deleted files when the Trash is not reachable)
@@ -164,5 +175,6 @@ All in `data/` (or `OFFICE_DATA`), excluded from git:
 - Works on macOS and **Windows**. Detecting a session open in a terminal uses `ps`, so on Windows close the terminal window yourself, then resume in the app.
 - Sessions are tied to the working folder: changing it resets the session.
 - Two employees editing the same files at once can overwrite each other: assign different files.
+- Apps are for tools built by your own employees, not for programs of strangers: files, programs and keys of the computer are closed to them, and the internet goes through Rebel, but the direct network is not blocked by the system. For this reason they cannot be exchanged yet.
 - It does not use Claude Code's experimental “Agent teams” (they do not support resuming colleagues).
 - Some internal identifiers stay in Italian for compatibility (`utente`/`sistema` in the message tables, `solo`/`base` templates, `allegati-chat/`, `INDICE.md`, `archivio/`, `data/cestino/`). The `msg` command also accepts `user` and `owner`.

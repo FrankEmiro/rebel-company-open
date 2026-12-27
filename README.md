@@ -75,6 +75,7 @@ Everything it does, by topic: open the one you care about.
 | 🗂️ **A task board that looks like one** | A task board with clean cards in an **Office** style (or the **Detective** style: cork, paper notes, red string), colored by status, a progress bar and filters by status or person, drag to reorder or onto another group to change status, attached files one click away. Open it **wide** as a wall: place the notes freely, **link them** (this waits for that, this blocks that), see at a glance what is held up, group them in titled **frames** you can zoom to, ask the Director to **suggest links**, and let it **arrange** the notes by status, person or links. Employees create and update tasks themselves. |
 | 📁 **The folders next to the board** | See where each employee really created or changed files, and browse down to the single file: open it, or show it in Finder |
 | 🔔 **One bell for everything** | What waits for you in all the offices, the news and the advice, in one window with three tabs. The number counts only what waits for you: one card at a time with what was done, what is needed from you and the files. Looks good, redo with a reason, or later. Finished work older than two weeks is closed all together. |
+| 🧩 **Apps your agents build (new)** | For a job that comes back often, an agent builds a small app with its own memory: a register, a queue, something to follow over time. You approve it, then the agents use it with commands and you with a page. Internet only on the sites you allow, and before sending anything it asks you. |
 | 🎨 **Make it yours** | Seven office looks (Classic, Paper, Minimal, Military, Cyberpunk, Terminal, Ocean) plus an accent color, or **describe a look and let Claude design it**, from colors only to an animated scene, and share it as a file; faces you edit detail by detail or replace with a picture; Markdown files previewed in the app, in your colors. |
 | ⚡ **Fast to use** | One round button opens every employee tool, and the same tools appear when you hover an employee in the list; the left panel has sections (employees, summoned, projects, offices) you fold with a click, and it stays still while you drag; **Ctrl/Cmd+K** jumps to any office or employee; the profile is split in tabs with permission switches you can read. |
 | 🌍 **English and Italian** | Switch the language in Settings: the interface and the employees follow. Add your own company name and logo. |
@@ -197,6 +198,18 @@ Press **Hire**, then **Guide me**: who they are, what they do, which tools, a tr
 ### 🔔 New: one bell for everything
 What waits for you in all the offices, one card at a time: answer, approve or put it off until tomorrow.
 <p align="center"><img src="docs/screenshots/bell.png" alt="The bell: three tabs, To do, News and Advice, and one card with a blocked task, what is needed and the Answer button" width="100%"></p>
+
+### 🧩 New: apps your agents build for themselves
+
+A long job kept in a text file gets lost after a while. Now an agent can build a small app for it: what was published and where, the quotes sent and who to call back, the keys lent out. You find them in the right column, beside the board and the folders: press **Apps**. The ones used in that office are on top, with the faces of who uses them.
+
+- **It remembers.** Every app has its own archive. The next agent, or the same one a month later, starts from there.
+- **For the agents and for you.** They use it with commands, you with a page, when a page is useful. The agent stays in charge: the app is a tool, and they can change it when the job changes.
+- **You say yes first.** A new app waits for your yes and tells you in plain words what it asks for.
+- **Internet, with your permission.** It reads only from the sites you approve. Before publishing or sending, it shows you exactly what leaves. Your keys stay in the Vault: the app never sees them.
+- **Everything is written down.** For each app you see who used it, what it read and what it sent. You can turn it off at any time.
+
+To start, write to an agent: "Build an app to follow the quotes I sent".
 
 ### You approve what matters
 The Director proposes, you decide: hiring, new tools and permissions arrive as a card with every detail.
