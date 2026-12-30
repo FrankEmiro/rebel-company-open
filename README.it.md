@@ -38,6 +38,8 @@ Se usi agenti AI come Claude Code o Codex per lavoro vero, probabilmente hai **d
 
 Trasforma le sessioni di agenti AI (Claude Code, Codex, Antigravity, o qualsiasi modello OpenRouter o locale tramite OpenCode) in **dipendenti**, dà loro un **ufficio**, e lascia a te il comando. Una schermata, un'azienda, un solo insieme di regole.
 
+Se cerchi un **«company OS» per agenti AI**, cioè un sistema operativo per l'azienda fatta di dipendenti AI, questo è il nostro: uffici, dipendenti, compiti, approvazioni e memoria in un posto solo, sul tuo computer.
+
 <p align="center"><img src="docs/vision-tour.webp" alt="Vision in movimento: la pagina si stacca dallo schermo e diventa una parete curva di vetro, poi la vista gira a sinistra verso chi lavora, a destra verso la lavagna, la allarga e arriva alla decisione che ti aspetta" width="100%"><br><sub>Vision in movimento: guardi a sinistra, a destra, apri la lavagna, decidi</sub></p>
 
 ## ✨ I punti di forza

@@ -38,6 +38,8 @@ If you use AI agents like Claude Code or Codex for real work, you probably have 
 
 It turns AI agent sessions (Claude Code, Codex, Antigravity, or any OpenRouter or local model through OpenCode) into **employees**, gives them an **office**, and keeps you in charge. One screen, one company, one set of rules.
 
+If you are looking for a **company OS for AI agents** (some call it an *AI company OS*), this is ours: offices, employees, tasks, approvals and memory in one place, on your own computer.
+
 <p align="center"><img src="docs/vision-tour.webp" alt="Vision in motion: the page lifts off the screen and becomes a curved wall of glass, then the view turns left to who is working, right to the board, opens the board wide and reaches the decision that waits for you" width="100%"><br><sub>Vision in motion: look left, look right, open the board, decide</sub></p>
 
 ## ✨ Highlights
