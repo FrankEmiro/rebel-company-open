@@ -6253,7 +6253,7 @@ function profileLayout(n, e) {
   const grp = (sel) => { const el = $(sel); return el ? el.closest('.form-group') : null; };
   const TABS = [
     ['id', 'user', _t('Identity'), ['#fName', '#fRole', '#fMoveBox', '#fGender', '#fVoiceBox', '#fColor', '#fActive']],
-    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
+    ['work', 'briefcase', _t('Work'), ['#fPrompt', '#fEngine', '#fAcc', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fEffort', '#fDay', '#fCwd', '#fDirs']],
     ['tools', 'plugs-connected', _t('Tools'), ['#fGrow', '#fKit', '#fToolsBox', '#fExtraBox']],
     ['perm', 'shield-check', _t('Permissions'), ['#fPerm', '#fAllow', '#fDeny']],
     ...(n ? [] : [['hooks', 'webhooks-logo', _t('Webhook'), ['#fHooks']]]),
@@ -6294,8 +6294,8 @@ function profileLayout(n, e) {
   seg('#fPerm', { acceptEdits: _t('Edits files'), default: _t('Only listed tools'), plan: _t('Read only'), bypassPermissions: _t('No checks') });
   if (!n) permVisual();
   // unsaved changes: compare with what was there when the window opened
-  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
-  const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '') + ($('#fExtraBox') && $('#fExtraBox').getExtras ? $('#fExtraBox').getExtras() : '');
+  const ids = ['#fName', '#fRole', '#fGender', '#fPrompt', '#fEngine', '#fAcc', '#fOcModel', '#fAgyModel', '#fCodexModel', '#fModel', '#fPerm', '#fEffort', '#fDay', '#fCwd', '#fDirs', '#fKit', '#fAllow', '#fDeny', '#fPinned', '#fNotes', '#fColor', '#fActive'];
+  const snap = () => ids.map((s) => { const el = $(s); if (!el) return ''; if (s === '#fAcc') return el.dataset.ok ? el.value : (e.account || ''); if (s === '#fAllow' || s === '#fDeny') return el.value.split(',').map((x) => x.trim()).filter(Boolean).sort().join(','); return el.type === 'checkbox' ? el.checked : el.value; }).join('\u0001') + '\u0001' + ($('#fToolsBox') && $('#fToolsBox').getSkills ? $('#fToolsBox').getSkills() + '|' + $('#fToolsBox').getConnections() : '') + ($('#fExtraBox') && $('#fExtraBox').getExtras ? $('#fExtraBox').getExtras() : '');
   let base = null; setTimeout(() => { base = snap(); }, 400);   // after the tools list has loaded
   EMPDIRTY = () => base !== null && snap() !== base;
   const foot = $('#cEmp .modal-footer'); const flag = document.createElement('span'); flag.className = 'dirty'; flag.innerHTML = `<i class="ph-bold ph-circle-fill"></i> ${_t('Unsaved changes')}`; foot.prepend(flag);
@@ -6386,7 +6386,7 @@ function openEmp(e) {
   const engSync = () => {
     const agy = $('#fEngine').value === 'antigravity', ocOnly = $('#fEngine').value === 'opencode', codex = $('#fEngine').value === 'codex', oc = ocOnly || agy || codex;   // oc = not Claude Code
     // #fKit stays hidden: the Light / Full cards drive it
-    for (const sel_ of ['#fModel', '#fEffort', '#fGrow', '#fToolsBox', '#fImport']) { const el = $(sel_); const g = el && el.closest('.form-group'); if (g) g.style.display = oc ? 'none' : ''; }
+    for (const sel_ of ['#fModel', '#fEffort', '#fAcc', '#fGrow', '#fToolsBox', '#fImport']) { const el = $(sel_); const g = el && el.closest('.form-group'); if (g) g.style.display = oc ? 'none' : ''; }
     $('#fOcBox').style.display = ocOnly ? '' : 'none';
     $('#fAgyBox').style.display = agy ? '' : 'none';
     $('#fCodexBox').style.display = codex ? '' : 'none';

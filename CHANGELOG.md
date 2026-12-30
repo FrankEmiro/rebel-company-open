@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.179.2
+- **Fixed: the Claude account of a single employee can be chosen again.** The choice was missing from the employee's profile, so it could only be changed for the whole office from Settings. You find it in the **Work** tab, under the engine.
+
 ## 0.179.1
 - **Vision handles board, folders and apps.** Opening the panel wide with W always brought back the notes, even with folders or apps chosen: now you see the one you chose.
 - **Three buttons in the bar of Vision**: board, folders and apps, with the number of apps that wait for you. With the keyboard, ↓ takes you to the tabs, ← → change them, ↑ ↓ and W open a folder, a file or an app.
