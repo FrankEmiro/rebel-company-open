@@ -1565,6 +1565,9 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
 #b3bar .seg button, #b3bar #b3reset { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 13px; display: inline-flex; gap: 5px; align-items: center; }
 #b3bar #b3reset { border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); padding: 6px 10px; }
 #b3bar .seg button.on { background: var(--accent); color: var(--on-accent, #fff); }
+#b3bar #b3ask { border: 1px solid #f59e0b; border-radius: 999px; background: color-mix(in srgb, #f59e0b 16%, var(--surface)); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 12px; display: inline-flex; gap: 6px; align-items: center; }
+#b3bar #b3ask i { color: #f59e0b; }
+#b3bar #b3ask[hidden] { display: none; }
 #b3bar .seg button:not(.on):hover, #b3bar #b3reset:hover { color: var(--text); }
 #b3hint { font-size: 11.5px; color: var(--muted); margin-right: auto; }
 #offGrid, #off3d { position: relative; overflow: hidden; border-radius: 14px; border: 1px solid var(--border); background: linear-gradient(180deg, var(--sky-top, #cfe6f7) 0%, var(--sky-bot, #eef4fb) 100%); --sky-top: #cfe6f7; --sky-bot: #eef4fb; }
@@ -1596,6 +1599,16 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
 #wxPop input { width: 100%; box-sizing: border-box; margin: 6px 0 8px; }
 .o3-tip { position: absolute; z-index: 3; pointer-events: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: var(--sh-2); display: flex; flex-direction: column; gap: 2px; max-width: 180px; }
 .o3-tip span { color: var(--muted); }
+.o3-card { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100% - 20px); padding: 6px; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--text); box-shadow: var(--sh-2); }
+.o3-tip[hidden], .o3-card[hidden], .o3-card [hidden] { display: none !important; }
+.o3-card .t { display: flex; flex-direction: column; min-width: 120px; padding: 0 6px; text-align: center; overflow: hidden; }
+.o3-card .t b { font-size: 13px; } .o3-card .t span { font-size: 11.5px; color: var(--muted); }
+.o3-card .t > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.o3-card button { flex: none; border: 0; border-radius: 999px; background: none; color: var(--text); cursor: pointer; font-size: 12.5px; font-weight: 700; min-width: 34px; height: 34px; padding: 0 9px; display: inline-flex; gap: 6px; align-items: center; justify-content: center; }
+.o3-card button:hover { background: var(--surface2); }
+.o3-card button.go { background: var(--accent); color: var(--on-accent, #fff); padding: 0 14px; }
+.o3-card button.go:hover { filter: brightness(1.08); }
+#off3d canvas:focus-visible { outline: none; }
 
 /* ── 2D building, calmer and more professional: neutral rooms with a thin colour stripe, small overlapping faces, no window decoration ── */
 .b2-room { background: var(--facade); box-shadow: inset 3px 0 0 var(--rc); min-height: 150px; }
@@ -1772,7 +1785,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
         <button class="btn btn-secondary btn-sm" id="btnBoard" type="button"><i class="ph-bold ph-chalkboard"></i> <span id="btnBoardLbl">Task board</span></button>
       </div>
       <div id="props"></div>
-      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Drag to rotate · Ctrl or Cmd + scroll to zoom</span><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
+      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Click to get closer · Double click to open · Drag to rotate</span><button type="button" id="b3ask" data-vw="ask" title="Go to whoever is waiting for you" hidden><i class="ph-bold ph-hand-palm"></i> <span></span></button><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
       <div id="apps" hidden><div id="apTop"></div><div class="scroll" id="apList"></div><div id="apFrame" hidden></div></div>
@@ -3380,6 +3393,7 @@ async function loadOffices() {
   if (VZON && VZ) VZ.refresh();
 }
 function enterOffice(id) { location.hash = `#/office/${id}`; }
+function talkTo(o, id) { const h = `#/summoned/${o}/${id}`; if (officeId === o && !PV) { sel = id; tab = 'chat'; syncTabs(); renderAll(); loadTab(); } else if (location.hash === h) route(); else location.hash = h; }   // straight to the chat with one person
 // ── Vision: the live full-screen view (public/assets/vision.js, loaded only when asked) ──
 let VZ = null, VZON = false, vzBusy = false;
 async function visionSet(want) {
@@ -3391,7 +3405,7 @@ async function visionSet(want) {
         mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; }, board: (v) => bvPick(v), free: fdFree, apps: () => AP.items, appsLoad: apLoad, appIn: apIn,
         md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); },
         mic: () => wantMic, micOff: () => { if (wantMic) { wantMic = false; try { rec.onresult = null; rec.onend = null; rec.abort(); } catch {} micUi(); } }, state: () => S, sel: () => ({ id: sel, tab, pv: !!PV }), profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
-        talk: (o, id) => { const h = `#/summoned/${o}/${id}`; if (officeId === o && !PV) { sel = id; tab = 'chat'; syncTabs(); renderAll(); loadTab(); } else if (location.hash === h) route(); else location.hash = h; },
+        talk: talkTo,
         attach: (p) => { if (!ATT.some((a) => a.path === p)) { ATT.push({ path: p, name: p.split(/[\\/]/).pop(), auto: true }); renderAtt(); } }, detach: () => { for (let i = ATT.length - 1; i >= 0; i--) if (ATT[i].auto) ATT.splice(i, 1); renderAtt(); }, propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
     }
     if (VZ) await (want ? VZ.open() : VZ.close());
@@ -3459,19 +3473,19 @@ let VIEW = (() => { try { return localStorage.getItem('office-view') === '2d' ? 
 let O3 = null, O3mod = null;
 function syncView() {
   const d3 = VIEW === '3d';
-  $('#offGrid').style.display = d3 ? 'none' : ''; $('#off3d').hidden = !d3; $('#b3reset').hidden = !d3; $('#b3hint').style.visibility = d3 ? '' : 'hidden';
-  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#b3hint').textContent = _t('Drag to rotate · Pinch to zoom');   // touch screens have no Ctrl+wheel
+  $('#offGrid').style.display = d3 ? 'none' : ''; $('#off3d').hidden = !d3; $('#b3reset').hidden = !d3; if (!d3) $('#b3ask').hidden = true; $('#b3hint').style.visibility = d3 ? '' : 'hidden';
+  if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#b3hint').textContent = _t('Tap to get closer · Tap twice to open · Pinch to zoom');   // touch screens have no Ctrl+wheel
   document.querySelectorAll('#b3bar [data-vw="2d"], #b3bar [data-vw="3d"]').forEach((b) => b.classList.toggle('on', b.dataset.vw === VIEW));
 }
 async function draw3D(offices, co, B, remoteOffs = []) {
   try {
     if (!O3) {
       O3mod = O3mod || await import('/assets/office3d.js');
-      if (!O3) O3 = O3mod.createOffice3D($('#off3d'), { enter: enterOffice, management: () => { const t = document.querySelector('.stab[data-t="chat"]'); if (t) t.click(); }, newOffice: openNewOffice });
+      if (!O3) O3 = O3mod.createOffice3D($('#off3d'), { enter: enterOffice, management: () => { const t = document.querySelector('.stab[data-t="chat"]'); if (t) t.click(); }, newOffice: openNewOffice, talk: (o, id) => talkTo(o || COMPANY, id) });
     }
     const ti = treeIdx(offices), ordered = [...offices].sort((a, b) => ti.get(a.id) - ti.get(b.id));
     const cs = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    const tm = (o) => (o.team || []).map((e) => ({ name: e.name, working: !!e.working, pending: e.pending || 0 }));
+    const tm = (o) => (o.team || []).map((e) => ({ id: e.id, name: e.name, chat: !o.remote, working: !!e.working, pending: e.pending || 0, asks: o.remote ? 0 : e.asks || 0 }));   // asks: how many things wait for the owner's answer
     const mk = (o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, tasks: o.tasks_open || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' });
     const annexes = [...new Set(remoteOffs.map((o) => o.remote_app || ''))].map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a); return { name: a, offline: os.every((o) => o.offline), stats: _t('{n} offices · {open} open', { n: os.length, open: os.filter((o) => o.open).length }), offices: os.map(mk) }; });
     O3.update({
@@ -3480,8 +3494,9 @@ async function draw3D(offices, co, B, remoteOffs = []) {
       logo: ($('#coLogo') && !$('#coLogo').hidden) ? $('#coLogo').src : '',
       offices: ordered.map(mk),
       penthouse: co ? { open: !!co.open, working: co.working || 0, team: tm(co) } : { open: false, team: [] },
-      labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), tasks: _t('tasks'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
+      labels: { newOffice: _t('New office'), free: _t('Free space'), employees: _t('employees'), working: _t('working'), atWork: _t('at work'), waiting: _t('{n} waiting for you'), waiting1: _t('1 waits for you'), waits: _t('waits for you'), queued: _t('queued'), closer: _t('click to get closer'), visit: _t('Walk around the offices'), talk: _t('Talk'), openOffice: _t('Open the office'), prevOffice: _t('Previous office'), nextOffice: _t('Next office'), prevOne: _t('Previous person'), nextOne: _t('Next person'), backOffice: _t('Back to the office'), backAll: _t('See the whole building'), tasks: _t('tasks'), open: _t('● open'), closed: _t('○ closed'), management: _t('Management'), stats: _t('{n} offices · {open} open', { n: offices.length, open: offices.filter((o) => o.open).length }) },
     });
+    const wait = [...offices, ...(co ? [co] : [])].reduce((n, o) => n + tm(o).filter((e) => e.asks).length, 0), ab = $('#b3ask'); ab.hidden = !wait; ab.lastElementChild.textContent = wait === 1 ? _t('1 waits for you') : _t('{n} waiting for you', { n: wait }); ab.title = _t('Go to whoever is waiting for you');
     applySky();
     return true;
   } catch (e) {
@@ -3549,6 +3564,7 @@ setInterval(applySky, 60000);
 $('#b3bar').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-vw]'); if (!b) return; const v = b.dataset.vw;
   if (v === 'reset') { if (O3) O3.resetView(); return; }
+  if (v === 'ask') { if (O3) O3.nextAsk(); return; }
   if (v === 'vision') { visionSet(!VZON); return; }
   VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
 });

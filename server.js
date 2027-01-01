@@ -4299,13 +4299,14 @@ const taskCreate = (b, by) => {
       const dl = directLinks(); if (dl.some((q) => normA(q.a) === normA(o) || normA(q.b) === normA(o))) saveDirectLinks(dl.map((q) => ({ a: normA(q.a) === normA(o) ? n : q.a, b: normA(q.b) === normA(o) ? n : q.b })));
     },
     crossMessages: () => all("SELECT * FROM messages WHERE to_name LIKE '%@%' ORDER BY id DESC LIMIT 100").map((m) => ({ ...m, office: OID })),
-    summary: () => ({ id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, manager_off: managerOff(), level: levelOf(OID), company: !!meta.company, open: officeOpen(), working: running.size,
+    summary: () => { const asks = {}; for (const t of all("SELECT assignee FROM tasks WHERE status IN ('review','blocked')")) { const w = taskOwner(t); if (w && w.office === OID) asks[w.name] = (asks[w.name] || 0) + 1; } for (const p of all("SELECT from_name FROM proposals WHERE status='pending'")) asks[p.from_name] = (asks[p.from_name] || 0) + 1;   // what waits for the owner, person by person (the 3D building raises their hand)
+      return { id: OID, name: meta.name, root: meta.root, color: meta.color || '#6366f1', look: meta.look || '', accent: meta.accent || '', building: meta.building || '', roof: meta.roof || '', dept: meta.dept || '', parent: meta.parent || '', deptColor: meta.deptColor || '', deptDirector: meta.deptDirector || '', deptHead: !!meta.deptHead, manager_off: managerOff(), level: levelOf(OID), company: !!meta.company, open: officeOpen(), working: running.size,
       last_report: (one("SELECT MAX(ts) t FROM messages WHERE to_name='utente' AND kind IN ('report','chat') AND from_name IN (SELECT name FROM employees)") || {}).t || null,
       inbound: getSetting('inbound'), tasks_open: one("SELECT COUNT(*) c FROM tasks WHERE status!='done'").c,
-      team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id),
+      team: all('SELECT id,name,color,gender,active,admin,avatar FROM employees ORDER BY sort,id').map((e) => ({ ...e, avatar: avOut(e), working: running.has(e.id), asks: asks[e.name] || 0,
         pending: one('SELECT COUNT(*) c FROM messages WHERE to_name=? AND delivered=0', e.name).c })),
       pending: one('SELECT COUNT(*) c FROM messages WHERE delivered=0 AND to_name IN (SELECT name FROM employees)').c,
-      proposals: one("SELECT COUNT(*) c FROM proposals WHERE status='pending'").c, employees: one('SELECT COUNT(*) c FROM employees').c }),
+      proposals: one("SELECT COUNT(*) c FROM proposals WHERE status='pending'").c, employees: one('SELECT COUNT(*) c FROM employees').c }; },
     usageSince: (iso) => one('SELECT COALESCE(SUM(tokens),0) t, COALESCE(SUM(d5),0) d5, COALESCE(SUM(d7),0) d7 FROM runs_log WHERE ts>=?', iso),
     setOpen(v, why) { setSetting('office_open', v ? '1' : '0'); addEvent('ufficio', 'office', why || (v ? _t('Office opened by General Management') : _t('Office closed by General Management'))); emit('office', { open: !!v }); },
     setInbound(v) { if (!['assistant', 'all', 'closed'].includes(v)) throw new Error(_t('inbound mail: assistant, all or closed')); setSetting('inbound', v); emit('office', {}); },

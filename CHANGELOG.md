@@ -3,6 +3,16 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.182.0
+- **The 3D building tells you who needs you.** Whoever waits for your answer (a task to check or stopped, a proposal to approve) raises a hand and their room lights up in amber. A new button above the building, "2 waiting for you", takes you to them one after the other.
+- **Walk around your offices.** A click now takes you close to an office or a person, without opening anything. A small bar moves you to the next office or the next person, with the arrow keys too, and Esc takes you back. To open, press "Open the office" or "Talk" on the bar, or double click. Once you are close, the plain wheel zooms.
+- Whoever is at work now moves their hands on the keyboard.
+- **Signs you can read.** From afar you see the name of each office, large, with how many are at work (green) and how many wait for you (amber). Get closer and you see the details and everybody's name. The wheel now goes towards what you point at.
+- **People and rooms with real detail, drawn by us.** Everybody has a face, blinks, and has their own hair, clothes, glasses or headphones, always the same. The rooms have an Italian touch: arched windows with shutters and the sky of the hour, bookcases, pictures, a pinboard, round sofas, lemon and olive trees, and for the management a kitchen with the moka on the stove. In the evening the lamps make the open offices warmer.
+- Up to nine people per room (they were six).
+- **Much lighter.** When somebody starts or finishes, only that person changes: before, the whole building was built again. Turning it is smoother too, even with all the new detail: the smallest things are drawn only when you get close.
+- Fixed: many people had white hair by mistake.
+
 ## 0.181.0
 - **Your own Visions now have depth, and you can move in them.** The panel you look at stands straight in front of you, the others step back and turn towards you. Look around with ← →, with two fingers, by dragging the background or the top of a panel, or by clicking a panel. Nothing ever covers anything else, and the text in front of you stays sharp.
 - **W always goes in, in the chat too.** The first W makes the panel large, the second one lets you write. Esc leaves the text box, S goes back.
