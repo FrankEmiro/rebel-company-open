@@ -3259,6 +3259,7 @@ const taskCreate = (b, by) => {
     if (m === 'GET' && p === '/api/traffic') return send(res, 200, all("SELECT * FROM messages WHERE kind IN ('delegation','system') ORDER BY id DESC LIMIT 200").reverse());
     if (m === 'GET' && p === '/api/events') {
       const e = url.searchParams.get('employee');
+      if (e && url.searchParams.get('steps')) return send(res, 200, all("SELECT * FROM events WHERE employee=? AND type='text' AND id > COALESCE((SELECT MAX(id) FROM events WHERE employee=? AND type='start'), 0) ORDER BY id DESC LIMIT 12", e, e));   // the steps of the current job, latest first
       return send(res, 200, (e ? all('SELECT * FROM events WHERE employee=? ORDER BY id DESC LIMIT 200', e) : all('SELECT * FROM events ORDER BY id DESC LIMIT 200')).reverse());
     }
     if (m === 'POST' && p === '/api/upload') {   // attachment from the chat: arrives as base64, ends up in <office folder>/allegati-chat

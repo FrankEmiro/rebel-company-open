@@ -86,7 +86,7 @@ body.vz .center .row[data-fr]{cursor:pointer}body.vz .center:not(.vz-front) #apF
 body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:none}body.vz-desk :is(.sidebar,.board,#vz-now,#vz-you,#vz-orb){opacity:0!important;visibility:hidden;pointer-events:none}
 .vz-far.out{opacity:0!important;visibility:hidden;pointer-events:none}#vz-dock button[hidden]{display:none}
 .vz-far>header.p{display:flex;gap:12px;align-items:center}.vz-far>header.p>div:last-child{min-width:0}
-.vz-live{margin:4px 8px 2px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 13%,transparent);overflow-wrap:anywhere}.vz-live b{display:block;font-weight:600;font-size:14.5px}.vz-live .s{margin-top:3px}
+.vz-live{margin:4px 8px 2px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 13%,transparent);overflow-wrap:anywhere}.vz-live b{display:block;font-weight:600;font-size:14.5px}.vz-live .st+.st{margin-top:10px;padding-top:10px;border-top:1px solid var(--rim);color:var(--muted);font-size:13px}.vz-live time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.vz-live p{margin:1px 0 0;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.vz-live .st:first-child p{font-size:14.5px;font-weight:500;-webkit-line-clamp:10}
 .vz-ic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:19px;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
 .vz-row.ask .vz-ic{color:var(--warning);background:color-mix(in srgb,var(--warning) 18%,transparent)}
 .vz-top{display:block;width:calc(100% - 16px);margin:4px 8px 8px;padding:0;border:0;border-radius:18px;overflow:hidden;text-align:left;font:inherit;color:inherit;cursor:pointer;background:color-mix(in srgb,var(--surface) 72%,transparent);box-shadow:inset 0 0 0 1px var(--rim)}.vz-top:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -328,7 +328,7 @@ export function createVision(H) {
   const later = () => { clearTimeout(deb); deb = setTimeout(() => { if (on && !busy) drawNow(); }, 400); };
   function event(d) {
     if (!on) return; const o = off(d.office); if (o) fresh(o.id);
-    if (d.type === 'employee' && d.activity && o) { const e = (o.team || []).find((x) => x.id === d.id); if (e) { const h = human(d.activity); e.working = true; doing.set(`${o.id}/${e.id}`, h); later(); if (mine(o.id, e.id) && h && desk.trail[0] !== h) { desk.trail = [h, ...desk.trail.filter((x) => x !== h)].slice(0, 6); drawDoing(); } } }
+    if (d.type === 'employee' && d.activity && o) { const e = (o.team || []).find((x) => x.id === d.id); if (e) { const h = human(d.activity); e.working = true; doing.set(`${o.id}/${e.id}`, h); later(); } }
     if (desk && o && o.id === desk.o) deskSoon();
     if (d.type === 'message' && d.message && o) {
       const m = d.message, side = (n) => { const i = String(n).lastIndexOf('@'); return i > 0 ? [n.slice(i + 1), n.slice(0, i)] : [o.id, n]; }, [fo, fn] = side(m.from_name), [ot, tn] = side(m.to_name), k = `${fo}/${fn}>${ot}/${tn}${String(m.text).slice(0, 60)}`, ts = Date.now();
@@ -638,7 +638,7 @@ export function createVision(H) {
   function sit(o, id) {
     if (!off(o)) return; if (mine(o, id)) { closeFile(); toStop(2); return; }
     if (desk) { H.detach(); drop(); } if (wide >= 0) widen(-1);
-    const fresh_ = !desk; desk = { o, id, file: null, left: false, right: false, trail: [], files: [], queue: [], url: '' }; const me = desk;
+    const fresh_ = !desk; desk = { o, id, file: null, left: false, right: false, steps: [], files: [], queue: [], url: '' }; const me = desk;
     if (fresh_) { app.append(doing_, made); body.classList.add('vz-desk'); }
     doing_.innerHTML = made.innerHTML = ''; [doing_, made].forEach((e) => { e.__h = ''; e.classList.add('out'); }); front = want = 2; H.talk(o, id); flow(); deskCheck(); loadDesk();
     setTimeout(() => { if (desk === me && !kb && !sheet && !document.querySelector('.modal-overlay.open')) { const x = $('#txt'); if (vis(x)) x.focus({ preventScroll: true }); } }, 900);
@@ -657,10 +657,10 @@ export function createVision(H) {
     const l = !!doing_.__h, r = !!desk.files.length; if (l === desk.left && r === desk.right) return; const nl = l && !desk.left && !desk.file, nr = r && !desk.right && !desk.file; if (!l && wide === 1 || !r && !desk.file && wide === 3) widen(-1); desk.left = l; desk.right = r; if (!PAN[at()]) want = front = 2;
     flow([nl && doing_, nr && made]); if (nl) appear(doing_, -1); if (nr) appear(made, 1); if (want !== 2 && !PAN[want]) toStop(2);
   }
-  function drawDoing() {
+  function drawDoing() {   // while at work: the steps as they tell them, the latest first (no single commands: those are in the Activity tab)
     if (!desk || H.here() !== desk.o) return; const st = H.state(), e = st && st.employees.find((y) => y.id === desk.id); if (!e) return;
-    const live = e.working ? desk.trail[0] || human(e.activity) || t('Working…') : '', ask = st.proposals.filter((p) => p.from_name === e.name), jobs = st.tasks.filter((y) => y.assignee === e.name && y.status !== 'done' && !y.project_id).sort((a, b) => (b.status === 'doing') - (a.status === 'doing')), q = e.pending ? desk.queue : [];
-    const html = !live && !ask.length && !jobs.length && !q.length ? '' : `<header class="p">${H.face(e, 44, false)}<div><h2>${esc(e.name)}</h2><p>${live ? t('At work') : esc(e.role || '')}</p></div></header><div class="in">${ask.map((p) => `<button class="vz-row ask" data-ask="${p.id}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${t('Waiting for you')}</b><span class="s">${esc(plain(p.why) || t('A decision to take'))}</span></div></button>`).join('')}${live ? `<div class="vz-live"><b>${esc(live)}</b>${desk.trail.slice(1).map((y) => `<div class="s">${esc(y)}</div>`).join('')}</div>` : ''}${jobs.length ? `<h3>${t('Tasks')}</h3>${jobs.slice(0, 12).map((y) => `<button class="vz-row" data-job="${y.id}"><div><b>${esc(y.title)}</b><span class="s">${esc(H.status[y.status] || '')}</span></div></button>`).join('')}` : ''}${q.length ? `<h3>${t('Still to read')}</h3>${q.slice(0, 8).map((y) => `<button class="vz-row" data-fr="${esc(y.from_name)}"${/^(utente|sistema)$/.test(y.from_name) ? ' disabled style="cursor:default"' : ''}><div><b>${esc(y.from_name === 'utente' ? t('You') : y.from_name)}</b><span class="s">${esc(plain(y.text).slice(0, 200))}</span></div></button>`).join('')}` : ''}</div>`;
+    const live = e.working, steps = desk.steps, ask = st.proposals.filter((p) => p.from_name === e.name), jobs = st.tasks.filter((y) => y.assignee === e.name && y.status !== 'done' && !y.project_id).sort((a, b) => (b.status === 'doing') - (a.status === 'doing')), q = e.pending ? desk.queue : [];
+    const html = !live && !ask.length && !jobs.length && !q.length ? '' : `<header class="p">${H.face(e, 44, false)}<div><h2>${esc(e.name)}</h2><p>${live ? t('At work') : esc(e.role || '')}</p></div></header><div class="in">${ask.map((p) => `<button class="vz-row ask" data-ask="${p.id}"><span class="vz-ic">${I('hand-palm')}</span><div><b>${t('Waiting for you')}</b><span class="s">${esc(plain(p.why) || t('A decision to take'))}</span></div></button>`).join('')}${live ? `<div class="vz-live">${steps.length ? steps.map((y) => `<div class="st"><time>${H.when(y.ts)}</time><p>${esc(plain(y.text).slice(0, 700))}</p></div>`).join('') : `<b>${t('Working…')}</b>`}</div>` : ''}${jobs.length ? `<h3>${t('Tasks')}</h3>${jobs.slice(0, 12).map((y) => `<button class="vz-row" data-job="${y.id}"><div><b>${esc(y.title)}</b><span class="s">${esc(H.status[y.status] || '')}</span></div></button>`).join('')}` : ''}${q.length ? `<h3>${t('Still to read')}</h3>${q.slice(0, 8).map((y) => `<button class="vz-row" data-fr="${esc(y.from_name)}"${/^(utente|sistema)$/.test(y.from_name) ? ' disabled style="cursor:default"' : ''}><div><b>${esc(y.from_name === 'utente' ? t('You') : y.from_name)}</b><span class="s">${esc(plain(y.text).slice(0, 200))}</span></div></button>`).join('')}` : ''}</div>`;
     if (doing_.__h !== html) { const y = (doing_.querySelector('.in') || {}).scrollTop || 0; doing_.__h = html; if (html) { doing_.innerHTML = html; doing_.querySelector('.in').scrollTop = y; } } sides();
   }
   function drawMade() {
@@ -674,7 +674,7 @@ export function createVision(H) {
   const deskSoon = () => { if (!deskT) deskT = setTimeout(() => { deskT = 0; if (on && desk) loadDesk(); }, 1200); };
   async function loadDesk() {
     const me = desk; if (!me || me.loading) { if (me) me.again = true; return; } me.loading = true;
-    try { const [a, q] = await Promise.all([req(me.o, '/api/made', 'POST', { emp: me.id }), req(me.o, `/api/queue?employee=${me.id}`)]); if (desk === me) { me.files = a.files; me.queue = q; if (me.file) readFile(true); else drawMade(); deskCheck(); } } catch (e) { console.error(e); }
+    try { const who = ((off(me.o) || {}).team || []).find((y) => y.id === me.id), [a, q, st] = await Promise.all([req(me.o, '/api/made', 'POST', { emp: me.id }), req(me.o, `/api/queue?employee=${me.id}`), who ? req(me.o, `/api/events?steps=1&employee=${encodeURIComponent(who.name)}`) : []]); if (desk === me) { me.files = a.files; me.queue = q; me.steps = st.filter((y) => y.type === 'text'); if (me.file) readFile(true); else drawMade(); deskCheck(); } } catch (e) { console.error(e); }
     me.loading = false; if (me.again && desk === me) { me.again = false; deskSoon(); }
   }
   // ── a file beside the chat ──

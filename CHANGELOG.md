@@ -3,6 +3,9 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.179.3
+- **Vision: see the steps of whoever is working.** The panel next to the chat now shows what the employee tells while they work, in plain words and with the time, the latest first. Single commands no longer fill it: you still find them all in the **Activity** tab.
+
 ## 0.179.2
 - **Fixed: the Claude account of a single employee can be chosen again.** The choice was missing from the employee's profile, so it could only be changed for the whole office from Settings. You find it in the **Work** tab, under the engine.
 
