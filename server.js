@@ -4882,6 +4882,7 @@ const requestHandler = async (req, res) => {
       return res.end(fs.readFileSync(f));
     }
     if (m === 'GET' && p.startsWith('/hand/')) { if (!HAND.serve(p.slice(6), res)) send(res, 404, { error: 'not found' }); return; }   // the hand in Vision, downloaded on request
+    if (m === 'GET' && p === '/api/visions') return send(res, 200, { list: readJson(path.join(DATA, 'visions.json'), []) });   // the owner's own compositions of Vision
     if (m === 'GET' && p === '/api/hand') return send(res, 200, HAND.status());
     if (m === 'GET' && p === '/api/notifications') return send(res, 200, { items: NOTIFS.slice(-100).reverse() });
     if (m === 'POST' && p === '/api/notifications/read') { const b = await readBody(req); const id = Number(b.id); notifRead((x) => b.all || x.id === id); return send(res, 200, { ok: true }); }
@@ -4902,6 +4903,14 @@ const requestHandler = async (req, res) => {
     }
     if (p.startsWith('/api/') && !isHelper && m !== 'GET' && p !== '/api/peer/send' && !String(req.headers['content-type'] || '').includes('application/json')) return send(res, 415, { error: _t('JSON required') });
 
+    if (p === '/api/visions' && m === 'PUT') {   // each one: a name, and columns of panels (at most 4 columns, 6 panels, none twice)
+      const b = await readBody(req), num = (v) => Math.max(0.05, Math.min(50, Number(v) || 1)), ids = new Set();
+      const list = (Array.isArray(b.list) ? b.list : []).slice(0, 30).map((v) => {
+        const seen = new Set(), cols = (Array.isArray(v && v.cols) ? v.cols : []).slice(0, 4).map((c) => ({ w: num(c && c.w), items: (Array.isArray(c && c.items) ? c.items : []).filter((i) => i && /^[a-z]{2,10}(:[A-Za-z0-9_-]{1,80}(\/\d{1,9})?)?$/.test(i.k) && seen.size < 6 && !seen.has(i.k) && seen.add(i.k)).map((i) => ({ k: i.k, h: num(i.h) })) })).filter((c) => c.items.length);
+        return { id: String((v && v.id) || ''), name: String((v && v.name) || '').trim().slice(0, 40), cols };
+      }).filter((v) => /^v[a-z0-9]{1,20}$/.test(v.id) && v.name && v.cols.length && !ids.has(v.id) && ids.add(v.id));
+      const f = path.join(DATA, 'visions.json'); fs.writeFileSync(`${f}.tmp`, JSON.stringify(list, null, 1)); fs.renameSync(`${f}.tmp`, f); return send(res, 200, { list });
+    }
     if (p === '/api/hand' && m === 'POST') { try { await HAND.install(); return send(res, 200, HAND.status()); } catch (err) { return send(res, 502, { error: _t('Download failed: {error}', { error: err.message }) }); } }
     // --- folder picker: opens the system window (Finder, Explorer) on the computer where the server runs ---
     if (p === '/api/pick-folder' && m === 'POST') {

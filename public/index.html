@@ -2912,7 +2912,7 @@ const BF = { st: '', who: '' };
 const BCLOSED = new Set((() => { try { return JSON.parse(localStorage.getItem('board-closed') || '[]'); } catch { return []; } })());
 const projName = (id) => { const p = (S.projects || []).find((x) => x.id === id); return p ? p.name : '#' + id; };
 function renderTasks() {
-  if (FD.on && officeId) { if (!$('.board').classList.contains('folderview')) fdView('folders'); else fdLoad(); } else if (FD.apps && officeId && $('.board').classList.contains('appsview') === !!curRemote()) fdView('apps', true);
+  if (FD.free) { if (FD.on && officeId) fdLoad(); } else if (FD.on && officeId) { if (!$('.board').classList.contains('folderview')) fdView('folders'); else fdLoad(); } else if (FD.apps && officeId && $('.board').classList.contains('appsview') === !!curRemote()) fdView('apps', true);
   applyNoteColors();
   const rc = roomCtx();   // inside a temporary office the board is its own: only the tasks born there, whatever office they live in
   if (rc && ROOMB.id !== rc.id) { ROOMB.id = rc.id; ROOMB.tasks = []; loadRoomBoard(); }
@@ -3158,12 +3158,19 @@ function drawFolders() {
   if (box.__h !== h) { const y = box.scrollTop; box.__h = h; box.innerHTML = h; box.scrollTop = y; }
 }
 function fdView(v) {   // the right column shows one thing at a time: board, folders or apps
+  if (FD.free) return;   // in a Vision of yours they stand on their own
   FD.on = v === 'folders'; FD.apps = v === 'apps'; localStorage.setItem('board-view', v);
   const ap = FD.apps && !curRemote();   // an office of a linked app has no apps here: its board stays in view
   $('.board').classList.toggle('folderview', FD.on); $('#folders').hidden = !FD.on; $('.board').classList.toggle('appsview', ap); $('#appsPane').hidden = !ap;
   for (const [id, on] of [['bvBoard', !FD.on && !ap], ['bvFold', FD.on], ['bvApps', ap]]) { $('#' + id).classList.toggle('on', on); $('#' + id).setAttribute('aria-pressed', on); }
   if (FD.on) fdLoad(true); if (ap) { apPane(); apLoad(); }
   if (VZON && VZ) VZ.view();
+}
+function fdFree(f) {   // Vision, a composition of yours: board, folders and apps can be seen together, each on its own panel (f: which ones). null: back to one at a time
+  if (f && FD.free && f.folders === FD.free.folders && f.apps === FD.free.apps) return; const was = FD.free; if (!f && !was) return; FD.free = f;
+  if (!f) { applyLayout(); let v = ''; try { v = localStorage.getItem('board-view'); } catch {} return fdView(v || 'board'); }
+  document.body.classList.remove('sb-collapsed', 'bd-collapsed'); FD.on = f.folders; FD.apps = f.apps; $('.board').classList.remove('folderview', 'appsview'); $('#folders').hidden = !f.folders; $('#appsPane').hidden = !f.apps;
+  if (FD.on) fdLoad(true); if (FD.apps) { apPane(); apLoad(); } renderTasks();
 }
 const bvPick = (v) => { if (LAYOUT.bd && matchMedia('(min-width: 1101px)').matches) $('#btnBdC').click(); fdView(v); };   // narrow column: the icon opens it on that view
 $('#bvBoard').onclick = () => bvPick('board');
@@ -3381,7 +3388,7 @@ async function visionSet(want) {
     if (want && !VZ) {
       const m = await import('/assets/vision.js');
       VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
-        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; }, board: (v) => bvPick(v),
+        mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; }, board: (v) => bvPick(v), free: fdFree, apps: () => AP.items, appsLoad: apLoad, appIn: apIn,
         md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); },
         mic: () => wantMic, micOff: () => { if (wantMic) { wantMic = false; try { rec.onresult = null; rec.onend = null; rec.abort(); } catch {} micUi(); } }, state: () => S, sel: () => ({ id: sel, tab, pv: !!PV }), profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
         talk: (o, id) => { const h = `#/summoned/${o}/${id}`; if (officeId === o && !PV) { sel = id; tab = 'chat'; syncTabs(); renderAll(); loadTab(); } else if (location.hash === h) route(); else location.hash = h; },
@@ -7435,7 +7442,7 @@ const apPost = async (id, what, body = {}) => { const r = await fetch(`/api/apps
 async function apLog() { try { AP.log = await fetch(`/api/apps/${AP.id}/log`).then((r) => (r.ok ? r.json() : null)); } catch { AP.log = null; } }
 let apDeb = 0;
 function apEvent(d) {
-  if (d.data && d.who !== 'owner' && AP.frame === d.app) { const f = $('#apFrame iframe'); if (f) f.contentWindow.postMessage({ changed: true }, '*'); }
+  if (d.data && d.who !== 'owner') for (const f of apFrames()) if (f.dataset.app === d.app) { f.contentWindow.postMessage({ changed: true }, '*'); }
   if ((d.data || d.used) && !AP.side && !FD.apps) return;
   clearTimeout(apDeb); apDeb = setTimeout(apLoad, d.used || d.data ? 900 : 250);
 }
@@ -7501,23 +7508,27 @@ function apDraw() {   // the open app, in the middle of the page
   if (AP.frame !== a.id) apOpen(a);
 }
 const apTheme = () => { const cs = getComputedStyle(document.documentElement), css = `:root{color-scheme:${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'};${['bg', 'surface', 'surface2', 'text', 'muted', 'border', 'accent', 'on-accent', 'success', 'error', 'warning'].map((v) => { const x = cs.getPropertyValue(`--${v}`).trim(); return x ? `--${v}:${x.replace(/[<>;{}]/g, '')};` : ''; }).join('')}}`; return css; };
-new MutationObserver(() => { const f = $('#apFrame iframe'); if (f) f.contentWindow.postMessage({ theme: apTheme() }, '*'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+const apFrames = () => document.querySelectorAll('iframe[data-app]');   // the open app, and those on a panel of Vision
+new MutationObserver(() => { for (const f of apFrames()) f.contentWindow.postMessage({ theme: apTheme() }, '*'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
 async function apOpen(a) {
-  AP.frame = a.id; const box = $('#apFrame'); box.innerHTML = `<div class="note" style="padding:24px">${_t('Loading…')}</div>`;
-  const j = await fetch(`/api/apps/${a.id}/page`).then((r) => r.json()).catch(() => ({})); if (AP.frame !== a.id) return;
+  AP.frame = a.id; return apIn(a, $('#apFrame'), () => AP.frame === a.id);
+}
+async function apIn(a, box, still = () => box.isConnected) {   // the page of an app, closed in its frame, in this box
+  box.innerHTML = `<div class="note" style="padding:24px">${_t('Loading…')}</div>`;
+  const j = await fetch(`/api/apps/${a.id}/page`).then((r) => r.json()).catch(() => ({})); if (!still()) return;
   if (!j.html) { box.innerHTML = `<div class="note" style="padding:24px">${esc(j.error || _t('The page did not open.'))}</div>`; return; }
   const css = apTheme();
-  const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.title = a.name; let n = 0;
+  const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.title = a.name; f.dataset.app = a.id; let n = 0;
   f.onload = () => { if (++n > 1) { box.innerHTML = `<div class="note" style="padding:24px">${_t('The page of this app tried to go elsewhere: it was closed.')}</div>`; } };   // it can only show itself
   f.srcdoc = j.html.replace('/*THEME*/', () => css); box.replaceChildren(f);
 }
 window.addEventListener('message', async (e) => {   // the page of the app asks to run one of its actions, or to open a link
-  const f = $('#apFrame iframe'), d = e.data; if (!f || e.source !== f.contentWindow || !d || typeof d !== 'object') return; const id = AP.frame;
+  const d = e.data, f = [...apFrames()].find((x) => x.contentWindow === e.source); if (!f || !d || typeof d !== 'object') return; const id = f.dataset.app;
   if (d.esc) { f.blur(); window.focus(); return; }   // Esc in the page of the app: the keys are yours again
   if (typeof d.open === 'string') { if (/^https?:\/\//i.test(d.open)) window.open(d.open, '_blank', 'noopener,noreferrer'); return; }
   if (typeof d.print === 'string') { const q = document.createElement('iframe'); q.style.cssText = 'position:fixed;width:0;height:0;border:0'; q.srcdoc = `<!doctype html><meta charset="utf-8"><title>${esc((apOf(id) || {}).name || '')}</title><body style="font:14px/1.55 -apple-system,'Segoe UI',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.print.slice(0, 200000))}`; q.onload = () => { q.contentWindow.focus(); q.contentWindow.print(); setTimeout(() => q.remove(), 60000); }; document.body.appendChild(q); return; }
   if (!Number.isInteger(d.n)) return; let r; try { r = await apPost(id, 'call', { action: String(d.action || ''), data: d.data && typeof d.data === 'object' ? d.data : {} }); } catch (x) { r = { error: x.message }; }
-  if (f.isConnected && AP.frame === id) f.contentWindow.postMessage({ n: d.n, value: r.value, error: r.error }, '*');
+  if (f.isConnected) f.contentWindow.postMessage({ n: d.n, value: r.value, error: r.error }, '*');
 });
 const apClick = async (ev) => {
   const b = ev.target.closest('[data-ap]'); if (!b || b.disabled) return; const k = b.dataset.ap, [id, ask] = String(b.dataset.id || '').split('|');

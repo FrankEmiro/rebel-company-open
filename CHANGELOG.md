@@ -3,6 +3,12 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.180.0
+- **New: your own Visions.** Press + at the bottom left of Vision: every panel spreads out around an empty space, and you drag in the ones you want. People, chat, board, folders, apps, who is working now, decisions, offices, steps, files, a fixed chat with one person, or a single app.
+- Up to six panels, always tidy: they find their place by themselves and never cover each other. Pull the bars to resize, drag a panel out to remove it.
+- **Give each one a name and switch in a moment**, with a click or the keys 1 to 9. The default Vision stays as it is, on key 1. Your Visions are saved in the app, so you find them in every browser.
+- With the keyboard, W makes the chosen panel large and S puts it back.
+
 ## 0.179.3
 - **Vision: see the steps of whoever is working.** The panel next to the chat now shows what the employee tells while they work, in plain words and with the time, the latest first. Single commands no longer fill it: you still find them all in the **Activity** tab.
 

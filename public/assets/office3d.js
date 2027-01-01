@@ -595,7 +595,7 @@ export function createOffice3D(host, handlers) {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(() => { size(); dirty = true; }); ro.observe(host); size();
+  const ro = new ResizeObserver(() => { const a = renderer.domElement.width, b = renderer.domElement.height; size(); dirty = true; if (sig && (a !== renderer.domElement.width || b !== renderer.domElement.height)) draw(); }); ro.observe(host); size();   // a new size empties the picture: drawn again at once, never blank
 
   function setHover(m, ev) {
     if (hover && hover !== m) { hover.userData.edges.visible = false; hover.material.opacity = 0; }

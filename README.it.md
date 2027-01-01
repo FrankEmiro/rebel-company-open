@@ -174,6 +174,7 @@ Premi il pianeta nella barra in alto: la pagina su cui sei si stacca dallo scher
 - **Mentre non c’eri.** Premi la luce del Direttore generale per sapere cosa è successo mentre non c'eri: cosa decidere, cosa controllare («Va bene» o «Da rifare», con il motivo), cosa è finito, cosa è fermo.
 - **Con la tastiera.** Puoi guidarla anche con la tastiera: ← → ti guardi intorno, ↑ ↓ scegli, W entra, S torna indietro, O mostra gli uffici, M accende e spegne il microfono per dettare (una piccola legenda mostra i tasti).
 - **Lavagna, cartelle e app.** Il pannello a destra ha le stesse tre schede della vista normale, ognuna con il suo pulsante nella barra in basso. Con la tastiera ↓ ti porta alle schede e ← → le cambiano. Un'app si apre al centro, S la chiude.
+- **Crea le tue Vision.** Premi + in basso a sinistra: tutti i pannelli si aprono intorno a uno spazio vuoto e tu trascini quelli che vuoi, fino a sei: persone, chat, lavagna, cartelle, app, chi lavora, decisioni, la chat fissa con una persona, una singola app. Li ridimensioni, dai un nome alla Vision e passi dall'una all'altra con un clic o con i tasti da 1 a 9. Quella di base resta com'è, sul tasto 1.
 - **Con la mano, se vuoi.** Oppure, se vuoi, con la mano: accendi la camera e una luce segue il tuo indice, tocca il pollice con l’indice per aprire, mano aperta per tornare indietro (opzione spenta di base; le immagini restano sul tuo dispositivo; sui computer poco potenti la luce può andare a scatti).
 
 Segue il tuo tema e richiede una finestra più larga di 1100 pixel.

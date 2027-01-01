@@ -174,6 +174,7 @@ Press the planet in the top bar: the page you are on lifts off the screen and be
 - **While you were away.** Press the light of the General Director for what happened while you were away: what to decide, what to check ("Looks good" or "Redo", with the reason), what is finished, what is stopped.
 - **With the keyboard.** You can also fly it with the keyboard: ← → look around, ↑ ↓ choose, W opens, S goes back, O lists the offices, M turns the microphone on and off to dictate (a small legend shows the keys).
 - **Board, folders and apps.** The panel on the right has the same three tabs as the normal view, each with its button in the bar below. With the keyboard, ↓ takes you to the tabs and ← → change them. An app opens in the center, S closes it.
+- **Make your own Visions.** Press + at the bottom left: every panel spreads out around an empty space, and you drag in the ones you want, up to six: people, chat, board, folders, apps, who is working, decisions, a fixed chat with one person, a single app. Resize them, give the Vision a name and switch with a click or the keys 1 to 9. The default one stays as it is, on key 1.
 - **With your hand, if you like.** Or, if you like, with your hand: turn the camera on and a light follows your index finger, touch thumb and finger to open, open hand to go back (optional, off by default; the images stay on your device; on slow computers the light can jerk).
 
 It follows your theme and needs a window wider than 1100 pixels.
