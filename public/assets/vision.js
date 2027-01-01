@@ -61,12 +61,11 @@ body.vz-in #projScreen{border-radius:26px;background:color-mix(in srgb,var(--sur
 /* one panel opened wide: more of it, and the others step back */
 body.vz-wide :is(.sidebar,.board,.vz-far,.topbar):not(.vz-w){opacity:.22}
 body.vz :is(.center,#projScreen)>*{transition:opacity .4s}body.vz-wide.vz-side :is(.center,#projScreen)>*{opacity:.22}
-body.vz-in:not(.vz-wide) .vz-front :is(.board-h,header),body.vz-in .center.vz-front .tabs{cursor:zoom-in}body.vz-wide .vz-w :is(.board-h,header),body.vz-wide .center.vz-w .tabs{cursor:zoom-out}
 .board.vz-w:not(.folderview,.appsview) #tasks:not([hidden]){display:flex;gap:6px;align-items:flex-start}.board.vz-w #tasks>.tcol{display:block;flex:1 1 0;min-width:200px}.board.vz-w #tasks>.pjcard{flex:0 0 200px}.board.vz-w #tasks>.empty{flex:1}
 .board.vz-w .task .nt:not(:empty){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .sidebar.vz-w .sidebar-nav{display:block;columns:2;column-gap:10px}.sidebar.vz-w .navsec{margin-bottom:10px;break-inside:avoid}.sidebar.vz-w #offSection{break-inside:auto}
 .vz-far.vz-w:not(.vz-file) .in{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px}.vz-far.vz-w .in>:is(h3,.vz-card,.vz-link){grid-column:1/-1;justify-self:start}.vz-far.vz-w .vz-card{width:100%}.vz-far.vz-w .vz-row .s{-webkit-line-clamp:5}
-body.vz-wide.vz-book .center.vz-w{opacity:1}body.vz-in:not(.vz-wide) :is(.center.vz-front #body,.vz-file .in){cursor:zoom-in}body.vz-wide .vz-file.vz-w>header{cursor:zoom-out}
+body.vz-wide.vz-book .center.vz-w{opacity:1}
 /* the thing you pressed, in front of you */
 #vz-veil{position:fixed;inset:0;z-index:58;background:color-mix(in srgb,var(--bg) 58%,transparent);opacity:0;transition:opacity .35s}#vz-veil.on{opacity:1}
 #vz-sheet{position:fixed;z-index:59;left:50%;top:calc(50% - 22px);width:min(720px,calc(100vw - 80px));max-height:calc(100vh - 120px);translate:-50% -50%;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;color:var(--text);font-size:14.5px;line-height:1.5;outline:0;background:linear-gradient(var(--shine),transparent 170px),color-mix(in srgb,var(--surface) 93%,transparent);box-shadow:inset 0 0 0 1px var(--rim),0 60px 120px -40px rgba(0,0,0,.6)}
@@ -102,7 +101,8 @@ body.vz-desk #props{display:none}body.vz-book .topbar{opacity:0;pointer-events:n
 #vz-sheet :is([data-cmd-run],[data-cmd-chat],[data-act=unfile]){display:none}#vz-sheet .vz-card{padding:0}
 body.vz :is(.vz-cur,.vz-hand){outline:2.5px solid var(--accent)!important;outline-offset:-2.5px}
 #vz-keys{position:fixed;right:14px;bottom:10px;z-index:50;box-sizing:border-box;max-width:calc(50vw - 352px);min-width:206px;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;padding:7px 34px 7px 12px;border-radius:20px;font-size:12.5px;color:var(--text);background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);opacity:0;transition:opacity .5s .7s}body.vz-in #vz-keys{opacity:1}#vz-keys[hidden]{display:none}#vz-keys span{display:inline-flex;gap:3px;align-items:center;white-space:nowrap}
-#vz-keys kbd{font:inherit;font-weight:650;min-width:21px;height:21px;line-height:20px;text-align:center;border-radius:6px;margin-right:2px;background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--text) 16%,transparent)}#vz-keys button{position:absolute;right:6px;top:7px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}#vz-keys button:hover{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+#vz-tipw{position:fixed;left:50%;bottom:58px;z-index:48;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:4px 12px 4px 5px;border-radius:15px;font-size:12.5px;color:var(--text);background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:inset 0 0 0 1px var(--rim),var(--lift);pointer-events:none;opacity:0;transition:opacity .4s}body.vz-in:not(.vz-wide,.vz-ed) #vz-tipw{opacity:1}
+:is(#vz-keys,#vz-tipw) kbd{font:inherit;font-weight:650;min-width:21px;height:21px;line-height:20px;text-align:center;border-radius:6px;margin-right:2px;background:color-mix(in srgb,var(--text) 10%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--text) 16%,transparent)}#vz-keys button{position:absolute;right:6px;top:7px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}#vz-keys button:hover{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 #vz-dock button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
 #vz-sheet .hl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}#vz-sheet .hl li{display:flex;gap:12px;align-items:center;line-height:1.4}#vz-sheet .hl i{font-size:22px;flex:none;color:var(--accent)}#vz-sheet .hn{margin-top:16px;color:var(--muted);font-size:13.5px;line-height:1.45}
 `;
@@ -121,6 +121,8 @@ export function createVision(H) {
   const leg = mk('aside', 'vz-keys', '', `${[['← →', t('look around')], ['↑ ↓', t('choose')], ['W', t('opens')], ['S', t('goes back')], ['O', t('offices')], ['M', t('microphone')]].map(([k, x]) => `<span>${k.split(' ').map((y) => `<kbd>${y}</kbd>`).join('')}${x}</span>`).join('')}<button type="button" title="${t('Hide the keys')}" aria-label="${t('Hide the keys')}">${I('x')}</button>`); leg.setAttribute('aria-label', t('Keyboard keys'));
   function legend(v, save = true) { leg.hidden = !v; dock.querySelector('[data-a=keys]').setAttribute('aria-pressed', v); if (save) try { localStorage.setItem('vision-legend', v ? '1' : '0'); } catch {} }   // shown until you hide it
   leg.querySelector('button').onclick = () => legend(false);
+  const tip = mk('div', 'vz-tipw', '', `<kbd>W</kbd>${t('to go in')}`); let wUsed = 0; try { wUsed = Number(localStorage.getItem('vision-w')) || 0; } catch {}   // a small reminder, gone after the first three times
+  function tipUsed() { if (wUsed > 2) return; wUsed++; try { localStorage.setItem('vision-w', wUsed); } catch {} if (wUsed > 2) tip.remove(); }
   let desk = null;   // the person whose desk is open: { o, id, file }
   let on = false, busy = 0, want = 2, wide = -1, W = 0, Hh = 0, ro = null;
 
@@ -399,9 +401,9 @@ export function createVision(H) {
   function goIn() {
     const b = pane(); if (pick && pick.box === b && pick.e.isConnected) { const e = pick.e; if (e.matches('.bvtab')) return wide < 0 ? widen(at()) : updown(1); if (!e.matches('.fdrow[data-dir="1"]')) choose(null); e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return; }
     if (sheet) { const x = sheet.el.querySelector('footer textarea:not([hidden])'); if (x) x.focus({ preventScroll: true }); else { const y = sheet.el.querySelector('footer [data-enter]'); if (y) y.click(); } return; }
-    if (mine.on) { const p = pane(), x = p && (p.matches('.center') ? $('#txt') : p.querySelector('.vz-say textarea')); if (vis(x)) x.focus({ preventScroll: true }); else if (!mine.zoomed) mine.wide(); return; }
+    if (mine.on) { const p = pane(), x = p && (p.matches('.center') ? $('#txt') : p.querySelector('.vz-say textarea')); if (!mine.zoomed) mine.wide(); else if (vis(x)) x.focus({ preventScroll: true }); return; }   // W goes in, everywhere; once in, W again starts writing
     if (desk && desk.file && wide !== 2) return widen(3);
-    const x = $('#txt'); if (at() === 2 && vis(x)) x.focus({ preventScroll: true }); else if ((at() !== 2 || appOpen()) && wide < 0) widen(at());
+    const x = $('#txt'); if (wide < 0) widen(at()); else if (at() === 2 && vis(x)) x.focus({ preventScroll: true });
   }
   const back = () => { choose(null); if (sheet) shut(); else if (mine.on) { if (!mine.zoomed) return false; mine.wide(); } else if (wide >= 0) widen(-1); else if (desk && desk.file) closeFile(); else if (stop() !== 2) toStop(2); else if (desk) undesk(); else if (appOpen()) { $('#apTop [data-ap=back]').click(); toStop(3); } else return false; return true; };
   let said = false;   // something was dictated with M: Enter sends it, without going into the text box
@@ -422,7 +424,7 @@ export function createVision(H) {
     if (k === 'Enter' && !ev.repeat && said && !pick && !sheet && (!act || act.id === 'btnMic') && at() === 2 && $('#txt').value.trim()) { said = false; $('#btnSend').click(); return true; }
     if (!side && !ud && k !== 'w' && k !== 's' && !(k === 'Enter' && pick && (!act || act === pick.e))) return false;
     if (ev.shiftKey && arrow) return false; kb = true; if (tx) tx.blur();
-    if (ud) updown(ud, ev.repeat); else if (side) { if (!sheet && !tabTo(side)) { choose(null); step(side); } } else if (!ev.repeat) { if (k === 's') back(); else goIn(); }
+    if (ud) updown(ud, ev.repeat); else if (side) { if (!sheet && !tabTo(side)) { choose(null); step(side); } } else if (!ev.repeat) { if (k === 's') back(); else { goIn(); tipUsed(); } }
     return true;
   }
   // ── the hand: a light follows the index finger seen by the camera. Off every time Vision opens; its code is loaded only when asked ──
@@ -476,7 +478,8 @@ export function createVision(H) {
   }
   const onHand = (ev) => { kb = false; choose(null); if (mine.on && !mine.editing) mine.touch(ev.target); };
   const onKey = (ev) => {
-    if (mine.editing) return; const box = ev.key === 'Escape' && desk && !ev.defaultPrevented && !ev.isComposing && !busyUi && !sheet && ev.target.id === 'txt'; if (box) { ev.target.blur(); if (ev.target.value.trim()) { ev.preventDefault(); return; } }   // with something written, Esc only leaves the text box; empty, it goes back one step
+    if (mine.editing) return; if (ev.key === 'Escape' && !desk && !sheet && !busyUi && !ev.defaultPrevented && !ev.isComposing && ev.target.matches && ev.target.matches('#txt,.vz-say textarea')) { ev.target.blur(); ev.preventDefault(); return; }   // Esc leaves the text box first, then S or Esc go back
+    const box = ev.key === 'Escape' && desk && !ev.defaultPrevented && !ev.isComposing && !busyUi && !sheet && ev.target.id === 'txt'; if (box) { ev.target.blur(); if (ev.target.value.trim()) { ev.preventDefault(); return; } }   // with something written, Esc only leaves the text box; empty, it goes back one step
     if (ev.defaultPrevented || ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey || busyUi) return;
     if (keys(ev)) return ev.preventDefault(); if (sheet || ev.key !== 'Escape' || (!box && typing(ev.target))) return; if (!back()) H.exit(); ev.preventDefault();
   };
@@ -730,19 +733,22 @@ export function createVision(H) {
 
   let settleT = 0;
   const onWheel = (ev) => {   // two fingers sideways: look around
-    if (mine.on || ev.ctrlKey || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) * 1.2 || !ev.target.closest('#officeApp,#vz-dock,#vz-sky') && ev.target !== body) return;
+    if (mine.editing || ev.ctrlKey || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY) * 1.2 || !ev.target.closest('#officeApp,#vz-dock,#vz-sky') && ev.target !== body) return;
     for (let n = ev.target; n && n !== app && n.nodeType === 1; n = n.parentNode) if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX) && !n.matches('.sidebar,.scroll')) return;
-    ev.preventDefault(); turn(want + ev.deltaX * .0024, 160); clearTimeout(settleT); settleT = setTimeout(() => toStop(stop()), 260);
+    ev.preventDefault(); if (mine.on) { if (mine.slide(mine.pos + ev.deltaX * .0024, 160)) { clearTimeout(settleT); settleT = setTimeout(() => mine.rest(), 260); } return; } turn(want + ev.deltaX * .0024, 160); clearTimeout(settleT); settleT = setTimeout(() => toStop(stop()), 260);
   };
   let drag = null;
-  const onDown = (ev) => { if (mine.on || ev.button || ev.target !== body && ev.target !== app && !ev.target.matches('.main,.work,.center,.comp')) return; drag = { x: ev.clientX, w: want }; body.classList.add('vz-turn'); };
-  const onMove = (ev) => { if (drag) turn(drag.w - (ev.clientX - drag.x) * .0028, 120); };
-  const onUp = () => { if (!drag) return; drag = null; body.classList.remove('vz-turn'); toStop(stop()); };
+  const onDown = (ev) => {
+    if (mine.on) { const x = ev.target; if (ev.button || mine.editing || mine.zoomed || !(x === body || x.matches('#officeApp,.main,.work,#vz-sky,#vz-sky *') || x.closest('.vz-t :is(.board-h,header.p)') && !x.closest('button,a,input,select,textarea'))) return; drag = { x: ev.clientX, w: mine.pos, mine: true }; return; }   // by the empty space or by the top of a panel
+    if ( ev.button || ev.target !== body && ev.target !== app && !ev.target.matches('.main,.work,.center,.comp')) return; drag = { x: ev.clientX, w: want }; body.classList.add('vz-turn');
+  };
+  const onMove = (ev) => { if (drag && drag.mine) { if (drag.on || Math.abs(ev.clientX - drag.x) > 5) { drag.on = true; body.classList.add('vz-turn'); mine.slide(drag.w - (ev.clientX - drag.x) * .0028); } } else if (drag) turn(drag.w - (ev.clientX - drag.x) * .0028, 120); };
+  const onUp = () => { if (!drag) return; const d = drag; drag = null; body.classList.remove('vz-turn'); if (d.mine) { if (d.on) mine.rest(); return; } toStop(stop()); };
   const size = () => { W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh; if (W <= 1100 && on) { H.exit(); return; } place(); };
   const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'pointerdown', onHand, true], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true], [window, 'click', onAway]];
 
   // ── your own Visions: the default one steps aside and comes back ──
-  const mine = createMine({ H, t, esc, I, mk, app, body, $, vis, calm, req, fail, now, you, offs, off, plain, ago, icon, lines, marks, click: onClick, kb: () => kb, officeRows: () => offRows('data-off'), hush: () => { choose(null); if (sheet) shut(true); },
+  const mine = createMine({ H, t, esc, I, mk, app, body, $, vis, calm, req, fail, now, you, offs, off, plain, ago, icon, lines, marks, sky: (tr, a) => { [[sky.firstChild, 7], [sky.lastChild, 11]].forEach(([e, k]) => { if (tr !== null) e.style.transition = tr; if (a !== undefined) e.style.transform = `translateX(${(-a * k).toFixed(1)}px)`; }); }, click: onClick, kb: () => kb, officeRows: () => offRows('data-off'), hush: () => { choose(null); if (sheet) shut(true); },
     rects: () => new Map([['people', $('.sidebar')], ['chat', [$('.center'), $('#projScreen')].find(vis)], ['board', $('.board')], ['now', now], ['you', you]].filter(([, e]) => vis(e)).map(([k, e]) => [k, e.getBoundingClientRect()])),
     leaveDefault() { if (wide >= 0) widen(-1); undesk(true); wake(); tight(0); clearTimeout(mv); mvEnd = 0; body.classList.remove('vz-move', 'vz-wide', 'vz-side'); [...new Set([...laid.map(([e]) => e), now, you, orb, $('.center'), $('#projScreen')])].forEach((e) => { if (e) { e.style.transform = e.style.transition = ''; e.classList.remove('vz-front'); } }); laid = []; CAM = []; PAN = []; },
     toDefault() { want = front = 2; if (!on || busy) return; place(); marks(); moving(60); if (!calm.matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } });
@@ -752,7 +758,7 @@ export function createVision(H) {
     get on() { return on; }, event, refresh, place, turn, file, view, front: front_,
     async open() {
       if (on) return; const my = ++token; on = true; busy = 1; want = front = 2; W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh;
-      body.prepend(sky); let show_ = true; try { show_ = localStorage.getItem('vision-legend') !== '0'; } catch {} legend(show_, false); body.append(cv, dock, leg); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.append(mine.pill); body.classList.add('vz-in'); moving(9000); const known = mine.start();
+      body.prepend(sky); let show_ = true; try { show_ = localStorage.getItem('vision-legend') !== '0'; } catch {} legend(show_, false); body.append(cv, dock, leg); if (wUsed < 3) body.append(tip); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.append(mine.pill); body.classList.add('vz-in'); moving(9000); const known = mine.start();
       await new Promise((ok) => { const t0 = performance.now(); let l = t0, good = 0; const f = (n) => { good = n - l < 34 ? good + 1 : 0; l = n; if (good > 2 || n - t0 > 900) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(ok, 1000); });   // everything is painted first (faint, in its place), until the frames run steady: then it only has to move
       if (my !== token) return;   // the glass is painted once, then it only moves
       await known; if (my !== token) return; const own = mine.saved, free = own ? () => {} : await morph(true); [now, you, orb].forEach((e) => { e.style.opacity = ''; }); if (my !== token) return; busy = 0; if (own) mine.begin(); else place(); free();
@@ -760,7 +766,7 @@ export function createVision(H) {
     },
     async close() {
       if (!on) return; handOff(); H.micOff(); said = false; kb = false; choose(null); if (sheet) shut(true); const own = mine.on; if (own) { busy = 1; mine.leave(); } else { widen(-1); undesk(true); } const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      const free = own ? () => {} : await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); still = false; [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp,.center,#projScreen')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); if (own && !calm.matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380 }); [sky, cv, dock, leg, mine.pill, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
+      const free = own ? () => {} : await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); still = false; [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp,.center,#projScreen')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); if (own && !calm.matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380 }); [sky, cv, dock, leg, tip, mine.pill, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
 }

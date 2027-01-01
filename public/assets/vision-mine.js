@@ -5,9 +5,9 @@ const CSS = `
 body.vz-my #officeApp{visibility:hidden;transform-origin:0 0}
 body.vz-my :is(#officeApp,.main,.work,.center){transform-style:flat}
 body.vz-my :is(.main,.work){transform:none!important}
-body.vz-my .vz-t{visibility:visible;position:fixed!important;left:var(--tx)!important;top:var(--ty)!important;width:var(--tw)!important;height:var(--th)!important;margin:0!important;min-width:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box;opacity:1;flex:none;align-self:auto!important}
+body.vz-my .vz-t{visibility:visible;transform-origin:50% 50%!important;position:fixed!important;left:var(--tx)!important;top:var(--ty)!important;width:var(--tw)!important;height:var(--th)!important;margin:0!important;min-width:0!important;max-width:none!important;max-height:none!important;box-sizing:border-box;opacity:1;flex:none;align-self:auto!important}
 body.vz-my .vz-t.vz-hid{visibility:hidden!important;pointer-events:none}body.vz-my .vz-t.vz-hid *{visibility:hidden!important}
-body.vz-my .center.vz-t::before{inset:0}body.vz-my .vz-t :is(.board-h,header,.tabs),body.vz-my .vz-t #body{cursor:auto!important}
+body.vz-my .center.vz-t::before{inset:0}
 body.vz.vz-my .center.vz-t #apFrame iframe{pointer-events:auto}
 body.vz-my .board.vz-t:not(.vz-pt) .bvtab:not(#bvBoard),body.vz-my .vz-t :is(#btnBdC,#btnSbC){display:none}body.vz-my .vz-pt>.board-h{font:650 17px/1.3 inherit;font-family:inherit;letter-spacing:0}body.vz-my #vz-keys{max-width:calc(50vw - 130px)}
 body.vz-my .vz-pt{display:flex;flex-direction:column}.vz-pt>.scroll{flex:1;min-height:0;overflow:auto}
@@ -52,7 +52,7 @@ export function createMine(X) {
     folders: ['folder', t('Folders'), t('Where the team works'), 1.1, 680], apps: ['app-window', t('Apps'), t('The list of your apps'), 1, 620], now: ['pulse', t('Right now'), t('Who is working, everywhere'), 1, 560], you: ['hand-palm', t('For you'), t('What waits for your yes'), 1, 620],
     offices: ['buildings', t('Offices'), t('All of them, one press away'), 1, 560], steps: ['list-checks', t('Steps'), t('What those at work tell, step by step'), 1, 700], files: ['files', t('Files'), t('The latest ones of the office'), 1, 620],
   };
-  let list = [], cur = null, cols = [], on = false, tiles = new Map(), zoom = '', act = '', ed = null, home = null, ready = false;
+  let list = [], cur = null, cols = [], on = false, tiles = new Map(), zoom = '', act = '', pos = 0, easeEnd = 0, calmT = 0, ed = null, home = null, ready = false;
   const pill = mk('nav', 'vz-sets'); pill.setAttribute('aria-label', t('Your Visions'));
   const appsOf = () => H.apps().filter((a) => a.live && a.page && a.on), who = (k) => { const [o, id] = k.slice(5).split('/'), u = X.off(o), e = u && (u.team || []).find((x) => x.id === Number(id)); return e ? { o, u, e } : null; };
   const info = (k) => { if (KINDS[k]) return KINDS[k]; if (k.startsWith('app:')) { const a = H.apps().find((x) => x.id === k.slice(4)); return ['app-window', a ? a.name : t('App'), a ? a.what : '', 1.7, 1200]; } const w = who(k); return ['chat-circle', w ? w.e.name : t('Chat'), w ? w.u.name : '', 1.3, 800]; };
@@ -66,15 +66,33 @@ export function createMine(X) {
     return out;
   }
   const els = (k) => (tiles.get(k) || {}).els || [], face_ = (k) => els(k).find(vis) || null;
-  function lay() {   // no transforms here: the letters stay sharp
-    if (!on) return; const r = zoom && room(), chat = $('#body'), low = vis(chat) && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
-    for (const b of boxes(cols)) { let z = b; if (zoom === b.k) { const w = Math.min(r.w, info(b.k)[4] + 240); z = { x: r.x + (r.w - w) / 2, y: r.y, w, h: r.h }; } for (const e of els(b.k)) { for (const [n, v] of [['--tx', z.x - app.__ox], ['--ty', z.y - app.__oy], ['--tw', z.w], ['--th', z.h]]) e.style.setProperty(n, `${Math.round(v)}px`); e.classList.toggle('vz-hid', !!zoom && zoom !== b.k); e.classList.toggle('vz-low', z.h < 360); e.classList.toggle('vz-act', act === b.k && !ed && X.kb() && keys().length > 1); } }
-    if (low) chat.scrollTop = chat.scrollHeight; if (ed) { scale(); edit_(); }
+  // ── depth: the column you look at stands straight, exactly in its place, so its letters stay sharp. The others step back and turn towards you.
+  // Each keeps its own middle on the screen and only gets narrower: whatever you look at, the panels never cover each other nor leave the window ──
+  const P = 1250, colOf = (k) => Math.max(0, cols.findIndex((c) => c.items.some((y) => y.k === k)));
+  function stand(b, R) {
+    const d = b.ci - pos, n = Math.abs(d), vx = R.x + R.w / 2 - b.x - b.w / 2, vy = R.y + R.h / 2 - b.y - b.h / 2; let a = 0, z = 0, sx = 0;
+    if (!ed && !zoom && n > .001) { const g = n < 1 ? 21 * n : 21 + 6 * (n - 1), q = g * Math.PI / 180, h = b.w / 2; a = -Math.sign(d) * g; z = -24 * n - h * Math.sin(q); const e = h * Math.sin(a * Math.PI / 180), s1 = P / (P - z + e), s2 = P / (P - z - e); sx = (-2 * vx - h * Math.cos(q) * (s1 - s2)) / (s1 + s2) + vx; }
+    return `translate(${vx.toFixed(1)}px,${vy.toFixed(1)}px) perspective(${P}px) translate(${(-vx).toFixed(1)}px,${(-vy).toFixed(1)}px) translate3d(${sx.toFixed(2)}px,0px,${z.toFixed(2)}px) rotateY(${a.toFixed(3)}deg)`;
+  }
+  function ease(ms, soft = true) {   // from here on, for this long, the panels glide to their new place
+    if (calm.matches) return; easeEnd = performance.now() + ms; const tr = `transform ${ms}ms ${soft ? 'cubic-bezier(.25,.9,.25,1)' : 'ease-out'}`; for (const k of tiles.keys()) els(k).forEach((e) => { e.style.transition = tr; }); X.sky(tr); body.classList.add('vz-move'); clearTimeout(calmT); calmT = setTimeout(() => { body.classList.remove('vz-move'); lay(); }, ms + 60);
+  }
+  function face(sway = true) {   // turn to the chosen panel
+    const to = colOf(act), from = pos; if (to === from) return lay(); ease(850); pos = to; lay();
+    if (sway && !zoom && !ed && !calm.matches) { const s = Math.sign(to - from) * .6; cols[to].items.forEach((y) => { const e = face_(y.k); if (e) e.animate([[14, 0], [14, .1], [-3.2, .55], [1, .78], [0, 1]].map(([d, offset]) => ({ transform: `perspective(${P}px) rotateY(${d * s}deg)`, offset, easing: 'ease-in-out' })), { duration: 1400, composite: 'add' }); }); }
+  }
+  function slide(v, ms = 120) { if (!on || ed || zoom || cols.length < 2) return false; pos = Math.max(-.12, Math.min(cols.length - .88, v)); ease(ms, false); lay(); return true; }
+  function rest() { if (!on || ed || zoom) return; const c = Math.max(0, Math.min(cols.length - 1, Math.round(pos))); if (cols.length && colOf(act) !== c) act = cols[c].items[0].k; ease(600); pos = c; lay(); }
+
+  function lay() {
+    if (!on) return; const R = room(), glides = performance.now() < easeEnd, r = zoom && R, chat = $('#body'), low = vis(chat) && chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
+    for (const b of boxes(cols)) { let z = b; if (zoom === b.k) { const w = Math.min(r.w, info(b.k)[4] + 240); z = { x: r.x + (r.w - w) / 2, y: r.y, w, h: r.h }; } const m = stand(b, R); for (const e of els(b.k)) { if (!glides) e.style.transition = 'none'; e.style.transform = zoom === b.k ? 'none' : m; for (const [n, v] of [['--tx', z.x - app.__ox], ['--ty', z.y - app.__oy], ['--tw', z.w], ['--th', z.h]]) e.style.setProperty(n, `${Math.round(v)}px`); e.classList.toggle('vz-hid', !!zoom && zoom !== b.k); e.classList.toggle('vz-low', z.h < 360); e.classList.toggle('vz-act', act === b.k && !ed && X.kb() && keys().length > 1); } }
+    X.sky(null, (pos - (cols.length - 1) / 2) * 21); if (low) chat.scrollTop = chat.scrollHeight; if (ed) { scale(); edit_(); }
   }
   const seen = () => new Map([...tiles.keys()].map((k) => [k, face_(k)]).filter(([, e]) => e).map(([k, e]) => [k, e.getBoundingClientRect()]));
   function glide(was) {   // each panel comes from where it was; a new one comes forward
     if (calm.matches) return; let i = 0;
-    for (const k of tiles.keys()) { const e = face_(k); if (!e) continue; const a = was.get(k), b = e.getBoundingClientRect(), s = ed ? ed.s : 1; if (a && a.width) { const dx = (a.left + a.width / 2 - b.left - b.width / 2) / s, dy = (a.top + a.height / 2 - b.top - b.height / 2) / s; if (Math.hypot(dx, dy) > 2) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 620, easing: EASE }); } else e.animate([{ transform: 'perspective(1200px) translateZ(-260px) rotateX(7deg)', opacity: 0 }, { opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 680, delay: i++ * 55, easing: EASE, fill: 'backwards' }); }
+    for (const k of tiles.keys()) { const e = face_(k); if (!e) continue; const a = was.get(k), b = e.getBoundingClientRect(), s = ed ? ed.s : 1; if (a && a.width) { const dx = (a.left + a.width / 2 - b.left - b.width / 2) / s, dy = (a.top + a.height / 2 - b.top - b.height / 2) / s; if (Math.hypot(dx, dy) > 2) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 620, easing: EASE, composite: 'add' }); } else { const o = { duration: 680, delay: i++ * 55, easing: EASE, fill: 'backwards' }; e.animate([{ transform: 'perspective(1200px) translateZ(-260px) rotateX(7deg)' }, { transform: 'none' }], { ...o, composite: 'add' }); e.animate([{ opacity: 0 }, { opacity: 1, offset: .6 }, { opacity: 1 }], o); } }
   }
 
   // ── the panels drawn here ──
@@ -114,17 +132,17 @@ export function createMine(X) {
   // ── from one composition to another: only what changes is built or taken down ──
   function sync() {
     const want = new Set(keys());
-    for (const [k, T] of tiles) if (!want.has(k)) { tiles.delete(k); if (T.back) T.back(); T.els.forEach((e) => { if (T.own) e.remove(); else { e.classList.remove('vz-t', 'vz-hid', 'vz-act', 'vz-low'); ['--tx', '--ty', '--tw', '--th'].forEach((n) => e.style.removeProperty(n)); } }); }
+    for (const [k, T] of tiles) if (!want.has(k)) { tiles.delete(k); if (T.back) T.back(); T.els.forEach((e) => { if (T.own) e.remove(); else { e.classList.remove('vz-t', 'vz-hid', 'vz-act', 'vz-low'); ['--tx', '--ty', '--tw', '--th', 'transform', 'transition'].forEach((n) => e.style.removeProperty(n)); } }); }
     H.free({ folders: want.has('folders'), apps: want.has('apps') });
     for (const k of want) if (!tiles.has(k)) { const T = make(k); T.els.forEach((e) => e.classList.add('vz-t')); tiles.set(k, T); load(T); }
-    if (!want.has(act)) act = want.has('chat') ? 'chat' : [...want][0] || ''; if (!want.has(zoom)) zoom = '';
+    if (!want.has(act)) act = want.has('chat') ? 'chat' : [...want][0] || ''; if (!want.has(zoom)) zoom = ''; pos = colOf(act); easeEnd = 0;
   }
   function enter() {
     if (on) return; X.leaveDefault(); on = true; body.classList.add('vz-my'); app.style.transition = 'none'; app.style.transform = 'none'; const r = app.getBoundingClientRect(); app.__ox = r.left; app.__oy = r.top; app.style.transform = 'translate(0px,0px)';
   }
   function show(c, was) { const b = was || (on ? seen() : X.rects()); enter(); cols = c; sync(); lay(); glide(b); X.marks(); }
   function leave() {   // back to the default one
-    if (!on) return; if (ed) shut(); const b = seen(); cols = []; sync(); zoom = act = ''; on = false; H.free(null); body.classList.remove('vz-my'); app.style.transform = app.style.transition = ''; X.toDefault(b);
+    if (!on) return; if (ed) shut(); const b = seen(); cols = []; sync(); zoom = act = ''; on = false; clearTimeout(calmT); body.classList.remove('vz-move'); X.sky(''); H.free(null); body.classList.remove('vz-my'); app.style.transform = app.style.transition = ''; X.toDefault(b);
   }
   const keep = (id) => { cur = id; try { localStorage.setItem('vision-mine', id || ''); } catch {} draw(); };
   function go(id) { const v = list.find((x) => x.id === id); if (ed || (v ? on && cur === id : !on)) return; X.hush(); zoom = ''; keep(v ? id : null); if (v) { act = ''; show(copy(v.cols)); } else leave(); }
@@ -196,7 +214,7 @@ export function createMine(X) {
   async function save() {
     const i = ed.el.querySelector('input'), b = ed.el.querySelector('[data-x=ok]'), name = i.value.trim(); if (b.disabled) return; if (!cols.length) return H.toast(t('Drag in at least one panel.'), 'error'); if (!name) { i.focus(); return H.toast(t('Give it a name.'), 'error'); }
     const id = ed.id || `v${Date.now().toString(36)}`, v = { id, name, cols: copy(cols) }; b.disabled = true; try { await store(ed.id ? list.map((x) => (x.id === id ? v : x)) : [...list, v]); } catch (e) { b.disabled = false; return fail(e); }
-    shut(); keep(id); lay();
+    shut(); keep(id); ease(700); lay();
   }
   async function drop(b) { const id = ed.id; b.disabled = true; try { await store(list.filter((x) => x.id !== id)); } catch (e) { b.disabled = false; return fail(e); } shut(); keep(null); leave(); }
   function cancel() { const v = list.find((x) => x.id === home); shut(); if (v) { keep(v.id); show(copy(v.cols)); } else { keep(null); leave(); } }
@@ -207,10 +225,11 @@ export function createMine(X) {
     pill, has, go, soon, leave, lay, cancel, get on() { return on; }, get editing() { return !!ed; }, get saved() { return !!list.find((x) => x.id === cur); },
     async start() { try { list = (await req('', '/api/visions')).list || []; } catch { list = []; } let id = ''; try { id = localStorage.getItem('vision-mine') || ''; } catch {} cur = list.some((x) => x.id === id) ? id : null; draw(); },
     begin() { const v = list.find((x) => x.id === cur); if (v) show(copy(v.cols), new Map()); },
-    pane: () => face_(act), touch(x) { const k = [...tiles.keys()].find((y) => els(y).some((e) => e.contains(x))); if (k && k !== act) { act = k; lay(); } return !!k; },
-    step(d) { const l = order(); if (!l.length) return; act = l[(l.indexOf(act) + d + l.length) % l.length]; if (zoom) zoom = act; lay(); },
-    pulse(k) { const e = face_(k); act = k; if (zoom && zoom !== k) zoom = ''; lay(); if (e && !calm.matches) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.015)', offset: .35 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); const x = k.startsWith('talk:') && e.querySelector('textarea'); if (x) x.focus({ preventScroll: true }); },
-    wide() { if (!act) return; const was = seen(); zoom = zoom ? '' : act; lay(); glide(was); }, get zoomed() { return !!zoom; },
+    pane: () => face_(act), touch(x) { const k = [...tiles.keys()].find((y) => els(y).some((e) => e.contains(x))); if (k && k !== act) { act = k; lay(); addEventListener('pointerup', () => setTimeout(() => { if (on && !ed && act === k) face(); }, 0), { once: true }); } return !!k; },   // it turns to you once the press is over: nothing moves under your finger
+    step(d) { const l = order(); if (!l.length) return; act = l[(l.indexOf(act) + d + l.length) % l.length]; if (zoom) zoom = act; face(); },
+    slide, rest, get pos() { return pos; },
+    pulse(k) { const e = face_(k); act = k; if (zoom && zoom !== k) zoom = ''; face(false); if (e && !calm.matches) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.015)', offset: .35 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out', composite: 'add' }); const x = k.startsWith('talk:') && e.querySelector('textarea'); if (x) x.focus({ preventScroll: true }); },
+    wide() { if (!act) return; const was = seen(); zoom = zoom ? '' : act; pos = colOf(act); easeEnd = 0; lay(); glide(was); }, get zoomed() { return !!zoom; },
     digit(n) { const v = [{ id: '' }, ...list][n - 1]; if (v) go(v.id); return !!v; },
   };
 }

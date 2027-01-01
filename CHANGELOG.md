@@ -3,6 +3,11 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.181.0
+- **Your own Visions now have depth, and you can move in them.** The panel you look at stands straight in front of you, the others step back and turn towards you. Look around with ← →, with two fingers, by dragging the background or the top of a panel, or by clicking a panel. Nothing ever covers anything else, and the text in front of you stays sharp.
+- **W always goes in, in the chat too.** The first W makes the panel large, the second one lets you write. Esc leaves the text box, S goes back.
+- The magnifying glass pointer is gone: a click still makes a panel large. A small note reminds you of W and disappears after the first three times.
+
 ## 0.180.0
 - **New: your own Visions.** Press + at the bottom left of Vision: every panel spreads out around an empty space, and you drag in the ones you want. People, chat, board, folders, apps, who is working now, decisions, offices, steps, files, a fixed chat with one person, or a single app.
 - Up to six panels, always tidy: they find their place by themselves and never cover each other. Pull the bars to resize, drag a panel out to remove it.
