@@ -3,6 +3,13 @@
 Every release is a tag `vX.Y.Z` and a GitHub Release whose notes are the section below. The app compares its own
 version (`package.json`) with the latest release and offers an **Update** button when it is older.
 
+## 0.183.0
+- **Vision now shows who you are with.** A new small panel at the bottom left shows the person you are talking to at their desk, or the office you are in, in 2D or 3D as you chose on the building. It follows you as you look around. Drag it to look from another side, click a person to go to their desk, press its button to switch between person and office, or hide it.
+- The same panel, "Live view", can be dragged into your own Visions.
+- **Rain that looks like rain.** In 3D the drops fall around the building and never inside the rooms, splash on roofs and ground and leave puddles, under a darker sky with the lamps on. The 2D view has new rain too, light or heavy as the weather of your city.
+- **In 3D everybody looks like their picture.** Hair, skin, beard, glasses, hat and clothes now follow the face you see in the list. Change the face in the profile and the person in the building changes too. Whoever has an uploaded photo keeps the look of their generated face.
+- **One button for Vision**, the planet at the top right. It is no longer next to 2D and 3D.
+
 ## 0.182.0
 - **The 3D building tells you who needs you.** Whoever waits for your answer (a task to check or stopped, a proposal to approve) raises a hand and their room lights up in amber. A new button above the building, "2 waiting for you", takes you to them one after the other.
 - **Walk around your offices.** A click now takes you close to an office or a person, without opening anything. A small bar moves you to the next office or the next person, with the arrow keys too, and Esc takes you back. To open, press "Open the office" or "Talk" on the bar, or double click. Once you are close, the plain wheel zooms.

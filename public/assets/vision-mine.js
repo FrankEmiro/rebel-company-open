@@ -48,7 +48,7 @@ export function createMine(X) {
   if (!document.getElementById('vz-css2')) { const s = mk('style', 'vz-css2'); s.textContent = CSS; document.head.appendChild(s); }
   // ── every panel there is: icon, name, what it shows, how wide it likes to be, how wide it may get ──
   const KINDS = {
-    people: ['users', t('People'), t('Offices and employees'), 1, 560], chat: ['chat-circle', t('Chat'), t('The full chat, of whoever you choose'), 1.8, 1000], board: ['chalkboard', t('Board'), t('The tasks of the office'), 1.3, 1000],
+    people: ['users', t('People'), t('Offices and employees'), 1, 560], chat: ['chat-circle', t('Chat'), t('The full chat, of whoever you choose'), 1.8, 1000], live: ['cube', t('Live view'), t('The office, or the person you talk to'), 1.2, 900], board: ['chalkboard', t('Board'), t('The tasks of the office'), 1.3, 1000],
     folders: ['folder', t('Folders'), t('Where the team works'), 1.1, 680], apps: ['app-window', t('Apps'), t('The list of your apps'), 1, 620], now: ['pulse', t('Right now'), t('Who is working, everywhere'), 1, 560], you: ['hand-palm', t('For you'), t('What waits for your yes'), 1, 620],
     offices: ['buildings', t('Offices'), t('All of them, one press away'), 1, 560], steps: ['list-checks', t('Steps'), t('What those at work tell, step by step'), 1, 700], files: ['files', t('Files'), t('The latest ones of the office'), 1, 620],
   };
@@ -102,7 +102,8 @@ export function createMine(X) {
     if (k === 'people') return { els: [$('.sidebar')] }; if (k === 'chat') return { els: [$('.center'), $('#projScreen')].filter(Boolean) }; if (k === 'board') return { els: [$('.board')] }; if (k === 'now') return { els: [X.now] }; if (k === 'you') return { els: [X.you] };
     if (k === 'folders' || k === 'apps') { const e = mk('section', '', `board vz-pt ${k === 'folders' ? 'folderview' : 'appsview'}`, `<div class="board-h">${I(info(k)[0])}<span>${esc(info(k)[1])}</span></div>`), p = $(k === 'folders' ? '#folders' : '#appsPane'), mark = document.createComment(k); p.before(mark); e.append(p); app.append(e); return { els: [e], own: true, back: () => mark.replaceWith(p) }; }
     const e = mk('section', '', 'vz-far'), T = { els: [e], own: true }; app.append(e); e.addEventListener('click', X.click);
-    if (k === 'offices') { e.innerHTML = `${top_(k)}<div class="in"></div>`; T.draw = () => put(e, X.officeRows()); T.draw(); }
+    if (k === 'live') { X.look.dock(e); T.back = () => X.look.undock(); T.draw = () => X.look.draw(); }
+    else if (k === 'offices') { e.innerHTML = `${top_(k)}<div class="in"></div>`; T.draw = () => put(e, X.officeRows()); T.draw(); }
     else if (k === 'steps') {
       e.innerHTML = `${top_(k)}<div class="in"></div>`;
       T.load = async () => { const o = H.here(), w = ((X.off(o) || {}).team || []).filter((x) => x.working).slice(0, 6), l = await Promise.all(w.map((x) => req(o, `/api/events?steps=1&employee=${encodeURIComponent(x.name)}`).catch(() => []))); if (o !== H.here()) return; put(e, w.map((x, i) => `<button class="vz-row busy" data-go="${esc(o)}/${x.id}">${H.face(x, 38, false)}<div><b>${esc(x.name)}</b></div></button><div class="vz-live">${l[i].filter((y) => y.type === 'text').slice(0, 4).map((y) => `<div class="st"><time>${H.when(y.ts)}</time><p>${esc(X.plain(y.text).slice(0, 500))}</p></div>`).join('') || `<b>${t('Working…')}</b>`}</div>`).join('') || `<p class="vz-gone">${t('Nobody is working here now.')}</p>`); };

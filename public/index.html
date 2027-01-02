@@ -1560,6 +1560,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
 .b2-s-campus > .b2-tower .b2-street { height: 14px; background: #2f7d43; opacity: 1; }
 
 /* ── overview: 2D / 3D view switch and the 3D building ── */
+#b3bar > :not(#b3hint, #wxPop) { white-space: nowrap; flex: none; }
 #b3bar { position: relative; display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; }
 #b3bar .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
 #b3bar .seg button, #b3bar #b3reset { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 13px; display: inline-flex; gap: 5px; align-items: center; }
@@ -1580,20 +1581,20 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
 #skyWrap { position: relative; }
 #off3d:not([hidden]) ~ #wx { z-index: 2; }   /* in the flat view the weather stays behind the rooms */
 #wx { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: 14px; }
-#wx::before, #wx::after, #wx i { content: ""; position: absolute; display: none; }
-#wx.partly::before, #wx.cloudy::before, #wx.rain::before, #wx.downpour::before, #wx.snow::before, #wx.thunder::before { display: block; top: 0; left: -600px; right: 0; height: 190px; opacity: .75; background: radial-gradient(90px 30px at 80px 60px, #fff 60%, transparent 100%), radial-gradient(60px 36px at 120px 45px, #fff 60%, transparent 100%), radial-gradient(110px 34px at 390px 110px, #fff 55%, transparent 100%), radial-gradient(70px 40px at 360px 92px, #fff 55%, transparent 100%); background-size: 600px 190px; filter: blur(3px); animation: wx-drift 80s linear infinite; }
-#wx.partly::before { opacity: .55; }
-#wx.rain::before, #wx.downpour::before, #wx.thunder::before { filter: blur(4px) brightness(.72); opacity: .85; }
-#wx.rain::after, #wx.downpour::after, #wx.thunder::after { display: block; inset: -120px 0 0; opacity: .32; background-image: linear-gradient(100deg, transparent 46%, #dbeafe 50%, transparent 54%), linear-gradient(100deg, transparent 46%, #dbeafe 50%, transparent 54%); background-size: 22px 60px, 34px 90px; background-position: 0 0, 11px 30px; -webkit-mask-image: radial-gradient(#000 60%, transparent 100%); animation: wx-rain .55s linear infinite; }
-#wx.downpour::after, #wx.thunder::after { opacity: .5; background-size: 14px 60px, 23px 90px; }
+#wx::after, #wx i { content: ""; position: absolute; display: none; }
+.wxc { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 1.6s; --cl: 255,255,255; -webkit-mask-image: linear-gradient(#000 20%, transparent 62%); mask-image: linear-gradient(#000 20%, transparent 62%); }
+.wxc.partly { opacity: .7; } .wxc.cloudy, .wxc.snow { opacity: .9; --cl: 232,237,245; } .wxc.rain { opacity: .8; --cl: 190,201,218; } .wxc.downpour, .wxc.thunder { opacity: .8; --cl: 118,131,156; }
+.wxc b { position: absolute; top: -40px; left: -1200px; right: 0; height: 320px; filter: blur(9px); animation: wx-drift 150s linear infinite; background-repeat: repeat-x; background-size: 1200px 320px; background-image: radial-gradient(150px 44px at 180px 118px, rgba(var(--cl),.95) 30%, transparent), radial-gradient(96px 56px at 230px 88px, rgba(var(--cl),.9) 30%, transparent), radial-gradient(78px 42px at 130px 96px, rgba(var(--cl),.8) 30%, transparent), radial-gradient(190px 46px at 650px 76px, rgba(var(--cl),.9) 30%, transparent), radial-gradient(110px 60px at 600px 50px, rgba(var(--cl),.85) 30%, transparent), radial-gradient(90px 48px at 730px 54px, rgba(var(--cl),.8) 30%, transparent), radial-gradient(160px 40px at 1010px 138px, rgba(var(--cl),.85) 30%, transparent), radial-gradient(92px 52px at 1040px 108px, rgba(var(--cl),.8) 30%, transparent); }
+.wxc b + b { top: -90px; opacity: .6; filter: blur(16px); animation-duration: 95s; background-size: 900px 320px; }
+:is(.wxc.rain, .wxc.downpour, .wxc.thunder)::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(var(--cl),.45), transparent); }
+#wx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #wx.snow::after { display: block; inset: -200px 0 0; opacity: .9; background-image: radial-gradient(2.5px 2.5px at 12% 18%, #fff 60%, transparent), radial-gradient(1.8px 1.8px at 58% 62%, #fff 60%, transparent), radial-gradient(2px 2px at 83% 31%, #fff 60%, transparent), radial-gradient(1.6px 1.6px at 34% 47%, #fff 60%, transparent), radial-gradient(2.8px 2.8px at 71% 88%, #fff 60%, transparent), radial-gradient(1.8px 1.8px at 9% 76%, #fff 60%, transparent), radial-gradient(2.2px 2.2px at 47% 9%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 91% 54%, #fff 60%, transparent), radial-gradient(3px 3px at 26% 93%, #fff 60%, transparent); background-size: 170px 200px, 170px 200px, 170px 200px, 230px 200px, 230px 200px, 230px 200px, 310px 200px, 310px 200px, 310px 200px; animation: wx-snow 9s linear infinite; }
 #wx.fog i { display: block; inset: 0; background: linear-gradient(180deg, rgba(226,232,240,.12), rgba(226,232,240,.4) 75%, rgba(226,232,240,.25)); }
 #wx.thunder i { display: block; inset: 0; background: #fff; opacity: 0; animation: wx-flash 9s linear infinite; }
-@keyframes wx-drift { to { transform: translateX(600px); } }
-@keyframes wx-rain { to { transform: translate(-21px, 120px); } }
+@keyframes wx-drift { to { transform: translateX(300px); } }
 @keyframes wx-snow { to { transform: translateY(200px); } }
 @keyframes wx-flash { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: .35; } 95% { opacity: .2; } }
-@media (prefers-reduced-motion: reduce) { #wx::before, #wx::after, #wx i { animation: none !important; } #wx.thunder i { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wxc b, #wx::after, #wx i { animation: none !important; } #wx.thunder i { display: none; } }
 #wxBtn { border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700; padding: 6px 10px; }
 #wxPop { position: absolute; right: 0; top: 36px; z-index: 30; width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--sh-2); padding: 12px; text-align: left; font-size: 13px; }
 #wxPop input { width: 100%; box-sizing: border-box; margin: 6px 0 8px; }
@@ -1785,7 +1786,7 @@ body.sb-collapsed #btnBell .nav-badge:not([hidden]) { display: block !important;
         <button class="btn btn-secondary btn-sm" id="btnBoard" type="button"><i class="ph-bold ph-chalkboard"></i> <span id="btnBoardLbl">Task board</span></button>
       </div>
       <div id="props"></div>
-      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Click to get closer · Double click to open · Drag to rotate</span><button type="button" id="b3ask" data-vw="ask" title="Go to whoever is waiting for you" hidden><i class="ph-bold ph-hand-palm"></i> <span></span></button><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button><button type="button" data-vw="vision" title="Vision: the page opens up around you"><i class="ph-bold ph-planet"></i> Vision</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden></div><div id="wx" aria-hidden="true"><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
+      <div class="scroll" id="overview" style="display:none"><div class="hub-body"><div id="b3bar"><span id="b3hint">Click to get closer · Double click to open · Drag to rotate</span><button type="button" id="b3ask" data-vw="ask" title="Go to whoever is waiting for you" hidden><i class="ph-bold ph-hand-palm"></i> <span></span></button><button type="button" id="b3reset" data-vw="reset" title="Reset view" hidden><i class="ph-bold ph-arrows-counter-clockwise"></i></button><button type="button" id="wxBtn" title="Weather"><i class="ph-bold ph-cloud-sun"></i></button><span class="seg"><button type="button" data-vw="2d">2D</button><button type="button" data-vw="3d" title="3D view"><i class="ph-bold ph-cube"></i> 3D</button></span></div><div id="skyWrap"><div id="offGrid"></div><div id="off3d" hidden><div class="wxc" aria-hidden="true"><b></b><b></b></div></div><div id="wx" aria-hidden="true"><div class="wxc"><b></b><b></b></div><i></i></div></div><div class="usage" id="usage"></div><h3 class="hub-h">Mail between offices</h3><div class="mail" id="mailFeed"></div></div></div>
       <div id="roomStrip" hidden></div>
       <div class="scroll" id="body"><div class="feed" id="feed"></div></div>
       <div id="apps" hidden><div id="apTop"></div><div class="scroll" id="apList"></div><div id="apFrame" hidden></div></div>
@@ -2229,15 +2230,18 @@ function guessGender(name) {
 const TOP_F = 'bigHair,bob,bun,curly,curvy,frida,fro,froBand,longButNotTooLong,miaWallace,straight01,straight02,straightAndStrand', TOP_M = 'dreads01,frizzle,shaggyMullet,shortCurly,shortFlat,shortRound,shortWaved,sides,theCaesar,theCaesarAndSidePart';
 // e.avatar: '' (generated from the name, as always), {"o": {option: value}} (edited in the Profile) or {"img": url} (uploaded picture)
 const avParse = (e) => { try { return JSON.parse(e.avatar || '') || {}; } catch { return {}; } };
-const faceUrl = (e, noImg) => {
-  const av = avParse(e);
-  if (av.img && !noImg) return av.img;
-  const o = av.o || {};
+const faceOpts = (e) => {   // the seed and the options of the generated face: for the picture, and for the person in 3D
+  const o = avParse(e).o || {};
   const g = e.gender === 'm' || e.gender === 'f' ? e.gender : guessGender(e.name);
   const p = g === 'f' ? { top: TOP_F, facialHairProbability: 0 } : g === 'm' ? { top: TOP_M, facialHairProbability: 25 } : {};
   for (const [k, v] of Object.entries(o)) if (k !== 'seed') p[k] = v;   // what was chosen wins over what the name suggests
-  const q = Object.entries(p).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
-  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(o.seed || `${e.name}-${e.id}`)}${q}`;
+  return [o.seed || `${e.name}-${e.id}`, p];
+};
+const faceUrl = (e, noImg) => {
+  const av = avParse(e);
+  if (av.img && !noImg) return av.img;
+  const [seed, p] = faceOpts(e), q = Object.entries(p).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
+  return `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(seed)}${q}`;
 };
 const ic = (n) => `<i class="ph-bold ph-${n} ic"></i>`;
 const STB = { idle: ['check', 's-idle'], work: ['gear-six', 's-work'], msg: ['chat-circle-dots', 's-msg'], term: ['desktop', 's-term'], phoff: ['device-mobile-slash', 's-phoff'], off: ['moon', 's-off'], closed: ['power', 's-off'] };
@@ -2592,7 +2596,7 @@ function renderOffList() {
     + apps.map((a) => `<div class="nav-group-h"><i class="ph-bold ph-link"></i> ${esc(_t('Another company: {app}', { app: a }))}</div>${rem.filter((o) => (o.remote_app || '') === a).map((o) => item(o)).join('')}`).join(''));
 }
 $('#offList').addEventListener('click', (ev) => { if (ev.target.closest('.dcol')) return; const fb = ev.target.closest('[data-ofold]'); if (fb) { ev.stopPropagation(); const id = fb.dataset.ofold; if (offFold.has(id)) offFold.delete(id); else offFold.add(id); try { localStorage.setItem('offFold', JSON.stringify([...offFold])); } catch {} renderOffList(); return; } const c = ev.target.closest('[data-off]'); if (c) enterOffice(c.dataset.off); });
-function renderAll() { drawRoomStrip(); renderProps(); renderHead(); renderOffList(); renderEmps(); renderChead(); renderTasks(); renderFeed(); renderHint(); renderProjList(); renderProjScreen(); }
+function renderAll() { drawRoomStrip(); renderProps(); renderHead(); renderOffList(); renderEmps(); renderChead(); renderTasks(); renderFeed(); renderHint(); renderProjList(); renderProjScreen(); if (VZON && VZ) VZ.who(); }
 
 function renderHead() {
   const co = isCo(), home = isHome(), o = S.office, work = S.employees.filter((e) => e.working).length;
@@ -3404,7 +3408,7 @@ async function visionSet(want) {
       VZ = m.createVision({ t: _t, esc, face, toast, offices: () => OFFS, reload: loadOffices, here: () => officeId, notifs: () => NT.items, exit: () => visionSet(false),
         mark: (id) => { const x = NT.items.find((y) => y.id === id); if (x) x.read = true; ntMark({ id }); ntBadge(); }, open: (x) => ntGo(x), leave: (h) => { location.hash = h; }, board: (v) => bvPick(v), free: fdFree, apps: () => AP.items, appsLoad: apLoad, appIn: apIn,
         md, when: (ts) => hm(ts), status: STATUS, files: (k) => taskFiles(k), task: (el) => { const k = cardTask(el); return k && { t: k, office: cardOffice(el) || officeId, who: S.employees.find((e) => e.name === k.assignee) }; }, redraw: () => { loadState(); loadRoomBoard(); },
-        mic: () => wantMic, micOff: () => { if (wantMic) { wantMic = false; try { rec.onresult = null; rec.onend = null; rec.abort(); } catch {} micUi(); } }, state: () => S, sel: () => ({ id: sel, tab, pv: !!PV }), profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
+        mic: () => wantMic, micOff: () => { if (wantMic) { wantMic = false; try { rec.onresult = null; rec.onend = null; rec.abort(); } catch {} micUi(); } }, state: () => S, sel: () => ({ id: sel, tab, pv: PV ? PV.office : '', called: /^#\/(?:summoned|convocato)\//.test(location.hash) }), look: { is3d: () => VIEW === '3d', three: lookFeed, sky: skyNow, shown: () => $('#overview').offsetWidth > 0 }, profile: () => { const e = emp(sel); if (e) openEmp(e); }, doc: mdDoc, csv: csvParse,
         talk: talkTo,
         attach: (p) => { if (!ATT.some((a) => a.path === p)) { ATT.push({ path: p, name: p.split(/[\\/]/).pop(), auto: true }); renderAtt(); } }, detach: () => { for (let i = ATT.length - 1; i >= 0; i--) if (ATT[i].auto) ATT.splice(i, 1); renderAtt(); }, propCard: (st, p) => { const keep = S; S = st; try { return propCard(p); } finally { S = keep; } } });
     }
@@ -3485,7 +3489,7 @@ async function draw3D(offices, co, B, remoteOffs = []) {
     }
     const ti = treeIdx(offices), ordered = [...offices].sort((a, b) => ti.get(a.id) - ti.get(b.id));
     const cs = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    const tm = (o) => (o.team || []).map((e) => ({ id: e.id, name: e.name, chat: !o.remote, working: !!e.working, pending: e.pending || 0, asks: o.remote ? 0 : e.asks || 0 }));   // asks: how many things wait for the owner's answer
+    const tm = (o) => (o.team || []).map((e) => ({ id: e.id, name: e.name, face: JSON.stringify(faceOpts(e)), chat: !o.remote, working: !!e.working, pending: e.pending || 0, asks: o.remote ? 0 : e.asks || 0 }));   // asks: how many things wait for the owner's answer
     const mk = (o) => ({ id: o.id, name: o.name, color: o.color || OFF_COLS[(hashOf(o.id) >> 3) % OFF_COLS.length], open: !!o.open, working: o.working || 0, tasks: o.tasks_open || 0, employees: o.employees || 0, team: tm(o), dept: o.dept || '', deptColor: o.dept ? deptCol(o.dept) : '' });
     const annexes = [...new Set(remoteOffs.map((o) => o.remote_app || ''))].map((a) => { const os = remoteOffs.filter((o) => (o.remote_app || '') === a); return { name: a, offline: os.every((o) => o.offline), stats: _t('{n} offices · {open} open', { n: os.length, open: os.filter((o) => o.open).length }), offices: os.map(mk) }; });
     O3.update({
@@ -3505,9 +3509,12 @@ async function draw3D(offices, co, B, remoteOffs = []) {
     return false;
   }
 }
+async function lookFeed() {   // Vision, the live view: the same building, up to date even while the overview is closed
+  const ok = await draw3D(OFFS.filter((o) => !o.company && !o.remote), OFFS.find((o) => o.company), bld(), OFFS.filter((o) => !o.company && o.remote)); return ok && O3 ? O3.look : null;
+}
 // the sky follows the local time (flat view and 3D): colours, sun / moon on its arc, stars at night
 // the weather of the owner's city (optional, off until a city is written): the server asks, see lib/weather.js
-let WX = { on: false };
+let WX = { on: false }, RAIN = null;
 function drawWx() {
   const b = $('#wxBtn'), icon = { clear: 'sun', partly: 'cloud-sun', cloudy: 'cloud', fog: 'cloud-fog', rain: 'cloud-rain', downpour: 'cloud-rain', snow: 'cloud-snow', thunder: 'cloud-lightning' }[WX.sky] || 'cloud-sun';
   b.innerHTML = `<i class="ph-bold ph-${icon}"></i>${WX.on ? ` ${esc(WX.city)}${WX.temp === undefined ? '' : ` ${WX.temp}°`}` : ''}`;
@@ -3546,7 +3553,8 @@ function skyNow(date = new Date()) {
   const day = h >= 6 && h < 20, f = day ? (h - 6) / 14 : ((h - 20 + 24) % 24) / 10;
   const elev = Math.sin(Math.PI * f), k = day ? Math.min(1, elev * 1.6) : 0;
   const grey = { partly: 0.12, cloudy: 0.6, fog: 0.7, rain: 0.65, downpour: 0.8, thunder: 0.85, snow: 0.55 }[WX.sky] || 0;   // the weather greys the sky
-  const veil = (c) => { const v = c.match(/\d+/g).map(Number), lum = v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15; return 'rgb(' + v.map((x, n) => Math.round(x + (lum * [0.98, 1.02, 1.08][n] - x) * grey)).join(',') + ')'; };
+  const dull = { rain: 0.3, downpour: 0.44, thunder: 0.5, fog: 0.05, cloudy: 0.12 }[WX.sky] || 0;   // and darkens it
+  const veil = (c) => { const v = c.match(/\d+/g).map(Number), lum = v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15; return 'rgb(' + v.map((x, n) => Math.round(x + (lum * [0.98, 1.02, 1.08][n] * (1 - dull) - x) * grey)).join(',') + ')'; };
   return { grey, top: veil(mixc(a[1], b[1])), bot: veil(mixc(a[2], b[2])), day, x: f, y: elev, k, warm: day ? Math.max(0, 1 - elev * 2.2) : 0, stars: day ? 0 : Math.min(1, Math.max(0, elev * 1.8)) * 0.9 + (h >= 21.5 || h < 5 ? 0.1 : 0) };
 }
 function applySky() {
@@ -3557,16 +3565,16 @@ function applySky() {
     st.setProperty('--orb-x', (6 + s.x * 88) + '%'); st.setProperty('--orb-y', (66 - s.y * 60) + '%');
     st.setProperty('--orb-col', s.day ? (s.warm > 0.3 ? '#ffb36b' : '#fde68a') : '#e5e7eb'); st.setProperty('--stars', s.stars * (1 - s.grey)); st.setProperty('--orb-op', 1 - Math.min(1, s.grey * 1.25));
   }
-  if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm, dim: s.grey * 0.5 });
-  $('#wx').className = WX.sky || '';
+  if (O3) O3.setSky({ k: s.k, x: s.x, y: s.y, night: !s.day, warm: s.warm, dim: s.grey * 0.5, rain: WX.sky });
+  const d3 = VIEW === '3d', wet = !d3 && ['rain', 'downpour', 'thunder'].includes(WX.sky); $('#wx').className = WX.sky || ''; $('#off3d .wxc').className = `wxc ${WX.sky || ''}`; $('#wx .wxc').className = `wxc ${d3 ? '' : WX.sky || ''}`;
+  if (wet && !RAIN) RAIN = import('/assets/rain.js').then((m) => m.createRain2D($('#wx'))); if (RAIN) RAIN.then((r) => r.set(wet ? WX.sky : ''), () => {});   // in the 3D building the drops are in the scene
 }
 setInterval(applySky, 60000);
 $('#b3bar').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-vw]'); if (!b) return; const v = b.dataset.vw;
   if (v === 'reset') { if (O3) O3.resetView(); return; }
   if (v === 'ask') { if (O3) O3.nextAsk(); return; }
-  if (v === 'vision') { visionSet(!VZON); return; }
-  VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); renderOverview();
+  VIEW = v; try { localStorage.setItem('office-view', v); } catch {} syncView(); applySky(); renderOverview();
 });
 syncView(); applySky(); $('#wxBtn').onclick = wxPop; loadWx(); setInterval(loadWx, 20 * 60000);
 async function renderOverview() {

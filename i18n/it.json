@@ -3683,5 +3683,12 @@
   "Next person": "Persona successiva",
   "See the whole building": "Vedi tutto il palazzo",
   "Click to get closer · Double click to open · Drag to rotate": "Clic per avvicinarti · Doppio clic per aprire · Trascina per ruotare",
-  "Tap to get closer · Tap twice to open · Pinch to zoom": "Tocca per avvicinarti · Due tocchi per aprire · Pizzica per ingrandire"
+  "Tap to get closer · Tap twice to open · Pinch to zoom": "Tocca per avvicinarti · Due tocchi per aprire · Pizzica per ingrandire",
+  "Live view": "Dal vivo",
+  "The office, or the person you talk to": "L'ufficio, o la persona con cui parli",
+  "Hide the live view": "Nascondi la vista dal vivo",
+  "Show the live view": "Mostra la vista dal vivo",
+  "See the office": "Vedi l'ufficio",
+  "See the person": "Vedi la persona",
+  "Needs you": "Ti aspetta"
 }

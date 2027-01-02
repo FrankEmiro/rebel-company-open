@@ -3,6 +3,7 @@
 import * as THREE from './three/three.module.min.js';
 import { OrbitControls } from './three/OrbitControls.min.js';
 import { Stage, INK, BODY, TOP, lookOf, person as figure, ring as floorRing, chair, desk, screens, plant, shelf, sofa, rug, lowTables, meetingTable, globes, hanging, pouf, trolley, kitchen, skirting, windowAt, pictureAt, pinboardAt, glowing as fill, lamps } from './office3d-studio.js';
+import { createRain, createPuddles } from './office3d-rain.js';
 
 const RW = 4.4, RD = 5, FH = 3.1, SLAB = 0.2;   // room width, depth, floor height, slab thickness
 const SHIRTS = ['#38bdf8', '#f472b6', '#facc15', '#4ade80', '#fb923c', '#a78bfa', '#e2e8f0', '#f87171'];   // each person's shirt leans a little towards one of these
@@ -245,6 +246,7 @@ export function createOffice3D(host, handlers) {
   host.appendChild(renderer.domElement);
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;outline:none;touch-action:none';
   const tip = document.createElement('div'); tip.className = 'o3-tip'; tip.hidden = true; host.appendChild(tip);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const inVision = () => document.body.classList.contains('vz-in');
 
   const scene = new THREE.Scene();
@@ -270,7 +272,43 @@ export function createOffice3D(host, handlers) {
   let group = null, hits = [], anim = [], sig = '', view = { cx: 0, cy: 3, cz: 0, dist: 20 };
   let hover = null, raf = 0, disposed = false, down = null;
   renderer.autoClear = false;
-  function draw() { renderer.clear(); camera.layers.set(0); renderer.render(scene, camera); renderer.clearDepth(); camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0); while (old3.length) freeGroup(old3.pop()); }
+  function draw() { if (rain) { rain.tick(performance.now() / 1000); rain.px(2 * Math.tan(camera.fov * Math.PI / 360) / renderer.domElement.height * renderer.getPixelRatio()); } renderer.clear(); camera.layers.set(0); renderer.render(scene, camera); renderer.clearDepth(); camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0); while (old3.length) freeGroup(old3.pop()); }
+  // ---------- a second, small look at the same building: one room or one person, drawn into a canvas of the page (Vision) ----------
+  let port = null;   // { cv, g, key, id, r: room, s: person, sway, drag, tilt: where it is turned, p, c: where the eye is }
+  function portFind() {
+    const P = port; if (!P) return ''; const r = rooms.find((x) => x.key === P.key) || null, s = (r && P.id && seats.find((x) => x.room === r && x.emp.id === P.id)) || null; if (P.r && r && r !== P.r && r.key !== P.r.key) P.p = null;
+    P.r = r; P.s = s; P.front = !!s && seats.some((x) => x.room === r && x.pos.z > s.pos.z + 0.8 && Math.abs(x.pos.x - s.pos.x) < 0.9); P.due = true; return s ? 'person' : r ? 'room' : '';
+  }
+  function portPose(asp) {
+    const P = port, s = P.s, k = Math.tan(camera.fov * Math.PI / 360); let c, v;
+    if (s) { c = s.pos.clone(); c.y += (P.front ? 0.86 : 0.8) * s.sc; v = new THREE.Vector3(-0.34, P.front ? 0.62 : 0.26, 1).setLength(Math.max(2.5, 0.72 / (k * asp))); }
+    else { c = P.r.c.clone(); c.y += (FH - SLAB) / 2 - 0.28; v = new THREE.Vector3(-0.2, 0.22, 1).setLength(Math.min(17, RD / 2 + Math.max(1.2 / k, (Math.min(P.r.w, 5.4) / 2 - 0.42) / (k * asp)))); }
+    return [c.clone().add(v.applyAxisAngle(UP, P.az).applyAxisAngle(new THREE.Vector3(1, 0, 0), -P.up)), c];
+  }
+  function portShot(ms) {
+    const P = port, w = P.cv.clientWidth, h = P.cv.clientHeight; if (!P.r || !w || !h || !P.cv.offsetParent || P.hold) return;
+    const move = P.p && (Math.abs(P.sway + P.drag - P.az) + Math.abs(P.tilt - P.up) > 0.002 || P.glide), dt = Math.min(0.1, (ms - P.ms) / 1000); if (!P.due && ms - P.ms < (move ? (document.body.classList.contains('vz-move') ? 30 : 15) : ticks.length || rain ? 33 : 80)) return; if (still && !P.due && !move) return;
+    const e = still || !P.p ? 1 : 1 - Math.exp(-dt * 5.5); P.ms = ms; P.due = false; P.az += (P.sway + P.drag - P.az) * e; P.up += (P.tilt - P.up) * e;
+    const [p, c] = portPose(w / h); if (!P.p) { P.c = c.clone(); P.p = still ? p.clone() : p.clone().sub(c).multiplyScalar(1.3).add(c); } P.p.lerp(p, e); P.c.lerp(c, e); P.glide = P.p.distanceTo(p) > 0.01;
+    const el = renderer.domElement, pr = renderer.getPixelRatio(), W = Math.round(w * pr), Hh = Math.round(h * pr), main = !!host.offsetParent; if (!main && (el.width !== W || el.height !== Hh)) renderer.setSize(w, h, false); if (el.width < W || el.height < Hh) return;
+    if (!main && !still) { const t = ms / 1000; for (const f of anim) f(t); for (const f of ticks) f(t); }
+    const k = { p: camera.position.clone(), q: camera.quaternion.clone(), a: camera.aspect, n: camera.near }, hid = [], off = (o) => { if (o && o.visible) { o.visible = false; hid.push(o); } }, d = P.p.distanceTo(P.c);
+    camera.position.copy(P.p); camera.lookAt(P.c); camera.aspect = w / h; camera.near = campus && !P.s ? Math.max(0.5, d - RD / 2 - 1.6) : 0.5; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); lod();
+    for (const r of rooms) { off(r.far); off(r.close); } for (const s of seats) if (P.s || s.room !== P.r) off(s.tag); off(mark);   // the name is written under the picture
+    renderer.setScissorTest(true); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); draw(); renderer.setScissorTest(false); renderer.setViewport(0, 0, el.width / pr, el.height / pr);
+    if (P.cv.width !== W || P.cv.height !== Hh) { P.cv.width = W; P.cv.height = Hh; } P.g.clearRect(0, 0, W, Hh); P.g.drawImage(el, 0, el.height - Hh, W, Hh, 0, 0, W, Hh);
+    for (const o of hid) o.visible = true; camera.position.copy(k.p); camera.quaternion.copy(k.q); camera.aspect = k.a; camera.near = k.n; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); if (main) { lod(); draw(); } else lodLate = true;
+    if (!P.seen) { P.seen = true; P.cv.classList.add('on'); }
+  }
+  let lodLate = false;
+  const look2 = {
+    set(cv, key, id) { if (!port || port.cv !== cv) port = { cv, g: cv.getContext('2d'), sway: 0, drag: 0, tilt: 0, az: 0, up: 0, ms: 0, p: null }; const P = port; if (P.key !== key || P.id !== id) { P.key = key; P.id = id; P.drag = P.tilt = 0; } return portFind(); },
+    sway(a) { if (port) port.sway = a; }, drag(x, y) { if (port) { port.drag = Math.max(-0.9, Math.min(0.9, port.drag + x)); port.tilt = Math.max(-0.12, Math.min(0.5, port.tilt + y)); } }, hold(v) { if (port) { port.hold = v; port.due = true; } }, off() { port = null; },
+    at(x, y) {   // who is under this point of the small picture (0..1)
+      const P = port; if (!P || !P.p || !P.r) return null; const c = new THREE.PerspectiveCamera(camera.fov, P.cv.clientWidth / P.cv.clientHeight, 0.5, 300); c.position.copy(P.p); c.lookAt(P.c); c.updateMatrixWorld(); ndc.set(x * 2 - 1, 1 - y * 2); ray.setFromCamera(ndc, c);
+      const f = ray.intersectObjects(hits, false).find((h) => h.object.userData.seat && h.object.userData.room === P.r); return f ? { key: P.key, id: f.object.userData.seat.emp.id, name: f.object.userData.seat.emp.name } : null;
+    },
+  };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
   function freeGroup(g) {
@@ -293,14 +331,25 @@ export function createOffice3D(host, handlers) {
     const lvl = p.night ? 0.25 : 0.3 + 0.7 * p.k;   // how much light the sun gives
     sun.intensity = (dark ? 1.4 : 2.1) * lvl * (p.night ? 0.8 : 1) * (1 - (p.dim || 0));   // clouds and rain dim the sun
     sun.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm);
-    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.55 : 0.7 + 0.3 * p.k);
+    hemi.intensity = (dark ? 0.9 : 1.05) * (p.night ? 0.55 : 0.7 + 0.3 * p.k) * (1 - (p.dim || 0) * 0.45);
     scene.environmentIntensity = 0.4 * (p.night ? 0.45 : 0.6 + 0.4 * p.k);
     hemi.color.copy(p.night ? COLD : WHITE).lerp(WARM, p.night ? 0 : p.warm * 0.6);
     renderer.toneMappingExposure = (p.night ? 1.05 : 1) * (dimUI ? 0.95 : 1);   // a touch softer next to a dark interface
-    const eve = p.night ? 1 : Math.max(p.warm * 0.8, 1 - p.k); lamps.value.setRGB(1 + eve * 0.9, 1 + eve * 0.62, 1 + eve * 0.3);
+    const eve = p.night ? 1 : Math.max(p.warm * 0.8, 1 - p.k, (p.dim || 0) * 1.6); lamps.value.setRGB(1 + eve * 0.9, 1 + eve * 0.62, 1 + eve * 0.3);
     if (skyM) skyM.color.set(p.night ? 0x223058 : 0xcfe8fb).lerp(WARM, p.night ? 0 : p.warm * 0.5).multiplyScalar(p.night ? 1 : 0.75 + 0.25 * p.k);
+    rainSet(); if (rain) rain.light(p.night);
     if (sunC) { const a = (p.x - 0.5) * 2, e = 0.35 + p.y * 0.65;   // east to west across the sky, higher at midday
       sun.position.set(sunC.x + a * sunC.span * 1.1, sunC.H * 0.6 + (sunC.H * 1.2 + 6) * e, sunC.z + sunC.span * 1.0); }
+  }
+
+  // rain: the drops know the roofs, so none falls inside a room; the road gets wet and the puddles appear
+  let shells = [], wet = [], pools = [], puddles = null, rain = null;
+  const roofAt = (x, z) => { let h = 0; for (const s of shells) { const a = Math.abs(x - s.x) / s.hw, b = Math.abs(z - s.z) / s.hd; if (a < 1 && b < 1) h = Math.max(h, s.y + s.up * (1 - (s.cone ? Math.max(a, b) : a))); } return h; };
+  function rainSet(again) {
+    const k = ['rain', 'downpour', 'thunder'].includes(skyP.rain) ? skyP.rain : ''; if (!group || (!again && k === (rain ? rain.kind : ''))) return;
+    if (rain) { rain.free(); rain = null; } for (const w of wet) { w.m.color.copy(w.c).multiplyScalar(k ? w.dim : 1); w.m.roughness = k ? w.rough : w.r0; } if (puddles) puddles.visible = !!k;
+    if (!k || still || !sunC) return;
+    rain = createRain(k, { x: sunC.x, z: sunC.z + 2, r: sunC.span * 0.75 + 13, top: sunC.H + 5 }, roofAt, pools); rain.light(skyP.night); scene.add(rain.group);
   }
 
   function build(d, first) {
@@ -323,7 +372,7 @@ export function createOffice3D(host, handlers) {
       roof: texMat('tiles', 1.8, { color: accent, roughness: 0.75, metalness: 0 }),
       signMetal: texMat('metal', 1, { color: 0x8d97a8, roughness: 0.38, metalness: 0.75 }),
     };
-    const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
+    shells = []; const bounds = { minX: 1e9, maxX: -1e9, minZ: 1e9, maxZ: -1e9, maxY: 0 };
 
     // one structure (the main building, a campus house, or the building of another app), placed at spec.ox / spec.oz
     function building(spec) {
@@ -345,7 +394,7 @@ export function createOffice3D(host, handlers) {
         return y + SLAB;
       }
       function person(emp, x, y, z, colr, lit) {   // the part that never changes; arms and eyes belong to everybody together (see crowd), the rest is in setSeat()
-        const h = hash(emp.name || 'x'), look = lookOf(emp.name || 'x'), body = mix(mix(colr, '#ffffff', 0.12), SHIRTS[(h >>> 9) % SHIRTS.length], 0.3), dim = lit ? 1 : 0.55, sc = look.size;
+        const h = hash(emp.name || 'x'), look = lookOf(emp.name || 'x', emp.face), body = look.top ? new THREE.Color(look.top) : mix(mix(colr, '#ffffff', 0.12), SHIRTS[(h >>> 9) % SHIRTS.length], 0.3), dim = lit ? 1 : 0.55, sc = look.size;
         figure(K, x, y, z, look, body); blob(x, y, z, 0.9, 0.9, 0.9);
         const nc = new THREE.Color(colr).lerp(new THREE.Color(0xffffff), 0.12);
         if (lit) floorRing(K, x, y + 0.058, z, nc);   // a ring on the floor under whoever is in an open room
@@ -439,7 +488,7 @@ export function createOffice3D(host, handlers) {
 
       // roof
       const top = baseY(rows + (spec.pent ? 2 : 1)), roofW = W + 0.6, roofD = RD + 0.6;
-      let roofTop = top;
+      let roofTop = top; shells.push({ x: spec.ox, z: spec.oz, hw: roofW / 2, hd: roofD / 2, y: top + (spec.roof === 'saw' ? 0.9 : spec.roof === 'flat' ? 0.34 : 0), up: spec.roof === 'gable' ? Math.min(4.4, 1.5 + W * 0.24) : spec.roof === 'pyramid' ? 2.1 : 0, cone: spec.roof === 'pyramid' });
       if (spec.roof === 'gable') {
         const h = Math.min(4.4, 1.5 + W * 0.24), sh = new THREE.Shape(); sh.moveTo(-roofW / 2 - 0.2, 0); sh.lineTo(roofW / 2 + 0.2, 0); sh.lineTo(0, h); sh.closePath();
         const geo = new THREE.ExtrudeGeometry(sh, { depth: roofD + 0.6, bevelEnabled: false }); geo.translate(0, 0, -(roofD + 0.6) / 2);
@@ -522,6 +571,9 @@ export function createOffice3D(host, handlers) {
       const road = new THREE.Mesh(new THREE.PlaneGeometry(3.2, R0 * 2.4), new THREE.MeshStandardMaterial({ color: dark ? 0x3b4252 : 0xcfd5dd, roughness: 0.95 }));
       road.rotation.x = -Math.PI / 2; road.position.set(mxc, -0.005, mzc + bd / 2 + R0 * 1.2 - 0.6); road.receiveShadow = true; group.add(road);
       const plaza = new THREE.Mesh(new THREE.BoxGeometry(bw + 2.4, 0.05, 2.2), new THREE.MeshStandardMaterial({ color: dark ? 0x475066 : 0xe3e7ee, roughness: 0.9 })); plaza.position.set(mxc, 0.01, bounds.maxZ + 0.5); plaza.receiveShadow = true; group.add(plaza);
+      wet = [[lawn, 0.78, 1], [road, 0.5, 0.22], [plaza, 0.58, 0.2]].map(([m, dim, rough]) => { m.userData.keep = true; return { m: m.material, c: m.material.color.clone(), r0: m.material.roughness, dim, rough }; });
+      const zf = bounds.maxZ, pl = [[-0.7, zf + 4.2, 1.05], [0.9, zf + 7.4, 0.8], [-0.4, zf + 11, 1.25], [0.6, zf + 16, 0.9], [-bw / 2 - 1.6, zf + 1.6, 1.1], [bw / 2 + 2.1, zf + 2.8, 1.3], [-3.8, zf + 5.4, 0.8], [4.2, zf + 7, 1]].map(([x, z, k]) => [mxc + x, z, k, 0.006]).concat([[mxc - bw * 0.27, zf + 0.75, 0.6, 0.042], [mxc + bw * 0.3, zf + 0.4, 0.75, 0.042]]);
+      pools = pl; puddles = createPuddles(pl); group.add(puddles);
       const pond = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshStandardMaterial({ color: dark ? 0x1e4f7a : 0x5aaee0, roughness: 0.15, metalness: 0.1 })); pond.rotation.x = -Math.PI / 2; pond.scale.set(1.5, 1, 1); pond.position.set(mxc - bw / 2 - 6.5, -0.005, mzc + bd * 0.3 + 3); pond.receiveShadow = true; group.add(pond);
       const keep = (x, z, m = 2.4) => (Math.abs(x - mxc) < bw / 2 + m && Math.abs(z - mzc) < bd / 2 + m) || (Math.abs(x - mxc) < 2.6 && z > mzc) || (Math.hypot((x - pond.position.x) / 1.5, z - pond.position.z) < 3.6);
       const leaf = [0x3f9d5a, 0x2f8a4e, 0x57b36d, 0x6dbb5a].map((c) => new THREE.MeshStandardMaterial({ color: dark ? new THREE.Color(c).multiplyScalar(0.55) : c, roughness: 0.9, flatShading: true }));
@@ -556,13 +608,13 @@ export function createOffice3D(host, handlers) {
     const H = Math.max(bounds.maxY, FH * 2);
     sunC = { x: mxc, z: mzc, span, H }; sun.target.position.set(mxc, H * 0.4, mzc); applySky();
     const sc = sun.shadow.camera, ext = Math.max(span, H) * 1.3 + 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
-    const old = view; view = { cx: mxc, cy: H * 0.46, cz: mzc, dist: Math.max(bw * 2.0, bd * 2.4, H * 2.15) + 5 };
+    const old = view; rainSet(true); view = { cx: mxc, cy: H * 0.46, cz: mzc, dist: Math.max(bw * 2.0, bd * 2.4, H * 2.15) + 5 };
     controls.minDistance = 2.2; view.r = Math.hypot(bw / 2, H * 0.55, bd / 2); controls.maxDistance = view.dist * 1.8;
     renderer.shadowMap.needsUpdate = true;
     if (first) resetView(false);   // first drawing only: later redraws keep the angle the owner chose
     else if (Math.abs(old.cy - view.cy) > 0.01 || Math.abs(old.cx - view.cx) > 0.01) controls.target.set(view.cx, view.cy, view.cz);
     regain(Math.abs(old.cy - view.cy) > 0.01 || Math.abs(old.cx - view.cx) > 0.01);
-    lod(true);
+    lod(true); portFind();
   }
 
   // ---------- the live layer ----------
@@ -625,7 +677,7 @@ export function createOffice3D(host, handlers) {
     words = d.labels; const by = new Map([['@', d.penthouse || { team: [] }]]); for (const o of d.offices || []) by.set(o.id, o); for (const a of d.annexes || []) for (const o of a.offices) by.set(o.id, o);
     for (const r of rooms) { const o = by.get(r.key); if (o) setRoom(r, o); }
     for (const s of seats) { const o = by.get(s.room.key), e = o && (o.team || [])[s.i]; if (e) setSeat(s, e); }
-    wake(); lod(true); if (hover && lastEv) setHover(hover, lastEv); card();
+    if (port) port.due = true; wake(); lod(true); if (hover && lastEv) setHover(hover, lastEv); card();
   }
   // how far the eye is from each room decides what is written on it: from afar a large name, from near the details and the names of the people
   function lod(force) {
@@ -774,18 +826,17 @@ export function createOffice3D(host, handlers) {
     ev.preventDefault(); ev.stopPropagation();
   });
 
-  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(ms) {
-    if (disposed) return; raf = requestAnimationFrame(loop);
+    if (disposed) return; raf = requestAnimationFrame(loop); if (port && !document.hidden) portShot(ms);
     if (document.hidden || !host.offsetParent || !visible) return;   // hidden tab, another screen or scrolled out of view: nothing to draw
     if (!zoom && document.body.classList.contains('vz-move')) return;   // Vision is moving the whole page: the building holds its picture meanwhile
     if (zoom) stepZoom(performance.now());
-    else if (!down && !glide && ms - lastAct > 4000 && ms - lastDraw < (ticks.length ? 33 : 80)) return;   // nobody is touching it: 30 frames a second are enough, 12 when nobody works (less heat and battery)
+    else if (!down && !glide && ms - lastAct > 4000 && ms - lastDraw < (ticks.length || rain ? 33 : 80)) return;   // nobody is touching it: 30 frames a second are enough, 12 when nobody works (less heat and battery)
     lastDraw = ms;
     if (glide && !zoom) stepGlide(performance.now());
     const t = ms / 1000, moved = controls.update(), idle = !down && !zoom && ms - lastAct > 4000;
     if (moved && focus && !zoom && !glide && camera.position.distanceTo(controls.target) > view.dist * 0.9) leave();   // moved far away by hand: nobody is in front any more
-    clear(); if (moved && !zoom && !glide) tether(); if (moved || zoom || glide) lod();
+    clear(); if (moved && !zoom && !glide) tether(); if (moved || zoom || glide || lodLate) { lod(lodLate); lodLate = false; }
     if (idle && (still || !(anim.length + ticks.length)) && !moved && !dirty) return;   // nothing moves and nobody touches it: keep the last picture, zero work
     dirty = false; if (!still) { for (const f of anim) f(t); for (const f of ticks) f(t); }
     draw();
@@ -798,8 +849,8 @@ export function createOffice3D(host, handlers) {
 
   return {
     update(d) { const s = JSON.stringify(d); if (s === sig) return; const f = still3(d); if (sig && f === shapeSig) refresh(d); else { build(d, !sig); shapeSig = f; } sig = s; dirty = true; if (host.offsetParent) draw(); },
-    resetView() { leave(); resetView(); }, nextAsk,
-    setSky(p) { skyP = Object.assign(skyP, p); applySky(); dirty = true; if (host.offsetParent) draw(); },
+    resetView() { leave(); resetView(); }, nextAsk, look: look2,
+    setSky(p) { skyP = Object.assign(skyP, p); applySky(); dirty = true; if (port) port.due = true; if (host.offsetParent) draw(); },
     resize() { size(); dirty = true; },
     stats() { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures }; },
     dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); if (io) io.disconnect(); for (const g of [group, live, ...old3]) if (g) freeGroup(g); dropPart(mark); controls.dispose(); renderer.dispose(); cv.remove(); tip.remove(); bar.remove(); },

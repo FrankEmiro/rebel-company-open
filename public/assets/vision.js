@@ -2,6 +2,7 @@
 // so everything keeps working. Two more panels stand further out: who is working right now, and what waits for you.
 // Kept light on purpose: no live blur, only transform and opacity move, and the canvas draws only while a message is flying.
 import { createMine } from './vision-mine.js';
+import { createLook } from './vision-look.js';
 const CSS = `
 #vz-sky{position:fixed;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity 1.1s ease;pointer-events:none;background:
  radial-gradient(60% 46% at 50% 34%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 72%),linear-gradient(color-mix(in srgb,var(--accent) 16%,#060a14),color-mix(in srgb,var(--accent) 20%,#0d1524) 58%,color-mix(in srgb,var(--accent) 34%,#16233b) 80%,#080d18)}
@@ -53,7 +54,7 @@ body.vz-in #vz-dock{transform:translate(-50%,0)}
 #vz-beam{position:fixed;inset:0;z-index:49;pointer-events:none}
 body.vz-turn{cursor:grabbing;user-select:none;-webkit-user-select:none}
 #btnVision[aria-pressed=true]{color:var(--accent)}
-@media(max-width:1100px){#btnVision,#b3bar [data-vw=vision]{display:none!important}}
+@media(max-width:1100px){#btnVision{display:none!important}}
 
 body.vz #projScreen::-webkit-scrollbar-corner,body.vz .scroll::-webkit-scrollbar-corner{background:transparent}
 body.vz-in #projScreen{border-radius:26px;background:color-mix(in srgb,var(--surface) 46%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
@@ -144,7 +145,8 @@ export function createVision(H) {
     const side = $('.sidebar'), board = $('.board'), bar = $('.topbar'), comp = $('.comp'), fh = Math.min(c.h, 620);
     for (const [f, i] of [[now, 0], [you, 4]]) { f.style.width = `${wide === i ? Math.min(900, W - 140) : SIDE}px`; f.style.height = `${fh}px`; f.style.top = `${c.y + (c.h - fh) / 2}px`; }
     const book = desk && desk.file, dl = desk && desk.left && !book, dr = desk && (desk.right || book), fk = book && wide === 3 ? NEAR_K : 1, fw = Math.min(/\.(md|markdown|txt)$/i.test(book ? desk.file.name : '') ? 780 : 1300, (W - 60) / fk), fileH = (Hh - 84) / fk, dw = fk > 1 ? fw : Math.max(460, Math.min(680, W * .42));
-    if (desk) for (const [f, i] of [[doing_, 1], [made, 3]]) { f.style.width = `${i === 3 && book ? dw : wide === i ? Math.min(900, W - 140) : 304}px`; const h = i === 3 && fk > 1 ? fileH : c.h; f.style.height = `${h}px`; f.style.top = `${c.y + (c.h - h) / 2}px`; f.classList.toggle('out', i === 1 ? !dl : !dr); }
+    const under = desk && dl && !book && wide < 0 ? Math.max(0, lk.space - (Hh - 84 - c.h) / 2 - 40) : 0;   // the live view stands below the steps
+    if (desk) for (const [f, i] of [[doing_, 1], [made, 3]]) { f.style.width = `${i === 3 && book ? dw : wide === i ? Math.min(900, W - 140) : 304}px`; const h = i === 3 && fk > 1 ? fileH : i === 1 ? Math.max(220, c.h - under) : c.h; f.style.height = `${h}px`; f.style.top = `${i === 1 ? c.y : c.y + (c.h - h) / 2}px`; f.classList.toggle('out', i === 1 ? !dl : !dr); }
     const depth = Math.max(190, (c.w - 760) * .6);
     const stand = (x, y, z, a, k) => { const r = a * Math.PI / 180, d = P / k; return { a, x: W / 2 - x + Math.sin(r) * d, y: Hh / 2 - y - 24 / k, z: P - z - Math.cos(r) * d }; };   // in front of (x,y,z), looking straight at it, at scale k
     const fit = (w, h, max) => Math.min(max, (Hh - 84) / h, (W - 90) / w);
@@ -203,7 +205,7 @@ export function createVision(H) {
   const moving = (ms, set) => { wake(); body.classList.add('vz-move'); clearTimeout(mv); mvEnd = set ? performance.now() + ms : Math.max(mvEnd, performance.now() + ms); mv = setTimeout(() => { body.classList.remove('vz-move'); rest(); }, mvEnd - performance.now()); };
   const glide = (ms) => { const tr = calm.matches ? 'none' : `transform ${ms}ms ${ms > 300 ? 'cubic-bezier(.25,.9,.25,1)' : 'ease-out'}`; [app, sky.firstChild, sky.lastChild].forEach((e) => { e.style.transition = tr; }); };
   function turn(v, ms = 850) {   // want: 0 far left … 2 the center … 4 far right. The browser glides there by itself, off the main thread: smooth even while the page is busy
-    const lo = PAN.findIndex(Boolean), hi = 4 - [...PAN].reverse().findIndex(Boolean); want = Math.max(lo - .12, Math.min(hi + .12, v)); marks(); if (busy) return; moving(ms + 80); glide(ms); look();
+    const lo = PAN.findIndex(Boolean), hi = 4 - [...PAN].reverse().findIndex(Boolean); want = Math.max(lo - .12, Math.min(hi + .12, v)); marks(); if (busy) return; lk.follow(want, ms); moving(ms + 80); glide(ms); look();
   }
   const at = () => { let b = 2; PAN.forEach((e, i) => { if (e && Math.abs(i - want) < Math.abs(b - want)) b = i; }); return b; }, stop = at;
   let front = 2;
@@ -215,11 +217,11 @@ export function createVision(H) {
     if (from !== i && !calm.matches && !busy) { const s = Math.sign(i - from) * (i === 2 ? .45 : 1); PAN[i].animate([[14, 0], [14, .1], [-3.2, .55], [1, .78], [0, 1]].map(([d, offset]) => ({ transform: `rotateY(${d * s}deg)`, offset, easing: 'ease-in-out' })), { duration: 1500, composite: 'add' }); moving(1600); }   // the panel turns to you a moment after you do, sways once and rests
   }
   const step = (d) => { if (mine.on) return mine.step(d); if (desk && desk.file && wide >= 0) return widen(d < 0 ? 2 : 3); let i = at() + d; while (i > 0 && i < 4 && !PAN[i]) i += d; toStop(PAN[i] ? i : at()); };
-  function marks() { const s = at(); body.classList.toggle('vz-book', !!(desk && desk.file)); dock.querySelectorAll('[data-k],[data-w]').forEach((b) => { b.hidden = !!desk !== ('k' in b.dataset) || (desk && b.dataset.s && !PAN[b.dataset.s]) || (b.dataset.v === 'apps' && $('#bvApps').hidden) || mine.on; }); dock.querySelector('[data-s="2"]').hidden = mine.on; const ab = $('#apBadge'), ae = dock.querySelector('[data-v=apps] em'); ae.hidden = ab.hidden; ae.textContent = ab.textContent; dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s && (!b.dataset.v || b.dataset.v === viewOf()))); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); app.querySelectorAll('.vz-front').forEach((e) => e !== PAN[s] && e.classList.remove('vz-front')); if (PAN[s]) PAN[s].classList.add('vz-front'); }
+  function marks() { lk.draw(); const s = at(); body.classList.toggle('vz-book', !!(desk && desk.file)); dock.querySelectorAll('[data-k],[data-w]').forEach((b) => { b.hidden = !!desk !== ('k' in b.dataset) || (desk && b.dataset.s && !PAN[b.dataset.s]) || (b.dataset.v === 'apps' && $('#bvApps').hidden) || mine.on; }); dock.querySelector('[data-s="2"]').hidden = mine.on; const ab = $('#apBadge'), ae = dock.querySelector('[data-v=apps] em'); ae.hidden = ab.hidden; ae.textContent = ab.textContent; dock.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-current', Number(b.dataset.s) === s && (!b.dataset.v || b.dataset.v === viewOf()))); dock.querySelector('[data-a=wide]').setAttribute('aria-pressed', wide >= 0); app.querySelectorAll('.vz-front').forEach((e) => e !== PAN[s] && e.classList.remove('vz-front')); if (PAN[s]) PAN[s].classList.add('vz-front'); }
   function flow(skip) {   // everything glides to its new place
     moving(780); const parts = laid = plan(); glide(700);
     for (const [x, m] of parts) { if (!calm.matches && !(Array.isArray(skip) ? skip.includes(x) : x === skip)) x.style.transition = 'transform .7s cubic-bezier(.25,.9,.25,1),opacity .4s'; x.style.transform = m; } setTimeout(() => { if (on && !busy) parts.forEach(([x]) => { x.style.transition = ''; }); }, 760);
-    look(); marks();
+    look(); marks(); lk.follow(want, 700);
   }
   // ── the right panel: board, folders or apps, the same three tabs of the normal view ──
   const viewOf = () => { const b = $('.board'); return b.matches('.appsview') ? 'apps' : b.matches('.folderview') ? 'folders' : 'board'; }, boardW = (e) => (viewOf() === 'board' ? Math.min(W - 120, Math.max(620, e.querySelectorAll('.tcol').length * 235 + 30)) : 620);
@@ -339,7 +341,7 @@ export function createVision(H) {
       if (fn !== 'sistema' && !seen.has(k)) { seen.set(k, ts); beam(spot(fo, fn), spot(ot, tn), (off(fo) || o).color || '#8fb4ff'); }   // mail between offices is written in both: shown once
     }
   }
-  function refresh() { if (!on || busy) return; deskCheck(); drawNow(); loadYou(); mine.soon(); }
+  function refresh() { if (!on || busy) return; deskCheck(); lk.draw(); drawNow(); loadYou(); mine.soon(); }
   let deb2 = 0;
   const fresh = (o) => { if (!sheet || !sheet.load || sheet.office !== o) return; clearTimeout(deb2); deb2 = setTimeout(() => { if (sheet && sheet.load) sheet.load(); }, 700); };
 
@@ -674,6 +676,7 @@ export function createVision(H) {
     if (now_) { doing_.remove(); made.remove(); return; } flow(); drawNow(); drawYou(true); setTimeout(() => { if (!desk) { doing_.remove(); made.remove(); } }, 760);
   }
   function appear(e, s) { if (!calm.matches) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }); e.animate([{ transform: `translateX(${s * 90}px) rotateY(${-s * 22}deg)` }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,.9,.25,1)', composite: 'add' }); } }
+  const lk = createLook({ H, t, esc, I, mk, calm, off, desk: () => desk, mine: () => mine.on, wide: () => wide >= 0 || !!(desk && desk.file), person: (o, id, b) => person(o, id, b), moved: () => { if (on && !busy && !mine.on) flow(); } });
   function sides() {   // a side with nothing to say is not there
     const l = !!doing_.__h, r = !!desk.files.length; if (l === desk.left && r === desk.right) return; const nl = l && !desk.left && !desk.file, nr = r && !desk.right && !desk.file; if (!l && wide === 1 || !r && !desk.file && wide === 3) widen(-1); desk.left = l; desk.right = r; if (!PAN[at()]) want = front = 2;
     flow([nl && doing_, nr && made]); if (nl) appear(doing_, -1); if (nr) appear(made, 1); if (want !== 2 && !PAN[want]) toStop(2);
@@ -748,24 +751,24 @@ export function createVision(H) {
   const EV = [[window, 'keydown', onKeyFirst, { capture: true }], [window, 'keydown', onKey], [window, 'pointerdown', onHand, true], [window, 'resize', size], [window, 'wheel', onWheel, { passive: false }], [window, 'pointerdown', onDown], [window, 'pointermove', onMove, { passive: true }], [window, 'pointerup', onUp], [window, 'pointercancel', onUp], [app, 'pointerdown', guard, true], [app, 'mousedown', guard, true], [app, 'click', onPick, true], [window, 'click', onAway]];
 
   // ── your own Visions: the default one steps aside and comes back ──
-  const mine = createMine({ H, t, esc, I, mk, app, body, $, vis, calm, req, fail, now, you, offs, off, plain, ago, icon, lines, marks, sky: (tr, a) => { [[sky.firstChild, 7], [sky.lastChild, 11]].forEach(([e, k]) => { if (tr !== null) e.style.transition = tr; if (a !== undefined) e.style.transform = `translateX(${(-a * k).toFixed(1)}px)`; }); }, click: onClick, kb: () => kb, officeRows: () => offRows('data-off'), hush: () => { choose(null); if (sheet) shut(true); },
+  const mine = createMine({ H, t, esc, I, mk, app, body, $, vis, calm, req, fail, now, you, offs, off, plain, ago, icon, lines, marks, look: lk, sky: (tr, a) => { if (a !== undefined) lk.sway(a * .008); [[sky.firstChild, 7], [sky.lastChild, 11]].forEach(([e, k]) => { if (tr !== null) e.style.transition = tr; if (a !== undefined) e.style.transform = `translateX(${(-a * k).toFixed(1)}px)`; }); }, click: onClick, kb: () => kb, officeRows: () => offRows('data-off'), hush: () => { choose(null); if (sheet) shut(true); },
     rects: () => new Map([['people', $('.sidebar')], ['chat', [$('.center'), $('#projScreen')].find(vis)], ['board', $('.board')], ['now', now], ['you', you]].filter(([, e]) => vis(e)).map(([k, e]) => [k, e.getBoundingClientRect()])),
     leaveDefault() { if (wide >= 0) widen(-1); undesk(true); wake(); tight(0); clearTimeout(mv); mvEnd = 0; body.classList.remove('vz-move', 'vz-wide', 'vz-side'); [...new Set([...laid.map(([e]) => e), now, you, orb, $('.center'), $('#projScreen')])].forEach((e) => { if (e) { e.style.transform = e.style.transition = ''; e.classList.remove('vz-front'); } }); laid = []; CAM = []; PAN = []; },
     toDefault() { want = front = 2; if (!on || busy) return; place(); marks(); moving(60); if (!calm.matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } });
 
   let token = 0;
   return {
-    get on() { return on; }, event, refresh, place, turn, file, view, front: front_,
+    get on() { return on; }, event, refresh, who: () => { if (on && !busy) lk.draw(); }, place, turn, file, view, front: front_,
     async open() {
       if (on) return; const my = ++token; on = true; busy = 1; want = front = 2; W = innerWidth; Hh = innerHeight; cv.width = W; cv.height = Hh;
       body.prepend(sky); let show_ = true; try { show_ = localStorage.getItem('vision-legend') !== '0'; } catch {} legend(show_, false); body.append(cv, dock, leg); if (wUsed < 3) body.append(tip); [now, you, orb].forEach((e) => { e.style.opacity = '.01'; }); app.append(now, you, orb); body.classList.add('vz'); for (const [e, m] of plan()) if (e === now || e === you || e === orb) e.style.transform = m; drawNow(); drawYou(true); marks(); body.append(mine.pill); body.classList.add('vz-in'); moving(9000); const known = mine.start();
       await new Promise((ok) => { const t0 = performance.now(); let l = t0, good = 0; const f = (n) => { good = n - l < 34 ? good + 1 : 0; l = n; if (good > 2 || n - t0 > 900) ok(); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(ok, 1000); });   // everything is painted first (faint, in its place), until the frames run steady: then it only has to move
       if (my !== token) return;   // the glass is painted once, then it only moves
       await known; if (my !== token) return; const own = mine.saved, free = own ? () => {} : await morph(true); [now, you, orb].forEach((e) => { e.style.opacity = ''; }); if (my !== token) return; busy = 0; if (own) mine.begin(); else place(); free();
-      EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow();
+      EV.forEach(([e, n, f, o]) => e.addEventListener(n, f, o)); ro = new ResizeObserver(() => place()); [$('.sidebar'), $('.board'), $('.center'), $('#projScreen'), $('.comp')].forEach((e) => e && ro.observe(e)); loadYou(true); drawNow(); setTimeout(() => { if (my === token && on) lk.open(); }, 260);
     },
     async close() {
-      if (!on) return; handOff(); H.micOff(); said = false; kb = false; choose(null); if (sheet) shut(true); const own = mine.on; if (own) { busy = 1; mine.leave(); } else { widen(-1); undesk(true); } const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (!on) return; handOff(); lk.close(); H.micOff(); said = false; kb = false; choose(null); if (sheet) shut(true); const own = mine.on; if (own) { busy = 1; mine.leave(); } else { widen(-1); undesk(true); } const my = ++token; busy = 1; EV.forEach(([e, n, f, o]) => e.removeEventListener(n, f, o)); if (ro) ro.disconnect(); app.style.transition = ''; body.classList.remove('vz-in', 'vz-turn', 'vz-wide', 'vz-side'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const free = own ? () => {} : await morph(false); if (my !== token) return; on = false; busy = 0; free(); body.classList.remove('vz'); still = false; [app, ...app.querySelectorAll('.sidebar,.board,.topbar,.comp,.center,#projScreen')].forEach((e) => { e.style.transform = e.style.transformOrigin = e.style.transition = ''; e.classList.remove('vz-front'); }); app.querySelectorAll('.vz-front').forEach((e) => e.classList.remove('vz-front')); if (own && !calm.matches) app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380 }); [sky, cv, dock, leg, tip, mine.pill, now, you, orb].forEach((e) => e.remove()); beams = []; window.dispatchEvent(new Event('resize'));
     },
   };
